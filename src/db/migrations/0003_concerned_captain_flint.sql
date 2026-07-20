@@ -1,0 +1,1 @@
+ALTER TABLE `user_application` ADD `google_map_link` text;

@@ -1,0 +1,78 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { getOnboardingStatusFn } from "#/features/osteopathy/onboarding.functions";
+
+export const Route = createFileRoute("/onboarding/status")({
+	component: OnboardingStatusPage
+});
+
+function OnboardingStatusPage() {
+	const getStatus = useServerFn(getOnboardingStatusFn);
+	const {
+		data,
+		isLoading: loading,
+		error
+	} = useQuery({
+		queryKey: ["onboarding", "status"],
+		queryFn: () => getStatus()
+	});
+
+	return (
+		<main className="page-wrap px-4 pb-12 pt-10">
+			<section className="island-shell mx-auto max-w-2xl rounded-2xl p-6 sm:p-8">
+				<p className="island-kicker mb-2">Onboarding Status</p>
+				<h1 className="mt-0 text-2xl font-semibold text-(--sea-ink) sm:text-3xl">
+					Your osteopath application
+				</h1>
+
+				{loading ? <p className="text-sm text-(--sea-ink-soft)">Loading...</p> : null}
+
+				{error ? (
+					<div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
+						{error instanceof Error ? error.message : "Unable to load onboarding status."}
+					</div>
+				) : null}
+
+				{!loading && !error && data && !data.hasApplication ? (
+					<div className="mt-4 rounded-xl border border-(--line) bg-white p-4">
+						<p className="m-0 text-sm text-(--sea-ink-soft)">
+							No application found yet.
+						</p>
+						<Link to="/onboarding/osteopath" className="mt-3 inline-block text-sm font-semibold text-(--sea-ink) underline">
+							Start application
+						</Link>
+					</div>
+				) : null}
+
+				{!loading && !error && data?.application ? (
+					<div className="mt-4 rounded-xl border border-(--line) bg-white p-4">
+						<p className="mb-2 text-sm text-(--sea-ink-soft)">Current status</p>
+						<p className="m-0 text-lg font-semibold capitalize text-(--sea-ink)">
+							{data.application.status.replace("-", " ")}
+						</p>
+						<p className="mt-2 text-xs text-(--sea-ink-soft)">
+							Applied on {new Date(data.application.createdAt).toLocaleString()}
+						</p>
+						{data.application.reviewedAt ? (
+							<p className="mt-1 text-xs text-(--sea-ink-soft)">
+								Reviewed on {new Date(data.application.reviewedAt).toLocaleString()}
+							</p>
+						) : null}
+						{data.application.reviewNotes ? (
+							<p className="mt-3 rounded-lg bg-(--surface-2) px-3 py-2 text-sm text-(--sea-ink-soft)">
+								{data.application.reviewNotes}
+							</p>
+						) : null}
+					</div>
+				) : null}
+
+				<div className="mt-6">
+					<Link to="/search" className="text-sm font-semibold text-(--sea-ink) underline">
+						Go to osteopath directory
+					</Link>
+				</div>
+			</section>
+		</main>
+	);
+}

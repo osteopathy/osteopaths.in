@@ -1,0 +1,1 @@
+ALTER TABLE `user_application` ADD `working_days` text DEFAULT '["Mon","Tue","Wed","Thu","Fri"]' NOT NULL;

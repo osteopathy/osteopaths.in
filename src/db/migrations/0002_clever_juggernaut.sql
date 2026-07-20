@@ -1,0 +1,1 @@
+ALTER TABLE `user_application` ADD `booking_link` text;

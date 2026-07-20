@@ -1,0 +1,312 @@
+import {
+	FieldDescription,
+	FieldError,
+	FieldLabel,
+	Field as FieldRoot,
+} from "#/components/ui/field";
+import type {
+	FieldRecord,
+	FieldType as TFieldType,
+	LinkedFieldEffect,
+	LinkedFieldUpdate,
+} from "./config";
+import { FieldType } from "./type";
+import { withForm } from "./hooks";
+import { FieldList } from "./fieldlist";
+import { FieldSet } from "./fieldset"
+import { cn } from "@/lib/utils";
+import { evaluateCondition } from "./conditions";
+import type { FormErrors } from "./validator";
+import { createFieldValidators } from "./validator";
+
+export const Field = withForm({
+	defaultValues: {},
+	props: {
+		field: {},
+		name: "",
+		errors: {},
+	} as {
+		field: Exclude<TFieldType, FieldRecord>;
+		name: string;
+		errors?: FormErrors;
+	},
+	render: ({ form, field, name, errors }) => {
+		const handleLinkedValueChange = (value: unknown, handleChange: (value: unknown) => void) => {
+			handleChange(value);
+
+			const linked = normalizeLinkedEffects(field.linked);
+			if (linked.length === 0) {
+				return;
+			}
+
+			const nextValues = setValueAtPath(
+				(form.state.values ?? {}) as Record<string, unknown>,
+				name,
+				value,
+			);
+
+			linked.forEach((effect) => {
+				const updates = normalizeLinkedUpdates(
+					effect({
+						name,
+						value,
+						values: nextValues,
+					}),
+				);
+
+				updates.forEach((update) => {
+					if (!update.path || update.path === name) {
+						return;
+					}
+
+					form.setFieldValue(update.path, update.value as never, {
+						dontRunListeners: true,
+						dontUpdateMeta: true,
+						dontValidate: true,
+					});
+					form.setFieldMeta(update.path, (prev) => ({
+						...prev,
+						isValidating: false,
+						isTouched: false,
+						isBlurred: false,
+						isDirty: false,
+						isPristine: true,
+						isValid: true,
+						errors: [],
+						errorMap: {},
+						errorSourceMap: {},
+					}));
+				});
+			});
+		};
+
+		const isGrouped = typeof field?.type !== "string";
+		if (isGrouped) {
+			if (typeof field === "object") {
+				return (
+					<div className="flex gap-x-4">
+						{Object.entries(field ?? {}).map(([key, fielditem]) => {
+							return (
+								<Field
+									key={key}
+									form={form}
+									errors={errors}
+									field={fielditem as Exclude<TFieldType, FieldRecord>}
+									name={name}
+								/>
+							);
+						})}
+					</div>
+				);
+			} else return null;
+		}
+		const RenderedEl = (() => {
+			if (field.type === "fieldset") {
+				return (
+					<FieldSet
+						label={field.label}
+						description={field.description}
+						name={name}
+						form={form}
+						errors={errors}
+						defaultValue={typeof field.defaultValue === "function" ? undefined : field.defaultValue as any}
+						fields={field.fields}
+					/>
+				);
+			} else if (field.type === "fieldlist") {
+				if (!field.field?.type) {
+					return <>Define Repeatable Field Type</>
+				}
+
+				return (
+					<FieldList
+						name={name}
+						errors={errors}
+						form={form}
+						label={field.label}
+						required={field.required}
+						minLength={field.minLength}
+						maxLength={field.maxLength}
+						validator={field.validator}
+						validateOn={field.validateOn}
+						description={field.description}
+						field={field.field}
+						defaultValue={typeof field.defaultValue === "function" ? undefined : field.defaultValue as any}
+					/>
+				)
+			} else if (field.type === "checkbox-group" || field.type === "radio-group") {
+				return (
+					<form.AppField
+						name={name}
+						defaultValue={typeof field.defaultValue === "function" ? undefined : field.defaultValue as any}
+						validators={createFieldValidators({
+							label: field.label,
+							required: field.required,
+							pattern: field.pattern,
+							minLength: field.minLength,
+							maxLength: field.maxLength,
+							validator: field.validator,
+							validateOn: field.validateOn,
+							isArray: field.type === "checkbox-group",
+						})}
+						children={(tanstack_field) => {
+							const externalErrors = normalizeErrors(errors?.[name]);
+							const fieldErrors = mergeErrors(
+								tanstack_field.state.meta.errors,
+								externalErrors,
+							);
+
+							const isInvalid =
+								externalErrors.length > 0 ||
+								(tanstack_field.state.meta.isTouched && !tanstack_field.state.meta.isValid)
+							return <FieldRoot className="flex flex-col w-full" >
+								<FieldType
+									name={tanstack_field.name}
+									id={tanstack_field.name}
+									value={tanstack_field.state.value}
+									onBlur={tanstack_field.handleBlur}
+									onValueChange={(value: unknown) => handleLinkedValueChange(value, tanstack_field.handleChange)}
+									aria-invalid={isInvalid}
+									placeholder={field.placeholder}
+									{...field}
+								/>
+								<FieldError errors={fieldErrors} />
+							</FieldRoot>
+						}}
+					/>
+				)
+			} else {
+				return (
+					<form.AppField
+						name={name}
+						defaultValue={typeof field.defaultValue === "function" ? undefined : field.defaultValue as any}
+						validators={createFieldValidators({
+							label: field.label,
+							required: field.required,
+							pattern: field.pattern,
+							minLength: field.minLength,
+							maxLength: field.maxLength,
+							validator: field.validator,
+							validateOn: field.validateOn,
+							skipRequired: field.type === "checkbox" || field.type === "switch",
+						})}
+						children={(tanstack_field) => {
+							const externalErrors = normalizeErrors(errors?.[name]);
+							const fieldErrors = mergeErrors(
+								tanstack_field.state.meta.errors,
+								externalErrors,
+							);
+							const isInvalid =
+								externalErrors.length > 0 ||
+								(tanstack_field.state.meta.isTouched && !tanstack_field.state.meta.isValid)
+							return (
+								<FieldRoot data-invalid={isInvalid}>
+									<div
+										className={cn(
+											"flex w-full gap-1",
+											field.type === "checkbox" ? "" : "flex-col-reverse",
+										)}
+									>
+										<FieldType
+											id={name}
+											name={tanstack_field.name}
+											value={tanstack_field.state.value}
+											onBlur={tanstack_field.handleBlur}
+											onValueChange={(value: unknown) => handleLinkedValueChange(value, tanstack_field.handleChange)}
+											aria-invalid={isInvalid}
+											placeholder={field.placeholder}
+											{...field}
+										/>
+										<FieldLabel htmlFor={name}>{field.label} {field.required && <span className="text-red-500">*</span>}</FieldLabel>
+									</div>
+									{field.description && <FieldDescription>
+										{field.description}
+									</FieldDescription>}
+									{isInvalid && <FieldError errors={fieldErrors} />}
+								</FieldRoot>
+							)
+						}}
+					/>
+				)
+			}
+		})();
+
+		if (field.showIf) {
+			return (
+				<form.Subscribe
+					// Performance optimization: only re-render if fields in the logic change
+					selector={(state) => state.values}
+				>
+					{(values) => {
+						const isVisible = evaluateCondition(field.showIf!, values);
+						if (!isVisible) return null;
+						return RenderedEl;
+					}}
+				</form.Subscribe>
+			);
+		}
+		return RenderedEl;
+	}
+})
+
+function normalizeLinkedEffects(linked?: LinkedFieldEffect | LinkedFieldEffect[]) {
+	if (!linked) {
+		return [] as LinkedFieldEffect[];
+	}
+
+	return Array.isArray(linked) ? linked : [linked];
+}
+
+function normalizeLinkedUpdates(updates: LinkedFieldUpdate | LinkedFieldUpdate[] | void) {
+	if (!updates) {
+		return [] as LinkedFieldUpdate[];
+	}
+
+	return Array.isArray(updates) ? updates : [updates];
+}
+
+function setValueAtPath(values: Record<string, unknown>, path: string, value: unknown) {
+	const nextValues = { ...values };
+	const segments = path
+		.replace(/\[(\d+)\]/g, ".$1")
+		.split(".")
+		.filter(Boolean);
+
+	if (segments.length === 0) {
+		return nextValues;
+	}
+
+	let cursor: Record<string, unknown> = nextValues;
+
+	for (let index = 0; index < segments.length - 1; index += 1) {
+		const segment = segments[index];
+		const current = cursor[segment];
+
+		if (!current || typeof current !== "object") {
+			cursor[segment] = {};
+		}
+
+		cursor = cursor[segment] as Record<string, unknown>;
+	}
+
+	cursor[segments[segments.length - 1]] = value;
+
+	return nextValues;
+}
+
+function normalizeErrors(errorValue?: string | string[]) {
+	if (!errorValue) {
+		return [] as string[];
+	}
+
+	return Array.isArray(errorValue) ? errorValue : [errorValue];
+}
+
+function mergeErrors(
+	tanstackErrors: unknown[] | undefined,
+	externalErrors: string[],
+) {
+	return [...(tanstackErrors ?? []), ...externalErrors] as Array<
+		string | string[] | { message?: string } | undefined
+	>;
+}

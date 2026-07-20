@@ -1,0 +1,31 @@
+import { createServerFn } from "@tanstack/react-start";
+import {
+	getOsteopathDirectory,
+	getOsteopathProfileByUsername
+} from "./directory.server";
+import type {
+	OsteopathDirectoryFilters,
+	OsteopathDirectoryResponse,
+	OsteopathProfileResponse
+} from "./types";
+
+export const getOsteopathDirectoryFn = createServerFn({ method: "GET" })
+	.validator((data: OsteopathDirectoryFilters) => ({
+		q: data?.q,
+		city: data?.city
+	}))
+	.handler(async ({ data }): Promise<OsteopathDirectoryResponse> => {
+		return getOsteopathDirectory(data || {});
+	});
+
+export const getOsteopathProfileByUsernameFn = createServerFn({ method: "GET" })
+	.validator((data: { username: string }) => {
+		if (!data?.username?.trim()) {
+			throw new Error("Username is required");
+		}
+
+		return { username: data.username.trim() };
+	})
+	.handler(async ({ data }): Promise<OsteopathProfileResponse> => {
+		return getOsteopathProfileByUsername(data.username);
+	});

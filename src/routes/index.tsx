@@ -36,28 +36,28 @@ function App() {
 						className="island-shell feature-card rise-in rounded-2xl p-5"
 						style={{ animationDelay: `${index * 90 + 80}ms` }}
 					>
-						<h2 className="mb-2 text-base font-semibold text-[var(--sea-ink)]">
+						<h2 className="mb-2 text-base font-semibold text-foreground">
 							{title}
 						</h2>
-						<p className="m-0 text-sm text-[var(--sea-ink-soft)]">{desc}</p>
+						<p className="m-0 text-sm text-muted-foreground">{desc}</p>
 					</article>
 				))}
 			</section>
 
 			<section className="island-shell mt-8 rounded-2xl p-6">
 				<p className="island-kicker mb-2">Osteopathy MVP</p>
-				<p className="mb-4 text-sm text-[var(--sea-ink-soft)]">
+				<p className="mb-4 text-sm text-muted-foreground">
 					Start with osteopath onboarding and public directory views.
 					{' '}
-					<Link to="/onboarding/osteopath" className="font-semibold text-[var(--sea-ink)] underline underline-offset-4">
+					<Link to="/onboarding/osteopath" className="font-semibold text-foreground underline underline-offset-4">
 						Apply as osteopath
 					</Link>
 					{' '}or{' '}
-					<Link to="/search" className="font-semibold text-[var(--sea-ink)] underline underline-offset-4">
+					<Link to="/search" className="font-semibold text-foreground underline underline-offset-4">
 						Browse directory
 					</Link>
 				</p>
-				<ul className="m-0 list-disc space-y-2 pl-5 text-sm text-[var(--sea-ink-soft)]">
+				<ul className="m-0 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
 					<li>
 						Visit <code>/onboarding/osteopath</code> to submit an onboarding application.
 					</li>

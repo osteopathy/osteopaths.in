@@ -16,6 +16,8 @@ import { TooltipProvider } from "@/components/ui/tooltip"
 import appCss from '../styles.css?url'
 
 import type { QueryClient } from '@tanstack/react-query'
+import Header from '#/components/Header'
+import Footer from '#/components/Footer'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -51,10 +53,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
       <body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
+				<Header />
         <TanStackQueryProvider>
 					<NuqsAdapter>
 				<TooltipProvider>
@@ -74,6 +77,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					</TooltipProvider>
 					</NuqsAdapter>
         </TanStackQueryProvider>
+				<Footer />
         <Scripts />
       </body>
     </html>

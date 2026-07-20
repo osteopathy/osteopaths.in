@@ -36,10 +36,10 @@ function SearchPage() {
 		<main className="page-wrap px-4 pb-12 pt-10">
 			<section className="island-shell rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Directory</p>
-				<h1 className="mt-0 text-2xl font-semibold text-(--sea-ink) sm:text-3xl">
+				<h1 className="mt-0 text-2xl font-semibold text-foreground sm:text-3xl">
 					Find an osteopath
 				</h1>
-				<p className="text-sm text-(--sea-ink-soft)">
+				<p className="text-sm text-muted-foreground">
 					Search by name, username, city, or clinic.
 				</p>
 
@@ -48,18 +48,18 @@ function SearchPage() {
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
 						placeholder="Search name, username or clinic"
-						className="w-full rounded-xl border border-(--line) bg-white px-3 py-2"
+						className="w-full rounded-xl border border-border bg-white px-3 py-2"
 					/>
 					<input
 						value={city}
 						onChange={(e) => setCity(e.target.value)}
 						placeholder="City"
-						className="w-full rounded-xl border border-(--line) bg-white px-3 py-2"
+						className="w-full rounded-xl border border-border bg-white px-3 py-2"
 					/>
 				</div>
 			</section>
 
-			{loading ? <p className="mt-4 text-sm text-(--sea-ink-soft)">Loading providers...</p> : null}
+			{loading ? <p className="mt-4 text-sm text-muted-foreground">Loading providers...</p> : null}
 			{error ? (
 				<p className="mt-4 text-sm text-red-700">
 					{error instanceof Error ? error.message : "Unable to load providers"}
@@ -69,25 +69,25 @@ function SearchPage() {
 			<section className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{providers.map((provider) => (
 					<article key={provider.id} className="island-shell rounded-2xl p-5">
-						<h2 className="m-0 text-lg font-semibold text-(--sea-ink)">
+						<h2 className="m-0 text-lg font-semibold text-foreground">
 							<Link to="/$username" params={{ username: provider.username }} className="underline">
 								@{provider.username}
 							</Link>
 						</h2>
-						<p className="mt-1 text-sm text-(--sea-ink-soft)">
+						<p className="mt-1 text-sm text-muted-foreground">
 							{provider.placeName || "Independent Practice"}
 						</p>
-						<p className="mt-1 text-xs text-(--sea-ink-soft)">
+						<p className="mt-1 text-xs text-muted-foreground">
 							{[provider.city, provider.state, provider.country].filter(Boolean).join(", ") ||
 								"Location not provided"}
 						</p>
 						{provider.yearsOfExperience ? (
-							<p className="mt-2 text-xs text-(--sea-ink-soft)">
+							<p className="mt-2 text-xs text-muted-foreground">
 								{provider.yearsOfExperience} years of experience
 							</p>
 						) : null}
 						{provider.description ? (
-							<p className="mt-3 line-clamp-3 text-sm text-(--sea-ink-soft)">{provider.description}</p>
+							<p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{provider.description}</p>
 						) : null}
 					</article>
 				))}
@@ -95,7 +95,7 @@ function SearchPage() {
 
 			{!loading && !error && providers.length === 0 ? (
 				<section className="island-shell mt-5 rounded-2xl p-5">
-					<p className="m-0 text-sm text-(--sea-ink-soft)">
+					<p className="m-0 text-sm text-muted-foreground">
 						No active providers found with current filters.
 					</p>
 				</section>

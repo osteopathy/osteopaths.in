@@ -166,10 +166,10 @@ function ExamplesPage() {
 		<main className="page-wrap px-4 py-12">
 			<section className="island-shell rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Form Examples</p>
-				<h1 className="display-title mb-3 text-4xl font-bold text-[var(--sea-ink)] sm:text-5xl">
+				<h1 className="display-title mb-3 text-4xl font-bold text-foreground sm:text-5xl">
 					Manual test surface for the form system.
 				</h1>
-				<p className="m-0 max-w-3xl text-base leading-8 text-[var(--sea-ink-soft)]">
+				<p className="m-0 max-w-3xl text-base leading-8 text-muted-foreground">
 					Use this page to verify async loading, lazy default initialization,
 					conditional visibility, linked field updates, array-index conditions,
 					and validation behavior without wiring custom screens.
@@ -179,10 +179,10 @@ function ExamplesPage() {
 			<section className="mt-8 grid gap-6 lg:grid-cols-2">
 				<article className="island-shell rounded-2xl p-6">
 					<p className="island-kicker mb-2">Legacy Feature Set</p>
-					<h2 className="mb-3 text-2xl font-semibold text-[var(--sea-ink)]">
+					<h2 className="mb-3 text-2xl font-semibold text-foreground">
 						Async items, lazy defaults, showIf, and validation
 					</h2>
-					<p className="mb-5 text-sm leading-7 text-[var(--sea-ink-soft)]">
+					<p className="mb-5 text-sm leading-7 text-muted-foreground">
 						Wait for the role and name fields to resolve, then blur Username with
 						admin to trigger the async validator.
 					</p>
@@ -201,10 +201,10 @@ function ExamplesPage() {
 
 				<article className="island-shell rounded-2xl p-6">
 					<p className="island-kicker mb-2">New Feature Set</p>
-					<h2 className="mb-3 text-2xl font-semibold text-[var(--sea-ink)]">
+					<h2 className="mb-3 text-2xl font-semibold text-foreground">
 						Linked fields and array-index conditions
 					</h2>
-					<p className="mb-5 text-sm leading-7 text-[var(--sea-ink-soft)]">
+					<p className="mb-5 text-sm leading-7 text-muted-foreground">
 						Change Country to watch linked updates reset and derive values. Fill
 						the first contact email to reveal the follow-up field via
 						contacts[0].email.
@@ -234,11 +234,11 @@ function OutputPanel({
 	value: Record<string, unknown> | null;
 }) {
 	return (
-		<section className="mt-6 rounded-2xl border border-[var(--line)] bg-[var(--chip-bg)] p-4">
-			<h3 className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-[var(--sea-ink-soft)]">
+		<section className="mt-6 rounded-2xl border border-border bg-muted p-4">
+			<h3 className="mb-2 text-sm font-semibold uppercase tracking-[0.12em] text-muted-foreground">
 				{title}
 			</h3>
-			<pre className="m-0 overflow-x-auto text-xs leading-6 text-[var(--sea-ink)]">
+			<pre className="m-0 overflow-x-auto text-xs leading-6 text-foreground">
 				{JSON.stringify(value, null, 2) ?? "null"}
 			</pre>
 		</section>

@@ -100,6 +100,7 @@ export const Field = withForm({
 				);
 			} else return null;
 		}
+
 		const RenderedEl = (() => {
 			if (field.type === "fieldset") {
 				return (
@@ -196,9 +197,11 @@ export const Field = withForm({
 								tanstack_field.state.meta.errors,
 								externalErrors,
 							);
+
 							const isInvalid =
 								externalErrors.length > 0 ||
 								(tanstack_field.state.meta.isTouched && !tanstack_field.state.meta.isValid)
+
 							return (
 								<FieldRoot data-invalid={isInvalid}>
 									<div

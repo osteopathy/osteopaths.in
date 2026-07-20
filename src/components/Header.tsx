@@ -4,12 +4,12 @@ import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
   return (
-    <header className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--header-bg)] px-4 backdrop-blur-lg">
+		<header className="sticky top-0 z-50 border-b px-4 backdrop-blur-lg">
       <nav className="page-wrap flex flex-wrap items-center gap-x-3 gap-y-2 py-3 sm:py-4">
         <h2 className="m-0 flex-shrink-0 text-base font-semibold tracking-tight">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--chip-line)] bg-[var(--chip-bg)] px-3 py-1.5 text-sm text-[var(--sea-ink)] no-underline shadow-[0_8px_24px_rgba(30,90,72,0.08)] sm:px-4 sm:py-2"
+						className="inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm no-underline shadow-[0_8px_24px_rgba(30,90,72,0.08)] sm:px-4 sm:py-2"
           >
             <span className="h-2 w-2 rounded-full bg-[linear-gradient(90deg,#56c6be,#7ed3bf)]" />
             TanStack Start
@@ -21,7 +21,7 @@ export default function Header() {
             href="https://x.com/tan_stack"
             target="_blank"
             rel="noreferrer"
-            className="hidden rounded-xl p-2 text-[var(--sea-ink-soft)] transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)] sm:block"
+            className="hidden rounded-xl p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground sm:block"
           >
             <span className="sr-only">Follow TanStack on X</span>
             <svg viewBox="0 0 16 16" aria-hidden="true" width="24" height="24">
@@ -35,7 +35,7 @@ export default function Header() {
             href="https://github.com/TanStack"
             target="_blank"
             rel="noreferrer"
-            className="hidden rounded-xl p-2 text-[var(--sea-ink-soft)] transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)] sm:block"
+            className="hidden rounded-xl p-2 text-muted-foreground transition hover:bg-accent hover:text-foreground sm:block"
           >
             <span className="sr-only">Go to TanStack GitHub</span>
             <svg viewBox="0 0 16 16" aria-hidden="true" width="24" height="24">
@@ -98,40 +98,40 @@ export default function Header() {
             <summary className="nav-link list-none cursor-pointer">
               Demos
             </summary>
-            <div className="mt-2 min-w-56 rounded-xl border border-[var(--line)] bg-[var(--header-bg)] p-2 shadow-lg sm:absolute sm:right-0">
+            <div className="mt-2 min-w-56 rounded-xl border border-border bg-popover p-2 shadow-lg sm:absolute sm:right-0">
               <a
                 href="/demo/tanstack-query"
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--sea-ink-soft)] no-underline transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]"
+                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground no-underline transition hover:bg-accent hover:text-foreground"
               >
                 TanStack Query
               </a>
               <a
                 href="/demo/table"
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--sea-ink-soft)] no-underline transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]"
+                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground no-underline transition hover:bg-accent hover:text-foreground"
               >
                 TanStack Table
               </a>
               <a
                 href="/demo/form/simple"
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--sea-ink-soft)] no-underline transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]"
+                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground no-underline transition hover:bg-accent hover:text-foreground"
               >
                 Simple Form
               </a>
               <a
                 href="/demo/form/address"
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--sea-ink-soft)] no-underline transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]"
+                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground no-underline transition hover:bg-accent hover:text-foreground"
               >
                 Address Form
               </a>
 							<a
                 href="/demo/drizzle"
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--sea-ink-soft)] no-underline transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]"
+                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground no-underline transition hover:bg-accent hover:text-foreground"
               >
                 Drizzle
               </a>
               <a
                 href="/demo/better-auth"
-                className="block rounded-lg px-3 py-2 text-sm text-[var(--sea-ink-soft)] no-underline transition hover:bg-[var(--link-bg-hover)] hover:text-[var(--sea-ink)]"
+                className="block rounded-lg px-3 py-2 text-sm text-muted-foreground no-underline transition hover:bg-accent hover:text-foreground"
               >
                 Better Auth
               </a>

@@ -22,11 +22,11 @@ function OnboardingStatusPage() {
 		<main className="page-wrap px-4 pb-12 pt-10">
 			<section className="island-shell mx-auto max-w-2xl rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Onboarding Status</p>
-				<h1 className="mt-0 text-2xl font-semibold text-(--sea-ink) sm:text-3xl">
+				<h1 className="mt-0 text-2xl font-semibold text-foreground sm:text-3xl">
 					Your osteopath application
 				</h1>
 
-				{loading ? <p className="text-sm text-(--sea-ink-soft)">Loading...</p> : null}
+				{loading ? <p className="text-sm text-muted-foreground">Loading...</p> : null}
 
 				{error ? (
 					<div className="mt-4 rounded-xl border border-red-300 bg-red-50 p-4 text-sm text-red-700">
@@ -35,32 +35,32 @@ function OnboardingStatusPage() {
 				) : null}
 
 				{!loading && !error && data && !data.hasApplication ? (
-					<div className="mt-4 rounded-xl border border-(--line) bg-white p-4">
-						<p className="m-0 text-sm text-(--sea-ink-soft)">
+					<div className="mt-4 rounded-xl border border-border bg-white p-4">
+						<p className="m-0 text-sm text-muted-foreground">
 							No application found yet.
 						</p>
-						<Link to="/onboarding/osteopath" className="mt-3 inline-block text-sm font-semibold text-(--sea-ink) underline">
+						<Link to="/onboarding/osteopath" className="mt-3 inline-block text-sm font-semibold text-foreground underline">
 							Start application
 						</Link>
 					</div>
 				) : null}
 
 				{!loading && !error && data?.application ? (
-					<div className="mt-4 rounded-xl border border-(--line) bg-white p-4">
-						<p className="mb-2 text-sm text-(--sea-ink-soft)">Current status</p>
-						<p className="m-0 text-lg font-semibold capitalize text-(--sea-ink)">
+					<div className="mt-4 rounded-xl border border-border bg-white p-4">
+						<p className="mb-2 text-sm text-muted-foreground">Current status</p>
+						<p className="m-0 text-lg font-semibold capitalize text-foreground">
 							{data.application.status.replace("-", " ")}
 						</p>
-						<p className="mt-2 text-xs text-(--sea-ink-soft)">
+						<p className="mt-2 text-xs text-muted-foreground">
 							Applied on {new Date(data.application.createdAt).toLocaleString()}
 						</p>
 						{data.application.reviewedAt ? (
-							<p className="mt-1 text-xs text-(--sea-ink-soft)">
+							<p className="mt-1 text-xs text-muted-foreground">
 								Reviewed on {new Date(data.application.reviewedAt).toLocaleString()}
 							</p>
 						) : null}
 						{data.application.reviewNotes ? (
-							<p className="mt-3 rounded-lg bg-(--surface-2) px-3 py-2 text-sm text-(--sea-ink-soft)">
+							<p className="mt-3 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
 								{data.application.reviewNotes}
 							</p>
 						) : null}
@@ -68,7 +68,7 @@ function OnboardingStatusPage() {
 				) : null}
 
 				<div className="mt-6">
-					<Link to="/search" className="text-sm font-semibold text-(--sea-ink) underline">
+					<Link to="/search" className="text-sm font-semibold text-foreground underline">
 						Go to osteopath directory
 					</Link>
 				</div>

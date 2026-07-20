@@ -157,10 +157,10 @@ function ExamplesPage() {
 		<main className="page-wrap px-4 py-12">
 			<section className="island-shell rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Form Examples</p>
-				<h1 className="display-title mb-3 text-4xl font-bold text-(--sea-ink) sm:text-5xl">
+				<h1 className="display-title mb-3 text-4xl font-bold text-foreground sm:text-5xl">
 					Manual coverage for legacy and enhanced form behavior.
 				</h1>
-				<p className="m-0 max-w-3xl text-base leading-8 text-(--sea-ink-soft)">
+				<p className="m-0 max-w-3xl text-base leading-8 text-muted-foreground">
 					Use this page to exercise async items, lazy defaults, linked fields,
 					showIf logic, and validation. The counters in the enhanced example are
 					there to confirm that typing does not restart async item or default
@@ -173,7 +173,7 @@ function ExamplesPage() {
 					title="Legacy Feature Set"
 					description="Static defaults, sync validation, radio groups, and conditional visibility."
 				>
-					<ul className="mb-5 list-disc space-y-2 pl-5 text-sm text-(--sea-ink-soft)">
+					<ul className="mb-5 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
 						<li>Enable mentor matching to reveal the showIf textarea.</li>
 						<li>Submit without mentor notes to see legacy validation behavior.</li>
 					</ul>
@@ -195,7 +195,7 @@ function ExamplesPage() {
 						<StatPill label="Default loads" value={stats.defaultValue} />
 						<StatPill label="Validator runs" value={stats.validator} />
 					</div>
-					<ul className="mb-5 list-disc space-y-2 pl-5 text-sm text-(--sea-ink-soft)">
+					<ul className="mb-5 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
 						<li>Type in learner name; the default-load counter should stay stable.</li>
 						<li>Open track once; the item-load counter should not climb on unrelated typing.</li>
 						<li>Pick Async Systems to reveal Special topic without immediate validation noise.</li>
@@ -226,8 +226,8 @@ function ExampleCard({
 }) {
 	return (
 		<section className="island-shell rounded-2xl p-6">
-			<h2 className="mb-2 text-2xl font-semibold text-(--sea-ink)">{title}</h2>
-			<p className="mb-6 text-sm text-(--sea-ink-soft)">{description}</p>
+			<h2 className="mb-2 text-2xl font-semibold text-foreground">{title}</h2>
+			<p className="mb-6 text-sm text-muted-foreground">{description}</p>
 			{children}
 		</section>
 	);
@@ -236,8 +236,8 @@ function ExampleCard({
 function ResultPanel({ title, value }: { title: string; value: unknown }) {
 	return (
 		<div className="mt-6 rounded-2xl border border-[rgba(0,0,0,0.08)] bg-white/55 p-4">
-			<p className="mb-2 text-sm font-semibold text-(--sea-ink)">{title}</p>
-			<pre className="m-0 overflow-x-auto text-xs leading-6 text-(--sea-ink-soft)">
+			<p className="mb-2 text-sm font-semibold text-foreground">{title}</p>
+			<pre className="m-0 overflow-x-auto text-xs leading-6 text-muted-foreground">
 				{JSON.stringify(value, null, 2) ?? "null"}
 			</pre>
 		</div>
@@ -247,10 +247,10 @@ function ResultPanel({ title, value }: { title: string; value: unknown }) {
 function StatPill({ label, value }: { label: string; value: number }) {
 	return (
 		<div className="rounded-2xl border border-[rgba(0,0,0,0.08)] bg-white/55 p-3">
-			<p className="m-0 text-xs uppercase tracking-[0.18em] text-(--sea-ink-soft)">
+			<p className="m-0 text-xs uppercase tracking-[0.18em] text-muted-foreground">
 				{label}
 			</p>
-			<p className="mt-2 text-2xl font-semibold text-(--sea-ink)">{value}</p>
+			<p className="mt-2 text-2xl font-semibold text-foreground">{value}</p>
 		</div>
 	);
 }

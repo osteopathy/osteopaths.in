@@ -28,24 +28,29 @@ export const Route = createFileRoute("/onboarding/osteopath")({
 
 const steps = [
 	{
-		title: "About you",
-		description: "Add your profile basics, identity, and short bio.",
-		paths: ["photo", "gp1", "email", "grp4"],
+		title: "Profile basics",
+		description: "Start with your identity, profile photo, and short professional bio.",
+		paths: ["photo", "gp1", "email", "description"],
 	},
 	{
-		title: "Practice details",
-		description: "Tell patients where you work, your experience, and your weekly availability.",
-		paths: ["address", "grp1", "schedule", "services"],
+		title: "Location & contact",
+		description: "Share your clinic location, core experience, and patient contact details.",
+		paths: ["address", "grp1", "grp0", "grpWhatsapp"],
 	},
 	{
-		title: "Patient-facing info",
-		description: "Share the contact details and links that patients will use.",
-		paths: ["grp0", "grpWhatsapp", "grp5", "socialLinks", 'timezone', 'weekly', 'bufGr'],
+		title: "Availability & bookings",
+		description: "Define your timezone, weekly slots, buffers, and booking/map links.",
+		paths: ["availabilityMode", "simpleAvailability", "timezone", "weekly", "bufGr", "grp5"],
 	},
 	{
-		title: "Trust signals",
-		description: "Add supporting proof that helps reviewers and future patients trust the listing.",
-		paths: ["testimonials", "videoTestimonials", "credentials"],
+		title: "Services & presence",
+		description: "List what you offer and where patients can find you online.",
+		paths: ["services", "testimonials", "videoTestimonials", "socialLinks"],
+	},
+	{
+		title: "Credentials",
+		description: "Your certificates and achievements",
+		paths: ["credentials"],
 	},
 ] as const
 

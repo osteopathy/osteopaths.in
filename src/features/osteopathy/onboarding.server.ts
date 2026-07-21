@@ -45,6 +45,31 @@ function getFirstFileUrl(files: unknown): string {
 	return typeof url === "string" ? url : "";
 }
 
+function resolveWeeklyAvailability(payload: OnboardingFieldsPayload) {
+	if (payload.availabilityMode === "simple") {
+		const opensAt = payload.simpleAvailability?.opensAt;
+		const closesAt = payload.simpleAvailability?.closesAt;
+		const openDays = Array.isArray(payload.simpleAvailability?.workingDays)
+			? payload.simpleAvailability.workingDays
+			: [];
+
+		if (!opensAt || !closesAt) {
+			return {};
+		}
+
+		return openDays.reduce<Record<string, Array<{ startTime: string; endTime: string }>>>((acc, day) => {
+			if (typeof day !== "string" || !day.trim()) {
+				return acc;
+			}
+
+			acc[day] = [{ startTime: opensAt, endTime: closesAt }];
+			return acc;
+		}, {});
+	}
+
+	return payload.weekly;
+}
+
 async function requireUser(headers: Headers) {
 	const session = await auth.api.getSession({ headers });
 	if (!session?.user?.id) {
@@ -142,7 +167,7 @@ export async function submitOnboardingApplication(
 			timezone: payload.timezone,
 			bufferBeforeMinutes: +`${payload.bufferBefore}`,
 			bufferAfterMinutes: +`${payload.bufferAfter}`,
-			weeklyAvailability: payload.weekly,
+			weeklyAvailability: resolveWeeklyAvailability(payload),
 			socialLinks: (payload.socialLinks ?? []).map((link) => ({
 				platform: link.platform,
 				url: link.url

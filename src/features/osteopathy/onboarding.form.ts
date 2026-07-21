@@ -172,7 +172,7 @@ export const onboardingFields = {
 			type: "select",
 			label: "Years of experience",
 			required: true,
-			defaultValue: "",
+			defaultValue: "1",
 			items: [
 				{ label: 'less than 1 year', value: '1/2' },
 				{ label: '1 year', value: '1' },
@@ -216,6 +216,48 @@ export const onboardingFields = {
 			validator: isValidUrl
 		}
 	},
+	availabilityMode: {
+		type: "radio-group",
+		label: "Availability setup",
+		required: true,
+		defaultValue: "simple",
+		items: [
+			{ label: "Simple: same hours on selected days", value: "simple" },
+			{ label: "Detailed: weekday-wise schedule", value: "weekly" }
+		]
+	},
+	simpleAvailability: {
+		type: "fieldset",
+		showIf: ["availabilityMode", "eq", "simple"],
+		fields: {
+			gp: {
+				opensAt: {
+					type: "select",
+					label: "Opens at",
+					required: true,
+					defaultValue: "09:00",
+					items: Array.from({ length: 12 })
+						.flatMap((_, index) => ([`${index + 7}:00`, `${index + 7}:30`]))
+						.map((time) => ({ label: time, value: time }))
+				},
+				closesAt: {
+					type: "select",
+					label: "Closes at",
+					required: true,
+					defaultValue: "18:00",
+					items: Array.from({ length: 12 })
+						.flatMap((_, index) => ([`${index + 13}:00`, `${index + 13}:30`]))
+						.map((time) => ({ label: time, value: time }))
+				},
+			},
+			workingDays: {
+				type: "checkbox-group",
+				label: "Working days",
+				required: true,
+				items: WEEK_DAYS.map((day) => ({ label: day, value: day.toLowerCase() }))
+			}
+		}
+	},
 	timezone: {
 		type: 'select',
 		label: 'TimeZone',
@@ -237,6 +279,7 @@ export const onboardingFields = {
 	weekly: {
 		type: 'fieldset',
 		label: "Weekly Availability",
+		showIf: ["availabilityMode", "eq", "weekly"],
 		fields: Object.fromEntries(WEEK_DAYS.map((week_day) => [week_day.toLowerCase(), {
 			type: 'fieldlist',
 			variant: 'enhanced',
@@ -318,6 +361,7 @@ export const onboardingFields = {
 	testimonials: {
 		type: "fieldlist",
 		label: "Written testimonials",
+		variant: 'enhanced',
 		description: "Share a few written words from patients you have treated.",
 		field: {
 			type: "fieldset",
@@ -347,6 +391,7 @@ export const onboardingFields = {
 	videoTestimonials: {
 		type: "fieldlist",
 		label: "Video testimonials",
+		variant: 'enhanced',
 		description: "Optionally upload short video testimonials from patients.",
 		field: {
 			type: "fieldset",
@@ -423,30 +468,34 @@ export const onboardingFields = {
 		label: "Your Social & Online presence",
 		description:
 			"Add a link for each place patients can find you — a website, Instagram, whatever you actually keep up to date.",
+		variant: 'enhanced',
 		field: {
 			type: "fieldset",
 			label: "Social link",
 			fields: {
-				platform: {
-					type: "select",
-					label: "Platform",
-					required: true,
-					items: [
-						{ label: "Website", value: "website" },
-						{ label: "Instagram", value: "instagram" },
-						{ label: "Facebook", value: "facebook" },
-						{ label: "LinkedIn", value: "linkedin" },
-						{ label: "YouTube", value: "youtube" },
-						{ label: "X (Twitter)", value: "twitter" },
-						{ label: "TikTok", value: "tiktok" }
-					]
-				},
-				url: {
-					type: "text",
-					label: "Link",
-					required: true,
-					placeholder: "https://instagram.com/yourclinic",
-					validator: isValidUrl
+				g: {
+					platform: {
+						type: "select",
+						label: "Platform",
+						required: true,
+						defaultValue: 'website',
+						items: [
+							{ label: "Website", value: "website" },
+							{ label: "Instagram", value: "instagram" },
+							{ label: "Facebook", value: "facebook" },
+							{ label: "LinkedIn", value: "linkedin" },
+							{ label: "YouTube", value: "youtube" },
+							{ label: "X (Twitter)", value: "twitter" },
+							{ label: "TikTok", value: "tiktok" }
+						]
+					},
+					url: {
+						type: "text",
+						label: "Link",
+						required: true,
+						placeholder: "https://instagram.com/yourclinic",
+						validator: isValidUrl
+					}
 				}
 			}
 		}

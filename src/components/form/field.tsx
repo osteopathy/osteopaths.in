@@ -128,6 +128,7 @@ export const Field = withForm({
 						errors={errors}
 						form={form}
 						label={field.label}
+						variant={field.variant}
 						required={field.required}
 						minLength={field.minLength}
 						maxLength={field.maxLength}

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { onboardingSubmitSchema } from "./onboarding.form";
+import { onboardingSchema } from "./onboarding.form";
+
 import {
 	getOnboardingStatus,
 	submitOnboardingApplication
@@ -15,7 +16,7 @@ export const getOnboardingStatusFn = createServerFn({ method: "GET" }).handler(
 );
 
 export const submitOnboardingApplicationFn = createServerFn({ method: "POST" })
-	.validator(onboardingSubmitSchema)
+	.validator(onboardingSchema)
 	.handler(async ({ data }): Promise<SubmitOnboardingResponse> => {
 		const request = getRequest();
 		return submitOnboardingApplication(request.headers, data);

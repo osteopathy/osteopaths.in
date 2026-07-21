@@ -20,7 +20,7 @@ import {
 	CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowDownIcon, ArrowUpIcon, Plus as PlusIcon, Trash as TrashIcon } from "@hugeicons/core-free-icons";
+import { ArrowDownIcon, ArrowUpIcon, CircleDotIcon, DotIcon, OneCircleIcon, Plus as PlusIcon, Trash as TrashIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Field } from "./field";
 import { cn } from "@/lib/utils";
@@ -43,6 +43,7 @@ export const FieldList = withForm({
 		required: false,
 		minLength: undefined,
 		maxLength: undefined,
+		variant: undefined,
 		validator: undefined,
 		validateOn: undefined,
 		errors: {},
@@ -53,6 +54,7 @@ export const FieldList = withForm({
 		required?: boolean | string;
 		minLength?: FieldLengthConstraint;
 		maxLength?: FieldLengthConstraint;
+		variant?: 'enhanced';
 		validator?: FieldValidator;
 		validateOn?: ValidationTrigger | ValidationTrigger[];
 		defaultValue?: any[];
@@ -60,7 +62,7 @@ export const FieldList = withForm({
 		name: string;
 		errors?: FormErrors;
 	},
-	render: ({ form, field, name, label, description, required, minLength, maxLength, validator, validateOn, defaultValue, errors, className }) => {
+	render: ({ form, field, name, variant, label, description, required, minLength, maxLength, validator, validateOn, defaultValue, errors, className }) => {
 		if (!field) {
 			return <div>Define Field</div>;
 		}
@@ -94,6 +96,7 @@ export const FieldList = withForm({
 					const isInvalid =
 						fieldErrors.length > 0 ||
 						(tanstack_field.state.meta.isTouched && !tanstack_field.state.meta.isValid)
+
 					return (
 						<Card className={cn("w-full", className, isInvalid && "border-destructive border ")}>
 							<CardHeader>
@@ -105,12 +108,13 @@ export const FieldList = withForm({
 										onClick={() => {
 											pushValue(deriveFieldDefaultValue(field));
 										}}
+										variant={(variant === 'enhanced') ? fieldValue.length === 0 ? 'secondary' : 'default' : 'default'}
 									>
-										<HugeiconsIcon icon={PlusIcon} /> Add
+										{(variant === 'enhanced') ? fieldValue.length === 0 ? <><HugeiconsIcon icon={DotIcon} /> Enable</> : <><HugeiconsIcon icon={PlusIcon} /> Add </> : <><HugeiconsIcon icon={PlusIcon} /> Add </>}
 									</Button>
 								</CardAction>
 							</CardHeader>
-							<CardContent
+							{fieldValue.length === 0 ? <></> : <CardContent
 								className={`mt-0 flex flex-col ${field.type === "fieldset" ? "gap-y-2" : "gap-y-4"}`}
 							>
 								{fieldValue.map((_, index) => {
@@ -178,7 +182,7 @@ export const FieldList = withForm({
 									)
 								})}
 								{isInvalid && <FieldError errors={fieldErrors} />}
-							</CardContent>
+							</CardContent>}
 						</Card>
 					)
 				}}

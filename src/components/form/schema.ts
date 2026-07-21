@@ -1,7 +1,61 @@
-import type { FieldRecord, FieldType, FlattenInferFieldValue } from './config';
-import { getFieldValue } from './config';
+import type { FieldRecord, FieldType } from './config';
+import type { FileMetadata } from '#/hooks/use-file-upload';
+import { fieldTypesRecord, getFieldValue } from './config';
 
 type StandardIssue = { message: string; path: (string | number)[] };
+
+type UnionToIntersection<U> = (U extends any ? (value: U) => void : never) extends (
+	value: infer I
+) => void
+	? I
+	: never;
+
+type FlattenGroups<T extends FieldRecord> = UnionToIntersection<
+	{
+		[K in keyof T]: T[K] extends { type: string }
+		? { [P in K]: T[K] }
+		: T[K] extends FieldRecord
+		? FlattenGroups<T[K]>
+		: {};
+	}[keyof T]
+>;
+
+type DataTypeToValue = {
+	string: string;
+	number: number;
+	date: Date;
+	boolean: boolean;
+	file: FileMetadata[];
+	object: Record<string, unknown>;
+	array: unknown[];
+	null: null;
+};
+
+type FieldTypeId = keyof typeof fieldTypesRecord;
+
+type ValueFromFieldId<T extends FieldTypeId> = DataTypeToValue[(typeof fieldTypesRecord)[T]['dataType']];
+
+type InferFormOutputNode<T extends FieldType> = T extends { type: 'fieldlist'; field: infer F extends FieldType }
+	? Array<InferFormShape<F>>
+	: T extends { type: 'fieldset'; fields: infer F extends FieldRecord }
+	? InferFormShape<F>
+	: T extends { type: 'checkbox-group' }
+	? string[]
+	: T extends { type: 'select' | 'combobox'; multiple: true }
+	? string[]
+	: T extends { type: infer K extends FieldTypeId }
+	? ValueFromFieldId<K>
+	: never;
+
+export type InferFormShape<T extends FieldType | FieldRecord> = T extends FieldRecord
+	? {
+		[K in keyof FlattenGroups<T>]: FlattenGroups<T>[K] extends FieldType
+		? InferFormShape<FlattenGroups<T>[K]>
+		: never;
+	}
+	: T extends FieldType
+	? InferFormOutputNode<T>
+	: never;
 
 function isGroup(field: FieldType): field is FieldRecord {
 	return !field || typeof (field as any).type !== 'string';
@@ -107,8 +161,8 @@ export function defineForm<const T extends FieldRecord>(fields: T) {
 			// StandardSchemaV1.InferInput/InferOutput resolve the real shape instead of
 			// `unknown` — without this, `data` in the form() handler loses all typing.
 			types: undefined as unknown as {
-				input: Record<string, any>;
-				output: FlattenInferFieldValue<T>;
+				input: InferFormShape<T>;
+				output: InferFormShape<T>;
 			}
 		}
 	} as const;

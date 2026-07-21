@@ -4,13 +4,46 @@ import { serviceTable, userApplicationTable } from "#/db/schema";
 import { auth } from "#/lib/auth";
 import type {
 	OnboardingStatusResponse,
-	SubmitOnboardingInput,
 	SubmitOnboardingResponse
 } from "./types";
+import type { OnboardingFieldsPayload } from "./onboarding.form";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
 const BLOCKING_STATUSES = new Set(["pending", "under-review", "approved"]);
+
+function toIsoDate(value: unknown): string | undefined {
+	if (!value) {
+		return undefined;
+	}
+
+	if (value instanceof Date && !Number.isNaN(value.getTime())) {
+		return value.toISOString();
+	}
+
+	if (typeof value === "string") {
+		const parsed = new Date(value);
+		if (!Number.isNaN(parsed.getTime())) {
+			return parsed.toISOString();
+		}
+	}
+
+	return undefined;
+}
+
+function getFirstFileUrl(files: unknown): string {
+	if (!Array.isArray(files) || files.length === 0) {
+		return "";
+	}
+
+	const first = files[0];
+	if (!first || typeof first !== "object") {
+		return "";
+	}
+
+	const url = (first as { url?: unknown }).url;
+	return typeof url === "string" ? url : "";
+}
 
 async function requireUser(headers: Headers) {
 	const session = await auth.api.getSession({ headers });
@@ -67,7 +100,7 @@ export async function getOnboardingStatus(headers: Headers): Promise<OnboardingS
 
 export async function submitOnboardingApplication(
 	headers: Headers,
-	payload: SubmitOnboardingInput
+	payload: OnboardingFieldsPayload,
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
 	const serviceId = await resolveServiceId();
@@ -92,7 +125,7 @@ export async function submitOnboardingApplication(
 			email: payload.email || user.email || "",
 			phone: payload.supportPhone,
 			description: payload.description,
-			yearsOfExperience: payload.yearsOfExperience,
+			yearsOfExperience: +`${payload.yearsOfExperience}`,
 			clinicName: payload.placeName,
 			clinicStreet: payload.address.street,
 			clinicCity: payload.address.city,
@@ -102,12 +135,45 @@ export async function submitOnboardingApplication(
 			supportPhone: payload.supportPhone,
 			whatsappNumber: payload.whatsappNumber,
 			supportEmail: payload.supportEmail,
+			profilePhotoUrl: getFirstFileUrl(payload.photo),
+			patientsTreated: +`${payload.patientsTreated}`,
+			bookingLink: payload.bookingLink,
+			googleMapLink: payload.googleMapLink,
+			timezone: payload.timezone,
+			bufferBeforeMinutes: +`${payload.bufferBefore}`,
+			bufferAfterMinutes: +`${payload.bufferAfter}`,
+			weeklyAvailability: payload.weekly,
+			socialLinks: (payload.socialLinks ?? []).map((link) => ({
+				platform: link.platform,
+				url: link.url
+			})),
+			testimonials: (payload.testimonials ?? []).map((testimonial) => ({
+				patientName: testimonial.patientName,
+				message: testimonial.message,
+				patientPhotoUrl: getFirstFileUrl(testimonial.patientPhoto)
+			})),
+			videoTestimonials: (payload.videoTestimonials ?? []).map((testimonial) => ({
+				patientName: testimonial.patientName,
+				videoUrl: getFirstFileUrl(testimonial.video)
+			})),
 			consent: true,
-			credentials: [],
+			credentials: (payload.credentials ?? []).map((credential) => ({
+				title: credential.title,
+				description: credential.description,
+				issuerName: credential.issuerName,
+				issuerUrl: credential.issuerUrl,
+				validFrom: toIsoDate(credential.validFrom),
+				validUntil: toIsoDate(credential.validUntil),
+				evidenceUrl: getFirstFileUrl(credential.evidence),
+				isPublic: Boolean(credential.isPublic)
+			})),
 			servicesOffered: (payload.services ?? []).map((service) => ({
 				name: service.name,
-				description: service.description
-			}))
+				description: service.description,
+				currency: service.currency,
+				price: +`${service.price}`,
+				duration: +`${service.duration}`
+			})),
 		})
 		.returning({
 			id: userApplicationTable.id,

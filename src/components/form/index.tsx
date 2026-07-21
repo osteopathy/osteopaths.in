@@ -6,8 +6,8 @@ import { Field } from "./field";
 import {
 	type FieldRecord,
 	type FieldType,
-	type FlattenInferFieldValue,
 } from "./config";
+import type { InferFormShape } from "./schema";
 import { useForm } from "./hooks";
 import { type FormErrors } from "./validator";
 import { deriveFieldRecordDefaultValues } from "./defaultvalue";
@@ -38,7 +38,7 @@ export default function Form<const T extends FieldRecord>({
 }: {
 	children?: FormChildren;
 	onSubmit: (
-		data: FlattenInferFieldValue<T>,
+		data: InferFormShape<T>,
 		setErrors: React.Dispatch<
 			React.SetStateAction<FormErrors>
 		>,
@@ -54,7 +54,7 @@ export default function Form<const T extends FieldRecord>({
 		defaultValues: defaultValues as Record<string, unknown>,
 		validationLogic: revalidateLogic(),
 		async onSubmit({ value }) {
-			await onSubmit(value as FlattenInferFieldValue<T>, setErrors);
+			await onSubmit(value as InferFormShape<T>, setErrors);
 		}
 	});
 

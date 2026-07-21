@@ -53,24 +53,12 @@ export const fieldTypesRecord = {
     icon: TextSearchIcon,
     description: "An input combined with a list of predefined items to select.",
     dataType: "string" as const,
-  },
-	"location-search": {
-		label: "Location Search",
-		icon: TextSearchIcon,
-		description: "A geocoded address search that can populate sibling fields.",
-		dataType: "object" as const,
 	},
   date: {
     label: "Date",
     icon: CalendarIcon,
     description: "A date picker.",
     dataType: "date" as const,
-  },
-	schedule: {
-		label: "Schedule",
-		icon: CalendarIcon,
-		description: "A structured weekly schedule editor.",
-		dataType: "object" as const,
 	},
   slider: {
     label: "Slider",
@@ -269,6 +257,7 @@ export type FieldlistField = {
   type: "fieldlist";
   label: string;
 	field: FieldType;
+	variant?: 'enhanced';
   defaultValue?: Resolvable<Array<
     Date | string | number | boolean | File | Record<string, any> | null
   >>;

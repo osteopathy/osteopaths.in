@@ -19,7 +19,6 @@ import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
 import { Route as OnboardingOsteopathRouteImport } from './routes/onboarding/osteopath'
 import { Route as OnboardingStatusRouteImport } from './routes/onboarding/status'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
-import { Route as OnboardingOsteopathLegacyRouteImport } from './routes/onboarding/osteopath.legacy'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,12 +70,6 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OnboardingOsteopathLegacyRoute =
-  OnboardingOsteopathLegacyRouteImport.update({
-    id: '/legacy',
-    path: '/legacy',
-    getParentRoute: () => OnboardingOsteopathRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -85,11 +78,10 @@ export interface FileRoutesByFullPath {
   '/examples': typeof ExamplesRouteWithChildren
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
-  '/onboarding/osteopath': typeof OnboardingOsteopathRouteWithChildren
+  '/onboarding/osteopath': typeof OnboardingOsteopathRoute
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/onboarding/osteopath/legacy': typeof OnboardingOsteopathLegacyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -97,11 +89,10 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
-  '/onboarding/osteopath': typeof OnboardingOsteopathRouteWithChildren
+  '/onboarding/osteopath': typeof OnboardingOsteopathRoute
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/onboarding/osteopath/legacy': typeof OnboardingOsteopathLegacyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -111,11 +102,10 @@ export interface FileRoutesById {
   '/examples': typeof ExamplesRouteWithChildren
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
-  '/onboarding/osteopath': typeof OnboardingOsteopathRouteWithChildren
+  '/onboarding/osteopath': typeof OnboardingOsteopathRoute
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/onboarding/osteopath/legacy': typeof OnboardingOsteopathLegacyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,7 +120,6 @@ export interface FileRouteTypes {
     | '/onboarding/status'
     | '/examples/'
     | '/api/auth/$'
-    | '/onboarding/osteopath/legacy'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -142,7 +131,6 @@ export interface FileRouteTypes {
     | '/onboarding/status'
     | '/examples'
     | '/api/auth/$'
-    | '/onboarding/osteopath/legacy'
   id:
     | '__root__'
     | '/'
@@ -155,7 +143,6 @@ export interface FileRouteTypes {
     | '/onboarding/status'
     | '/examples/'
     | '/api/auth/$'
-    | '/onboarding/osteopath/legacy'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,7 +152,7 @@ export interface RootRouteChildren {
   ExamplesRoute: typeof ExamplesRouteWithChildren
   SearchRoute: typeof SearchRoute
   SignInRoute: typeof SignInRoute
-  OnboardingOsteopathRoute: typeof OnboardingOsteopathRouteWithChildren
+  OnboardingOsteopathRoute: typeof OnboardingOsteopathRoute
   OnboardingStatusRoute: typeof OnboardingStatusRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
 }
@@ -242,13 +229,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/onboarding/osteopath/legacy': {
-      id: '/onboarding/osteopath/legacy'
-      path: '/legacy'
-      fullPath: '/onboarding/osteopath/legacy'
-      preLoaderRoute: typeof OnboardingOsteopathLegacyRouteImport
-      parentRoute: typeof OnboardingOsteopathRoute
-    }
   }
 }
 
@@ -264,17 +244,6 @@ const ExamplesRouteWithChildren = ExamplesRoute._addFileChildren(
   ExamplesRouteChildren,
 )
 
-interface OnboardingOsteopathRouteChildren {
-  OnboardingOsteopathLegacyRoute: typeof OnboardingOsteopathLegacyRoute
-}
-
-const OnboardingOsteopathRouteChildren: OnboardingOsteopathRouteChildren = {
-  OnboardingOsteopathLegacyRoute: OnboardingOsteopathLegacyRoute,
-}
-
-const OnboardingOsteopathRouteWithChildren =
-  OnboardingOsteopathRoute._addFileChildren(OnboardingOsteopathRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UsernameRoute: UsernameRoute,
@@ -282,7 +251,7 @@ const rootRouteChildren: RootRouteChildren = {
   ExamplesRoute: ExamplesRouteWithChildren,
   SearchRoute: SearchRoute,
   SignInRoute: SignInRoute,
-  OnboardingOsteopathRoute: OnboardingOsteopathRouteWithChildren,
+  OnboardingOsteopathRoute: OnboardingOsteopathRoute,
   OnboardingStatusRoute: OnboardingStatusRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
 }

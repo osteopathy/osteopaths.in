@@ -8,10 +8,17 @@ type ValidationIssue = {
 	path?: Array<string | number>;
 };
 
-type FormServerFn<TData, TResult> = (opts: { data: TData }) => Promise<TResult>;
+type FormServerFn<TData = unknown, TResult = unknown> =
+	(opts: { data: TData }) => Promise<TResult>;
 
-type UseFormServerMutationOptions<TResult> = {
-	onSuccess?: (result: TResult) => Promise<void> | void;
+type InferFormServerData<TServerFn extends FormServerFn<any, any>> =
+	Parameters<TServerFn>[0] extends { data: infer TData } ? TData : never;
+
+type InferFormServerResult<TServerFn extends FormServerFn<any, any>> =
+	Awaited<Awaited<ReturnType<TServerFn>>>;
+
+type UseFormServerMutationOptions<TServerFn extends FormServerFn<any, any>> = {
+	onSuccess?: (result: InferFormServerResult<TServerFn>) => Promise<void> | void;
 	getErrorMessage?: (error: unknown) => string;
 	mapErrorToFormErrors?: (error: unknown) => FormErrors | null;
 };
@@ -106,25 +113,31 @@ function mapIssuesToFormErrors(issues: ValidationIssue[]): FormErrors | null {
 	return Object.keys(mapped).length > 0 ? mapped : null;
 }
 
-export function useFormServerMutation<TData, TResult>(
-	serverFn: FormServerFn<TData, TResult>,
-	options?: UseFormServerMutationOptions<TResult>
+export function useFormServerMutation<TServerFn extends FormServerFn<any, any>>(
+	serverFn: TServerFn,
+	options?: UseFormServerMutationOptions<TServerFn>
 ) {
 	const invokeServerFn = useServerFn(serverFn);
+	type MutationVariables = Parameters<TServerFn>[0];
+	type MutationResult = InferFormServerResult<TServerFn>;
 	const [error, setError] = useState<string | null>(null);
 	const [formErrors, setFormErrors] = useState<FormErrors | null>(null);
+	const mutationFn = async (variables: MutationVariables): Promise<MutationResult> => {
+		const result = await invokeServerFn(...([variables] as Parameters<TServerFn>));
+		return await result as MutationResult;
+	};
 
-	const mutation = useMutation({
-		mutationFn: invokeServerFn,
+	const mutation = useMutation<MutationResult, unknown, MutationVariables>({
+		mutationFn,
 		onSuccess: options?.onSuccess
 	});
 
-	async function onSubmit(data: TData) {
+	async function onSubmit(data: InferFormServerData<TServerFn>) {
 		setError(null);
 		setFormErrors(null);
 
 		try {
-			return await mutation.mutateAsync({ data });
+			return await mutation.mutateAsync({ data } as MutationVariables);
 		} catch (err) {
 			const mappedFormErrors =
 				options?.mapErrorToFormErrors?.(err) ||

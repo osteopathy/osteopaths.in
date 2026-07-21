@@ -97,16 +97,12 @@ export const serviceProviderTable = createTable("service_provider", {
 	/** Provider-controlled destination for platform notifications (internal use). */
 	notifyDestination: text("notify_destination"),
 	/** Feature flag for payment capture rollout at provider level. */
-	isPaymentCollectionEnabled: integer("is_payment_collection_enabled", { mode: "boolean" })
-		.notNull()
-		.default(false),
+	isPaymentCollectionEnabled: integer("is_payment_collection_enabled", { mode: "boolean" }).default(false),
 	/** Whether provider allows offline/on-demand booking creation. */
 	allowOfflineAppointments: integer("allow_offline_appointments", { mode: "boolean" })
-		.notNull()
 		.default(true),
 	/** Whether provider allows transfer flow for their appointments. */
 	allowTransferableAppointments: integer("allow_transferable_appointments", { mode: "boolean" })
-		.notNull()
 		.default(false),
 	/** IANA timezone the weekly hours / date overrides / opensAt-closesAt below are expressed in. */
 	timezone: text("timezone").notNull().default("Asia/Kolkata"),

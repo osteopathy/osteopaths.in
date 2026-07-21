@@ -87,10 +87,35 @@ export const userApplicationTable = createTable(
 		whatsappNumber: text("whatsapp_number"),
 		supportEmail: text("support_email"),
 
+		// Public profile / booking metadata captured during onboarding
+		profilePhotoUrl: text("profile_photo_url"),
+		patientsTreated: integer("patients_treated"),
+		bookingLink: text("booking_link"),
+		googleMapLink: text("google_map_link"),
+		timezone: text("timezone").default("Asia/Kolkata"),
+		bufferBeforeMinutes: integer("buffer_before_minutes").default(0),
+		bufferAfterMinutes: integer("buffer_after_minutes").default(0),
+		weeklyAvailability: text("weekly_availability", { mode: "json" })
+			.$type<Record<string, Array<{ startTime: string; endTime: string }>>>()
+			.notNull()
+			.default({}),
+		socialLinks: text("social_links", { mode: "json" })
+			.$type<Array<{ platform: string; url: string }>>()
+			.notNull()
+			.default([]),
+		testimonials: text("testimonials", { mode: "json" })
+			.$type<Array<{ patientName: string; message?: string; patientPhotoUrl?: string }>>()
+			.notNull()
+			.default([]),
+		videoTestimonials: text("video_testimonials", { mode: "json" })
+			.$type<Array<{ patientName: string; videoUrl: string }>>()
+			.notNull()
+			.default([]),
+
 		// Services offered (brief description for verification)
 		/** Services/treatments offered - simplified version */
 		servicesOffered: text("services_offered", { mode: "json" })
-			.$type<Array<{ name: string; description?: string }>>()
+			.$type<Array<{ name: string; description?: string; price: number; currency: string; duration: number }>>()
 			.notNull()
 			.default([]),
 

@@ -33,7 +33,6 @@ import {
 } from "#/components/ui/field";
 import { getValueAtPath, useLazyItems, useLazyDefaultValue } from "./use-resolvable-field";
 import { FileUpload, ImageUpload } from "#/components/ui/file-upload";
-import { ScheduleInput } from "./custom-fields";
 
 function getResolverContext(field: { name: string; dependsOn?: string[] }, formValues?: Record<string, unknown>): ResolverContext {
 	const values = formValues ?? {};
@@ -472,18 +471,6 @@ export function FieldType({
 					aria-describedby={field["aria-describedby"]}
 				/>
 			);
-		case "schedule":
-			return (
-				<ScheduleInput
-					id={field.id}
-					name={field.name}
-					className={field.className}
-					value={value}
-					onBlur={onBlur}
-					onValueChange={onValueChange}
-					aria-describedby={field["aria-describedby"]}
-				/>
-			)
 		case "switch":
 			return (
 				<Switch

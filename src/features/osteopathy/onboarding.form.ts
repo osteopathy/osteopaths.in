@@ -1,37 +1,10 @@
-import type { FieldRecord, FieldType, FlattenInferFieldValue } from "#/components/form/config";
+import type { FieldRecord, FieldType } from "#/components/form/config";
 import { fetchCities, fetchCountries, fetchStates } from "#/components/address-field/geo";
 import { defineForm } from "#/components/form/schema";
 
-export const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+export const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
 
 export type WeekDay = (typeof WEEK_DAYS)[number];
-
-const DAY_LABELS: Record<WeekDay, string> = {
-	Mon: 'Monday',
-	Tue: 'Tuesday',
-	Wed: 'Wednesday',
-	Thu: 'Thursday',
-	Fri: 'Friday',
-	Sat: 'Saturday',
-	Sun: 'Sunday'
-};
-
-function guessTimezone(): string {
-	try {
-		return Intl.DateTimeFormat().resolvedOptions().timeZone;
-	} catch {
-		return 'Asia/Kolkata';
-	}
-}
-
-const timezones: string[] = (() => {
-	try {
-		return Intl.supportedValuesOf('timeZone');
-	} catch {
-		return ['Asia/Kolkata', 'UTC'];
-	}
-})();
-
 
 function isValidEmail(value: unknown) {
 	if (!value) return true;
@@ -109,36 +82,13 @@ export const onboardingFields = {
 			"We'll send a magic link to this address if you ever want to edit your listing — it's kept private and won't be shown on your profile.",
 		validator: isValidEmail
 	},
-	grp4: {
-		description: {
+	description: {
 			type: "textarea",
 			label: "Your Bio",
 			placeholder:
 				"A short professional bio — your background, approach and experience as an osteopath",
 			description: "This is the bio patients will see when they view your profile.",
-			maxLength: 2000
-		},
-		weekly: {
-			type: 'fieldset',
-			label: "Weekly Hours",
-			fields: {
-				'monday': {
-					type: 'fieldlist',
-					label: "Monday hours",
-					field: timingField,
-				},
-				'tuesday': {
-					type: 'fieldlist',
-					label: "Tuesday hours",
-					field: timingField,
-				},
-				'wednesday': {
-					type: 'fieldlist',
-					label: "Wednesday hours",
-					field: timingField,
-				},
-			},
-		},
+		maxLength: 2000
 	},
 	address: {
 		type: "fieldset",
@@ -219,18 +169,33 @@ export const onboardingFields = {
 	},
 	grp1: {
 		yearsOfExperience: {
-			type: "number",
+			type: "select",
 			label: "Years of experience",
 			required: true,
-			placeholder: "e.g. 8",
-			validator: isNonNegativeNumber("Years of experience")
+			defaultValue: "",
+			items: [
+				{ label: 'less than 1 year', value: '1/2' },
+				{ label: '1 year', value: '1' },
+				{ label: '2 years', value: '2' },
+				{ label: '3 years', value: '3' },
+				{ label: '5 years', value: '5' },
+				{ label: '10 years', value: '10' },
+				{ label: '20 years', value: '20' },
+			]
 		},
 		patientsTreated: {
-			type: "number",
+			type: "select",
 			label: "Number of patients treated till date",
 			required: true,
-			placeholder: "e.g. 500",
-			validator: isNonNegativeNumber("Number of patients treated")
+			defaultValue: "500",
+			items: [
+				{ label: 'More than 100', value: '100' },
+				{ label: 'More than 200', value: '200' },
+				{ label: 'More than 500', value: '500' },
+				{ label: 'More than 1,000', value: '1000' },
+				{ label: 'More than 5,000', value: '5000' },
+				{ label: 'More than 10,000', value: '10000' },
+			]
 		}
 	},
 	grp5: {
@@ -251,9 +216,52 @@ export const onboardingFields = {
 			validator: isValidUrl
 		}
 	},
+	timezone: {
+		type: 'select',
+		label: 'TimeZone',
+		items: () => {
+			try {
+				return Intl.supportedValuesOf('timeZone').map(timeZone => ({ value: timeZone, label: timeZone }))
+			} catch {
+				return [{ value: 'Asia/Kolkata', label: 'Asia/Kolkata' }, { value: 'UTC', label: 'UTC' }];
+			}
+		},
+		defaultValue: () => {
+			try {
+				return Intl.DateTimeFormat().resolvedOptions().timeZone;
+			} catch {
+				return 'Asia/Kolkata';
+			}
+		}
+	},
+	weekly: {
+		type: 'fieldset',
+		label: "Weekly Availability",
+		fields: Object.fromEntries(WEEK_DAYS.map((week_day) => [week_day.toLowerCase(), {
+			type: 'fieldlist',
+			variant: 'enhanced',
+			label: `${week_day} Hours`,
+			field: timingField
+		}]))
+	},
+	bufGr: {
+		bufferBefore: {
+			type: 'select',
+			label: 'Buffer Before (min)',
+			items: Array.from({ length: 4 }).map((_, index) => ({ label: `${(index + 0) * 15} minutes`, value: `${(index + 0) * 15}` })),
+			defaultValue: '0'
+		},
+		bufferAfter: {
+			type: 'select',
+			label: 'Buffer After (min)',
+			items: Array.from({ length: 4 }).map((_, index) => ({ label: `${(index + 0) * 15} minutes`, value: `${(index + 0) * 15}` })),
+			defaultValue: '0'
+		}
+	},
 	services: {
 		type: "fieldlist",
 		label: "Services offered",
+		variant: 'enhanced',
 		field: {
 			type: "fieldset",
 			label: "Service",
@@ -269,31 +277,40 @@ export const onboardingFields = {
 					label: "Description",
 					placeholder: "What does this session include?"
 				},
-				duration: {
-					type: "text",
-					label: "Duration",
-					required: true,
-					placeholder: "e.g. 45 minutes"
-				},
-				currency: {
-					type: "select",
-					label: "Currency",
-					required: true,
-					items: [
-						{ label: "INR — Indian Rupee", value: "INR" },
-						{ label: "USD — US Dollar", value: "USD" },
-						{ label: "EUR — Euro", value: "EUR" },
-						{ label: "GBP — British Pound", value: "GBP" },
-						{ label: "AUD — Australian Dollar", value: "AUD" },
-						{ label: "CAD — Canadian Dollar", value: "CAD" }
-					]
-				},
-				price: {
-					type: "number",
-					label: "Price",
-					required: true,
-					placeholder: "e.g. 1500",
-					validator: isNonNegativeNumber("Price")
+				gro: {
+					duration: {
+						type: "select",
+						label: "Duration",
+						required: true,
+						defaultValue: '45',
+						items: Array.from({ length: 2 }).map((_, index) => ({ label: `${(index + 3) * 15} minutes`, value: `${(index + 3) * 15}` }))
+					},
+					currency: {
+						type: "select",
+						label: "Currency",
+						required: true,
+						items: () => {
+							try {
+								return Intl.supportedValuesOf('currency').map(curreny => ({ value: curreny, label: curreny }))
+							} catch {
+								return [{ value: 'Asia/Kolkata', label: 'Asia/Kolkata' }, { value: 'UTC', label: 'UTC' }];
+							}
+						},
+						defaultValue: () => {
+							try {
+								return Intl.NumberFormat().resolvedOptions().currency ?? 'INR';
+							} catch {
+								return 'INR';
+							}
+						},
+					},
+					price: {
+						type: "select",
+						label: "Price",
+						required: true,
+						defaultValue: "3000",
+						items: Array.from({ length: 17 }).map((_, index) => ({ label: `${(index + 4) * 500}`, value: `${(index + 4) * 500}` }))
+					}
 				}
 			}
 		}
@@ -436,68 +453,6 @@ export const onboardingFields = {
 	}
 } as const satisfies FieldRecord;
 
-export const onboardingSubmitSchema = defineForm({
-	gp1: onboardingFields.gp1,
-	email: onboardingFields.email,
-	grp4: onboardingFields.grp4,
-	address: {
-		type: "fieldset",
-		label: onboardingFields.address.label,
-		fields: {
-			street: onboardingFields.address.fields.street,
-			country: onboardingFields.address.fields.country,
-			state: onboardingFields.address.fields.state,
-			city: onboardingFields.address.fields.city,
-			postalCode: onboardingFields.address.fields.postalCode
-		}
-	},
-	grp0: onboardingFields.grp0,
-	grpWhatsapp: onboardingFields.grpWhatsapp,
-	grp1: {
-		yearsOfExperience: onboardingFields.grp1.yearsOfExperience
-	},
-	services: {
-		type: "fieldlist",
-		label: onboardingFields.services.label,
-		field: {
-			type: "fieldset",
-			label: "Service",
-			fields: {
-				name: onboardingFields.services.field.fields.name,
-				description: onboardingFields.services.field.fields.description
-			}
-		}
-	}
-} as const);
-
-export type OnboardingFieldsPayload = FlattenInferFieldValue<typeof onboardingFields>;
-export type OnboardingSubmitPayload =
-	(typeof onboardingSubmitSchema)["~standard"]["types"]["output"];
-
-export function toOnboardingSubmitPayload(
-	data: OnboardingFieldsPayload
-): OnboardingSubmitPayload {
-	return {
-		fullName: data.fullName,
-		placeName: data.placeName,
-		email: data.email,
-		description: data.description,
-		address: {
-			street: data.address.street,
-			country: data.address.country,
-			state: data.address.state,
-			city: data.address.city,
-			postalCode: data.address.postalCode
-		},
-		supportPhone: data.supportPhone,
-		supportEmail: data.supportEmail,
-		whatsappNumber: data.whatsappNumber,
-		yearsOfExperience: data.yearsOfExperience,
-		services: Array.isArray(data.services)
-			? data.services.map((service) => ({
-				name: service.name,
-				description: service.description
-			}))
-			: []
-	};
-}
+export const onboardingSchema = defineForm(onboardingFields);
+export type OnboardingFieldsPayload =
+	(typeof onboardingSchema)["~standard"]["types"]["output"];

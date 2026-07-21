@@ -12,28 +12,6 @@ export type OnboardingStatusResponse = {
 	};
 };
 
-export type SubmitOnboardingInput = {
-	fullName: string;
-	placeName?: string;
-	email: string;
-	description?: string;
-	address: {
-		street: string;
-		country: string;
-		state: string;
-		city: string;
-		postalCode?: string;
-	};
-	supportPhone: string;
-	supportEmail: string;
-	whatsappNumber?: string;
-	yearsOfExperience?: number;
-	services?: Array<{
-		name: string;
-		description?: string;
-	}>;
-};
-
 export type SubmitOnboardingResponse = {
 	ok: true;
 	application: {

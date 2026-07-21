@@ -3,8 +3,6 @@ import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
 	onboardingFields,
-	toOnboardingSubmitPayload,
-	type OnboardingFieldsPayload,
 } from "#/features/osteopathy/onboarding.form"
 import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
 import { Badge } from "@/components/ui/badge"
@@ -42,7 +40,7 @@ const steps = [
 	{
 		title: "Patient-facing info",
 		description: "Share the contact details and links that patients will use.",
-		paths: ["grp0", "grpWhatsapp", "grp5", "socialLinks"],
+		paths: ["grp0", "grpWhatsapp", "grp5", "socialLinks", 'timezone', 'weekly', 'bufGr'],
 	},
 	{
 		title: "Trust signals",
@@ -62,10 +60,6 @@ export function OnboardingPage() {
 			},
 		}
 	)
-
-	async function handleSubmit(data: OnboardingFieldsPayload) {
-		await onSubmit(toOnboardingSubmitPayload(data))
-	}
 
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
@@ -87,7 +81,7 @@ export function OnboardingPage() {
 					className="space-y-8"
 					fields={onboardingFields}
 					errors={formErrors || undefined}
-					onSubmit={handleSubmit}
+					onSubmit={async (data) => { await onSubmit(data) }}
 				>
 					{(Render) => (
 						<>

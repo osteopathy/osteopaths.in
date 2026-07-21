@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import type { Resolvable } from "./config";
+import type { Resolvable, ResolverContext } from "./config";
 
 function isPristineValue(value: unknown) {
   if (value === undefined || value === null) {
@@ -17,7 +17,29 @@ function isPristineValue(value: unknown) {
   return false;
 }
 
-export function useLazyItems<T>(resolvableItems: Resolvable<T> | undefined) {
+export function getValueAtPath(values: Record<string, unknown>, path: string) {
+	const segments = path
+		.replace(/\[(\d+)\]/g, ".$1")
+		.split(".")
+		.filter(Boolean);
+
+	let current: unknown = values;
+	for (const segment of segments) {
+		if (!current || typeof current !== "object") {
+			return undefined;
+		}
+
+		current = (current as Record<string, unknown>)[segment];
+	}
+
+	return current;
+}
+
+export function useLazyItems<T>(
+	resolvableItems: Resolvable<T, ResolverContext> | undefined,
+	context?: ResolverContext,
+	reloadKey?: string,
+) {
   const [items, setItems] = useState<T | undefined>(
     typeof resolvableItems !== "function" ? (resolvableItems as T) : undefined
   );
@@ -32,11 +54,9 @@ export function useLazyItems<T>(resolvableItems: Resolvable<T> | undefined) {
 
     if (typeof resolvableItems === "function") {
 			setItemsError(undefined);
-			if (items === undefined) {
-				setIsLoadingItems(true);
-			}
+			setIsLoadingItems(true);
 
-			Promise.resolve((resolvableItems as any)())
+			Promise.resolve((resolvableItems as any)(context))
 				.then((res: any) => {
 					if (active) {
 						setItems(res as T);
@@ -58,7 +78,7 @@ export function useLazyItems<T>(resolvableItems: Resolvable<T> | undefined) {
     return () => {
       active = false;
     };
-  }, [resolvableItems]);
+	}, [resolvableItems, reloadKey]);
 
 	return { items, isLoadingItems, itemsError };
 }

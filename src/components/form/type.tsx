@@ -1,6 +1,7 @@
 "use client";
 
-import type { FieldType } from "./config";
+import { useEffect } from "react";
+import type { FieldType, ResolverContext } from "./config";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -30,10 +31,87 @@ import {
 	FieldSet as Fieldset,
 	FieldLegend as FieldsetLegend,
 } from "#/components/ui/field";
-import { useLazyItems, useLazyDefaultValue } from "./use-resolvable-field";
+import { getValueAtPath, useLazyItems, useLazyDefaultValue } from "./use-resolvable-field";
+import { FileUpload, ImageUpload } from "#/components/ui/file-upload";
+import { ScheduleInput } from "./custom-fields";
 
-function ResolvableSelect({ field, value, onValueChange, onBlur }: any) {
-	const { items, isLoadingItems, itemsError } = useLazyItems(field.items);
+function getResolverContext(field: { name: string; dependsOn?: string[] }, formValues?: Record<string, unknown>): ResolverContext {
+	const values = formValues ?? {};
+	return {
+		name: field.name,
+		values,
+		getValue: (path: string) => getValueAtPath(values, path),
+	};
+}
+
+function getItemsReloadKey(dependsOn: string[] | undefined, formValues?: Record<string, unknown>) {
+	if (!dependsOn || dependsOn.length === 0) {
+		return "";
+	}
+
+	const values = formValues ?? {};
+	return JSON.stringify(dependsOn.map((path) => getValueAtPath(values, path)));
+}
+
+function normalizeSelectableText(value: unknown) {
+	return String(value ?? "")
+		.toLowerCase()
+		.normalize("NFKD")
+		.replace(/[^a-z0-9]+/g, " ")
+		.trim();
+}
+
+function findClosestSelectableValue(
+	items: Array<{ label?: string; value?: string }> | undefined,
+	currentValue: unknown,
+) {
+	const normalizedCurrentValue = normalizeSelectableText(currentValue);
+	if (!normalizedCurrentValue || !items || items.length === 0) {
+		return undefined;
+	}
+
+	for (const item of items) {
+		if (String(item.value ?? "") === String(currentValue ?? "")) {
+			return undefined;
+		}
+	}
+
+	const exactNormalizedMatch = items.find((item) => {
+		const candidates = [item.label, item.value].map(normalizeSelectableText);
+		return candidates.includes(normalizedCurrentValue);
+	});
+	if (exactNormalizedMatch?.value) {
+		return exactNormalizedMatch.value;
+	}
+
+	const inclusiveMatch = items.find((item) => {
+		const candidates = [item.label, item.value].map(normalizeSelectableText);
+		return candidates.some(
+			(candidate) =>
+				candidate === normalizedCurrentValue ||
+				candidate.includes(normalizedCurrentValue) ||
+				normalizedCurrentValue.includes(candidate),
+		);
+	});
+
+	return inclusiveMatch?.value;
+}
+
+function ResolvableSelect({ field, value, onValueChange, formValues }: any) {
+	const resolverContext = getResolverContext(field, formValues);
+	const reloadKey = getItemsReloadKey(field.dependsOn, formValues);
+	const { items, isLoadingItems, itemsError } = useLazyItems(field.items, resolverContext, reloadKey);
+
+	useEffect(() => {
+		if (field.multiple || isLoadingItems || itemsError) {
+			return;
+		}
+
+		const nextValue = findClosestSelectableValue(items as Array<{ label?: string; value?: string }> | undefined, value);
+		if (nextValue && nextValue !== value) {
+			onValueChange(nextValue);
+		}
+	}, [field.multiple, isLoadingItems, itemsError, items, value, onValueChange]);
 
 	if (isLoadingItems) {
 		return <div className="text-sm text-muted-foreground flex items-center gap-2">Loading items...</div>;
@@ -84,8 +162,10 @@ function ResolvableSelect({ field, value, onValueChange, onBlur }: any) {
 	);
 }
 
-function ResolvableRadioGroup({ field, value, onValueChange, onBlur }: any) {
-	const { items, isLoadingItems, itemsError } = useLazyItems(field.items);
+function ResolvableRadioGroup({ field, value, onValueChange, onBlur, formValues }: any) {
+	const resolverContext = getResolverContext(field, formValues);
+	const reloadKey = getItemsReloadKey(field.dependsOn, formValues);
+	const { items, isLoadingItems, itemsError } = useLazyItems(field.items, resolverContext, reloadKey);
 
 	if (isLoadingItems) {
 		return <div className="text-sm text-muted-foreground flex items-center gap-2">Loading...</div>;
@@ -111,8 +191,10 @@ function ResolvableRadioGroup({ field, value, onValueChange, onBlur }: any) {
 	);
 }
 
-function ResolvableCheckboxGroup({ field, value, onValueChange, onBlur }: any) {
-	const { items, isLoadingItems, itemsError } = useLazyItems(field.items);
+function ResolvableCheckboxGroup({ field, value, onValueChange, onBlur, formValues }: any) {
+	const resolverContext = getResolverContext(field, formValues);
+	const reloadKey = getItemsReloadKey(field.dependsOn, formValues);
+	const { items, isLoadingItems, itemsError } = useLazyItems(field.items, resolverContext, reloadKey);
 	const selectedValues = Array.isArray(value) ? value : [];
 
 	if (isLoadingItems) {
@@ -155,8 +237,10 @@ function ResolvableCheckboxGroup({ field, value, onValueChange, onBlur }: any) {
 	);
 }
 
-function ResolvableCombobox({ field, value, onValueChange }: any) {
-	const { items, isLoadingItems, itemsError } = useLazyItems(field.items);
+function ResolvableCombobox({ field, value, onValueChange, formValues }: any) {
+	const resolverContext = getResolverContext(field, formValues);
+	const reloadKey = getItemsReloadKey(field.dependsOn, formValues);
+	const { items, isLoadingItems, itemsError } = useLazyItems(field.items, resolverContext, reloadKey);
 	const resolvedItems = items || [];
 	const getItemValue = (item: any) => String(item?.value ?? "");
 	const getSelectedItem = (selectedValue: unknown) => {
@@ -303,7 +387,7 @@ function ResolvableCombobox({ field, value, onValueChange }: any) {
 // }
 
 export function FieldType({
-	value, onValueChange, onBlur,
+	value, onValueChange, onBlur, formValues,
 	...field
 }: FieldType & {
 	id?: string;
@@ -313,6 +397,7 @@ export function FieldType({
 	"aria-describedby"?: string;
 	className?: string;
 	value: any;
+		formValues?: Record<string, unknown>;
 	onBlur: React.FocusEventHandler<HTMLElement>;
 	onValueChange: any;
 }) {
@@ -324,9 +409,8 @@ export function FieldType({
 
 	const normalizedTextValue = typeof value === "string" ? value : value == null ? "" : String(value);
 	const normalizedNumberValue =
-		typeof value === "number" && !Number.isNaN(value) ? value : "";
+		typeof value === "number" && !Number.isNaN(value) ? value : 0;
 	const normalizedBooleanValue = Boolean(value);
-	const normalizedArrayValue = Array.isArray(value) ? value : [];
 	const normalizedSliderValue =
 		typeof value === "number" && !Number.isNaN(value)
 			? value
@@ -388,6 +472,18 @@ export function FieldType({
 					aria-describedby={field["aria-describedby"]}
 				/>
 			);
+		case "schedule":
+			return (
+				<ScheduleInput
+					id={field.id}
+					name={field.name}
+					className={field.className}
+					value={value}
+					onBlur={onBlur}
+					onValueChange={onValueChange}
+					aria-describedby={field["aria-describedby"]}
+				/>
+			)
 		case "switch":
 			return (
 				<Switch
@@ -411,16 +507,55 @@ export function FieldType({
 				/>
 			);
 		case "file":
-			return (
+			if (field?.native) {
+				return (
 				<Input
 					id={field.id}
 					name={field.name}
 					className={field.className}
-					type="file"
+						type="file"
+						value={value}
 					accept={field.accept}
-					onChange={(e) => onValueChange(e.currentTarget.files?.[0])}
+						onChange={(e) => {
+							if (field?.multiple) {
+								onValueChange(Array.from(e.currentTarget.files || []));
+								return;
+							}
+
+							onValueChange(e.currentTarget.files?.[0]);
+						}}
 					onBlur={onBlur}
 					aria-describedby={field["aria-describedby"]}
+						multiple={field?.multiple}
+					/>
+				);
+			} else if (field?.image) {
+				return <ImageUpload
+					maxSize={field.maxSize}
+					className={field.className}
+					onFileChange={(file) => {
+						onValueChange(file?.file instanceof File ? file.file : undefined);
+					}}
+					defaultValue={value}
+				/>
+			}
+			return (
+				<FileUpload
+					accept={field.accept || "*"}
+					maxFiles={field.maxFiles}
+					maxSize={field.maxSize}
+					multiple={field.multiple}
+					simulateUpload={field.simulateUpload}
+					className={field.className}
+					defaultValue={value}
+					onFilesChange={(files) => {
+						if (field?.multiple) {
+							onValueChange(files.map((f) => f.file).filter((f): f is File => f instanceof File));
+							return;
+						}
+
+						onValueChange(files[0]?.file instanceof File ? files[0].file : undefined);
+					}}
 				/>
 			);
 		case "slider":
@@ -454,12 +589,12 @@ export function FieldType({
 				/>
 			);
 		case "select":
-			return <ResolvableSelect field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} />;
+			return <ResolvableSelect field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
 		case "checkbox-group":
-			return <ResolvableCheckboxGroup field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} />;
+			return <ResolvableCheckboxGroup field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
 		case "radio-group":
-			return <ResolvableRadioGroup field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} />;
+			return <ResolvableRadioGroup field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
 		case "combobox":
-			return <ResolvableCombobox field={field} value={value} onValueChange={onValueChange} />;
+			return <ResolvableCombobox field={field} value={value} onValueChange={onValueChange} formValues={formValues} />;
 	}
 }

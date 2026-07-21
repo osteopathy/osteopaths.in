@@ -31,6 +31,8 @@ export const Field = withForm({
 		errors?: FormErrors;
 	},
 	render: ({ form, field, name, errors }) => {
+		const shouldSubscribeToValues = hasValueDependencies(field);
+
 		const handleLinkedValueChange = (value: unknown, handleChange: (value: unknown) => void) => {
 			handleChange(value);
 
@@ -101,7 +103,8 @@ export const Field = withForm({
 			} else return null;
 		}
 
-		const RenderedEl = (() => {
+		function renderFieldWithValues(formValues: Record<string, unknown>) {
+			return (() => {
 			if (field.type === "fieldset") {
 				return (
 					<FieldSet
@@ -165,6 +168,7 @@ export const Field = withForm({
 									name={tanstack_field.name}
 									id={tanstack_field.name}
 									value={tanstack_field.state.value}
+									formValues={formValues}
 									onBlur={tanstack_field.handleBlur}
 									onValueChange={(value: unknown) => handleLinkedValueChange(value, tanstack_field.handleChange)}
 									aria-invalid={isInvalid}
@@ -214,6 +218,7 @@ export const Field = withForm({
 											id={name}
 											name={tanstack_field.name}
 											value={tanstack_field.state.value}
+											formValues={formValues}
 											onBlur={tanstack_field.handleBlur}
 											onValueChange={(value: unknown) => handleLinkedValueChange(value, tanstack_field.handleChange)}
 											aria-invalid={isInvalid}
@@ -232,23 +237,25 @@ export const Field = withForm({
 					/>
 				)
 			}
-		})();
+			})();
+		}
 
-		if (field.showIf) {
+		if (field.showIf || shouldSubscribeToValues) {
 			return (
 				<form.Subscribe
-					// Performance optimization: only re-render if fields in the logic change
 					selector={(state) => state.values}
 				>
 					{(values) => {
-						const isVisible = evaluateCondition(field.showIf!, values);
-						if (!isVisible) return null;
-						return RenderedEl;
+						if (field.showIf) {
+							const isVisible = evaluateCondition(field.showIf!, values);
+							if (!isVisible) return null;
+						}
+						return renderFieldWithValues(values as Record<string, unknown>);
 					}}
 				</form.Subscribe>
 			);
 		}
-		return RenderedEl;
+		return renderFieldWithValues((form.state.values ?? {}) as Record<string, unknown>);
 	}
 })
 
@@ -266,6 +273,10 @@ function normalizeLinkedUpdates(updates: LinkedFieldUpdate | LinkedFieldUpdate[]
 	}
 
 	return Array.isArray(updates) ? updates : [updates];
+}
+
+function hasValueDependencies(field: Exclude<TFieldType, FieldRecord>) {
+	return Array.isArray(field.dependsOn) && field.dependsOn.length > 0;
 }
 
 function setValueAtPath(values: Record<string, unknown>, path: string, value: unknown) {

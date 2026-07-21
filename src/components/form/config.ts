@@ -21,6 +21,7 @@ import type {
   FieldValidator,
   ValidationTrigger,
 } from "./validator";
+import type { FileMetadata } from "#/hooks/use-file-upload";
 
 export const fieldTypesRecord = {
   text: {
@@ -53,12 +54,24 @@ export const fieldTypesRecord = {
     description: "An input combined with a list of predefined items to select.",
     dataType: "string" as const,
   },
+	"location-search": {
+		label: "Location Search",
+		icon: TextSearchIcon,
+		description: "A geocoded address search that can populate sibling fields.",
+		dataType: "object" as const,
+	},
   date: {
     label: "Date",
     icon: CalendarIcon,
     description: "A date picker.",
     dataType: "date" as const,
   },
+	schedule: {
+		label: "Schedule",
+		icon: CalendarIcon,
+		description: "A structured weekly schedule editor.",
+		dataType: "object" as const,
+	},
   slider: {
     label: "Slider",
     icon: MinusIcon,
@@ -130,11 +143,9 @@ type DataTypeToType = {
   number: number;
   date: Date;
   boolean: boolean;
-  file: File;
-  object: Record<string, Date | string | number | boolean | File | null>;
-  array: Array<
-    Date | string | number | boolean | File | Record<string, any> | null
-  >;
+	file: FileMetadata[];
+	object: Record<string, unknown>;
+	array: Array<unknown>;
   null: null;
 };
 
@@ -193,6 +204,12 @@ export type LinkedFieldEffect = (
   context: LinkedFieldEffectContext,
 ) => LinkedFieldUpdate | LinkedFieldUpdate[] | void;
 
+export type ResolverContext = {
+	name: string;
+	values: Record<string, unknown>;
+	getValue: (path: string) => unknown;
+};
+
 type BaseFieldType = {
   label?: string;
   description?: string;
@@ -200,6 +217,8 @@ type BaseFieldType = {
 	placeholder?: string;
 	showIf?: QueryExpression;
 	linked?: LinkedFieldEffect | LinkedFieldEffect[];
+	variant?: string;
+	dependsOn?: string[];
 	validateOn?: ValidationTrigger | ValidationTrigger[];
   minLength?: FieldLengthConstraint;
   maxLength?: FieldLengthConstraint;
@@ -210,9 +229,9 @@ type BaseFieldType = {
   validator?: FieldValidator;
 };
 
-export type Resolvable<T> = T | (() => T | Promise<T>);
+export type Resolvable<T, TContext = void> = T | ((context: TContext) => T | Promise<T>);
 
-type SelectableItem = {
+export type SelectItem = {
   label: string;
   value: string;
   description?: string;
@@ -220,7 +239,7 @@ type SelectableItem = {
 
 type SelectableField = {
   type: "select" | "combobox";
-  items: Resolvable<SelectableItem[]>;
+	items: Resolvable<SelectItem[], ResolverContext>;
 } & (
   | {
       multiple: true;
@@ -234,14 +253,15 @@ type SelectableField = {
 
 type CheckboxGroupField = {
   type: "checkbox-group";
-  items: Resolvable<SelectableItem[]>;
+	items: Resolvable<SelectItem[], ResolverContext>;
   defaultValue?: Resolvable<string[]>;
 };
 
 export type FieldsetField<T extends FieldRecord = FieldRecord> = {
   type: "fieldset";
-  label: string;
-  fields: T;
+	label?: string;
+	fields: T;
+	variant?: string;
   defaultValue?: Resolvable<InferFieldValue<T>>;
   placeholder?: never;
 };
@@ -249,7 +269,8 @@ export type FieldsetField<T extends FieldRecord = FieldRecord> = {
 export type FieldlistField = {
   type: "fieldlist";
   label: string;
-  field: FieldType;
+	field: FieldType;
+	variant?: string;
   defaultValue?: Resolvable<Array<
     Date | string | number | boolean | File | Record<string, any> | null
   >>;
@@ -268,12 +289,19 @@ export type FieldType =
           ? CheckboxGroupField
           : K extends "file"
             ? {
-                accept?: string;
+			accept?: string;
+			image?: boolean;
+			native?: boolean;
+			maxFiles?: number;
+			maxSize?: number;
+			multiple?: boolean;
+			simulateUpload?: boolean;
+			className?: string;
               }
           : K extends "radio-group"
             ? {
                 type: "radio-group";
-                items: Resolvable<SelectableItem[]>;
+			items: Resolvable<SelectItem[], ResolverContext>;
                 defaultValue?: Resolvable<string>;
               }
             : K extends "fieldset"

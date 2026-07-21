@@ -1,35 +1,75 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import Form from "#/components/form";
-import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
+import { useState } from "react"
+import Form from "#/components/form"
+import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
-	onboardingSubmitSchema,
-	type OnboardingSubmitPayload
-} from "#/features/osteopathy/onboarding.form";
-import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions";
-import { Button } from "#/components/ui/button";
+	onboardingFields,
+	toOnboardingSubmitPayload,
+	type OnboardingFieldsPayload,
+} from "#/features/osteopathy/onboarding.form"
+import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { Badge } from "@/components/ui/badge"
+import {
+	Stepper,
+	StepperContent,
+	StepperIndicator,
+	StepperItem,
+	StepperNav,
+	StepperPanel,
+	StepperSeparator,
+	StepperTitle,
+	StepperTrigger,
+} from "@/components/form/stepper"
+import { Button } from "@/components/ui/button"
+import { CheckIcon, Loading01Icon } from "@hugeicons/core-free-icons"
+import { HugeiconsIcon } from "@hugeicons/react"
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 
 export const Route = createFileRoute("/onboarding/osteopath")({
-	component: OnboardingOsteopathPage
-});
+	component: OnboardingPage,
+})
 
-function OnboardingOsteopathPage() {
-	const navigate = useNavigate();
+const steps = [
+	{
+		title: "About you",
+		description: "Add your profile basics, identity, and short bio.",
+		paths: ["photo", "gp1", "email", "grp4"],
+	},
+	{
+		title: "Practice details",
+		description: "Tell patients where you work, your experience, and your weekly availability.",
+		paths: ["address", "grp1", "schedule", "services"],
+	},
+	{
+		title: "Patient-facing info",
+		description: "Share the contact details and links that patients will use.",
+		paths: ["grp0", "grpWhatsapp", "grp5", "socialLinks"],
+	},
+	{
+		title: "Trust signals",
+		description: "Add supporting proof that helps reviewers and future patients trust the listing.",
+		paths: ["testimonials", "videoTestimonials", "credentials"],
+	},
+] as const
+
+export function OnboardingPage() {
+	const navigate = useNavigate()
+	const [currentStep, setCurrentStep] = useState(1)
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
 			onSuccess: async () => {
-				await navigate({ to: "/onboarding/status" });
-			}
+				await navigate({ to: "/onboarding/status" })
+			},
 		}
-	);
+	)
 
-	async function handleSubmit(data: OnboardingSubmitPayload) {
-		await onSubmit(data);
+	async function handleSubmit(data: OnboardingFieldsPayload) {
+		await onSubmit(toOnboardingSubmitPayload(data))
 	}
 
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
-			<section className="island-shell mx-auto max-w-3xl rounded-2xl p-6 sm:p-8">
+			<section className="island-shell mx-auto max-w-6xl rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Osteopath Onboarding</p>
 				<h1 className="mt-0 text-2xl font-semibold text-foreground sm:text-3xl">
 					Apply to join the osteopathy directory
@@ -44,30 +84,124 @@ function OnboardingOsteopathPage() {
 				</p>
 
 				<Form
-					fields={onboardingSubmitSchema.fields}
+					className="space-y-8"
+					fields={onboardingFields}
 					errors={formErrors || undefined}
 					onSubmit={handleSubmit}
 				>
-					<p className="mt-4 text-xs text-muted-foreground">
-						I confirm my details are accurate and I agree to manual verification by submitting this form.
-					</p>
+					{(Render) => (
+						<>
+							<Stepper
+								value={currentStep}
+								onValueChange={setCurrentStep}
+								indicators={{
+									completed: <HugeiconsIcon icon={CheckIcon} className="size-3.5" />,
+									loading: <HugeiconsIcon icon={Loading01Icon} className="size-3.5 animate-spin" />,
+								}}
+								className="w-full space-y-8"
+							>
+								<StepperNav className="gap-3">
+									{steps.map((step, index) => (
+										<StepperItem
+											key={step.title}
+											step={index + 1}
+											className="relative flex-1 items-start"
+										>
+											<StepperTrigger type="button" className="flex grow flex-col items-start justify-center gap-2.5 rounded-2xl px-0">
+												<StepperIndicator className="size-8 border-2 data-[state=inactive]:border-border data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground data-[state=completed]:text-background">
+													{index + 1}
+												</StepperIndicator>
+												<div className="flex flex-col items-start gap-1">
+													<div className="text-muted-foreground text-[10px] font-semibold uppercase">
+														Step {index + 1}
+													</div>
+													<StepperTitle className="text-start text-base font-semibold group-data-[state=inactive]/step:text-muted-foreground">
+														{step.title}
+													</StepperTitle>
+													<div>
+														<Badge className="hidden group-data-[state=active]/step:inline-flex">In Progress</Badge>
+														<Badge className="hidden group-data-[state=completed]/step:inline-flex">Completed</Badge>
+														<Badge
+															variant="secondary"
+															className="hidden text-muted-foreground group-data-[state=inactive]/step:inline-flex"
+														>
+															Pending
+														</Badge>
+													</div>
+												</div>
+											</StepperTrigger>
 
-					{error ? (
-						<p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
-							{error}
-						</p>
-					) : null}
+											{steps.length > index + 1 && (
+												<StepperSeparator className="absolute inset-x-0 inset-s-9 top-4 m-0 group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none" />
+											)}
+										</StepperItem>
+									))}
+								</StepperNav>
 
-					<div className="mt-6 flex flex-wrap items-center gap-3">
-						<Button type="submit" disabled={isPending}>
-							{isPending ? "Submitting..." : "Submit application"}
-						</Button>
-						<Link to="/search" className="text-sm font-medium text-foreground underline">
-							Browse osteopaths
-						</Link>
-					</div>
+								<StepperPanel className="text-sm">
+									{steps.map((step, index) => (
+										<StepperContent
+											key={step.title}
+											forceMount
+											value={index + 1}
+											className="rounded-2xl border border-border/60 bg-background/70 p-5 sm:p-6"
+										>
+											<div className="mb-5">
+												<h2 className="text-xl font-semibold text-foreground">{step.title}</h2>
+												<p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
+											</div>
+											<div className="flex flex-col gap-y-5">
+												{step.paths.map((path) => (
+													<div key={path}><Render path={path} className="flex gap-y-4" /></div>
+												))}
+											</div>
+										</StepperContent>
+									))}
+								</StepperPanel>
+							</Stepper>
+
+							<p className="text-xs text-muted-foreground">
+								I confirm my details are accurate and I agree to manual verification by submitting this form.
+							</p>
+
+							{error ? (
+								<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+									{error}
+								</p>
+							) : null}
+
+							<div className="flex flex-wrap items-center justify-between gap-3">
+								<div className="flex flex-wrap items-center gap-3">
+									<Button
+										type="button"
+										variant="outline"
+										onClick={() => setCurrentStep((prev) => prev - 1)}
+										disabled={currentStep === 1 || isPending}
+									>
+										Previous
+									</Button>
+									{currentStep < steps.length ? (
+										<Button
+											type="button"
+											onClick={() => setCurrentStep((prev) => Math.min(prev + 1, steps.length))}
+											disabled={isPending}
+										>
+											Next
+										</Button>
+									) : (
+										<Button type="submit" disabled={isPending}>
+											{isPending ? "Submitting..." : "Submit application"}
+										</Button>
+									)}
+								</div>
+								<Link to="/search" className="text-sm font-medium text-foreground underline">
+									Browse osteopaths
+								</Link>
+							</div>
+						</>
+					)}
 				</Form>
 			</section>
 		</main>
-	);
+	)
 }

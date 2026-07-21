@@ -1,6 +1,6 @@
-import type { SelectItem } from '$lib/form/config';
+import type { SelectItem } from "#/components/form/config";
 
-const GEO_API = 'https://countriesnow.space/api/v0.1/countries';
+const GEO_API = "https://countriesnow.space/api/v0.1/countries";
 
 function toItems(names: string[]): SelectItem[] {
 	return [...new Set(names)].sort().map((name) => ({ label: name, value: name }));

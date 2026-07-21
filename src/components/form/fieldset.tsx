@@ -42,7 +42,7 @@ export const FieldSet = withForm({
 		name: "",
 		errors: {},
 	} as {
-		label: string;
+		label?: string;
 		description?: string;
 		fields: FieldsetField["fields"];
 		defaultValue?: any;
@@ -56,7 +56,7 @@ export const FieldSet = withForm({
 				name={name}
 				className={cn("max-w-none my-1 w-full p-1 gap-0", className)}
 			>
-				<FieldsetLegend className="text-base mb-1">{label}</FieldsetLegend>
+				{label && <FieldsetLegend className="text-base mb-1">{label}</FieldsetLegend>}
 				{description && (
 					<p className="text-sm text-muted-foreground mb-2">{description}</p>
 				)}

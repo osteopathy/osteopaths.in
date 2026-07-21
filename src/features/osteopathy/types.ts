@@ -14,15 +14,24 @@ export type OnboardingStatusResponse = {
 
 export type SubmitOnboardingInput = {
 	fullName: string;
-	email?: string;
-	phone: string;
-	username?: string;
+	placeName?: string;
+	email: string;
 	description?: string;
+	address: {
+		street: string;
+		country: string;
+		state: string;
+		city: string;
+		postalCode?: string;
+	};
+	supportPhone: string;
+	supportEmail: string;
+	whatsappNumber?: string;
 	yearsOfExperience?: number;
-	clinicName?: string;
-	clinicCity?: string;
-	clinicState?: string;
-	consent: boolean;
+	services?: Array<{
+		name: string;
+		description?: string;
+	}>;
 };
 
 export type SubmitOnboardingResponse = {

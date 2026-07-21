@@ -90,16 +90,24 @@ export async function submitOnboardingApplication(
 			serviceId,
 			fullName: payload.fullName,
 			email: payload.email || user.email || "",
-			phone: payload.phone,
-			username: payload.username,
+			phone: payload.supportPhone,
 			description: payload.description,
 			yearsOfExperience: payload.yearsOfExperience,
-			clinicName: payload.clinicName,
-			clinicCity: payload.clinicCity,
-			clinicState: payload.clinicState,
+			clinicName: payload.placeName,
+			clinicStreet: payload.address.street,
+			clinicCity: payload.address.city,
+			clinicState: payload.address.state,
+			clinicPostalCode: payload.address.postalCode,
+			clinicCountry: payload.address.country,
+			supportPhone: payload.supportPhone,
+			whatsappNumber: payload.whatsappNumber,
+			supportEmail: payload.supportEmail,
 			consent: true,
 			credentials: [],
-			servicesOffered: []
+			servicesOffered: (payload.services ?? []).map((service) => ({
+				name: service.name,
+				description: service.description
+			}))
 		})
 		.returning({
 			id: userApplicationTable.id,

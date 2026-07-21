@@ -115,7 +115,7 @@ export const FieldList = withForm({
 							>
 								{fieldValue.map((_, index) => {
 									return (
-										<form.AppField key={index} name={`${name}[${index}]`}>
+										<form.AppField key={`${name}[${index}]`} name={`${name}[${index}]`}>
 											{() => {
 												return (
 													<div className="relative">

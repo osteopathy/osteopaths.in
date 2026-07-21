@@ -261,7 +261,6 @@ export type FieldsetField<T extends FieldRecord = FieldRecord> = {
   type: "fieldset";
 	label?: string;
 	fields: T;
-	variant?: string;
   defaultValue?: Resolvable<InferFieldValue<T>>;
   placeholder?: never;
 };
@@ -270,7 +269,6 @@ export type FieldlistField = {
   type: "fieldlist";
   label: string;
 	field: FieldType;
-	variant?: string;
   defaultValue?: Resolvable<Array<
     Date | string | number | boolean | File | Record<string, any> | null
   >>;

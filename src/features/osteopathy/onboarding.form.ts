@@ -1,81 +1,37 @@
-import type { FieldRecord, FlattenInferFieldValue } from "#/components/form/config";
+import type { FieldRecord, FieldType, FlattenInferFieldValue } from "#/components/form/config";
 import { fetchCities, fetchCountries, fetchStates } from "#/components/address-field/geo";
 import { defineForm } from "#/components/form/schema";
 
-type DayCode = "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
+export const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
 
-type ScheduleValue = {
-	timezone: string;
-	weekly: Record<DayCode, Array<{ start: string; end: string }>>;
-	dateOverrides: Array<unknown>;
-	bufferBefore: number;
-	bufferAfter: number;
+export type WeekDay = (typeof WEEK_DAYS)[number];
+
+const DAY_LABELS: Record<WeekDay, string> = {
+	Mon: 'Monday',
+	Tue: 'Tuesday',
+	Wed: 'Wednesday',
+	Thu: 'Thursday',
+	Fri: 'Friday',
+	Sat: 'Saturday',
+	Sun: 'Sunday'
 };
 
-type LocationValue = {
-	type?: string;
-	name?: string;
-	housenumber?: string;
-	street?: string;
-	district?: string;
-	city?: string;
-	county?: string;
-	state?: string;
-	postcode?: string;
-	country?: string;
-	label?: string;
-};
-
-const AREA_TYPES = ["district", "city", "town", "village", "locality", "county", "state", "country"];
-
-function createEmptySchedule(): ScheduleValue {
-	return {
-		timezone: "Asia/Kolkata",
-		weekly: {
-			Mon: [],
-			Tue: [],
-			Wed: [],
-			Thu: [],
-			Fri: [],
-			Sat: [],
-			Sun: []
-		},
-		dateOverrides: [],
-		bufferBefore: 0,
-		bufferAfter: 0
-	};
+function guessTimezone(): string {
+	try {
+		return Intl.DateTimeFormat().resolvedOptions().timeZone;
+	} catch {
+		return 'Asia/Kolkata';
+	}
 }
 
-function validateScheduleHasWorkingHours(value: unknown) {
-	if (!value || typeof value !== "object") {
-		return "Add at least one working day and time slot.";
+const timezones: string[] = (() => {
+	try {
+		return Intl.supportedValuesOf('timeZone');
+	} catch {
+		return ['Asia/Kolkata', 'UTC'];
 	}
+})();
 
-	const schedule = value as Partial<ScheduleValue>;
-	const weekly = schedule.weekly ?? {};
-	const slots = Object.values(weekly).flatMap((day) => (Array.isArray(day) ? day : []));
-
-	if (slots.length === 0) {
-		return "Add at least one working day and time slot.";
-	}
-
-	for (const slot of slots) {
-		if (!slot || typeof slot !== "object") {
-			return "Each working slot must have a start and end time.";
-		}
-
-		const { start, end } = slot as { start?: string; end?: string };
-		if (!start || !end) {
-			return "Each working slot must have a start and end time.";
-		}
-
-		if (start >= end) {
-			return "Each working slot must end after it starts.";
-		}
-	}
-
-	return true;
-}
 
 function isValidEmail(value: unknown) {
 	if (!value) return true;
@@ -100,6 +56,26 @@ function isNonNegativeNumber(label: string) {
 		return numeric >= 0 || `${label} cannot be negative.`;
 	};
 }
+
+const timingField = {
+	type: 'fieldset',
+	fields: {
+		gp: {
+			startTime: {
+				type: 'select',
+				label: "Start Time",
+				items: Array.from({ length: 5 }).flatMap((_, index) => ([`${index + 7}:00`, `${index + 7}:30`])).map(time => ({ label: time, value: time })),
+				defaultValue: '7:00',
+			},
+			endTime: {
+				type: 'select',
+				label: "End Time",
+				items: Array.from({ length: 10 }).flatMap((_, index) => ([`${index + 13}:00`, `${index + 13}:30`])).map(time => ({ label: time, value: time })),
+				defaultValue: '17:00'
+			}
+		}
+	},
+} satisfies FieldType
 
 export const onboardingFields = {
 	photo: {
@@ -146,62 +122,21 @@ export const onboardingFields = {
 			type: 'fieldset',
 			label: "Weekly Hours",
 			fields: {
-				'mon': {
+				'monday': {
 					type: 'fieldlist',
 					label: "Monday hours",
-					variant: '2',
-					field: {
-						type: 'fieldset',
-						fields: {
-							gp: {
-								startTime: {
-									type: 'select',
-									label: "Start Time",
-									items: [{
-										label: "11:00",
-										value: "14:00"
-									}]
-								},
-								endTime: {
-									type: 'select',
-									label: "End Time",
-									items: [{
-										label: "11:00",
-										value: "14:00"
-									}]
-								}
-							}
-						},
-					}
+					field: timingField,
 				},
-				'tue': {
+				'tuesday': {
 					type: 'fieldlist',
 					label: "Tuesday hours",
-					field: {
-						type: 'fieldset',
-						label: "Timings",
-						fields: {
-							gp: {
-								startTime: {
-									type: 'select',
-									label: "Start Time",
-									items: [{
-										label: "11:00",
-										value: "14:00"
-									}]
-								},
-								endTime: {
-									type: 'select',
-									label: "End Time",
-									items: [{
-										label: "11:00",
-										value: "14:00"
-									}]
-								}
-							}
-						},
-					}
-				}
+					field: timingField,
+				},
+				'wednesday': {
+					type: 'fieldlist',
+					label: "Wednesday hours",
+					field: timingField,
+				},
 			},
 		},
 	},
@@ -297,15 +232,6 @@ export const onboardingFields = {
 			placeholder: "e.g. 500",
 			validator: isNonNegativeNumber("Number of patients treated")
 		}
-	},
-	schedule: {
-		type: "schedule",
-		label: "Your weekly schedule",
-		required: true,
-		description:
-			"Set the days and hours patients can visit you. You can fine-tune specific dates later.",
-		defaultValue: createEmptySchedule(),
-		validator: validateScheduleHasWorkingHours
 	},
 	grp5: {
 		bookingLink: {

@@ -34,7 +34,7 @@ function SearchPage() {
 
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
-			<section className="island-shell rounded-2xl p-6 sm:p-8">
+			<section className="island-shell mx-auto max-w-6xl rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Directory</p>
 				<h1 className="mt-0 text-2xl font-semibold text-foreground sm:text-3xl">
 					Find an osteopath
@@ -42,6 +42,15 @@ function SearchPage() {
 				<p className="text-sm text-muted-foreground">
 					Search by name, username, city, or clinic.
 				</p>
+
+				<div className="mt-3 flex flex-wrap items-center gap-4">
+					<Link to="/onboarding/osteopath" className="text-sm font-semibold text-foreground underline">
+						Apply as osteopath
+					</Link>
+					<Link to="/onboarding/status" className="text-sm font-semibold text-foreground underline">
+						Check onboarding status
+					</Link>
+				</div>
 
 				<div className="mt-4 grid gap-3 sm:grid-cols-2">
 					<input
@@ -66,7 +75,7 @@ function SearchPage() {
 				</p>
 			) : null}
 
-			<section className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+			<section className="mx-auto mt-5 grid max-w-6xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{providers.map((provider) => (
 					<article key={provider.id} className="island-shell rounded-2xl p-5">
 						<h2 className="m-0 text-lg font-semibold text-foreground">
@@ -94,7 +103,7 @@ function SearchPage() {
 			</section>
 
 			{!loading && !error && providers.length === 0 ? (
-				<section className="island-shell mt-5 rounded-2xl p-5">
+				<section className="island-shell mx-auto mt-5 max-w-6xl rounded-2xl p-5">
 					<p className="m-0 text-sm text-muted-foreground">
 						No active providers found with current filters.
 					</p>

@@ -31,18 +31,41 @@ function toIsoDate(value: unknown): string | undefined {
 	return undefined;
 }
 
-function getFirstFileUrl(files: unknown): string {
-	if (!Array.isArray(files) || files.length === 0) {
-		return "";
+function getUrlFromUploadValue(value: unknown): string | undefined {
+	if (typeof value === "string") {
+		const trimmed = value.trim();
+		return trimmed.length > 0 ? trimmed : undefined;
 	}
 
-	const first = files[0];
-	if (!first || typeof first !== "object") {
-		return "";
+	if (!value || typeof value !== "object") {
+		return undefined;
 	}
 
-	const url = (first as { url?: unknown }).url;
-	return typeof url === "string" ? url : "";
+	const record = value as { url?: unknown; ufsUrl?: unknown };
+	if (typeof record.url === "string" && record.url.trim().length > 0) {
+		return record.url.trim();
+	}
+
+	if (typeof record.ufsUrl === "string" && record.ufsUrl.trim().length > 0) {
+		return record.ufsUrl.trim();
+	}
+
+	return undefined;
+}
+
+function getUploadUrls(value: unknown): string[] {
+	if (Array.isArray(value)) {
+		return value
+			.map((item) => getUrlFromUploadValue(item))
+			.filter((url): url is string => typeof url === "string");
+	}
+
+	const single = getUrlFromUploadValue(value);
+	return single ? [single] : [];
+}
+
+function getFirstUploadUrl(value: unknown): string {
+	return getUploadUrls(value)[0] ?? "";
 }
 
 function resolveWeeklyAvailability(payload: OnboardingFieldsPayload) {
@@ -160,7 +183,7 @@ export async function submitOnboardingApplication(
 			supportPhone: payload.supportPhone,
 			whatsappNumber: payload.whatsappNumber,
 			supportEmail: payload.supportEmail,
-			profilePhotoUrl: getFirstFileUrl(payload.photo),
+			profilePhotoUrl: getFirstUploadUrl(payload.photo),
 			patientsTreated: +`${payload.patientsTreated}`,
 			bookingLink: payload.bookingLink,
 			googleMapLink: payload.googleMapLink,
@@ -175,11 +198,11 @@ export async function submitOnboardingApplication(
 			testimonials: (payload.testimonials ?? []).map((testimonial) => ({
 				patientName: testimonial.patientName,
 				message: testimonial.message,
-				patientPhotoUrl: getFirstFileUrl(testimonial.patientPhoto)
+				patientPhotoUrl: getFirstUploadUrl(testimonial.patientPhoto)
 			})),
 			videoTestimonials: (payload.videoTestimonials ?? []).map((testimonial) => ({
 				patientName: testimonial.patientName,
-				videoUrl: getFirstFileUrl(testimonial.video)
+				videoUrl: getFirstUploadUrl(testimonial.video)
 			})),
 			consent: true,
 			credentials: (payload.credentials ?? []).map((credential) => ({
@@ -189,7 +212,7 @@ export async function submitOnboardingApplication(
 				issuerUrl: credential.issuerUrl,
 				validFrom: toIsoDate(credential.validFrom),
 				validUntil: toIsoDate(credential.validUntil),
-				evidenceUrl: getFirstFileUrl(credential.evidence),
+				evidenceUrl: getFirstUploadUrl(credential.evidence),
 				isPublic: Boolean(credential.isPublic)
 			})),
 			servicesOffered: (payload.services ?? []).map((service) => ({

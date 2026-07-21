@@ -5,6 +5,7 @@ import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
 import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { authClient } from "#/lib/auth-client"
 import { Badge } from "@/components/ui/badge"
 import {
 	Stepper,
@@ -18,9 +19,12 @@ import {
 	StepperTrigger,
 } from "@/components/form/stepper"
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
 import { CheckIcon, Loading01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
+import type { InferFormShape } from "#/components/form/schema"
 
 export const Route = createFileRoute("/onboarding/osteopath")({
 	component: OnboardingPage,
@@ -57,6 +61,10 @@ const steps = [
 export function OnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
+	const { data: session } = authClient.useSession()
+	const [accountPassword, setAccountPassword] = useState("")
+	const [confirmPassword, setConfirmPassword] = useState("")
+	const [accountError, setAccountError] = useState<string | null>(null)
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
@@ -65,6 +73,35 @@ export function OnboardingPage() {
 			},
 		}
 	)
+
+	async function submitWithOptionalSignup(data: InferFormShape<typeof onboardingFields>) {
+		setAccountError(null)
+
+		if (!session?.user) {
+			if (!accountPassword || accountPassword.length < 8) {
+				setAccountError("Password must be at least 8 characters.")
+				return
+			}
+
+			if (accountPassword !== confirmPassword) {
+				setAccountError("Passwords do not match.")
+				return
+			}
+
+			const signup = await authClient.signUp.email({
+				name: String(data.fullName ?? "").trim(),
+				email: String(data.email ?? "").trim(),
+				password: accountPassword,
+			})
+
+			if (signup?.error) {
+				setAccountError(signup.error.message || "Unable to create account.")
+				return
+			}
+		}
+
+		await onSubmit(data)
+	}
 
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
@@ -86,7 +123,7 @@ export function OnboardingPage() {
 					className="space-y-8"
 					fields={onboardingFields}
 					errors={formErrors || undefined}
-					onSubmit={async (data) => { await onSubmit(data) }}
+					onSubmit={submitWithOptionalSignup}
 				>
 					{(Render) => (
 						<>
@@ -159,16 +196,52 @@ export function OnboardingPage() {
 								</StepperPanel>
 							</Stepper>
 
-							<p className="text-xs text-muted-foreground">
+							{!(currentStep < steps.length) && (!session?.user ? (
+								<div className="rounded-2xl border border-border/60 bg-background/70 p-4 sm:p-5">
+									<p className="mb-3 text-sm font-semibold text-foreground">Create your account to finish onboarding</p>
+									<div className="grid gap-3 sm:grid-cols-2">
+										<div className="space-y-1.5">
+											<Label htmlFor="onboarding-password">Password</Label>
+											<Input
+												id="onboarding-password"
+												type="password"
+												value={accountPassword}
+												onChange={(event) => setAccountPassword(event.currentTarget.value)}
+												placeholder="Minimum 8 characters"
+												autoComplete="new-password"
+												disabled={isPending}
+											/>
+										</div>
+										<div className="space-y-1.5">
+											<Label htmlFor="onboarding-confirm-password">Confirm password</Label>
+											<Input
+												id="onboarding-confirm-password"
+												type="password"
+												value={confirmPassword}
+												onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+												placeholder="Repeat password"
+												autoComplete="new-password"
+												disabled={isPending}
+											/>
+										</div>
+									</div>
+									{accountError ? (
+										<p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
+											{accountError}
+										</p>
+									) : null}
+								</div>
+							) : <></>)}
+							{!(currentStep < steps.length) && (
+								<p className="text-xs text-muted-foreground">
 								I confirm my details are accurate and I agree to manual verification by submitting this form.
 							</p>
-
+							)}
 							{error ? (
 								<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
 									{error}
 								</p>
 							) : null}
-
 							<div className="flex flex-wrap items-center justify-between gap-3">
 								<div className="flex flex-wrap items-center gap-3">
 									<Button
@@ -188,8 +261,8 @@ export function OnboardingPage() {
 											Next
 										</Button>
 									) : (
-										<Button type="submit" disabled={isPending}>
-											{isPending ? "Submitting..." : "Submit application"}
+											<Button type="submit" disabled={isPending}>
+												{isPending ? "Submitting..." : session?.user ? "Submit application" : "Create account & submit application"}
 										</Button>
 									)}
 								</div>

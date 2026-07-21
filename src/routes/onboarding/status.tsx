@@ -2,12 +2,14 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getOnboardingStatusFn } from "#/features/osteopathy/onboarding.functions";
+import { authClient } from "#/lib/auth-client";
 
 export const Route = createFileRoute("/onboarding/status")({
 	component: OnboardingStatusPage
 });
 
 function OnboardingStatusPage() {
+	const { data: session, isPending: sessionLoading } = authClient.useSession();
 	const getStatus = useServerFn(getOnboardingStatusFn);
 	const {
 		data,
@@ -15,8 +17,11 @@ function OnboardingStatusPage() {
 		error
 	} = useQuery({
 		queryKey: ["onboarding", "status"],
-		queryFn: () => getStatus()
+		queryFn: () => getStatus(),
+		enabled: Boolean(session?.user)
 	});
+
+	const showSignedOutState = !sessionLoading && !session?.user;
 
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
@@ -26,6 +31,24 @@ function OnboardingStatusPage() {
 					Your osteopath application
 				</h1>
 
+				{sessionLoading ? <p className="text-sm text-muted-foreground">Loading...</p> : null}
+
+				{showSignedOutState ? (
+					<div className="mt-4 rounded-xl border border-border bg-white p-4">
+						<p className="m-0 text-sm text-muted-foreground">
+							Sign in to view your onboarding application status.
+						</p>
+						<div className="mt-3 flex flex-wrap items-center gap-4">
+							<Link to="/sign-in" className="text-sm font-semibold text-foreground underline">
+								Sign in
+							</Link>
+							<Link to="/onboarding/osteopath" className="text-sm font-semibold text-foreground underline">
+								Start onboarding
+							</Link>
+						</div>
+					</div>
+				) : null}
+
 				{loading ? <p className="text-sm text-muted-foreground">Loading...</p> : null}
 
 				{error ? (
@@ -34,7 +57,7 @@ function OnboardingStatusPage() {
 					</div>
 				) : null}
 
-				{!loading && !error && data && !data.hasApplication ? (
+				{!showSignedOutState && !loading && !error && data && !data.hasApplication ? (
 					<div className="mt-4 rounded-xl border border-border bg-white p-4">
 						<p className="m-0 text-sm text-muted-foreground">
 							No application found yet.
@@ -45,7 +68,7 @@ function OnboardingStatusPage() {
 					</div>
 				) : null}
 
-				{!loading && !error && data?.application ? (
+				{!showSignedOutState && !loading && !error && data?.application ? (
 					<div className="mt-4 rounded-xl border border-border bg-white p-4">
 						<p className="mb-2 text-sm text-muted-foreground">Current status</p>
 						<p className="m-0 text-lg font-semibold capitalize text-foreground">

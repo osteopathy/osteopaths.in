@@ -33,7 +33,18 @@ type DataTypeToValue = {
 
 type FieldTypeId = keyof typeof fieldTypesRecord;
 
+type UploadThingFieldValue = {
+	'uploadthing-image': string;
+	'uploadthing-video': string;
+	'uploadthing-files': string[];
+	'uploadthing-file': string;
+};
+
 type ValueFromFieldId<T extends FieldTypeId> = DataTypeToValue[(typeof fieldTypesRecord)[T]['dataType']];
+
+type ValueFromFieldType<T extends FieldTypeId> = T extends keyof UploadThingFieldValue
+	? UploadThingFieldValue[T]
+	: ValueFromFieldId<T>;
 
 type InferFormOutputNode<T extends FieldType> = T extends { type: 'fieldlist'; field: infer F extends FieldType }
 	? Array<InferFormShape<F>>
@@ -44,7 +55,7 @@ type InferFormOutputNode<T extends FieldType> = T extends { type: 'fieldlist'; f
 	: T extends { type: 'select' | 'combobox'; multiple: true }
 	? string[]
 	: T extends { type: infer K extends FieldTypeId }
-	? ValueFromFieldId<K>
+? ValueFromFieldType<K>
 	: never;
 
 export type InferFormShape<T extends FieldType | FieldRecord> = T extends FieldRecord

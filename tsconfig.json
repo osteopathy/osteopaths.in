@@ -1,4 +1,9 @@
 {
+	"include": [
+		"**/*.ts",
+		"**/*.tsx",
+		"vite.config.js"
+	],
   "compilerOptions": {
 		"target": "ES2022",
     "jsx": "react-jsx",

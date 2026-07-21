@@ -1,5 +1,5 @@
 import type { FieldRecord, FieldType } from "#/components/form/config";
-import { fetchCities, fetchCountries, fetchStates } from "#/components/address-field/geo";
+import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
 import { defineForm } from "#/components/form/schema";
 
 export const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const;
@@ -19,15 +19,6 @@ function isValidUrl(value: unknown) {
 	} catch {
 		return "Please enter a valid URL.";
 	}
-}
-
-function isNonNegativeNumber(label: string) {
-	return (value: unknown) => {
-		if (value === undefined || value === null || value === "") return true;
-		const numeric = Number(value);
-		if (Number.isNaN(numeric)) return `${label} must be a number.`;
-		return numeric >= 0 || `${label} cannot be negative.`;
-	};
 }
 
 const timingField = {
@@ -52,12 +43,13 @@ const timingField = {
 
 export const onboardingFields = {
 	photo: {
-		type: "file",
+		type: "uploadthing-image",
 		label: "Your Profile Photo",
 		description: "This is the photo patients will see when they view your profile.",
 		required: true,
-		image: true,
-		accept: "image/*"
+		endpoint: "photo",
+		accept: "image/*",
+		maxFiles: 1,
 	},
 	gp1: {
 		fullName: {
@@ -70,7 +62,8 @@ export const onboardingFields = {
 		placeName: {
 			type: "text",
 			label: "Clinic Name (Optional)",
-			placeholder: "e.g. Holistic Osteopathy Clinic"
+			placeholder: "e.g. Holistic Osteopathy Clinic",
+			defaultValue: "",
 		}
 	},
 	email: {
@@ -368,10 +361,11 @@ export const onboardingFields = {
 			label: "Testimonial",
 			fields: {
 				patientPhoto: {
-					type: "file",
+					type: "uploadthing-image",
 					label: "Patient photo",
-					image: true,
-					accept: "image/*"
+					endpoint: "photo",
+					accept: "image/*",
+					maxFiles: 1,
 				},
 				patientName: {
 					type: "text",
@@ -404,10 +398,12 @@ export const onboardingFields = {
 					placeholder: "e.g. Anjali Mehta"
 				},
 				video: {
-					type: "file",
+					type: "uploadthing-video",
 					label: "Testimonial video",
 					required: true,
-					accept: "video/*"
+					endpoint: "testimonialVideo",
+					accept: "video/*",
+					maxFiles: 1,
 				}
 			}
 		}
@@ -450,10 +446,13 @@ export const onboardingFields = {
 					validUntil: { type: "date", label: "Expiration date (if any)" }
 				},
 				evidence: {
-					type: "file",
-					label: "Upload File (png, jpg, or pdf)",
+					type: "uploadthing-files",
+					label: "Upload Files (png, jpg, or pdf)",
 					required: true,
-					accept: ".png,.jpg,.jpeg,.pdf"
+					endpoint: "licenseDocuments",
+					accept: "image/*,application/pdf",
+					multiple: true,
+					maxFiles: 5,
 				},
 				isPublic: {
 					type: "checkbox",

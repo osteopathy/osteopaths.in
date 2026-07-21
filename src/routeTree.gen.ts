@@ -19,6 +19,7 @@ import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
 import { Route as OnboardingOsteopathRouteImport } from './routes/onboarding/osteopath'
 import { Route as OnboardingStatusRouteImport } from './routes/onboarding/status'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiUploadthingIndexRouteImport } from './routes/api/uploadthing/index'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,6 +71,11 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUploadthingIndexRoute = ApiUploadthingIndexRouteImport.update({
+  id: '/api/uploadthing/',
+  path: '/api/uploadthing/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploadthing/': typeof ApiUploadthingIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploadthing': typeof ApiUploadthingIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploadthing/': typeof ApiUploadthingIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/onboarding/status'
     | '/examples/'
     | '/api/auth/$'
+    | '/api/uploadthing/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -131,6 +141,7 @@ export interface FileRouteTypes {
     | '/onboarding/status'
     | '/examples'
     | '/api/auth/$'
+    | '/api/uploadthing'
   id:
     | '__root__'
     | '/'
@@ -143,6 +154,7 @@ export interface FileRouteTypes {
     | '/onboarding/status'
     | '/examples/'
     | '/api/auth/$'
+    | '/api/uploadthing/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -155,6 +167,7 @@ export interface RootRouteChildren {
   OnboardingOsteopathRoute: typeof OnboardingOsteopathRoute
   OnboardingStatusRoute: typeof OnboardingStatusRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiUploadthingIndexRoute: typeof ApiUploadthingIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -229,6 +242,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/uploadthing/': {
+      id: '/api/uploadthing/'
+      path: '/api/uploadthing'
+      fullPath: '/api/uploadthing/'
+      preLoaderRoute: typeof ApiUploadthingIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -254,6 +274,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingOsteopathRoute: OnboardingOsteopathRoute,
   OnboardingStatusRoute: OnboardingStatusRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiUploadthingIndexRoute: ApiUploadthingIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

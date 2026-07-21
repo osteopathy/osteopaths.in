@@ -33,6 +33,7 @@ import {
 } from "#/components/ui/field";
 import { getValueAtPath, useLazyItems, useLazyDefaultValue } from "./use-resolvable-field";
 import { FileUpload, ImageUpload } from "#/components/ui/file-upload";
+import { UploadThingUpload } from "#/components/file/UploadThingUpload";
 
 function getResolverContext(field: { name: string; dependsOn?: string[] }, formValues?: Record<string, unknown>): ResolverContext {
 	const values = formValues ?? {};
@@ -583,5 +584,57 @@ export function FieldType({
 			return <ResolvableRadioGroup field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
 		case "combobox":
 			return <ResolvableCombobox field={field} value={value} onValueChange={onValueChange} formValues={formValues} />;
+		case "uploadthing-image":
+			return (
+				<UploadThingUpload
+					value={typeof value === "string" ? value : undefined}
+					onValueChange={(nextValue) => onValueChange(typeof nextValue === "string" ? nextValue : undefined)}
+					endpoint={field.endpoint ?? "photo"}
+					accept={field.accept}
+					maxFiles={1}
+					multiple={false}
+					kind="image"
+					label={field.label}
+				/>
+			);
+		case "uploadthing-video":
+			return (
+				<UploadThingUpload
+					value={typeof value === "string" ? value : undefined}
+					onValueChange={(nextValue) => onValueChange(typeof nextValue === "string" ? nextValue : undefined)}
+					endpoint={field.endpoint ?? "testimonialVideo"}
+					accept={field.accept}
+					maxFiles={1}
+					multiple={false}
+					kind="video"
+					label={field.label}
+				/>
+			);
+		case "uploadthing-file":
+			return (
+				<UploadThingUpload
+					value={typeof value === "string" ? value : undefined}
+					onValueChange={(nextValue) => onValueChange(typeof nextValue === "string" ? nextValue : undefined)}
+					label={field.label}
+					accept={field.accept}
+					maxFiles={field.maxFiles ?? 1}
+					multiple={false}
+					kind="file"
+					endpoint={field.endpoint ?? "licenseDocuments"}
+				/>
+			);
+		case "uploadthing-files":
+			return (
+				<UploadThingUpload
+					value={Array.isArray(value) ? value : []}
+					onValueChange={(nextValue) => onValueChange(Array.isArray(nextValue) ? nextValue : [])}
+					label={field.label}
+					accept={field.accept}
+					maxFiles={field.maxFiles}
+					multiple={field.multiple ?? true}
+					kind="file"
+					endpoint={field.endpoint ?? "licenseDocuments"}
+				/>
+			);
 	}
 }

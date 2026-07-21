@@ -98,6 +98,30 @@ export const fieldTypesRecord = {
     description: "A file upload input.",
     dataType: "file" as const,
   },
+	"uploadthing-image": {
+		label: "Image Upload",
+		icon: FileUpIcon,
+		description: "UploadThing image upload.",
+		dataType: "string" as const,
+	},
+	"uploadthing-video": {
+		label: "Video Upload",
+		icon: FileUpIcon,
+		description: "UploadThing video upload.",
+		dataType: "string" as const,
+	},
+	"uploadthing-files": {
+		label: "File Upload (multi)",
+		icon: FileUpIcon,
+		description: "UploadThing multi-file upload.",
+		dataType: "array" as const,
+	},
+	"uploadthing-file": {
+		label: "File Upload (single)",
+		icon: FileUpIcon,
+		description: "UploadThing single-file upload.",
+		dataType: "string" as const,
+	},
   fieldset: {
     label: "FieldSet",
     icon: GroupIcon,
@@ -274,6 +298,35 @@ export type FieldType =
         ? SelectableField
         : K extends "checkbox-group"
           ? CheckboxGroupField
+		: K extends "uploadthing-image"
+		? {
+			endpoint?: "photo";
+			accept?: string;
+			maxFiles?: number;
+			className?: string;
+		}
+		: K extends "uploadthing-video"
+		? {
+			endpoint?: "testimonialVideo";
+			accept?: string;
+			maxFiles?: number;
+			className?: string;
+		}
+		: K extends "uploadthing-file"
+		? {
+			endpoint?: "licenseDocuments";
+			accept?: string;
+			maxFiles?: number;
+			className?: string;
+		}
+		: K extends "uploadthing-files"
+		? {
+			endpoint?: "licenseDocuments";
+			accept?: string;
+			maxFiles?: number;
+			multiple?: boolean;
+			className?: string;
+		}
           : K extends "file"
             ? {
 			accept?: string;

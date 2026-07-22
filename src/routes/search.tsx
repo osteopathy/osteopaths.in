@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { getOsteopathDirectoryFn } from "#/features/osteopathy/directory.functions";
 import type { OsteopathDirectoryItem } from "#/features/osteopathy/types";
+import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
+import type { SelectItem } from "#/components/form/config";
 
 export const Route = createFileRoute("/search")({
 	component: SearchPage
@@ -11,15 +13,104 @@ export const Route = createFileRoute("/search")({
 
 function SearchPage() {
 	const [query, setQuery] = useState("");
+	const [country, setCountry] = useState("");
+	const [state, setState] = useState("");
 	const [city, setCity] = useState("");
+	const [countryOptions, setCountryOptions] = useState<SelectItem[]>([]);
+	const [stateOptions, setStateOptions] = useState<SelectItem[]>([]);
+	const [cityOptions, setCityOptions] = useState<SelectItem[]>([]);
+	const [isGeoLoading, setIsGeoLoading] = useState(false);
 	const getDirectory = useServerFn(getOsteopathDirectoryFn);
+
+	useEffect(() => {
+		let cancelled = false;
+		setIsGeoLoading(true);
+
+		void fetchCountries()
+			.then((items) => {
+				if (!cancelled) {
+					setCountryOptions(items);
+				}
+			})
+			.finally(() => {
+				if (!cancelled) {
+					setIsGeoLoading(false);
+				}
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, []);
+
+	useEffect(() => {
+		if (!country) {
+			setStateOptions([]);
+			setState("");
+			setCityOptions([]);
+			setCity("");
+			return;
+		}
+
+		let cancelled = false;
+		setIsGeoLoading(true);
+		setState("");
+		setCityOptions([]);
+		setCity("");
+
+		void fetchStates(country)
+			.then((items) => {
+				if (!cancelled) {
+					setStateOptions(items);
+				}
+			})
+			.finally(() => {
+				if (!cancelled) {
+					setIsGeoLoading(false);
+				}
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [country]);
+
+	useEffect(() => {
+		if (!country || !state) {
+			setCityOptions([]);
+			setCity("");
+			return;
+		}
+
+		let cancelled = false;
+		setIsGeoLoading(true);
+		setCity("");
+
+		void fetchCities(country, state)
+			.then((items) => {
+				if (!cancelled) {
+					setCityOptions(items);
+				}
+			})
+			.finally(() => {
+				if (!cancelled) {
+					setIsGeoLoading(false);
+				}
+			});
+
+		return () => {
+			cancelled = true;
+		};
+	}, [country, state]);
 
 	const filters = useMemo(() => {
 		return {
 			q: query.trim() || undefined,
+			country: country.trim() || undefined,
+			state: state.trim() || undefined,
 			city: city.trim() || undefined
 		};
-	}, [query, city]);
+	}, [query, country, state, city]);
 
 	const {
 		data,
@@ -40,7 +131,7 @@ function SearchPage() {
 					Find an osteopath
 				</h1>
 				<p className="text-sm text-muted-foreground">
-					Search by name, username, city, or clinic.
+					Search by name, username, clinic, and location.
 				</p>
 
 				<div className="mt-3 flex flex-wrap items-center gap-4">
@@ -52,20 +143,55 @@ function SearchPage() {
 					</Link>
 				</div>
 
-				<div className="mt-4 grid gap-3 sm:grid-cols-2">
+				<div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					<input
 						value={query}
 						onChange={(e) => setQuery(e.target.value)}
 						placeholder="Search name, username or clinic"
 						className="w-full rounded-xl border border-border bg-white px-3 py-2"
 					/>
-					<input
-						value={city}
-						onChange={(e) => setCity(e.target.value)}
-						placeholder="City"
+					<select
+						value={country}
+						onChange={(event) => setCountry(event.target.value)}
 						className="w-full rounded-xl border border-border bg-white px-3 py-2"
-					/>
+					>
+						<option value="">All countries</option>
+						{countryOptions.map((item) => (
+							<option key={item.value} value={item.value}>
+								{item.label}
+							</option>
+						))}
+					</select>
+					<select
+						value={state}
+						onChange={(event) => setState(event.target.value)}
+						disabled={!country}
+						className="w-full rounded-xl border border-border bg-white px-3 py-2 disabled:cursor-not-allowed disabled:opacity-60"
+					>
+						<option value="">All states</option>
+						{stateOptions.map((item) => (
+							<option key={item.value} value={item.value}>
+								{item.label}
+							</option>
+						))}
+					</select>
+					<select
+						value={city}
+						onChange={(event) => setCity(event.target.value)}
+						disabled={!state}
+						className="w-full rounded-xl border border-border bg-white px-3 py-2 disabled:cursor-not-allowed disabled:opacity-60"
+					>
+						<option value="">All cities</option>
+						{cityOptions.map((item) => (
+							<option key={item.value} value={item.value}>
+								{item.label}
+							</option>
+						))}
+					</select>
 				</div>
+				{isGeoLoading ? (
+					<p className="mt-2 text-xs text-muted-foreground">Loading location options...</p>
+				) : null}
 			</section>
 
 			{loading ? <p className="mt-4 text-sm text-muted-foreground">Loading providers...</p> : null}

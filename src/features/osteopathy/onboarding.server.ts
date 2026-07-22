@@ -1,6 +1,15 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "#/db";
-import { serviceTable, userApplicationTable } from "#/db/schema";
+import {
+	serviceProviderCredentialTable,
+	serviceProviderOfferingTable,
+	serviceProviderSocialLinkTable,
+	serviceProviderTable,
+	serviceProviderTestimonialTable,
+	serviceProviderWeeklyHoursTable,
+	serviceTable,
+	userApplicationTable,
+} from "#/db/schema";
 import { auth } from "#/lib/auth";
 import type {
 	OnboardingStatusResponse,
@@ -10,7 +19,24 @@ import type { OnboardingFieldsPayload } from "./onboarding.form";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
-const BLOCKING_STATUSES = new Set(["pending", "under-review", "approved"]);
+const BLOCKING_STATUSES = new Set(["pending", "under-review"]);
+
+const WEEKDAY_MAP: Record<string, "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun"> = {
+	monday: "Mon",
+	tuesday: "Tue",
+	wednesday: "Wed",
+	thursday: "Thu",
+	friday: "Fri",
+	saturday: "Sat",
+	sunday: "Sun",
+	mon: "Mon",
+	tue: "Tue",
+	wed: "Wed",
+	thu: "Thu",
+	fri: "Fri",
+	sat: "Sat",
+	sun: "Sun",
+};
 
 function toIsoDate(value: unknown): string | undefined {
 	if (!value) {
@@ -68,6 +94,128 @@ function getFirstUploadUrl(value: unknown): string {
 	return getUploadUrls(value)[0] ?? "";
 }
 
+function toTimestampDate(value: unknown): Date | null {
+	if (!value) {
+		return null;
+	}
+
+	if (value instanceof Date && !Number.isNaN(value.getTime())) {
+		return value;
+	}
+
+	if (typeof value === "string") {
+		const parsed = new Date(value);
+		if (!Number.isNaN(parsed.getTime())) {
+			return parsed;
+		}
+	}
+
+	return null;
+}
+
+function toMinutes(value: string): number | null {
+	const parts = value.split(":");
+	if (parts.length < 2) {
+		return null;
+	}
+
+	const hour = Number(parts[0]);
+	const minute = Number(parts[1]);
+	if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
+		return null;
+	}
+
+	return hour * 60 + minute;
+}
+
+function normalizeWeekday(value: string): "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun" | null {
+	const normalized = value.trim().toLowerCase();
+	return WEEKDAY_MAP[normalized] ?? null;
+}
+
+function slugifyUsername(value: string): string {
+	const slug = value
+		.toLowerCase()
+		.replace(/[^a-z0-9]+/g, "-")
+		.replace(/^-+|-+$/g, "");
+
+	return slug || "osteopath";
+}
+
+async function resolveUniqueUsername(
+	baseValue: string,
+	existingProviderId?: string,
+): Promise<string> {
+	const base = slugifyUsername(baseValue);
+	let candidate = base;
+	let counter = 1;
+
+	while (true) {
+		const existing = await db.query.serviceProviderTable.findFirst({
+			where: eq(serviceProviderTable.username, candidate),
+		});
+
+		if (!existing || existing.id === existingProviderId) {
+			return candidate;
+		}
+
+		counter += 1;
+		candidate = `${base}-${counter}`;
+	}
+}
+
+function resolveWeeklyHours(payload: OnboardingFieldsPayload) {
+	const weekly = resolveWeeklyAvailability(payload) || {};
+	const weeklyHours: Array<{ weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun"; startTime: string; endTime: string }> = [];
+
+	for (const [day, ranges] of Object.entries(weekly)) {
+		const weekday = normalizeWeekday(day);
+		if (!weekday || !Array.isArray(ranges)) {
+			continue;
+		}
+
+		for (const range of ranges) {
+			const startTime = String(range?.startTime ?? "").trim();
+			const endTime = String(range?.endTime ?? "").trim();
+			if (!startTime || !endTime) {
+				continue;
+			}
+
+			weeklyHours.push({ weekday, startTime, endTime });
+		}
+	}
+
+	return weeklyHours;
+}
+
+function deriveWorkingHoursSummary(
+	weeklyHours: Array<{ weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun"; startTime: string; endTime: string }>,
+) {
+	const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));
+
+	let opensAt = "09:00";
+	let closesAt = "17:00";
+	let minStart = Number.POSITIVE_INFINITY;
+	let maxEnd = Number.NEGATIVE_INFINITY;
+
+	for (const slot of weeklyHours) {
+		const startMinutes = toMinutes(slot.startTime);
+		const endMinutes = toMinutes(slot.endTime);
+
+		if (startMinutes !== null && startMinutes < minStart) {
+			minStart = startMinutes;
+			opensAt = slot.startTime;
+		}
+
+		if (endMinutes !== null && endMinutes > maxEnd) {
+			maxEnd = endMinutes;
+			closesAt = slot.endTime;
+		}
+	}
+
+	return { workingDays, opensAt, closesAt };
+}
+
 function resolveWeeklyAvailability(payload: OnboardingFieldsPayload) {
 	if (payload.availabilityMode === "simple") {
 		const opensAt = payload.simpleAvailability?.opensAt;
@@ -121,17 +269,32 @@ export async function getOnboardingStatus(headers: Headers): Promise<OnboardingS
 	const user = await requireUser(headers);
 	const serviceId = await resolveServiceId();
 
-	const application = await db.query.userApplicationTable.findFirst({
-		where: and(
-			eq(userApplicationTable.userId, user.id),
-			eq(userApplicationTable.serviceId, serviceId)
-		),
-		orderBy: desc(userApplicationTable.createdAt)
-	});
+	const [application, serviceProvider] = await Promise.all([
+		db.query.userApplicationTable.findFirst({
+			where: and(
+				eq(userApplicationTable.userId, user.id),
+				eq(userApplicationTable.serviceId, serviceId)
+			),
+			orderBy: desc(userApplicationTable.createdAt)
+		}),
+		db.query.serviceProviderTable.findFirst({
+			where: and(
+				eq(serviceProviderTable.userId, user.id),
+				eq(serviceProviderTable.serviceId, serviceId)
+			),
+		}),
+	]);
 
 	return {
 		userId: user.id,
 		hasApplication: Boolean(application),
+		serviceProvider: serviceProvider
+			? {
+				id: serviceProvider.id,
+				username: serviceProvider.username,
+				status: serviceProvider.status,
+			}
+			: null,
 		application: application
 			? {
 				id: application.id,
@@ -152,84 +315,241 @@ export async function submitOnboardingApplication(
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
 	const serviceId = await resolveServiceId();
+	const weeklyAvailability = resolveWeeklyAvailability(payload);
+	const weeklyHours = resolveWeeklyHours(payload);
+	const { workingDays, opensAt, closesAt } = deriveWorkingHoursSummary(weeklyHours);
 
 	const existing = await db.query.userApplicationTable.findFirst({
 		where: and(
 			eq(userApplicationTable.userId, user.id),
 			eq(userApplicationTable.serviceId, serviceId)
-		)
+		),
+		orderBy: desc(userApplicationTable.createdAt),
 	});
 
 	if (existing && BLOCKING_STATUSES.has(existing.status)) {
 		throw new Error(`Application already exists with status: ${existing.status}`);
 	}
 
-	const inserted = await db
-		.insert(userApplicationTable)
-		.values({
-			userId: user.id,
-			serviceId,
-			fullName: payload.fullName,
-			email: payload.email || user.email || "",
-			phone: payload.supportPhone,
-			description: payload.description,
-			yearsOfExperience: +`${payload.yearsOfExperience}`,
-			clinicName: payload.placeName,
-			clinicStreet: payload.address.street,
-			clinicCity: payload.address.city,
-			clinicState: payload.address.state,
-			clinicPostalCode: payload.address.postalCode,
-			clinicCountry: payload.address.country,
-			supportPhone: payload.supportPhone,
-			whatsappNumber: payload.whatsappNumber,
-			supportEmail: payload.supportEmail,
-			profilePhotoUrl: getFirstUploadUrl(payload.photo),
-			patientsTreated: +`${payload.patientsTreated}`,
-			bookingLink: payload.bookingLink,
-			googleMapLink: payload.googleMapLink,
-			timezone: payload.timezone,
-			bufferBeforeMinutes: +`${payload.bufferBefore}`,
-			bufferAfterMinutes: +`${payload.bufferAfter}`,
-			weeklyAvailability: resolveWeeklyAvailability(payload),
-			socialLinks: (payload.socialLinks ?? []).map((link) => ({
-				platform: link.platform,
-				url: link.url
+	const existingProvider = await db.query.serviceProviderTable.findFirst({
+		where: and(
+			eq(serviceProviderTable.userId, user.id),
+			eq(serviceProviderTable.serviceId, serviceId)
+		),
+	});
+
+	const usernameSeed = String(payload.fullName || payload.email || user.email || "osteopath");
+	const username = await resolveUniqueUsername(usernameSeed, existingProvider?.id);
+
+	const applicationValues = {
+		userId: user.id,
+		serviceId,
+		fullName: payload.fullName,
+		email: payload.email || user.email || "",
+		phone: payload.supportPhone,
+		username,
+		description: payload.description,
+		yearsOfExperience: +`${payload.yearsOfExperience}`,
+		clinicName: payload.placeName,
+		clinicStreet: payload.address.street,
+		clinicCity: payload.address.city,
+		clinicState: payload.address.state,
+		clinicPostalCode: payload.address.postalCode,
+		clinicCountry: payload.address.country,
+		supportPhone: payload.supportPhone,
+		whatsappNumber: payload.whatsappNumber,
+		supportEmail: payload.supportEmail,
+		profilePhotoUrl: getFirstUploadUrl(payload.photo),
+		patientsTreated: +`${payload.patientsTreated}`,
+		bookingLink: payload.bookingLink,
+		googleMapLink: payload.googleMapLink,
+		timezone: payload.timezone,
+		bufferBeforeMinutes: +`${payload.bufferBefore}`,
+		bufferAfterMinutes: +`${payload.bufferAfter}`,
+		weeklyAvailability,
+		socialLinks: (payload.socialLinks ?? []).map((link) => ({
+			platform: link.platform,
+			url: link.url
+		})),
+		testimonials: (payload.testimonials ?? []).map((testimonial) => ({
+			patientName: testimonial.patientName,
+			message: testimonial.message,
+			patientPhotoUrl: getFirstUploadUrl(testimonial.patientPhoto)
+		})),
+		videoTestimonials: (payload.videoTestimonials ?? []).map((testimonial) => ({
+			patientName: testimonial.patientName,
+			videoUrl: getFirstUploadUrl(testimonial.video)
+		})),
+		consent: true,
+		credentials: (payload.credentials ?? []).map((credential) => ({
+			title: credential.title,
+			description: credential.description,
+			issuerName: credential.issuerName,
+			issuerUrl: credential.issuerUrl,
+			validFrom: toIsoDate(credential.validFrom),
+			validUntil: toIsoDate(credential.validUntil),
+			evidenceUrl: getFirstUploadUrl(credential.evidence),
+			isPublic: Boolean(credential.isPublic)
+		})),
+		servicesOffered: (payload.services ?? []).map((service) => ({
+			name: service.name,
+			description: service.description,
+			currency: service.currency,
+			price: +`${service.price}`,
+			duration: +`${service.duration}`
+		})),
+		status: "approved" as const,
+		reviewedAt: new Date(),
+		reviewNotes: "Auto-approved by system.",
+	};
+
+	const application = existing
+		? (
+			await db
+				.update(userApplicationTable)
+				.set(applicationValues)
+				.where(eq(userApplicationTable.id, existing.id))
+				.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
+		)[0]
+		: (
+			await db
+				.insert(userApplicationTable)
+				.values(applicationValues)
+				.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
+		)[0];
+
+	const providerValues = {
+		userId: user.id,
+		serviceId,
+		username,
+		isPublic: true,
+		description: payload.description,
+		placeName: payload.placeName,
+		street: payload.address.street,
+		city: payload.address.city,
+		state: payload.address.state,
+		postalCode: payload.address.postalCode,
+		country: payload.address.country || "India",
+		supportPhone: payload.supportPhone,
+		supportEmail: payload.supportEmail,
+		yearsOfExperience: +`${payload.yearsOfExperience}`,
+		bookingLink: payload.bookingLink,
+		googleMapLink: payload.googleMapLink,
+		timezone: payload.timezone || "Asia/Kolkata",
+		bufferBeforeMinutes: +`${payload.bufferBefore}`,
+		bufferAfterMinutes: +`${payload.bufferAfter}`,
+		opensAt,
+		closesAt,
+		workingDays: workingDays.length > 0 ? workingDays : ["Mon", "Tue", "Wed", "Thu", "Fri"],
+		status: "active" as const,
+	};
+
+	const provider = existingProvider
+		? (
+			await db
+				.update(serviceProviderTable)
+				.set(providerValues)
+				.where(eq(serviceProviderTable.id, existingProvider.id))
+				.returning({ id: serviceProviderTable.id })
+		)[0]
+		: (
+			await db
+				.insert(serviceProviderTable)
+				.values(providerValues)
+				.returning({ id: serviceProviderTable.id })
+		)[0];
+
+	await db
+		.update(userApplicationTable)
+		.set({ serviceProviderId: provider.id })
+		.where(eq(userApplicationTable.id, application.id));
+
+	await db.delete(serviceProviderOfferingTable).where(eq(serviceProviderOfferingTable.serviceProviderId, provider.id));
+	await db.delete(serviceProviderCredentialTable).where(eq(serviceProviderCredentialTable.serviceProviderId, provider.id));
+	await db.delete(serviceProviderTestimonialTable).where(eq(serviceProviderTestimonialTable.serviceProviderId, provider.id));
+	await db.delete(serviceProviderSocialLinkTable).where(eq(serviceProviderSocialLinkTable.serviceProviderId, provider.id));
+	await db.delete(serviceProviderWeeklyHoursTable).where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, provider.id));
+
+	const offerings = (payload.services ?? []).map((service, index) => ({
+		serviceProviderId: provider.id,
+		name: service.name,
+		description: service.description,
+		durationMinutes: +`${service.duration}`,
+		price: +`${service.price}`,
+		currency: service.currency,
+		sortOrder: index,
+	}));
+
+	if (offerings.length > 0) {
+		await db.insert(serviceProviderOfferingTable).values(offerings);
+	}
+
+	const credentials = (payload.credentials ?? []).map((credential, index) => ({
+		serviceProviderId: provider.id,
+		title: credential.title,
+		description: credential.description,
+		issuerName: credential.issuerName,
+		issuerUrl: credential.issuerUrl,
+		validFrom: toTimestampDate(credential.validFrom),
+		validUntil: toTimestampDate(credential.validUntil),
+		evidenceUrl: getFirstUploadUrl(credential.evidence),
+		isPublic: Boolean(credential.isPublic),
+		sortOrder: index,
+	}));
+
+	if (credentials.length > 0) {
+		await db.insert(serviceProviderCredentialTable).values(credentials);
+	}
+
+	const textTestimonials = (payload.testimonials ?? []).map((testimonial, index) => ({
+		serviceProviderId: provider.id,
+		kind: "text" as const,
+		patientName: testimonial.patientName,
+		patientPhoto: getFirstUploadUrl(testimonial.patientPhoto) || null,
+		message: testimonial.message || null,
+		videoUrl: null,
+		sortOrder: index,
+	}));
+
+	const videoTestimonials = (payload.videoTestimonials ?? []).map((testimonial, index) => ({
+		serviceProviderId: provider.id,
+		kind: "video" as const,
+		patientName: testimonial.patientName,
+		patientPhoto: null,
+		message: null,
+		videoUrl: getFirstUploadUrl(testimonial.video) || null,
+		sortOrder: textTestimonials.length + index,
+	}));
+
+	const testimonials = [...textTestimonials, ...videoTestimonials];
+	if (testimonials.length > 0) {
+		await db.insert(serviceProviderTestimonialTable).values(testimonials);
+	}
+
+	const socialLinks = (payload.socialLinks ?? []).map((link, index) => ({
+		serviceProviderId: provider.id,
+		platform: link.platform,
+		url: link.url,
+		sortOrder: index,
+	}));
+
+	if (socialLinks.length > 0) {
+		await db.insert(serviceProviderSocialLinkTable).values(socialLinks);
+	}
+
+	if (weeklyHours.length > 0) {
+		await db.insert(serviceProviderWeeklyHoursTable).values(
+			weeklyHours.map((slot) => ({
+				serviceProviderId: provider.id,
+				weekday: slot.weekday,
+				startTime: slot.startTime,
+				endTime: slot.endTime,
 			})),
-			testimonials: (payload.testimonials ?? []).map((testimonial) => ({
-				patientName: testimonial.patientName,
-				message: testimonial.message,
-				patientPhotoUrl: getFirstUploadUrl(testimonial.patientPhoto)
-			})),
-			videoTestimonials: (payload.videoTestimonials ?? []).map((testimonial) => ({
-				patientName: testimonial.patientName,
-				videoUrl: getFirstUploadUrl(testimonial.video)
-			})),
-			consent: true,
-			credentials: (payload.credentials ?? []).map((credential) => ({
-				title: credential.title,
-				description: credential.description,
-				issuerName: credential.issuerName,
-				issuerUrl: credential.issuerUrl,
-				validFrom: toIsoDate(credential.validFrom),
-				validUntil: toIsoDate(credential.validUntil),
-				evidenceUrl: getFirstUploadUrl(credential.evidence),
-				isPublic: Boolean(credential.isPublic)
-			})),
-			servicesOffered: (payload.services ?? []).map((service) => ({
-				name: service.name,
-				description: service.description,
-				currency: service.currency,
-				price: +`${service.price}`,
-				duration: +`${service.duration}`
-			})),
-		})
-		.returning({
-			id: userApplicationTable.id,
-			status: userApplicationTable.status
-		});
+		);
+	}
 
 	return {
 		ok: true,
-		application: inserted[0]
+		application
 	};
 }

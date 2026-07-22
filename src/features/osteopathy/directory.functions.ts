@@ -12,6 +12,8 @@ import type {
 export const getOsteopathDirectoryFn = createServerFn({ method: "GET" })
 	.validator((data: OsteopathDirectoryFilters) => ({
 		q: data?.q,
+		country: data?.country,
+		state: data?.state,
 		city: data?.city
 	}))
 	.handler(async ({ data }): Promise<OsteopathDirectoryResponse> => {

@@ -17,6 +17,7 @@ import { Route as SearchRouteImport } from './routes/search'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
 import { Route as OnboardingOsteopathRouteImport } from './routes/onboarding/osteopath'
+import { Route as OnboardingProfileRouteImport } from './routes/onboarding/profile'
 import { Route as OnboardingStatusRouteImport } from './routes/onboarding/status'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiUploadthingIndexRouteImport } from './routes/api/uploadthing/index'
@@ -61,6 +62,11 @@ const OnboardingOsteopathRoute = OnboardingOsteopathRouteImport.update({
   path: '/onboarding/osteopath',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingProfileRoute = OnboardingProfileRouteImport.update({
+  id: '/onboarding/profile',
+  path: '/onboarding/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingStatusRoute = OnboardingStatusRouteImport.update({
   id: '/onboarding/status',
   path: '/onboarding/status',
@@ -85,6 +91,7 @@ export interface FileRoutesByFullPath {
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
   '/onboarding/osteopath': typeof OnboardingOsteopathRoute
+  '/onboarding/profile': typeof OnboardingProfileRoute
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -97,6 +104,7 @@ export interface FileRoutesByTo {
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
   '/onboarding/osteopath': typeof OnboardingOsteopathRoute
+  '/onboarding/profile': typeof OnboardingProfileRoute
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -111,6 +119,7 @@ export interface FileRoutesById {
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
   '/onboarding/osteopath': typeof OnboardingOsteopathRoute
+  '/onboarding/profile': typeof OnboardingProfileRoute
   '/onboarding/status': typeof OnboardingStatusRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
@@ -126,6 +135,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sign-in'
     | '/onboarding/osteopath'
+    | '/onboarding/profile'
     | '/onboarding/status'
     | '/examples/'
     | '/api/auth/$'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sign-in'
     | '/onboarding/osteopath'
+    | '/onboarding/profile'
     | '/onboarding/status'
     | '/examples'
     | '/api/auth/$'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/search'
     | '/sign-in'
     | '/onboarding/osteopath'
+    | '/onboarding/profile'
     | '/onboarding/status'
     | '/examples/'
     | '/api/auth/$'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   SearchRoute: typeof SearchRoute
   SignInRoute: typeof SignInRoute
   OnboardingOsteopathRoute: typeof OnboardingOsteopathRoute
+  OnboardingProfileRoute: typeof OnboardingProfileRoute
   OnboardingStatusRoute: typeof OnboardingStatusRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiUploadthingIndexRoute: typeof ApiUploadthingIndexRoute
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingOsteopathRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding/profile': {
+      id: '/onboarding/profile'
+      path: '/onboarding/profile'
+      fullPath: '/onboarding/profile'
+      preLoaderRoute: typeof OnboardingProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/status': {
       id: '/onboarding/status'
       path: '/onboarding/status'
@@ -272,6 +292,7 @@ const rootRouteChildren: RootRouteChildren = {
   SearchRoute: SearchRoute,
   SignInRoute: SignInRoute,
   OnboardingOsteopathRoute: OnboardingOsteopathRoute,
+  OnboardingProfileRoute: OnboardingProfileRoute,
   OnboardingStatusRoute: OnboardingStatusRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiUploadthingIndexRoute: ApiUploadthingIndexRoute,

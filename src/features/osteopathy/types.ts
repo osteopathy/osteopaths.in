@@ -3,6 +3,11 @@ export type OnboardingStatusValue = "pending" | "under-review" | "approved" | "r
 export type OnboardingStatusResponse = {
 	userId: string;
 	hasApplication: boolean;
+	serviceProvider: null | {
+		id: string;
+		username: string;
+		status: "pending" | "active" | "inactive" | "suspended";
+	};
 	application: null | {
 		id: string;
 		status: OnboardingStatusValue;
@@ -22,6 +27,8 @@ export type SubmitOnboardingResponse = {
 
 export type OsteopathDirectoryFilters = {
 	q?: string;
+	country?: string;
+	state?: string;
 	city?: string;
 };
 
@@ -91,4 +98,81 @@ export type OsteopathProfileResponse = {
 		videoUrl: string | null;
 		sortOrder: number;
 	}>;
+};
+
+export type MyOsteopathProfileResponse = {
+	provider: {
+		id: string;
+		username: string;
+		placeName: string | null;
+		description: string | null;
+		street: string;
+		city: string;
+		state: string;
+		postalCode: string | null;
+		country: string;
+		supportPhone: string;
+		supportEmail: string;
+		yearsOfExperience: number;
+		bookingLink: string | null;
+		googleMapLink: string | null;
+		timezone: string;
+		opensAt: string;
+		closesAt: string;
+		workingDays: string[];
+		status: "pending" | "active" | "inactive" | "suspended";
+	};
+	offerings: Array<{
+		id: string;
+		name: string;
+		description: string | null;
+		durationMinutes: number;
+		price: number;
+		currency: string;
+	}>;
+	credentials: Array<{
+		id: string;
+		title: string;
+		issuerName: string;
+		evidenceUrl: string;
+		isPublic: boolean;
+	}>;
+	testimonials: Array<{
+		id: string;
+		kind: "text" | "video";
+		patientName: string;
+	}>;
+	socialLinks: Array<{
+		id: string;
+		platform: string;
+		url: string;
+	}>;
+};
+
+export type UpdateMyOsteopathProfileInput = {
+	username: string;
+	placeName?: string;
+	description?: string;
+	street: string;
+	city: string;
+	state: string;
+	postalCode?: string;
+	country: string;
+	supportPhone: string;
+	supportEmail: string;
+	yearsOfExperience: number;
+	bookingLink?: string;
+	googleMapLink?: string;
+	timezone: string;
+	opensAt: string;
+	closesAt: string;
+	workingDays: string[];
+};
+
+export type UpdateMyOsteopathProfileResponse = {
+	ok: true;
+	provider: {
+		id: string;
+		username: string;
+	};
 };

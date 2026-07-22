@@ -87,6 +87,16 @@ function OnboardingStatusPage() {
 								{data.application.reviewNotes}
 							</p>
 						) : null}
+						{data.serviceProvider ? (
+							<div className="mt-4 flex flex-wrap items-center gap-4">
+								<Link to="/onboarding/profile" className="text-sm font-semibold text-foreground underline">
+									Manage my profile
+								</Link>
+								<Link to="/$username" params={{ username: data.serviceProvider.username }} className="text-sm font-semibold text-foreground underline">
+									View my public profile
+								</Link>
+							</div>
+						) : null}
 					</div>
 				) : null}
 

@@ -19,12 +19,22 @@ export async function getOsteopathDirectory(
 	filters: OsteopathDirectoryFilters
 ): Promise<OsteopathDirectoryResponse> {
 	const q = (filters.q || "").trim();
+	const country = (filters.country || "").trim();
+	const state = (filters.state || "").trim();
 	const city = (filters.city || "").trim();
 
 	const baseConditions = [
 		eq(serviceProviderTable.status, "active"),
 		eq(serviceTable.slug, OSTEOPATHY_SLUG)
 	];
+
+	if (country) {
+		baseConditions.push(eq(serviceProviderTable.country, country));
+	}
+
+	if (state) {
+		baseConditions.push(eq(serviceProviderTable.state, state));
+	}
 
 	if (city) {
 		baseConditions.push(eq(serviceProviderTable.city, city));

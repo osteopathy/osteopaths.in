@@ -6,7 +6,9 @@
 
 Create a mobile-first authenticated workspace for service providers at `/app`. It uses a persistent mobile bottom app bar, lets each provider select the three feature tabs most relevant to their work on the current device, and always keeps Profile & Settings available as the fourth, primary destination.
 
-The interface must reuse the established onboarding conventions: TanStack file routes and server functions, the repository's `Form` abstraction for structured editing, and existing shadcn-style UI primitives.
+The interface must reuse the established onboarding conventions: TanStack file routes, `createServerFn` server functions, React Query, the repository's `Form` abstraction for structured editing, and existing shadcn-style UI primitives.
+
+Every provider data operation follows the existing integration pattern: route components call a typed server function through `useServerFn`; React Query manages reads with `useQuery`, mutations with `useMutation`, and invalidates or refetches the affected query after a successful mutation. This gives the app consistent pending, error, and refreshed states without client-side database access.
 
 ## Scope
 

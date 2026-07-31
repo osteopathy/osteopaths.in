@@ -1,0 +1,19 @@
+export const PROVIDER_APP_MODULES = [
+	"clients",
+	"offerings",
+	"testimonials",
+	"events",
+	"articles",
+	"availability",
+	"inbox",
+	"notifications",
+	"public-details",
+] as const;
+
+export type ProviderAppModule = (typeof PROVIDER_APP_MODULES)[number];
+
+export type ProviderAppPreference = readonly [
+	ProviderAppModule,
+	ProviderAppModule,
+	ProviderAppModule,
+];

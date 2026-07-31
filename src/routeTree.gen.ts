@@ -12,9 +12,21 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AppRouteImport } from './routes/app'
 import { Route as ExamplesRouteImport } from './routes/examples'
 import { Route as SearchRouteImport } from './routes/search'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as AppIndexRouteImport } from './routes/app/index'
+import { Route as AppArticlesRouteImport } from './routes/app/articles'
+import { Route as AppAvailabilityRouteImport } from './routes/app/availability'
+import { Route as AppClientsRouteImport } from './routes/app/clients'
+import { Route as AppEventsRouteImport } from './routes/app/events'
+import { Route as AppInboxRouteImport } from './routes/app/inbox'
+import { Route as AppNotificationsRouteImport } from './routes/app/notifications'
+import { Route as AppOfferingsRouteImport } from './routes/app/offerings'
+import { Route as AppPublicDetailsRouteImport } from './routes/app/public-details'
+import { Route as AppSettingsRouteImport } from './routes/app/settings'
+import { Route as AppTestimonialsRouteImport } from './routes/app/testimonials'
 import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
 import { Route as OnboardingOsteopathRouteImport } from './routes/onboarding/osteopath'
 import { Route as OnboardingProfileRouteImport } from './routes/onboarding/profile'
@@ -37,6 +49,11 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExamplesRoute = ExamplesRouteImport.update({
   id: '/examples',
   path: '/examples',
@@ -51,6 +68,61 @@ const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppIndexRoute = AppIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppArticlesRoute = AppArticlesRouteImport.update({
+  id: '/articles',
+  path: '/articles',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAvailabilityRoute = AppAvailabilityRouteImport.update({
+  id: '/availability',
+  path: '/availability',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientsRoute = AppClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppEventsRoute = AppEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppInboxRoute = AppInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppOfferingsRoute = AppOfferingsRouteImport.update({
+  id: '/offerings',
+  path: '/offerings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPublicDetailsRoute = AppPublicDetailsRouteImport.update({
+  id: '/public-details',
+  path: '/public-details',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppTestimonialsRoute = AppTestimonialsRouteImport.update({
+  id: '/testimonials',
+  path: '/testimonials',
+  getParentRoute: () => AppRoute,
 } as any)
 const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
   id: '/',
@@ -87,12 +159,24 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
   '/about': typeof AboutRoute
+  '/app': typeof AppRouteWithChildren
   '/examples': typeof ExamplesRouteWithChildren
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
+  '/app/articles': typeof AppArticlesRoute
+  '/app/availability': typeof AppAvailabilityRoute
+  '/app/clients': typeof AppClientsRoute
+  '/app/events': typeof AppEventsRoute
+  '/app/inbox': typeof AppInboxRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/offerings': typeof AppOfferingsRoute
+  '/app/public-details': typeof AppPublicDetailsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/testimonials': typeof AppTestimonialsRoute
   '/onboarding/osteopath': typeof OnboardingOsteopathRoute
   '/onboarding/profile': typeof OnboardingProfileRoute
   '/onboarding/status': typeof OnboardingStatusRoute
+  '/app/': typeof AppIndexRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
@@ -103,9 +187,20 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
+  '/app/articles': typeof AppArticlesRoute
+  '/app/availability': typeof AppAvailabilityRoute
+  '/app/clients': typeof AppClientsRoute
+  '/app/events': typeof AppEventsRoute
+  '/app/inbox': typeof AppInboxRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/offerings': typeof AppOfferingsRoute
+  '/app/public-details': typeof AppPublicDetailsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/testimonials': typeof AppTestimonialsRoute
   '/onboarding/osteopath': typeof OnboardingOsteopathRoute
   '/onboarding/profile': typeof OnboardingProfileRoute
   '/onboarding/status': typeof OnboardingStatusRoute
+  '/app': typeof AppIndexRoute
   '/examples': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/uploadthing': typeof ApiUploadthingIndexRoute
@@ -115,12 +210,24 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
   '/about': typeof AboutRoute
+  '/app': typeof AppRouteWithChildren
   '/examples': typeof ExamplesRouteWithChildren
   '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
+  '/app/articles': typeof AppArticlesRoute
+  '/app/availability': typeof AppAvailabilityRoute
+  '/app/clients': typeof AppClientsRoute
+  '/app/events': typeof AppEventsRoute
+  '/app/inbox': typeof AppInboxRoute
+  '/app/notifications': typeof AppNotificationsRoute
+  '/app/offerings': typeof AppOfferingsRoute
+  '/app/public-details': typeof AppPublicDetailsRoute
+  '/app/settings': typeof AppSettingsRoute
+  '/app/testimonials': typeof AppTestimonialsRoute
   '/onboarding/osteopath': typeof OnboardingOsteopathRoute
   '/onboarding/profile': typeof OnboardingProfileRoute
   '/onboarding/status': typeof OnboardingStatusRoute
+  '/app/': typeof AppIndexRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
@@ -131,12 +238,24 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/about'
+    | '/app'
     | '/examples'
     | '/search'
     | '/sign-in'
+    | '/app/articles'
+    | '/app/availability'
+    | '/app/clients'
+    | '/app/events'
+    | '/app/inbox'
+    | '/app/notifications'
+    | '/app/offerings'
+    | '/app/public-details'
+    | '/app/settings'
+    | '/app/testimonials'
     | '/onboarding/osteopath'
     | '/onboarding/profile'
     | '/onboarding/status'
+    | '/app/'
     | '/examples/'
     | '/api/auth/$'
     | '/api/uploadthing/'
@@ -147,9 +266,20 @@ export interface FileRouteTypes {
     | '/about'
     | '/search'
     | '/sign-in'
+    | '/app/articles'
+    | '/app/availability'
+    | '/app/clients'
+    | '/app/events'
+    | '/app/inbox'
+    | '/app/notifications'
+    | '/app/offerings'
+    | '/app/public-details'
+    | '/app/settings'
+    | '/app/testimonials'
     | '/onboarding/osteopath'
     | '/onboarding/profile'
     | '/onboarding/status'
+    | '/app'
     | '/examples'
     | '/api/auth/$'
     | '/api/uploadthing'
@@ -158,12 +288,24 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/about'
+    | '/app'
     | '/examples'
     | '/search'
     | '/sign-in'
+    | '/app/articles'
+    | '/app/availability'
+    | '/app/clients'
+    | '/app/events'
+    | '/app/inbox'
+    | '/app/notifications'
+    | '/app/offerings'
+    | '/app/public-details'
+    | '/app/settings'
+    | '/app/testimonials'
     | '/onboarding/osteopath'
     | '/onboarding/profile'
     | '/onboarding/status'
+    | '/app/'
     | '/examples/'
     | '/api/auth/$'
     | '/api/uploadthing/'
@@ -173,6 +315,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UsernameRoute: typeof UsernameRoute
   AboutRoute: typeof AboutRoute
+  AppRoute: typeof AppRouteWithChildren
   ExamplesRoute: typeof ExamplesRouteWithChildren
   SearchRoute: typeof SearchRoute
   SignInRoute: typeof SignInRoute
@@ -206,6 +349,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app': {
+      id: '/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/examples': {
       id: '/examples'
       path: '/examples'
@@ -226,6 +376,83 @@ declare module '@tanstack/react-router' {
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/app/': {
+      id: '/app/'
+      path: '/'
+      fullPath: '/app/'
+      preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/articles': {
+      id: '/app/articles'
+      path: '/articles'
+      fullPath: '/app/articles'
+      preLoaderRoute: typeof AppArticlesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/availability': {
+      id: '/app/availability'
+      path: '/availability'
+      fullPath: '/app/availability'
+      preLoaderRoute: typeof AppAvailabilityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/clients': {
+      id: '/app/clients'
+      path: '/clients'
+      fullPath: '/app/clients'
+      preLoaderRoute: typeof AppClientsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/events': {
+      id: '/app/events'
+      path: '/events'
+      fullPath: '/app/events'
+      preLoaderRoute: typeof AppEventsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/inbox': {
+      id: '/app/inbox'
+      path: '/inbox'
+      fullPath: '/app/inbox'
+      preLoaderRoute: typeof AppInboxRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/notifications': {
+      id: '/app/notifications'
+      path: '/notifications'
+      fullPath: '/app/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/offerings': {
+      id: '/app/offerings'
+      path: '/offerings'
+      fullPath: '/app/offerings'
+      preLoaderRoute: typeof AppOfferingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/public-details': {
+      id: '/app/public-details'
+      path: '/public-details'
+      fullPath: '/app/public-details'
+      preLoaderRoute: typeof AppPublicDetailsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/settings': {
+      id: '/app/settings'
+      path: '/settings'
+      fullPath: '/app/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/app/testimonials': {
+      id: '/app/testimonials'
+      path: '/testimonials'
+      fullPath: '/app/testimonials'
+      preLoaderRoute: typeof AppTestimonialsRouteImport
+      parentRoute: typeof AppRoute
     }
     '/examples/': {
       id: '/examples/'
@@ -272,6 +499,36 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppRouteChildren {
+  AppArticlesRoute: typeof AppArticlesRoute
+  AppAvailabilityRoute: typeof AppAvailabilityRoute
+  AppClientsRoute: typeof AppClientsRoute
+  AppEventsRoute: typeof AppEventsRoute
+  AppInboxRoute: typeof AppInboxRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
+  AppOfferingsRoute: typeof AppOfferingsRoute
+  AppPublicDetailsRoute: typeof AppPublicDetailsRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppTestimonialsRoute: typeof AppTestimonialsRoute
+  AppIndexRoute: typeof AppIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppArticlesRoute: AppArticlesRoute,
+  AppAvailabilityRoute: AppAvailabilityRoute,
+  AppClientsRoute: AppClientsRoute,
+  AppEventsRoute: AppEventsRoute,
+  AppInboxRoute: AppInboxRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
+  AppOfferingsRoute: AppOfferingsRoute,
+  AppPublicDetailsRoute: AppPublicDetailsRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppTestimonialsRoute: AppTestimonialsRoute,
+  AppIndexRoute: AppIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 interface ExamplesRouteChildren {
   ExamplesIndexRoute: typeof ExamplesIndexRoute
 }
@@ -288,6 +545,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UsernameRoute: UsernameRoute,
   AboutRoute: AboutRoute,
+  AppRoute: AppRouteWithChildren,
   ExamplesRoute: ExamplesRouteWithChildren,
   SearchRoute: SearchRoute,
   SignInRoute: SignInRoute,

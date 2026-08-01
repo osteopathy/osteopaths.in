@@ -112,13 +112,13 @@ export function ClientsPage() {
 										<p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{client.status}</p>
 									</div>
 									<div className="flex flex-wrap items-center gap-2">
-										<Button asChild variant="outline" size="sm"><Link to={`/osteopathy/clients/${client.id}`}>View</Link></Button>
+										<Button render={<Link to={`/osteopathy/clients/${client.id}`} />} type="button" variant="outline" size="sm">View</Button>
 										<Button type="button" variant="outline" size="sm" onClick={() => startEdit(client)}>Edit</Button>
 										{client.status === "archived" ? (
 											<Button size="sm" variant="secondary" onClick={() => void restore(client.id)} disabled={isRestoring}>Restore</Button>
 										) : (
 											<AlertDialog>
-												<AlertDialogTrigger asChild><Button size="sm" variant="outline" disabled={isArchiving}>Archive</Button></AlertDialogTrigger>
+													<AlertDialogTrigger render={<Button size="sm" variant="outline" disabled={isArchiving} />}>Archive</AlertDialogTrigger>
 												<AlertDialogContent>
 													<AlertDialogHeader><AlertDialogTitle>Archive this client?</AlertDialogTitle><AlertDialogDescription>This keeps the client record but removes them from the active directory.</AlertDialogDescription></AlertDialogHeader>
 													<AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void archive(client.id)}>Archive</AlertDialogAction></AlertDialogFooter>

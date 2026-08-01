@@ -142,8 +142,8 @@ export function OfferingsPage() {
 											Edit
 										</button>
 										<AlertDialog>
-											<AlertDialogTrigger asChild>
-												<Button type="button" size="sm" variant="destructive" disabled={isRemoving}>Delete</Button>
+											<AlertDialogTrigger render={<Button type="button" size="sm" variant="destructive" disabled={isRemoving} />}>
+												Delete
 											</AlertDialogTrigger>
 											<AlertDialogContent>
 												<AlertDialogHeader>

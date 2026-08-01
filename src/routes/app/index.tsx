@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { PROVIDER_APP_MODULE_META } from "#/components/provider-app/bottom-app-bar";
+import { PROVIDER_APP_MODULE_META } from "#/features/provider-app/navigation";
 import { DEFAULT_PROVIDER_APP_TABS } from "#/features/provider-app/navigation";
 
 export const Route = createFileRoute("/app/")({

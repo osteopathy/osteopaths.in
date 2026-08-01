@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { clientSchema } from "./form";
 import {
 	archiveClient,
 	createClient,
@@ -7,8 +8,7 @@ import {
 	listClients,
 	restoreClient,
 	updateClient,
-} from "./clients.server";
-import { clientSchema } from "./clients.form";
+} from "./server";
 
 function requireClientId(data: unknown): string {
 	if (!data || typeof data !== "object") {

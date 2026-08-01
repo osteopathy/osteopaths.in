@@ -48,7 +48,7 @@ export function ProviderAppShell() {
 			<main className="mx-auto max-w-md px-4 pt-4 pb-28">
 				<Outlet />
 			</main>
-			<BottomAppBar userId={session.user.id} tabs={tabs} />
+			<BottomAppBar tabs={tabs} />
 		</div>
 	);
 }

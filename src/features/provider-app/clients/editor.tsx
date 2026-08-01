@@ -1,12 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import Form from "#/components/form";
+import type { FieldRecord } from "#/components/form/config";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
 import { Button } from "#/components/ui/button";
-import type { FieldRecord } from "#/components/form/config";
-import type { FormErrors } from "#/components/form/validator";
-import { clientFields } from "#/features/provider-app/clients.form";
-import type { ClientRecord } from "#/features/provider-app/clients.server";
+import { clientFields } from "./form";
+import type { ClientRecord } from "./server";
 
 export function ClientEditor({
 	mode,
@@ -25,26 +24,11 @@ export function ClientEditor({
 
 	const fields = useMemo<FieldRecord>(() => ({
 		...clientFields,
-		name: {
-			...clientFields.name,
-			defaultValue: initialValues?.name ?? "",
-		},
-		email: {
-			...clientFields.email,
-			defaultValue: initialValues?.email ?? "",
-		},
-		phone: {
-			...clientFields.phone,
-			defaultValue: initialValues?.phone ?? "",
-		},
-		status: {
-			...clientFields.status,
-			defaultValue: initialValues?.status ?? "active",
-		},
-		internalNotes: {
-			...clientFields.internalNotes,
-			defaultValue: initialValues?.internalNotes ?? "",
-		},
+		name: { ...clientFields.name, defaultValue: initialValues?.name ?? "" },
+		email: { ...clientFields.email, defaultValue: initialValues?.email ?? "" },
+		phone: { ...clientFields.phone, defaultValue: initialValues?.phone ?? "" },
+		status: { ...clientFields.status, defaultValue: initialValues?.status ?? "active" },
+		internalNotes: { ...clientFields.internalNotes, defaultValue: initialValues?.internalNotes ?? "" },
 	}), [initialValues]);
 
 	const mutation = useMutation({
@@ -67,10 +51,6 @@ export function ClientEditor({
 		},
 	});
 
-	async function handleSubmit(data: Record<string, unknown>, _setErrors: React.Dispatch<React.SetStateAction<FormErrors>>) {
-		await mutation.mutateAsync(data);
-	}
-
 	return (
 		<div className="space-y-4">
 			{errorMessage ? (
@@ -85,15 +65,11 @@ export function ClientEditor({
 					<AlertDescription>{formSuccess}</AlertDescription>
 				</Alert>
 			) : null}
-			<Form fields={fields} onSubmit={handleSubmit} className="space-y-4">
+			<Form fields={fields} onSubmit={(data) => mutation.mutateAsync(data)} className="space-y-4">
 				{(Render) => (
 					<>
 						<Render className="grid gap-3 sm:grid-cols-2" />
-						<div className="flex flex-wrap items-center gap-2">
-							<Button type="submit" disabled={mutation.isPending}>
-								{mode === "edit" ? "Save client" : "Save client"}
-							</Button>
-						</div>
+						<Button type="submit" disabled={mutation.isPending}>Save client</Button>
 					</>
 				)}
 			</Form>

@@ -1,3 +1,14 @@
+import {
+	Calendar03Icon,
+	Clock01Icon,
+	CommentIcon,
+	IdIcon,
+	InboxIcon,
+	Notification02Icon,
+	QuillWrite01Icon,
+	Tag01Icon,
+	UserMultiple02Icon,
+} from "@hugeicons/core-free-icons";
 import type { ProviderAppModule, ProviderAppPreference } from "./types";
 import { PROVIDER_APP_MODULES } from "./types";
 
@@ -9,6 +20,26 @@ export const DEFAULT_PROVIDER_APP_TABS: ProviderAppPreference = [
 	"availability",
 	"offerings",
 ];
+
+export const PROVIDER_APP_MODULE_META: Record<
+	ProviderAppModule,
+	{ label: string; to: string; icon: typeof UserMultiple02Icon }
+> = {
+	clients: { label: "Clients", to: "/app/clients", icon: UserMultiple02Icon },
+	offerings: { label: "Offerings", to: "/app/offerings", icon: Tag01Icon },
+	testimonials: { label: "Testimonials", to: "/app/testimonials", icon: CommentIcon },
+	events: { label: "Events", to: "/app/events", icon: Calendar03Icon },
+	articles: { label: "Articles", to: "/app/articles", icon: QuillWrite01Icon },
+	availability: { label: "Availability", to: "/app/availability", icon: Clock01Icon },
+	inbox: { label: "Inbox", to: "/app/inbox", icon: InboxIcon },
+	notifications: { label: "Notifications", to: "/app/notifications", icon: Notification02Icon },
+	"public-details": { label: "Public Details", to: "/app/public-details", icon: IdIcon },
+};
+
+export const PROVIDER_APP_MODULE_CATALOGUE = PROVIDER_APP_MODULES.map((id) => ({
+	id,
+	...PROVIDER_APP_MODULE_META[id],
+}));
 
 export function normalizeProviderAppTabs(value: unknown): ProviderAppPreference {
 	if (!Array.isArray(value) || value.length !== 3) {

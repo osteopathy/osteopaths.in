@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeOfferingInput } from "./offerings.server";
+import { normalizeOfferingInput } from "./offerings/server";
 
 describe("normalizeOfferingInput", () => {
 	it("trims and normalizes offering values", () => {

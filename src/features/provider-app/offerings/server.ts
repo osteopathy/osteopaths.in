@@ -1,5 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
-import { requireOsteopathyProvider } from "./provider-access.server";
+import { requireOsteopathyProvider } from "../provider-access.server";
 
 export type OfferingInput = {
 	name: string;
@@ -73,10 +73,7 @@ export async function createOffering(headers: Headers, input: OfferingInput): Pr
 
 	const [created] = await db
 		.insert(serviceProviderOfferingTable)
-		.values({
-			serviceProviderId: providerId,
-			...normalized,
-		})
+		.values({ serviceProviderId: providerId, ...normalized })
 		.returning({
 			id: serviceProviderOfferingTable.id,
 			name: serviceProviderOfferingTable.name,

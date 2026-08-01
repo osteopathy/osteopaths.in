@@ -39,6 +39,7 @@ export const clientFields = {
 };
 
 export const clientSchema = defineForm(clientFields);
+
 export type ClientFormInput = {
 	name: string;
 	email?: string;

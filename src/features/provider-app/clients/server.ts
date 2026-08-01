@@ -1,7 +1,7 @@
 import { and, asc, eq, like } from "drizzle-orm";
 import type { InferSelectModel } from "drizzle-orm";
-import { requireOsteopathyProvider } from "./provider-access.server";
-import type { ClientFormInput } from "./clients.form";
+import { requireOsteopathyProvider } from "../provider-access.server";
+import type { ClientFormInput } from "./form";
 
 export type ClientRecord = InferSelectModel<typeof import("#/db/schema").serviceProviderClientTable>;
 
@@ -42,19 +42,11 @@ export async function listClients(headers: Headers, filters: ClientListFilters =
 
 	const whereClauses = [eq(serviceProviderClientTable.serviceProviderId, providerId)];
 	const normalizedStatus = filters.status ?? "active";
-	if (normalizedStatus !== "active") {
-		whereClauses.push(eq(serviceProviderClientTable.status, normalizedStatus));
-	} else {
-		whereClauses.push(eq(serviceProviderClientTable.status, "active"));
-	}
+	whereClauses.push(eq(serviceProviderClientTable.status, normalizedStatus));
 
 	const search = filters.search?.trim();
 	if (search) {
-		whereClauses.push(
-			and(
-				like(serviceProviderClientTable.name, `%${search}%`),
-			),
-		);
+		whereClauses.push(and(like(serviceProviderClientTable.name, `%${search}%`)));
 	}
 
 	return db.query.serviceProviderClientTable.findMany({
@@ -112,22 +104,14 @@ export async function updateClient(headers: Headers, input: ClientFormInput & { 
 }
 
 export async function archiveClient(headers: Headers, clientId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
-	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
-		import("#/db"),
-		import("#/db/schema"),
-	]);
-
-	const [updated] = await db.update(serviceProviderClientTable)
-		.set({ status: "archived" })
-		.where(and(eq(serviceProviderClientTable.id, clientId), eq(serviceProviderClientTable.serviceProviderId, providerId)))
-		.returning();
-
-	if (!updated) throw new Error("Client not found.");
-	return updated;
+	return setClientStatus(headers, clientId, "archived");
 }
 
 export async function restoreClient(headers: Headers, clientId: string) {
+	return setClientStatus(headers, clientId, "active");
+}
+
+async function setClientStatus(headers: Headers, clientId: string, status: "active" | "archived") {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
@@ -135,7 +119,7 @@ export async function restoreClient(headers: Headers, clientId: string) {
 	]);
 
 	const [updated] = await db.update(serviceProviderClientTable)
-		.set({ status: "active" })
+		.set({ status })
 		.where(and(eq(serviceProviderClientTable.id, clientId), eq(serviceProviderClientTable.serviceProviderId, providerId)))
 		.returning();
 

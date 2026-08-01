@@ -2,12 +2,18 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import {
 	getMyOsteopathProfile,
+	getProviderProfileSummary,
 	updateMyOsteopathProfile,
+	updateProviderProfilePhoto,
+	updateProviderPublicDetails,
 } from "./provider-profile.server";
 import type {
 	MyOsteopathProfileResponse,
+	ProviderProfileSummary,
 	UpdateMyOsteopathProfileInput,
 	UpdateMyOsteopathProfileResponse,
+	UpdateProviderProfilePhotoInput,
+	UpdateProviderPublicDetailsInput,
 } from "./types";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
@@ -83,4 +89,27 @@ export const updateMyOsteopathProfileFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
 		return updateMyOsteopathProfile(request.headers, data);
+	});
+
+export const getProviderProfileSummaryFn = createServerFn({ method: "GET" }).handler(
+	async (): Promise<ProviderProfileSummary> => {
+		const request = getRequest();
+		return getProviderProfileSummary(request.headers);
+	},
+);
+
+export const updateProviderPublicDetailsFn = createServerFn({ method: "POST" })
+	.validator((data: UpdateProviderPublicDetailsInput) => normalizeUpdateInput(data))
+	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
+		const request = getRequest();
+		return updateProviderPublicDetails(request.headers, data);
+	});
+
+export const updateProviderProfilePhotoFn = createServerFn({ method: "POST" })
+	.validator((data: UpdateProviderProfilePhotoInput) => ({
+		profilePhotoUrl: data?.profilePhotoUrl?.trim() || "",
+	}))
+	.handler(async ({ data }): Promise<{ ok: true; profilePhotoUrl: string | null }> => {
+		const request = getRequest();
+		return updateProviderProfilePhoto(request.headers, data);
 	});

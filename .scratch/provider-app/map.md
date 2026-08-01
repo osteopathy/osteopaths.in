@@ -28,6 +28,7 @@ Standing constraints (every ticket inherits these):
 - Feature order locked: foundation → profile → offerings → clients → fog (charting session, 2026-07-31).
 - Six standing constraints adopted as Notes (charting session, 2026-07-31).
 - [Foundation — app shell, bottom bar, nav prefs, provider resolver](issues/01-foundation-shell-navigation.md) — delivered in commit `73bb194`: `/app` shell with auth gate, preference-driven bottom bar, empty-state routes for all modules, and `requireOsteopathyProvider`; feature tickets now replace empty-state route files.
+- [Define offerings scope](issues/04-define-offerings-scope.md) — end-to-end offerings are provider-managed consultation types with name/description/duration/fixed price + currency and sort order, shown on the public profile, with no draft/published workflow in this iteration.
 
 ## Not yet specified
 

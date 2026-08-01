@@ -1,0 +1,71 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import {
+	archiveClient,
+	createClient,
+	getClient,
+	listClients,
+	restoreClient,
+	updateClient,
+} from "./clients.server";
+import { clientSchema } from "./clients.form";
+
+function requireClientId(data: unknown): string {
+	if (!data || typeof data !== "object") {
+		throw new Error("Client id is required.");
+	}
+	const { clientId } = data as { clientId?: unknown };
+	if (typeof clientId !== "string" || !clientId.trim()) {
+		throw new Error("Client id is required.");
+	}
+	return clientId.trim();
+}
+
+export const listClientsFn = createServerFn({ method: "GET" }).handler(async ({ data }) => {
+	const request = getRequest();
+	const filters = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
+	const search = typeof filters.search === "string" ? filters.search : undefined;
+	const status = filters.status === "active" || filters.status === "archived" || filters.status === "blocked"
+		? filters.status
+		: undefined;
+	return listClients(request.headers, { search, status });
+});
+
+export const getClientFn = createServerFn({ method: "GET" }).handler(async ({ data }) => {
+	const request = getRequest();
+	if (!data || typeof data !== "object") {
+		throw new Error("Client id is required.");
+	}
+	const { id } = data as { id?: string };
+	if (typeof id !== "string" || !id.trim()) {
+		throw new Error("Client id is required.");
+	}
+	return getClient(request.headers, id.trim());
+});
+
+export const createClientFn = createServerFn({ method: "POST" }).validator(clientSchema).handler(async ({ data }) => {
+	const request = getRequest();
+	return createClient(request.headers, data);
+});
+
+export const updateClientFn = createServerFn({ method: "POST" }).validator(clientSchema).handler(async ({ data }) => {
+	const request = getRequest();
+	if (!data || typeof data !== "object") {
+		throw new Error("Client data is required.");
+	}
+	const payload = data as Record<string, unknown> & { id?: string };
+	if (typeof payload.id !== "string" || !payload.id.trim()) {
+		throw new Error("Client id is required.");
+	}
+	return updateClient(request.headers, payload as never);
+});
+
+export const archiveClientFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+	const request = getRequest();
+	return archiveClient(request.headers, requireClientId(data));
+});
+
+export const restoreClientFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+	const request = getRequest();
+	return restoreClient(request.headers, requireClientId(data));
+});

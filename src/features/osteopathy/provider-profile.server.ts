@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	serviceProviderCredentialTable,
@@ -6,16 +6,16 @@ import {
 	serviceProviderSocialLinkTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
-	serviceTable,
 } from "#/db/schema";
-import { auth } from "#/lib/auth";
+import { requireOsteopathyProvider } from "#/features/provider-app/provider-access.server";
 import type {
 	MyOsteopathProfileResponse,
+	ProviderProfileSummary,
 	UpdateMyOsteopathProfileInput,
 	UpdateMyOsteopathProfileResponse,
+	UpdateProviderProfilePhotoInput,
+	UpdateProviderPublicDetailsInput,
 } from "./types";
-
-const OSTEOPATHY_SLUG = "osteopathy";
 
 function sanitizeUsername(value: string): string {
 	return value
@@ -25,33 +25,9 @@ function sanitizeUsername(value: string): string {
 		.replace(/^-+|-+$/g, "") || "osteopath";
 }
 
-async function requireUser(headers: Headers) {
-	const session = await auth.api.getSession({ headers });
-	if (!session?.user?.id) {
-		throw new Error("Please sign in to continue.");
-	}
-
-	return session.user;
-}
-
-async function resolveServiceId() {
-	const service = await db.query.serviceTable.findFirst({
-		where: eq(serviceTable.slug, OSTEOPATHY_SLUG),
-	});
-
-	if (!service) {
-		throw new Error("Osteopathy service is not configured.");
-	}
-
-	return service.id;
-}
-
-async function getOwnedProvider(userId: string, serviceId: string) {
+async function getProvider(providerId: string) {
 	const provider = await db.query.serviceProviderTable.findFirst({
-		where: and(
-			eq(serviceProviderTable.userId, userId),
-			eq(serviceProviderTable.serviceId, serviceId),
-		),
+		where: eq(serviceProviderTable.id, providerId),
 	});
 
 	if (!provider) {
@@ -62,9 +38,8 @@ async function getOwnedProvider(userId: string, serviceId: string) {
 }
 
 export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopathProfileResponse> {
-	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId();
-	const provider = await getOwnedProvider(user.id, serviceId);
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const provider = await getProvider(providerId);
 
 	const [offerings, credentials, testimonials, socialLinks] = await Promise.all([
 		db
@@ -144,9 +119,8 @@ export async function updateMyOsteopathProfile(
 	headers: Headers,
 	input: UpdateMyOsteopathProfileInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId();
-	const provider = await getOwnedProvider(user.id, serviceId);
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const provider = await getProvider(providerId);
 	const username = sanitizeUsername(input.username);
 
 	const usernameOwner = await db.query.serviceProviderTable.findFirst({
@@ -192,4 +166,94 @@ export async function updateMyOsteopathProfile(
 		ok: true,
 		provider: updated,
 	};
+}
+
+export async function getProviderProfileSummary(
+	headers: Headers,
+): Promise<ProviderProfileSummary> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const provider = await getProvider(providerId);
+
+	return {
+		id: provider.id,
+		username: provider.username,
+		placeName: provider.placeName,
+		description: provider.description,
+		profilePhotoUrl: provider.profilePhotoUrl,
+		street: provider.street,
+		city: provider.city,
+		state: provider.state,
+		postalCode: provider.postalCode,
+		country: provider.country,
+		supportPhone: provider.supportPhone,
+		supportEmail: provider.supportEmail,
+		yearsOfExperience: provider.yearsOfExperience,
+		bookingLink: provider.bookingLink,
+		googleMapLink: provider.googleMapLink,
+		timezone: provider.timezone,
+		opensAt: provider.opensAt,
+		closesAt: provider.closesAt,
+		workingDays: provider.workingDays,
+		status: provider.status,
+	};
+}
+
+export async function updateProviderPublicDetails(
+	headers: Headers,
+	input: UpdateProviderPublicDetailsInput,
+): Promise<UpdateMyOsteopathProfileResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const username = sanitizeUsername(input.username);
+	const usernameOwner = await db.query.serviceProviderTable.findFirst({
+		where: eq(serviceProviderTable.username, username),
+	});
+
+	if (usernameOwner && usernameOwner.id !== providerId) {
+		throw new Error("Username is already taken.");
+	}
+
+	const [updated] = await db
+		.update(serviceProviderTable)
+		.set({
+			username,
+			placeName: input.placeName?.trim() || null,
+			description: input.description?.trim() || null,
+			street: input.street.trim(),
+			city: input.city.trim(),
+			state: input.state.trim(),
+			postalCode: input.postalCode?.trim() || null,
+			country: input.country.trim(),
+			supportPhone: input.supportPhone.trim(),
+			supportEmail: input.supportEmail.trim(),
+			yearsOfExperience: input.yearsOfExperience,
+			bookingLink: input.bookingLink?.trim() || null,
+			googleMapLink: input.googleMapLink?.trim() || null,
+			timezone: input.timezone.trim(),
+			opensAt: input.opensAt.trim(),
+			closesAt: input.closesAt.trim(),
+			workingDays: input.workingDays,
+			status: "active",
+		})
+		.where(eq(serviceProviderTable.id, providerId))
+		.returning({
+			id: serviceProviderTable.id,
+			username: serviceProviderTable.username,
+		});
+
+	return { ok: true, provider: updated };
+}
+
+export async function updateProviderProfilePhoto(
+	headers: Headers,
+	input: UpdateProviderProfilePhotoInput,
+): Promise<{ ok: true; profilePhotoUrl: string | null }> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const profilePhotoUrl = input.profilePhotoUrl?.trim() || null;
+
+	await db
+		.update(serviceProviderTable)
+		.set({ profilePhotoUrl })
+		.where(eq(serviceProviderTable.id, providerId));
+
+	return { ok: true, profilePhotoUrl };
 }

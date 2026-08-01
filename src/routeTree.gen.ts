@@ -33,6 +33,8 @@ import { Route as OnboardingProfileRouteImport } from './routes/onboarding/profi
 import { Route as OnboardingStatusRouteImport } from './routes/onboarding/status'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiUploadthingIndexRouteImport } from './routes/api/uploadthing/index'
+import { Route as AppClientsClientIdRouteImport } from './routes/app/clients/$clientId'
+import { Route as AppClientsNewRouteImport } from './routes/app/clients/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -154,6 +156,16 @@ const ApiUploadthingIndexRoute = ApiUploadthingIndexRouteImport.update({
   path: '/api/uploadthing/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
+  id: '/$clientId',
+  path: '/$clientId',
+  getParentRoute: () => AppClientsRoute,
+} as any)
+const AppClientsNewRoute = AppClientsNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AppClientsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -165,7 +177,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/app/articles': typeof AppArticlesRoute
   '/app/availability': typeof AppAvailabilityRoute
-  '/app/clients': typeof AppClientsRoute
+  '/app/clients': typeof AppClientsRouteWithChildren
   '/app/events': typeof AppEventsRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -179,6 +191,8 @@ export interface FileRoutesByFullPath {
   '/app/': typeof AppIndexRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/app/clients/$clientId': typeof AppClientsClientIdRoute
+  '/app/clients/new': typeof AppClientsNewRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
 }
 export interface FileRoutesByTo {
@@ -189,7 +203,7 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/app/articles': typeof AppArticlesRoute
   '/app/availability': typeof AppAvailabilityRoute
-  '/app/clients': typeof AppClientsRoute
+  '/app/clients': typeof AppClientsRouteWithChildren
   '/app/events': typeof AppEventsRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -203,6 +217,8 @@ export interface FileRoutesByTo {
   '/app': typeof AppIndexRoute
   '/examples': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/app/clients/$clientId': typeof AppClientsClientIdRoute
+  '/app/clients/new': typeof AppClientsNewRoute
   '/api/uploadthing': typeof ApiUploadthingIndexRoute
 }
 export interface FileRoutesById {
@@ -216,7 +232,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/app/articles': typeof AppArticlesRoute
   '/app/availability': typeof AppAvailabilityRoute
-  '/app/clients': typeof AppClientsRoute
+  '/app/clients': typeof AppClientsRouteWithChildren
   '/app/events': typeof AppEventsRoute
   '/app/inbox': typeof AppInboxRoute
   '/app/notifications': typeof AppNotificationsRoute
@@ -230,6 +246,8 @@ export interface FileRoutesById {
   '/app/': typeof AppIndexRoute
   '/examples/': typeof ExamplesIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/app/clients/$clientId': typeof AppClientsClientIdRoute
+  '/app/clients/new': typeof AppClientsNewRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
 }
 export interface FileRouteTypes {
@@ -258,6 +276,8 @@ export interface FileRouteTypes {
     | '/app/'
     | '/examples/'
     | '/api/auth/$'
+    | '/app/clients/$clientId'
+    | '/app/clients/new'
     | '/api/uploadthing/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -282,6 +302,8 @@ export interface FileRouteTypes {
     | '/app'
     | '/examples'
     | '/api/auth/$'
+    | '/app/clients/$clientId'
+    | '/app/clients/new'
     | '/api/uploadthing'
   id:
     | '__root__'
@@ -308,6 +330,8 @@ export interface FileRouteTypes {
     | '/app/'
     | '/examples/'
     | '/api/auth/$'
+    | '/app/clients/$clientId'
+    | '/app/clients/new'
     | '/api/uploadthing/'
   fileRoutesById: FileRoutesById
 }
@@ -496,13 +520,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUploadthingIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/app/clients/$clientId': {
+      id: '/app/clients/$clientId'
+      path: '/$clientId'
+      fullPath: '/app/clients/$clientId'
+      preLoaderRoute: typeof AppClientsClientIdRouteImport
+      parentRoute: typeof AppClientsRoute
+    }
+    '/app/clients/new': {
+      id: '/app/clients/new'
+      path: '/new'
+      fullPath: '/app/clients/new'
+      preLoaderRoute: typeof AppClientsNewRouteImport
+      parentRoute: typeof AppClientsRoute
+    }
   }
 }
+
+interface AppClientsRouteChildren {
+  AppClientsClientIdRoute: typeof AppClientsClientIdRoute
+  AppClientsNewRoute: typeof AppClientsNewRoute
+}
+
+const AppClientsRouteChildren: AppClientsRouteChildren = {
+  AppClientsClientIdRoute: AppClientsClientIdRoute,
+  AppClientsNewRoute: AppClientsNewRoute,
+}
+
+const AppClientsRouteWithChildren = AppClientsRoute._addFileChildren(
+  AppClientsRouteChildren,
+)
 
 interface AppRouteChildren {
   AppArticlesRoute: typeof AppArticlesRoute
   AppAvailabilityRoute: typeof AppAvailabilityRoute
-  AppClientsRoute: typeof AppClientsRoute
+  AppClientsRoute: typeof AppClientsRouteWithChildren
   AppEventsRoute: typeof AppEventsRoute
   AppInboxRoute: typeof AppInboxRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -516,7 +568,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppArticlesRoute: AppArticlesRoute,
   AppAvailabilityRoute: AppAvailabilityRoute,
-  AppClientsRoute: AppClientsRoute,
+  AppClientsRoute: AppClientsRouteWithChildren,
   AppEventsRoute: AppEventsRoute,
   AppInboxRoute: AppInboxRoute,
   AppNotificationsRoute: AppNotificationsRoute,

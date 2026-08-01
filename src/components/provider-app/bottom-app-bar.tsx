@@ -14,6 +14,8 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import type { ProviderAppModule, ProviderAppPreference } from "#/features/provider-app/navigation";
 
+export { PROVIDER_APP_MODULES } from "#/features/provider-app/navigation";
+
 type IconSvgObject = typeof Settings02Icon;
 
 export const PROVIDER_APP_MODULE_META: Record<

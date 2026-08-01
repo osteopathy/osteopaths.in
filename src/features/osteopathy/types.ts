@@ -106,6 +106,7 @@ export type MyOsteopathProfileResponse = {
 		username: string;
 		placeName: string | null;
 		description: string | null;
+		profilePhotoUrl: string | null;
 		street: string;
 		city: string;
 		state: string;
@@ -176,4 +177,15 @@ export type UpdateMyOsteopathProfileResponse = {
 		id: string;
 		username: string;
 	};
+};
+
+export type ProviderProfileSummary = MyOsteopathProfileResponse["provider"];
+
+export type UpdateProviderPublicDetailsInput = Omit<
+	UpdateMyOsteopathProfileInput,
+	"profilePhotoUrl"
+>;
+
+export type UpdateProviderProfilePhotoInput = {
+	profilePhotoUrl?: string;
 };

@@ -58,7 +58,7 @@ const steps = [
 	},
 ] as const
 
-export function OnboardingPage() {
+function OnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
 	const { data: session } = authClient.useSession()

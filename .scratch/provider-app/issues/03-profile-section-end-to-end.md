@@ -1,8 +1,12 @@
 # Profile section end-to-end
 
 Type: task
-Status: open
+Status: done
 Blocked by: 01, 02
+
+Notes:
+- The provider profile work is implemented against the current direct database-push workflow.
+- No migration files are required for this change; schema updates are applied through Drizzle push.
 
 ## Question
 

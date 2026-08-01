@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { CheckIcon, Loading01Icon } from "@hugeicons/core-free-icons"
+import { ArrowLeft, CheckIcon, HugeiconsFreeIcons, Loading01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
@@ -165,13 +165,14 @@ function OsteopathyOnboardingPage() {
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
 			<section className="island-shell mx-auto max-w-6xl rounded-2xl p-6 sm:p-8">
-				<p className="island-kicker mb-2">Osteopath Onboarding</p>
-				<h1 className="mt-0 text-2xl font-semibold text-foreground sm:text-3xl">
+				<Button render={<Link to="/" />} type="button">
+					<HugeiconsIcon icon={ArrowLeft} />
+					Back to Homepage
+				</Button>
+
+				<h1 className="my-4 text-2xl font-semibold text-foreground sm:text-3xl">
 					Apply to join the osteopathy directory
 				</h1>
-				<p className="mb-6 text-sm text-muted-foreground">
-					Complete your profile to enter your osteopathy workspace.
-				</p>
 
 				<Form
 					className="space-y-8"

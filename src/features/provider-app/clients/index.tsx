@@ -77,7 +77,7 @@ export function ClientsPage() {
 										<p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{client.status}</p>
 									</div>
 									<div className="flex flex-wrap items-center gap-2">
-										<Button asChild variant="outline" size="sm"><Link to={`/app/clients/${client.id}`}>View</Link></Button>
+										<Button asChild variant="outline" size="sm"><Link to={`/osteopathy/clients/${client.id}`}>View</Link></Button>
 										{client.status === "archived" ? (
 											<Button size="sm" variant="secondary" onClick={() => void restore(client.id)} disabled={isRestoring}>Restore</Button>
 										) : (

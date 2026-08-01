@@ -8,7 +8,7 @@ import { authClient } from "#/lib/auth-client";
 import { createPublicDetailsFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 
-export function PublicDetailsPage() {
+export function PublicDetailsPage({ settingsOnly = false }: { settingsOnly?: boolean }) {
 	const { data: session, isPending: sessionLoading } = authClient.useSession();
 	const [notice, setNotice] = useState<string | null>(null);
 	const { data, isLoading, error, refetch } = useProviderProfileSummary(Boolean(session?.user));
@@ -21,7 +21,10 @@ export function PublicDetailsPage() {
 			},
 		},
 	);
-	const fields = useMemo(() => data ? createPublicDetailsFields(data) : null, [data]);
+	const fields = useMemo(
+		() => data ? createPublicDetailsFields(data, { includeAvailability: !settingsOnly }) : null,
+		[data, settingsOnly],
+	);
 
 	if (sessionLoading) {
 		return <main className="space-y-4">Loading profile...</main>;
@@ -49,7 +52,7 @@ export function PublicDetailsPage() {
 
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading profile...</p> : null}
 				{fields ? (
-					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={onSubmit}>
+					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData as Parameters<typeof onSubmit>[0]); }}>
 						{(Render) => (
 							<>
 								<Render className="grid gap-4 sm:grid-cols-2" />

@@ -47,7 +47,7 @@ function SignInPage() {
 
 	useEffect(() => {
 		if (!sessionPending && session?.user) {
-			void navigate({ to: "/" });
+			void navigate({ to: "/osteopathy" });
 		}
 	}, [navigate, session?.user, sessionPending]);
 
@@ -66,7 +66,7 @@ function SignInPage() {
 				return;
 			}
 
-			await navigate({ to: "/" });
+			await navigate({ to: "/osteopathy" });
 		} catch (error) {
 			setErrorMessage(error instanceof Error ? error.message : "Unable to sign in.");
 		} finally {
@@ -81,7 +81,7 @@ function SignInPage() {
 					<CardHeader>
 						<CardTitle>Sign in</CardTitle>
 						<CardDescription>
-							For Sign-up goto <Link className="text-green-600 " to="/osteopathy/onboarding">onboarding</Link>
+							Create an account through <Link className="text-green-600 " to="/osteopathy/onboarding">osteopathy onboarding</Link>.
 						</CardDescription>
 					</CardHeader>
 					<CardContent>

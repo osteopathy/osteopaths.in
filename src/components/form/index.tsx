@@ -1,6 +1,7 @@
 "use client";
-import { useCallback, useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo } from "react";
 import { revalidateLogic } from "@tanstack/form-core";
+import { useControllableState } from "@radix-ui/react-use-controllable-state";
 import { Fields, isFieldGroup } from "./fields";
 import { Field } from "./field";
 import {
@@ -28,12 +29,28 @@ function isRenderProp(children: FormChildren): children is (Render: RenderCompon
 	return typeof children === "function";
 }
 
+function collectValidationErrors(formApi: { state: { fieldMeta: Record<string, { errors?: unknown[] } | undefined> } }): FormErrors {
+	const validationErrors: FormErrors = {};
+
+	for (const [path, meta] of Object.entries(formApi.state.fieldMeta)) {
+		const fieldErrors = meta?.errors?.filter(Boolean).map((fieldError) => String(fieldError));
+		if (fieldErrors?.length) {
+			validationErrors[path] = fieldErrors;
+		}
+	}
+
+	return validationErrors;
+}
+
 export default function Form<const T extends FieldRecord>({
 	id,
 	children,
 	fields,
 	onSubmit,
 	errors: initialErrors,
+	defaultValues: initialValues,
+	onValuesChange,
+	onErrorsChange,
 	...props
 }: {
 	children?: FormChildren;
@@ -44,21 +61,38 @@ export default function Form<const T extends FieldRecord>({
 		>,
 	) => Promise<void> | void;
 	errors?: FormErrors;
+		onErrorsChange?: (errors: FormErrors) => void;
+		defaultValues?: Record<string, unknown>;
+		onValuesChange?: (values: Record<string, unknown>) => void;
 	fields: T;
 } & Omit<React.ComponentProps<"form">, "onSubmit" | "children">) {
 	const generatedId = useId();
-	const [errors, setErrors] = useState<FormErrors>(initialErrors ?? {});
-	const defaultValues = useMemo(() => deriveFieldRecordDefaultValues(fields), [fields]);
+	const [errors, setErrors] = useControllableState({
+		prop: initialErrors,
+		defaultProp: {},
+		onChange: onErrorsChange,
+		caller: "Form",
+	});
+	const defaultValues = useMemo(
+		() => ({ ...deriveFieldRecordDefaultValues(fields), ...initialValues }),
+		[fields, initialValues],
+	);
 	const form = useForm({
 		formId: id ?? generatedId,
 		defaultValues: defaultValues as Record<string, unknown>,
 		validationLogic: revalidateLogic(),
+		listeners: onValuesChange
+			? { onChange: ({ formApi }) => onValuesChange(formApi.state.values as Record<string, unknown>) }
+			: undefined,
 		async onSubmit({ value }) {
+			setErrors({});
 			await onSubmit(value as InferFormShape<T>, setErrors);
-		}
+		},
+		onSubmitInvalid({ formApi }) {
+			setErrors(collectValidationErrors(formApi));
+		},
 	});
 
-	const resolvedErrors = initialErrors ?? errors;
 
 	const Render: RenderComponent = useCallback(({ path, className }: RenderProps = {}) => {
 		if (!path) {
@@ -66,7 +100,7 @@ export default function Form<const T extends FieldRecord>({
 				<Fields
 					form={form}
 					className={className ?? "flex flex-col gap-y-4"}
-					errors={resolvedErrors}
+					errors={errors}
 					fields={fields}
 				/>
 			);
@@ -80,7 +114,7 @@ export default function Form<const T extends FieldRecord>({
 				<Fields
 					form={form}
 					className={className ?? "flex flex-col gap-y-4"}
-					errors={resolvedErrors}
+					errors={errors}
 					fields={field}
 				/>
 			);
@@ -89,12 +123,12 @@ export default function Form<const T extends FieldRecord>({
 		return (
 			<Field
 				form={form}
-				errors={resolvedErrors}
+				errors={errors}
 				field={field as Exclude<FieldType, FieldRecord>}
 				name={path}
 			/>
 		);
-	}, [form, resolvedErrors, fields]);
+	}, [form, errors, fields]);
 
 	const hasRenderProp = isRenderProp(children);
 
@@ -115,7 +149,7 @@ export default function Form<const T extends FieldRecord>({
 					<Fields
 						form={form}
 						className="flex flex-col gap-y-4"
-						errors={resolvedErrors}
+							errors={errors}
 						fields={fields}
 					/>
 						{children ? <>{children}</> : <Button className="mt-4" type="submit"> Submit </Button>}

@@ -13,6 +13,7 @@ import {
 	useRef,
 	useState,
 } from "react"
+import { useControllableState } from "@radix-ui/react-use-controllable-state"
 
 import { cn } from "@/lib/utils"
 
@@ -82,7 +83,12 @@ function Stepper({
 	indicators = {},
 	...props
 }: StepperProps) {
-	const [activeStep, setActiveStep] = useState(defaultValue)
+	const [activeStep, setActiveStep] = useControllableState({
+		prop: value,
+		defaultProp: defaultValue,
+		onChange: onValueChange,
+		caller: "Stepper",
+	})
 	const [triggerNodes, setTriggerNodes] = useState<HTMLButtonElement[]>([])
 
 	// Register/unregister triggers
@@ -98,18 +104,6 @@ function Stepper({
 		})
 	}, [])
 
-	const handleSetActiveStep = useCallback(
-		(step: number) => {
-			if (value === undefined) {
-				setActiveStep(step)
-			}
-			onValueChange?.(step)
-		},
-		[value, onValueChange]
-	)
-
-	const currentStep = value ?? activeStep
-
 	// Keyboard navigation logic
 	const focusTrigger = (idx: number) => {
 		if (triggerNodes[idx]) triggerNodes[idx].focus()
@@ -124,8 +118,8 @@ function Stepper({
 	// Context value
 	const contextValue = useMemo<StepperContextValue>(
 		() => ({
-			activeStep: currentStep,
-			setActiveStep: handleSetActiveStep,
+			activeStep,
+			setActiveStep,
 			stepsCount: Children.toArray(children).filter(
 				(child): child is ReactElement =>
 					isValidElement(child) &&
@@ -141,8 +135,8 @@ function Stepper({
 			indicators,
 		}),
 		[
-			currentStep,
-			handleSetActiveStep,
+			activeStep,
+			setActiveStep,
 			children,
 			orientation,
 			registerTrigger,

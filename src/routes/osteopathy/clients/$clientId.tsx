@@ -8,5 +8,5 @@ export const Route = createFileRoute("/osteopathy/clients/$clientId")({
 function ClientDetailRoute() {
 	const navigate = useNavigate();
 	const { clientId } = Route.useParams();
-	return <ClientDetailPage clientId={clientId} onSaved={() => navigate({ to: "/app/clients" })} />;
+	return <ClientDetailPage clientId={clientId} onSaved={() => navigate({ to: "/osteopathy/clients" })} />;
 }

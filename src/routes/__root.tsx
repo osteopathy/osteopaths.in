@@ -56,7 +56,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-  const isProviderApp = pathname === '/app' || pathname.startsWith('/app/')
+	const isProviderRoute = pathname === '/osteopathy' || pathname.startsWith('/osteopathy/')
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -65,7 +65,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
-				{!isProviderApp && <Header />}
+				{!isProviderRoute && <Header />}
         <TanStackQueryProvider>
 					<NuqsAdapter>
 				<TooltipProvider>
@@ -85,7 +85,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					</TooltipProvider>
 					</NuqsAdapter>
         </TanStackQueryProvider>
-				{!isProviderApp && <Footer />}
+				{!isProviderRoute && <Footer />}
         <Scripts />
       </body>
     </html>

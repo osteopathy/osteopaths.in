@@ -22,8 +22,11 @@ function optionalUrl(value: unknown) {
 	}
 }
 
-export function createPublicDetailsFields(profile: ProviderProfileSummary): FieldRecord {
-	return {
+export function createPublicDetailsFields(
+	profile: ProviderProfileSummary,
+	options: { includeAvailability?: boolean } = {},
+): FieldRecord {
+	const fields: FieldRecord = {
 		identity: {
 			username: {
 				type: "text",
@@ -60,39 +63,46 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 				defaultValue: profile.supportEmail,
 			},
 		},
-		yearsOfExperience: {
-			type: "number",
-			label: "Years of experience",
-			required: true,
-			defaultValue: profile.yearsOfExperience,
-		},
-		links: {
-			bookingLink: {
-				type: "text",
-				label: "Booking link",
-				validator: optionalUrl,
-				defaultValue: profile.bookingLink ?? "",
-			},
-			googleMapLink: {
-				type: "text",
-				label: "Google Maps link",
-				validator: optionalUrl,
-				defaultValue: profile.googleMapLink ?? "",
-			},
-		},
-		timezone: { type: "text", label: "Timezone", required: true, defaultValue: profile.timezone },
-		hours: {
-			opensAt: { type: "text", label: "Opens at", required: true, defaultValue: profile.opensAt },
-			closesAt: { type: "text", label: "Closes at", required: true, defaultValue: profile.closesAt },
-		},
-		workingDays: {
-			type: "checkbox-group",
-			label: "Working days",
-			required: true,
-			items: WEEK_DAYS.map((day) => ({ label: day, value: day })),
-			defaultValue: profile.workingDays,
-		},
 	};
+
+	if (options.includeAvailability !== false) {
+		Object.assign(fields, {
+			yearsOfExperience: {
+				type: "number",
+				label: "Years of experience",
+				required: true,
+				defaultValue: profile.yearsOfExperience,
+			},
+			links: {
+				bookingLink: {
+					type: "text",
+					label: "Booking link",
+					validator: optionalUrl,
+					defaultValue: profile.bookingLink ?? "",
+				},
+				googleMapLink: {
+					type: "text",
+					label: "Google Maps link",
+					validator: optionalUrl,
+					defaultValue: profile.googleMapLink ?? "",
+				},
+			},
+			timezone: { type: "text", label: "Timezone", required: true, defaultValue: profile.timezone },
+			hours: {
+				opensAt: { type: "text", label: "Opens at", required: true, defaultValue: profile.opensAt },
+				closesAt: { type: "text", label: "Closes at", required: true, defaultValue: profile.closesAt },
+			},
+			workingDays: {
+				type: "checkbox-group",
+				label: "Working days",
+				required: true,
+				items: WEEK_DAYS.map((day) => ({ label: day, value: day })),
+				defaultValue: profile.workingDays,
+			},
+		});
+	}
+
+	return fields;
 }
 
 export function createProfilePhotoFields(profilePhotoUrl: string | null): FieldRecord {

@@ -1,10 +1,24 @@
-import { Link, Outlet } from "@tanstack/react-router";
+import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { BottomAppBar } from "#/components/provider-app/bottom-app-bar";
 import { readProviderAppTabs } from "#/features/provider-app/navigation";
 import { authClient } from "#/lib/auth-client";
 
 export function ProviderAppShell() {
+	const navigate = useNavigate();
+	const { pathname } = useLocation();
 	const { data: session, isPending } = authClient.useSession();
+	const isSignedOutEntry = pathname === "/osteopathy/onboarding" || pathname === "/osteopathy/onboarding-status";
+
+	useEffect(() => {
+		if (!isSignedOutEntry && !isPending && !session?.user) {
+			void navigate({ to: "/" });
+		}
+	}, [isPending, isSignedOutEntry, navigate, session?.user]);
+
+	if (isSignedOutEntry) {
+		return <Outlet />;
+	}
 
 	if (isPending) {
 		return (
@@ -15,23 +29,7 @@ export function ProviderAppShell() {
 	}
 
 	if (!session?.user) {
-		return (
-			<main className="flex min-h-svh flex-col items-center justify-center gap-4 px-6 text-center">
-				<h1 className="text-xl font-semibold text-foreground">
-					Sign in to your workspace
-				</h1>
-				<p className="m-0 max-w-sm text-sm leading-6 text-muted-foreground">
-					The provider app is for signed-in practitioners. Sign in to manage
-					your practice.
-				</p>
-				<Link
-					to="/sign-in"
-					className="inline-flex min-h-11 items-center rounded-lg bg-foreground px-5 text-sm font-medium text-background"
-				>
-					Sign in
-				</Link>
-			</main>
-		);
+		return null;
 	}
 
 	const tabs = readProviderAppTabs(session.user.id);

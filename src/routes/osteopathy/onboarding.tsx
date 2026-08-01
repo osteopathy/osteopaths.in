@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
@@ -58,10 +58,35 @@ const steps = [
 	},
 ] as const
 
+const ONBOARDING_DRAFT_STORAGE_KEY = "lead-teacher:osteopathy:onboarding-draft"
+
+function readOnboardingDraft(): Record<string, unknown> {
+	if (typeof window === "undefined") return {}
+	try {
+		const stored = window.localStorage.getItem(ONBOARDING_DRAFT_STORAGE_KEY)
+		return stored ? JSON.parse(stored) as Record<string, unknown> : {}
+	} catch {
+		return {}
+	}
+}
+
+function isFieldGroup(value: unknown): value is Record<string, unknown> {
+	return Boolean(value && typeof value === "object" && !("type" in value))
+}
+
+function fieldGroupContains(field: unknown, key: string): boolean {
+	if (!isFieldGroup(field)) return false
+
+	return Object.entries(field).some(([childKey, childField]) =>
+		childKey === key || fieldGroupContains(childField, key),
+	)
+}
+
 function OsteopathyOnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
-	const { data: session } = authClient.useSession()
+	const [draftValues] = useState(readOnboardingDraft)
+	const { data: session, isPending: sessionPending } = authClient.useSession()
 	const [accountPassword, setAccountPassword] = useState("")
 	const [confirmPassword, setConfirmPassword] = useState("")
 	const [accountError, setAccountError] = useState<string | null>(null)
@@ -69,10 +94,44 @@ function OsteopathyOnboardingPage() {
 		submitOnboardingApplicationFn,
 		{
 			onSuccess: async () => {
-				await navigate({ to: "/onboarding/status" })
+				window.localStorage.removeItem(ONBOARDING_DRAFT_STORAGE_KEY)
+				await navigate({ to: "/osteopathy" })
 			},
 		}
 	)
+
+	useEffect(() => {
+		if (!sessionPending && session?.user) {
+			void navigate({ to: "/osteopathy" })
+		}
+	}, [navigate, session?.user, sessionPending])
+
+	function setActiveStepNumber(errorPath: string) {
+		const rootPath = errorPath.replace(/\[(\d+)\]/g, ".$1").split(".")[0]
+		const stepIndex = steps.findIndex((step) =>
+			step.paths.some((path) =>
+				path === rootPath || fieldGroupContains(onboardingFields[path], rootPath),
+			),
+		)
+
+		if (stepIndex >= 0) {
+			setCurrentStep(stepIndex + 1)
+		}
+	}
+
+	useEffect(() => {
+		const firstErrorPath = formErrors ? Object.keys(formErrors)[0] : undefined
+		if (firstErrorPath) {
+			setActiveStepNumber(firstErrorPath)
+		}
+	}, [formErrors])
+
+	function handleFormErrors(errors: Record<string, string | string[]>) {
+		const firstErrorPath = Object.keys(errors)[0]
+		if (firstErrorPath) {
+			setActiveStepNumber(firstErrorPath)
+		}
+	}
 
 	async function submitWithOptionalSignup(data: InferFormShape<typeof onboardingFields>) {
 		setAccountError(null)
@@ -95,7 +154,7 @@ function OsteopathyOnboardingPage() {
 			})
 
 			if (signup?.error) {
-				setAccountError(signup.error.message || "Unable to create account.")
+				setAccountError("Unable to create this account. Please use a different email address.")
 				return
 			}
 		}
@@ -111,18 +170,22 @@ function OsteopathyOnboardingPage() {
 					Apply to join the osteopathy directory
 				</h1>
 				<p className="mb-6 text-sm text-muted-foreground">
-					Manual verification is required before your profile appears in search.
-					You can always check your status in{" "}
-					<Link to="/onboarding/status" className="font-semibold text-foreground underline">
-						onboarding status
-					</Link>
-					.
+					Complete your profile to enter your osteopathy workspace.
 				</p>
 
 				<Form
 					className="space-y-8"
 					fields={onboardingFields}
+					defaultValues={draftValues}
+					onValuesChange={(values) => {
+						try {
+							window.localStorage.setItem(ONBOARDING_DRAFT_STORAGE_KEY, JSON.stringify(values))
+						} catch {
+							// Draft persistence is best effort when storage is unavailable.
+						}
+					}}
 					errors={formErrors || undefined}
+					onErrorsChange={handleFormErrors}
 					onSubmit={submitWithOptionalSignup}
 				>
 					{(Render) => (
@@ -234,7 +297,7 @@ function OsteopathyOnboardingPage() {
 							) : <></>)}
 							{!(currentStep < steps.length) && (
 								<p className="text-xs text-muted-foreground">
-									I confirm my details are accurate and I agree to manual verification by submitting this form.
+									I confirm my details are accurate and agree to submit this profile.
 								</p>
 							)}
 							{error ? (

@@ -16,6 +16,7 @@ import {
 } from "#/features/osteopathy/provider-profile.functions";
 import { authClient } from "#/lib/auth-client";
 import { createNavigationPreferenceFields, createProfilePhotoFields } from "./form";
+import { PublicDetailsPage } from "./public-details-page";
 import { useProviderProfileSummary } from "./use-profile-summary";
 
 export function SettingsPage() {
@@ -66,6 +67,7 @@ export function SettingsPage() {
 
 	return (
 		<main className="space-y-4">
+			<PublicDetailsPage settingsOnly />
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
 				<p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Profile & Settings</p>
 				<h1 className="mt-1 text-xl font-semibold">Customize your workspace</h1>
@@ -77,7 +79,7 @@ export function SettingsPage() {
 
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading settings...</p> : null}
 				{photoFields ? (
-					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="mt-4 space-y-4 rounded-xl border border-border p-3" fields={photoFields} errors={formErrors ?? undefined} onSubmit={savePhoto}>
+					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="mt-4 space-y-4 rounded-xl border border-border p-3" fields={photoFields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await savePhoto(formData as { profilePhotoUrl?: string }); }}>
 						{(Render) => <><Render /><Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save profile photo"}</Button></>}
 					</Form>
 				) : null}

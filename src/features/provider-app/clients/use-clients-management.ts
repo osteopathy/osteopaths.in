@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { archiveClientFn, listClientsFn, restoreClientFn } from "./functions";
 import type { ClientListFilters, ClientRecord } from "./server";
@@ -13,8 +13,12 @@ export function useClientsManagement(enabled: boolean, filters: ClientListFilter
 
 	const query = useQuery<ClientRecord[]>({
 		queryKey: [...CLIENTS_QUERY_KEY, filters],
-		queryFn: () => listClients({ data: filters }),
+		queryFn: async (): Promise<ClientRecord[]> => {
+			const result = await listClients({ data: filters });
+			return result as ClientRecord[];
+		},
 		enabled,
+		placeholderData: keepPreviousData,
 	});
 
 	const archiveMutation = useMutation({
@@ -28,8 +32,11 @@ export function useClientsManagement(enabled: boolean, filters: ClientListFilter
 	});
 
 	return {
-		clients: query.data ?? [],
+		clients: (query.data ?? []) as ClientRecord[],
 		isLoading: query.isLoading,
+		isRefreshing: query.isFetching && !query.isLoading,
+		error: query.error,
+		retry: query.refetch,
 		archive: archiveMutation.mutateAsync,
 		restore: restoreMutation.mutateAsync,
 		isArchiving: archiveMutation.isPending,

@@ -22,6 +22,8 @@ import type { OnboardingFieldsPayload } from "./onboarding.form";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
+type DatabaseExecutor = Pick<typeof db, "query" | "insert" | "update">;
+
 const WEEKDAY_MAP: Record<string, "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun"> = {
 	monday: "Mon",
 	tuesday: "Tue",
@@ -144,6 +146,7 @@ function slugifyUsername(value: string): string {
 }
 
 async function resolveUniqueUsername(
+	database: DatabaseExecutor,
 	baseValue: string,
 	existingProviderId?: string,
 ): Promise<string> {
@@ -152,7 +155,7 @@ async function resolveUniqueUsername(
 	let counter = 1;
 
 	while (true) {
-		const existing = await db.query.serviceProviderTable.findFirst({
+		const existing = await database.query.serviceProviderTable.findFirst({
 			where: eq(serviceProviderTable.username, candidate),
 		});
 
@@ -266,8 +269,12 @@ async function resolveServiceId() {
 	return service.id;
 }
 
-async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
-	const service = await db.query.serviceTable.findFirst({
+async function assignUserToOsteopathyTeam(
+	database: DatabaseExecutor,
+	userId: string,
+	serviceId: string,
+) {
+	const service = await database.query.serviceTable.findFirst({
 		where: eq(serviceTable.id, serviceId),
 		columns: { organizationId: true },
 	});
@@ -276,7 +283,7 @@ async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
 		throw new Error("Osteopathy organization is not configured.");
 	}
 
-	const team = await db.query.organizationTeamTable.findFirst({
+	const team = await database.query.organizationTeamTable.findFirst({
 		where: and(
 			eq(organizationTeamTable.organizationId, service.organizationId),
 			eq(organizationTeamTable.name, "Osteopathy"),
@@ -287,7 +294,7 @@ async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
 		throw new Error("Osteopathy team is not configured.");
 	}
 
-	const membership = await db.query.organizationMemberTable.findFirst({
+	const membership = await database.query.organizationMemberTable.findFirst({
 		where: and(
 			eq(organizationMemberTable.organizationId, service.organizationId),
 			eq(organizationMemberTable.userId, userId),
@@ -295,7 +302,7 @@ async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
 	});
 
 	if (!membership) {
-		await db.insert(organizationMemberTable).values({
+		await database.insert(organizationMemberTable).values({
 			organizationId: service.organizationId,
 			userId,
 			role: "member",
@@ -303,7 +310,7 @@ async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
 		});
 	}
 
-	const teamMembership = await db.query.organizationTeamMemberTable.findFirst({
+	const teamMembership = await database.query.organizationTeamMemberTable.findFirst({
 		where: and(
 			eq(organizationTeamMemberTable.teamId, team.id),
 			eq(organizationTeamMemberTable.userId, userId),
@@ -311,7 +318,7 @@ async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
 	});
 
 	if (!teamMembership) {
-		await db.insert(organizationTeamMemberTable).values({
+		await database.insert(organizationTeamMemberTable).values({
 			teamId: team.id,
 			userId,
 			createdAt: new Date(),
@@ -373,7 +380,9 @@ export async function submitOnboardingApplication(
 	const weeklyHours = resolveWeeklyHours(payload);
 	const { workingDays, opensAt, closesAt } = deriveWorkingHoursSummary(weeklyHours);
 
-	const existing = await db.query.userApplicationTable.findFirst({
+	return db.transaction(async (tx) => {
+
+	const existing = await tx.query.userApplicationTable.findFirst({
 		where: and(
 			eq(userApplicationTable.userId, user.id),
 			eq(userApplicationTable.serviceId, serviceId)
@@ -385,7 +394,7 @@ export async function submitOnboardingApplication(
 		throw new Error("You have already completed osteopathy onboarding.");
 	}
 
-	const existingProvider = await db.query.serviceProviderTable.findFirst({
+	const existingProvider = await tx.query.serviceProviderTable.findFirst({
 		where: and(
 			eq(serviceProviderTable.userId, user.id),
 			eq(serviceProviderTable.serviceId, serviceId)
@@ -397,7 +406,7 @@ export async function submitOnboardingApplication(
 		throw new Error("You already have an osteopathy provider profile.");
 	}
 
-	const username = await resolveUniqueUsername(usernameSeed);
+	const username = await resolveUniqueUsername(tx, usernameSeed);
 
 	const applicationValues = {
 		userId: user.id,
@@ -461,7 +470,7 @@ export async function submitOnboardingApplication(
 	};
 
 	const application = (
-		await db
+		await tx
 			.insert(userApplicationTable)
 			.values(applicationValues)
 			.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
@@ -495,13 +504,13 @@ export async function submitOnboardingApplication(
 	};
 
 	const provider = (
-		await db
+		await tx
 			.insert(serviceProviderTable)
 			.values(providerValues)
 			.returning({ id: serviceProviderTable.id })
 	)[0];
 
-	await db
+	await tx
 		.update(userApplicationTable)
 		.set({ serviceProviderId: provider.id })
 		.where(eq(userApplicationTable.id, application.id));
@@ -517,7 +526,7 @@ export async function submitOnboardingApplication(
 	}));
 
 	if (offerings.length > 0) {
-		await db.insert(serviceProviderOfferingTable).values(offerings);
+		await tx.insert(serviceProviderOfferingTable).values(offerings);
 	}
 
 	const credentials = (payload.credentials ?? []).map((credential, index) => ({
@@ -534,7 +543,7 @@ export async function submitOnboardingApplication(
 	}));
 
 	if (credentials.length > 0) {
-		await db.insert(serviceProviderCredentialTable).values(credentials);
+		await tx.insert(serviceProviderCredentialTable).values(credentials);
 	}
 
 	const textTestimonials = (payload.testimonials ?? []).map((testimonial, index) => ({
@@ -559,7 +568,7 @@ export async function submitOnboardingApplication(
 
 	const testimonials = [...textTestimonials, ...videoTestimonials];
 	if (testimonials.length > 0) {
-		await db.insert(serviceProviderTestimonialTable).values(testimonials);
+		await tx.insert(serviceProviderTestimonialTable).values(testimonials);
 	}
 
 	const socialLinks = (payload.socialLinks ?? []).map((link, index) => ({
@@ -570,11 +579,11 @@ export async function submitOnboardingApplication(
 	}));
 
 	if (socialLinks.length > 0) {
-		await db.insert(serviceProviderSocialLinkTable).values(socialLinks);
+		await tx.insert(serviceProviderSocialLinkTable).values(socialLinks);
 	}
 
 	if (weeklyHours.length > 0) {
-		await db.insert(serviceProviderWeeklyHoursTable).values(
+		await tx.insert(serviceProviderWeeklyHoursTable).values(
 			weeklyHours.map((slot) => ({
 				serviceProviderId: provider.id,
 				weekday: slot.weekday,
@@ -584,10 +593,11 @@ export async function submitOnboardingApplication(
 		);
 	}
 
-	await assignUserToOsteopathyTeam(user.id, serviceId);
+	await assignUserToOsteopathyTeam(tx, user.id, serviceId);
 
 	return {
 		ok: true,
 		application
 	};
+	});
 }

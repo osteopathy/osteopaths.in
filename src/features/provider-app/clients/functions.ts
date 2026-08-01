@@ -9,6 +9,16 @@ import {
 	restoreClient,
 	updateClient,
 } from "./server";
+import { z } from "zod";
+
+const clientListFiltersSchema = z.object({
+	search: z.string().optional(),
+	status: z.enum(["active", "archived", "blocked"]).optional(),
+});
+
+const clientIdSchema = z.object({
+	clientId: z.string().trim().min(1, "Client id is required."),
+});
 
 function requireClientId(data: unknown): string {
 	if (!data || typeof data !== "object") {
@@ -21,7 +31,7 @@ function requireClientId(data: unknown): string {
 	return clientId.trim();
 }
 
-export const listClientsFn = createServerFn({ method: "GET" }).handler(async ({ data }) => {
+export const listClientsFn = createServerFn({ method: "GET" }).validator(clientListFiltersSchema).handler(async ({ data }) => {
 	const request = getRequest();
 	const filters = data && typeof data === "object" ? (data as Record<string, unknown>) : {};
 	const search = typeof filters.search === "string" ? filters.search : undefined;
@@ -60,12 +70,12 @@ export const updateClientFn = createServerFn({ method: "POST" }).validator(clien
 	return updateClient(request.headers, payload as never);
 });
 
-export const archiveClientFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+export const archiveClientFn = createServerFn({ method: "POST" }).validator(clientIdSchema).handler(async ({ data }) => {
 	const request = getRequest();
 	return archiveClient(request.headers, requireClientId(data));
 });
 
-export const restoreClientFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+export const restoreClientFn = createServerFn({ method: "POST" }).validator(clientIdSchema).handler(async ({ data }) => {
 	const request = getRequest();
 	return restoreClient(request.headers, requireClientId(data));
 });

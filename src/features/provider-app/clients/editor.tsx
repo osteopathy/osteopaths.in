@@ -1,27 +1,26 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Form from "#/components/form";
 import type { FieldRecord } from "#/components/form/config";
-import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import type { InferFormShape } from "#/components/form/schema";
+import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
 import { clientFields } from "./form";
+import { createClientFn, updateClientFn } from "./functions";
 import type { ClientRecord } from "./server";
+
+type ClientFormValues = InferFormShape<typeof clientFields>;
 
 export function ClientEditor({
 	mode,
 	initialValues,
 	onSaved,
-	serverFn,
 }: {
 	mode: "create" | "edit";
 	initialValues?: Partial<ClientRecord>;
-	onSaved: () => Promise<void> | void;
-	serverFn: (args: { data: Record<string, unknown> }) => Promise<unknown>;
+		onSaved: () => Promise<void> | void;
 }) {
 	const queryClient = useQueryClient();
-	const [errorMessage, setErrorMessage] = useState<string | null>(null);
-	const [formSuccess, setFormSuccess] = useState<string | null>(null);
-
 	const fields = useMemo<FieldRecord>(() => ({
 		...clientFields,
 		name: { ...clientFields.name, defaultValue: initialValues?.name ?? "" },
@@ -31,45 +30,40 @@ export function ClientEditor({
 		internalNotes: { ...clientFields.internalNotes, defaultValue: initialValues?.internalNotes ?? "" },
 	}), [initialValues]);
 
-	const mutation = useMutation({
-		mutationFn: async (payload: Record<string, unknown>) => {
-			setErrorMessage(null);
-			setFormSuccess(null);
-			const data = {
-				...payload,
-				...(mode === "edit" && initialValues?.id ? { id: initialValues.id } : {}),
-			};
-			return serverFn({ data });
-		},
+	const createMutation = useFormServerMutation(createClientFn, {
 		onSuccess: async () => {
-			setFormSuccess(mode === "edit" ? "Client updated." : "Client created.");
 			await queryClient.invalidateQueries({ queryKey: ["provider-app", "clients"] });
 			await onSaved();
 		},
-		onError: (error) => {
-			setErrorMessage(error instanceof Error ? error.message : "Unable to save client.");
+	});
+	const updateMutation = useFormServerMutation(updateClientFn, {
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: ["provider-app", "clients"] });
+			await onSaved();
 		},
 	});
+	const mutation = mode === "edit" ? updateMutation : createMutation;
+
+	async function handleSubmit(data: Record<string, unknown>) {
+		const values = data as ClientFormValues;
+		if (mode === "edit" && initialValues?.id) {
+			await updateMutation.onSubmit({ ...values, id: initialValues.id } as never);
+			return;
+		}
+
+		await createMutation.onSubmit(values);
+	}
 
 	return (
 		<div className="space-y-4">
-			{errorMessage ? (
-				<Alert variant="destructive">
-					<AlertTitle>Unable to save</AlertTitle>
-					<AlertDescription>{errorMessage}</AlertDescription>
-				</Alert>
-			) : null}
-			{formSuccess ? (
-				<Alert>
-					<AlertTitle>Saved</AlertTitle>
-					<AlertDescription>{formSuccess}</AlertDescription>
-				</Alert>
-			) : null}
-			<Form fields={fields} onSubmit={(data) => mutation.mutateAsync(data)} className="space-y-4">
+			{mutation.error ? <p className="text-sm text-destructive">{mutation.error}</p> : null}
+			<Form fields={fields} errors={mutation.formErrors || undefined} onSubmit={handleSubmit} className="space-y-4">
 				{(Render) => (
 					<>
 						<Render className="grid gap-3 sm:grid-cols-2" />
-						<Button type="submit" disabled={mutation.isPending}>Save client</Button>
+						<Button type="submit" disabled={mutation.isPending}>
+							{mutation.isPending ? "Saving..." : "Save client"}
+						</Button>
 					</>
 				)}
 			</Form>

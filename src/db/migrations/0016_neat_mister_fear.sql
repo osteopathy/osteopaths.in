@@ -1,1 +1,0 @@
-ALTER TABLE `user_application` ADD `consent` integer DEFAULT false;

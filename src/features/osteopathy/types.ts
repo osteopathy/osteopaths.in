@@ -153,6 +153,7 @@ export type UpdateMyOsteopathProfileInput = {
 	username: string;
 	placeName?: string;
 	description?: string;
+	profilePhotoUrl?: string;
 	street: string;
 	city: string;
 	state: string;

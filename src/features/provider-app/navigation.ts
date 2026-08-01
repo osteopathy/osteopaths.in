@@ -33,6 +33,22 @@ export function providerAppStorageKey(userId: string) {
 	return `lead-teacher:provider-app-tabs:${userId}`;
 }
 
+export function getProviderAppTabChoices(
+	selectedModules: ProviderAppModule[] = [],
+	currentModule?: ProviderAppModule,
+): ProviderAppModule[] {
+	if (selectedModules.length === 0) {
+		return [...DEFAULT_PROVIDER_APP_TABS];
+	}
+
+	const blocked = new Set(selectedModules);
+	if (currentModule) {
+		blocked.delete(currentModule);
+	}
+
+	return PROVIDER_APP_MODULES.filter((module) => !blocked.has(module));
+}
+
 export function readProviderAppTabs(userId: string): ProviderAppPreference {
 	if (typeof window === "undefined") return DEFAULT_PROVIDER_APP_TABS;
 	try {

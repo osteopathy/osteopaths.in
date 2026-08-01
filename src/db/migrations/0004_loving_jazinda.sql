@@ -1,1 +1,0 @@
-ALTER TABLE `user_application` ADD `video_testimonials` text DEFAULT '[]' NOT NULL;

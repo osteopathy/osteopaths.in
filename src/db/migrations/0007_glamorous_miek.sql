@@ -1,1 +1,0 @@
-ALTER TABLE `user_application` ADD `is_listed` integer DEFAULT true NOT NULL;

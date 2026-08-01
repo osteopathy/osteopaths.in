@@ -1,0 +1,32 @@
+import { createServerFn } from "@tanstack/react-start";
+import { getRequest } from "@tanstack/react-start/server";
+import { createOffering, deleteOffering, listOfferings, updateOffering } from "./offerings.server";
+
+export const listOfferingsFn = createServerFn({ method: "GET" }).handler(async () => {
+	const request = getRequest();
+	return listOfferings(request.headers);
+});
+
+export const createOfferingFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+	const request = getRequest();
+	if (!data) {
+		throw new Error("Offering data is required.");
+	}
+	return createOffering(request.headers, data);
+});
+
+export const updateOfferingFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+	const request = getRequest();
+	if (!data?.id) {
+		throw new Error("Offering id is required.");
+	}
+	return updateOffering(request.headers, data.id, data);
+});
+
+export const deleteOfferingFn = createServerFn({ method: "POST" }).handler(async ({ data }) => {
+	const request = getRequest();
+	if (!data?.id) {
+		throw new Error("Offering id is required.");
+	}
+	return deleteOffering(request.headers, data.id);
+});

@@ -59,10 +59,9 @@ DATABASE_URL=
 DATABASE_AUTH_TOKEN=
 ```
 
-Then run your preferred Drizzle workflow:
+Then push schema changes directly to the database:
 
 ```bash
-npm run db:generate
 npm run db:push
 ```
 
@@ -94,10 +93,10 @@ export const auth = betterAuth({
 });
 ```
 
-Then run migrations:
+Then sync the database directly:
 
 ```bash
-npx -y @better-auth/cli migrate
+npm run db:push
 ```
 
 

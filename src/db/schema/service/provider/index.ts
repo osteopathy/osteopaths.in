@@ -43,6 +43,7 @@ export const serviceProviderTable = createTable("service_provider", {
 	description: text("description"),
 	/** Named venue/business, if any — e.g. "Acme Osteopathy Clinic", "Sunrise Photography Studio". */
 	placeName: text("place_name"),
+	profilePhotoUrl: text("profile_photo_url"),
 	/** Where to find this provider in person, for directions — vertical-agnostic on purpose. */
 	street: text("street").notNull(),
 	city: text("city").notNull(),

@@ -1,4 +1,0 @@
-ALTER TABLE `user_application` ADD `schedule` text DEFAULT '{"timezone":"Asia/Kolkata","weekly":{"Mon":[{"start":"09:00","end":"17:00"}],"Tue":[{"start":"09:00","end":"17:00"}],"Wed":[{"start":"09:00","end":"17:00"}],"Thu":[{"start":"09:00","end":"17:00"}],"Fri":[{"start":"09:00","end":"17:00"}],"Sat":[],"Sun":[]},"dateOverrides":[],"bufferBefore":0,"bufferAfter":0}' NOT NULL;--> statement-breakpoint
-ALTER TABLE `user_application` DROP COLUMN `opens_at`;--> statement-breakpoint
-ALTER TABLE `user_application` DROP COLUMN `closes_at`;--> statement-breakpoint
-ALTER TABLE `user_application` DROP COLUMN `working_days`;

@@ -1,17 +1,20 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "#/db";
-import { serviceProviderTable, serviceTable } from "#/db/schema";
-import { auth } from "#/lib/auth";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
 export async function requireOsteopathyProvider(
 	headers: Headers,
 ): Promise<{ userId: string; providerId: string }> {
+	const [{ auth }] = await Promise.all([import("#/lib/auth")]);
 	const session = await auth.api.getSession({ headers });
 	if (!session?.user?.id) {
 		throw new Error("Please sign in to continue.");
 	}
+
+	const [{ db }, { serviceProviderTable, serviceTable }] = await Promise.all([
+		import("#/db"),
+		import("#/db/schema"),
+	]);
 
 	const service = await db.query.serviceTable.findFirst({
 		where: eq(serviceTable.slug, OSTEOPATHY_SLUG),

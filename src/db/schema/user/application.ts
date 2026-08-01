@@ -88,7 +88,6 @@ export const userApplicationTable = createTable(
 		supportEmail: text("support_email"),
 
 		// Public profile / booking metadata captured during onboarding
-		profilePhotoUrl: text("profile_photo_url"),
 		patientsTreated: integer("patients_treated"),
 		bookingLink: text("booking_link"),
 		googleMapLink: text("google_map_link"),

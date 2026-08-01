@@ -1,6 +1,9 @@
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "#/db";
 import {
+	organizationMemberTable,
+	organizationTeamMemberTable,
+	organizationTeamTable,
 	serviceProviderCredentialTable,
 	serviceProviderOfferingTable,
 	serviceProviderSocialLinkTable,
@@ -18,8 +21,6 @@ import type {
 import type { OnboardingFieldsPayload } from "./onboarding.form";
 
 const OSTEOPATHY_SLUG = "osteopathy";
-
-const BLOCKING_STATUSES = new Set(["pending", "under-review"]);
 
 const WEEKDAY_MAP: Record<string, "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun"> = {
 	monday: "Mon",
@@ -265,6 +266,59 @@ async function resolveServiceId() {
 	return service.id;
 }
 
+async function assignUserToOsteopathyTeam(userId: string, serviceId: string) {
+	const service = await db.query.serviceTable.findFirst({
+		where: eq(serviceTable.id, serviceId),
+		columns: { organizationId: true },
+	});
+
+	if (!service?.organizationId) {
+		throw new Error("Osteopathy organization is not configured.");
+	}
+
+	const team = await db.query.organizationTeamTable.findFirst({
+		where: and(
+			eq(organizationTeamTable.organizationId, service.organizationId),
+			eq(organizationTeamTable.name, "Osteopathy"),
+		),
+	});
+
+	if (!team) {
+		throw new Error("Osteopathy team is not configured.");
+	}
+
+	const membership = await db.query.organizationMemberTable.findFirst({
+		where: and(
+			eq(organizationMemberTable.organizationId, service.organizationId),
+			eq(organizationMemberTable.userId, userId),
+		),
+	});
+
+	if (!membership) {
+		await db.insert(organizationMemberTable).values({
+			organizationId: service.organizationId,
+			userId,
+			role: "member",
+			createdAt: new Date(),
+		});
+	}
+
+	const teamMembership = await db.query.organizationTeamMemberTable.findFirst({
+		where: and(
+			eq(organizationTeamMemberTable.teamId, team.id),
+			eq(organizationTeamMemberTable.userId, userId),
+		),
+	});
+
+	if (!teamMembership) {
+		await db.insert(organizationTeamMemberTable).values({
+			teamId: team.id,
+			userId,
+			createdAt: new Date(),
+		});
+	}
+}
+
 export async function getOnboardingStatus(headers: Headers): Promise<OnboardingStatusResponse> {
 	const user = await requireUser(headers);
 	const serviceId = await resolveServiceId();
@@ -327,8 +381,8 @@ export async function submitOnboardingApplication(
 		orderBy: desc(userApplicationTable.createdAt),
 	});
 
-	if (existing && BLOCKING_STATUSES.has(existing.status)) {
-		throw new Error(`Application already exists with status: ${existing.status}`);
+	if (existing) {
+		throw new Error("You have already completed osteopathy onboarding.");
 	}
 
 	const existingProvider = await db.query.serviceProviderTable.findFirst({
@@ -339,7 +393,11 @@ export async function submitOnboardingApplication(
 	});
 
 	const usernameSeed = String(payload.fullName || payload.email || user.email || "osteopath");
-	const username = await resolveUniqueUsername(usernameSeed, existingProvider?.id);
+	if (existingProvider) {
+		throw new Error("You already have an osteopathy provider profile.");
+	}
+
+	const username = await resolveUniqueUsername(usernameSeed);
 
 	const applicationValues = {
 		userId: user.id,
@@ -402,20 +460,12 @@ export async function submitOnboardingApplication(
 		reviewNotes: "Auto-approved by system.",
 	};
 
-	const application = existing
-		? (
-			await db
-				.update(userApplicationTable)
-				.set(applicationValues)
-				.where(eq(userApplicationTable.id, existing.id))
-				.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
-		)[0]
-		: (
-			await db
-				.insert(userApplicationTable)
-				.values(applicationValues)
-				.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
-		)[0];
+	const application = (
+		await db
+			.insert(userApplicationTable)
+			.values(applicationValues)
+			.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
+	)[0];
 
 	const providerValues = {
 		userId: user.id,
@@ -444,31 +494,17 @@ export async function submitOnboardingApplication(
 		status: "active" as const,
 	};
 
-	const provider = existingProvider
-		? (
-			await db
-				.update(serviceProviderTable)
-				.set(providerValues)
-				.where(eq(serviceProviderTable.id, existingProvider.id))
-				.returning({ id: serviceProviderTable.id })
-		)[0]
-		: (
-			await db
-				.insert(serviceProviderTable)
-				.values(providerValues)
-				.returning({ id: serviceProviderTable.id })
-		)[0];
+	const provider = (
+		await db
+			.insert(serviceProviderTable)
+			.values(providerValues)
+			.returning({ id: serviceProviderTable.id })
+	)[0];
 
 	await db
 		.update(userApplicationTable)
 		.set({ serviceProviderId: provider.id })
 		.where(eq(userApplicationTable.id, application.id));
-
-	await db.delete(serviceProviderOfferingTable).where(eq(serviceProviderOfferingTable.serviceProviderId, provider.id));
-	await db.delete(serviceProviderCredentialTable).where(eq(serviceProviderCredentialTable.serviceProviderId, provider.id));
-	await db.delete(serviceProviderTestimonialTable).where(eq(serviceProviderTestimonialTable.serviceProviderId, provider.id));
-	await db.delete(serviceProviderSocialLinkTable).where(eq(serviceProviderSocialLinkTable.serviceProviderId, provider.id));
-	await db.delete(serviceProviderWeeklyHoursTable).where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, provider.id));
 
 	const offerings = (payload.services ?? []).map((service, index) => ({
 		serviceProviderId: provider.id,
@@ -547,6 +583,8 @@ export async function submitOnboardingApplication(
 			})),
 		);
 	}
+
+	await assignUserToOsteopathyTeam(user.id, serviceId);
 
 	return {
 		ok: true,

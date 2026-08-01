@@ -1,0 +1,129 @@
+import "dotenv/config";
+import { and, eq } from "drizzle-orm";
+import { db } from "../src/db";
+import {
+	organizationMemberTable,
+	organizationTable,
+	organizationTeamMemberTable,
+	organizationTeamTable,
+	serviceTable,
+	userTable,
+} from "../src/db/schema";
+
+const DEFAULT_ORGANIZATION_NAME = "Default Organization";
+const DEFAULT_ORGANIZATION_SLUG = "default";
+const OSTEOPATHY_SERVICE_SLUG = "osteopathy";
+const OSTEOPATHY_TEAM_NAME = "Osteopathy";
+const DEFAULT_USER_EMAIL = "test@gmail.com";
+
+async function seedDefault() {
+	await db.transaction(async (tx) => {
+		const service = await tx.query.serviceTable.findFirst({
+			where: eq(serviceTable.slug, OSTEOPATHY_SERVICE_SLUG),
+			columns: { id: true, organizationId: true },
+		});
+
+		if (!service) {
+			throw new Error("Osteopathy service is not configured.");
+		}
+
+		let organization = await tx.query.organizationTable.findFirst({
+			where: eq(organizationTable.slug, DEFAULT_ORGANIZATION_SLUG),
+		});
+
+		if (!organization) {
+			organization = (await tx
+				.insert(organizationTable)
+				.values({
+					name: DEFAULT_ORGANIZATION_NAME,
+					slug: DEFAULT_ORGANIZATION_SLUG,
+					createdAt: new Date(),
+				})
+				.returning())[0];
+		}
+
+		if (!organization) {
+			throw new Error("Unable to create the default organization.");
+		}
+
+		if (service.organizationId && service.organizationId !== organization.id) {
+			throw new Error("Osteopathy is already linked to a different organization.");
+		}
+
+		if (!service.organizationId) {
+			await tx
+				.update(serviceTable)
+				.set({ organizationId: organization.id })
+				.where(eq(serviceTable.id, service.id));
+		}
+
+		let team = await tx.query.organizationTeamTable.findFirst({
+			where: and(
+				eq(organizationTeamTable.organizationId, organization.id),
+				eq(organizationTeamTable.name, OSTEOPATHY_TEAM_NAME),
+			),
+		});
+
+		if (!team) {
+			team = (await tx
+				.insert(organizationTeamTable)
+				.values({
+					name: OSTEOPATHY_TEAM_NAME,
+					organizationId: organization.id,
+					createdAt: new Date(),
+				})
+				.returning())[0];
+		}
+
+		if (!team) {
+			throw new Error("Unable to create the osteopathy team.");
+		}
+
+		const user = await tx.query.userTable.findFirst({
+			where: eq(userTable.email, DEFAULT_USER_EMAIL),
+			columns: { id: true, email: true },
+		});
+
+		if (user) {
+			const organizationMember = await tx.query.organizationMemberTable.findFirst({
+				where: and(
+					eq(organizationMemberTable.organizationId, organization.id),
+					eq(organizationMemberTable.userId, user.id),
+				),
+			});
+
+			if (!organizationMember) {
+				await tx.insert(organizationMemberTable).values({
+					organizationId: organization.id,
+					userId: user.id,
+					role: "member",
+					createdAt: new Date(),
+				});
+			}
+
+			const teamMember = await tx.query.organizationTeamMemberTable.findFirst({
+				where: and(
+					eq(organizationTeamMemberTable.teamId, team.id),
+					eq(organizationTeamMemberTable.userId, user.id),
+				),
+			});
+
+			if (!teamMember) {
+				await tx.insert(organizationTeamMemberTable).values({
+					teamId: team.id,
+					userId: user.id,
+					createdAt: new Date(),
+				});
+			}
+
+			console.log(`Assigned ${user.email} to ${DEFAULT_ORGANIZATION_NAME} / ${OSTEOPATHY_TEAM_NAME}.`);
+		} else {
+			console.log(`Created ${DEFAULT_ORGANIZATION_NAME} / ${OSTEOPATHY_TEAM_NAME}. ${DEFAULT_USER_EMAIL} does not exist yet.`);
+		}
+	});
+}
+
+seedDefault().catch((error) => {
+	console.error(error instanceof Error ? error.message : error);
+	process.exitCode = 1;
+});

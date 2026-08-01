@@ -32,8 +32,8 @@ function ProviderProfilePage() {
 		return (
 			<main className="page-wrap px-4 pb-12 pt-10">
 				<p className="text-sm text-red-700">{error instanceof Error ? error.message : "Unable to load"}</p>
-				<Link to={("/search" as any)} className="mt-3 inline-block text-sm font-semibold text-foreground underline">
-					Back to search
+				<Link to="/" className="mt-3 inline-block text-sm font-semibold text-foreground underline">
+					Back to directory
 				</Link>
 			</main>
 		);

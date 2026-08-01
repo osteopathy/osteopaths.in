@@ -14,8 +14,8 @@ import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AppRouteImport } from './routes/app'
 import { Route as ExamplesRouteImport } from './routes/examples'
-import { Route as SearchRouteImport } from './routes/search'
 import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as AboutOsteopathyRouteImport } from './routes/about/osteopathy'
 import { Route as AppIndexRouteImport } from './routes/app/index'
 import { Route as AppArticlesRouteImport } from './routes/app/articles'
 import { Route as AppAvailabilityRouteImport } from './routes/app/availability'
@@ -61,15 +61,15 @@ const ExamplesRoute = ExamplesRouteImport.update({
   path: '/examples',
   getParentRoute: () => rootRouteImport,
 } as any)
-const SearchRoute = SearchRouteImport.update({
-  id: '/search',
-  path: '/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const SignInRoute = SignInRouteImport.update({
   id: '/sign-in',
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AboutOsteopathyRoute = AboutOsteopathyRouteImport.update({
+  id: '/osteopathy',
+  path: '/osteopathy',
+  getParentRoute: () => AboutRoute,
 } as any)
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
@@ -170,11 +170,11 @@ const AppClientsNewRoute = AppClientsNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
-  '/about': typeof AboutRoute
+  '/about': typeof AboutRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/examples': typeof ExamplesRouteWithChildren
-  '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
+  '/about/osteopathy': typeof AboutOsteopathyRoute
   '/app/articles': typeof AppArticlesRoute
   '/app/availability': typeof AppAvailabilityRoute
   '/app/clients': typeof AppClientsRouteWithChildren
@@ -198,9 +198,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
-  '/about': typeof AboutRoute
-  '/search': typeof SearchRoute
+  '/about': typeof AboutRouteWithChildren
   '/sign-in': typeof SignInRoute
+  '/about/osteopathy': typeof AboutOsteopathyRoute
   '/app/articles': typeof AppArticlesRoute
   '/app/availability': typeof AppAvailabilityRoute
   '/app/clients': typeof AppClientsRouteWithChildren
@@ -225,11 +225,11 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
-  '/about': typeof AboutRoute
+  '/about': typeof AboutRouteWithChildren
   '/app': typeof AppRouteWithChildren
   '/examples': typeof ExamplesRouteWithChildren
-  '/search': typeof SearchRoute
   '/sign-in': typeof SignInRoute
+  '/about/osteopathy': typeof AboutOsteopathyRoute
   '/app/articles': typeof AppArticlesRoute
   '/app/availability': typeof AppAvailabilityRoute
   '/app/clients': typeof AppClientsRouteWithChildren
@@ -258,8 +258,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/app'
     | '/examples'
-    | '/search'
     | '/sign-in'
+    | '/about/osteopathy'
     | '/app/articles'
     | '/app/availability'
     | '/app/clients'
@@ -284,8 +284,8 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/about'
-    | '/search'
     | '/sign-in'
+    | '/about/osteopathy'
     | '/app/articles'
     | '/app/availability'
     | '/app/clients'
@@ -312,8 +312,8 @@ export interface FileRouteTypes {
     | '/about'
     | '/app'
     | '/examples'
-    | '/search'
     | '/sign-in'
+    | '/about/osteopathy'
     | '/app/articles'
     | '/app/availability'
     | '/app/clients'
@@ -338,10 +338,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UsernameRoute: typeof UsernameRoute
-  AboutRoute: typeof AboutRoute
+  AboutRoute: typeof AboutRouteWithChildren
   AppRoute: typeof AppRouteWithChildren
   ExamplesRoute: typeof ExamplesRouteWithChildren
-  SearchRoute: typeof SearchRoute
   SignInRoute: typeof SignInRoute
   OnboardingOsteopathRoute: typeof OnboardingOsteopathRoute
   OnboardingProfileRoute: typeof OnboardingProfileRoute
@@ -387,19 +386,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamplesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/search': {
-      id: '/search'
-      path: '/search'
-      fullPath: '/search'
-      preLoaderRoute: typeof SearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/sign-in': {
       id: '/sign-in'
       path: '/sign-in'
       fullPath: '/sign-in'
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/about/osteopathy': {
+      id: '/about/osteopathy'
+      path: '/osteopathy'
+      fullPath: '/about/osteopathy'
+      preLoaderRoute: typeof AboutOsteopathyRouteImport
+      parentRoute: typeof AboutRoute
     }
     '/app/': {
       id: '/app/'
@@ -537,6 +536,16 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AboutRouteChildren {
+  AboutOsteopathyRoute: typeof AboutOsteopathyRoute
+}
+
+const AboutRouteChildren: AboutRouteChildren = {
+  AboutOsteopathyRoute: AboutOsteopathyRoute,
+}
+
+const AboutRouteWithChildren = AboutRoute._addFileChildren(AboutRouteChildren)
+
 interface AppClientsRouteChildren {
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
   AppClientsNewRoute: typeof AppClientsNewRoute
@@ -596,10 +605,9 @@ const ExamplesRouteWithChildren = ExamplesRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UsernameRoute: UsernameRoute,
-  AboutRoute: AboutRoute,
+  AboutRoute: AboutRouteWithChildren,
   AppRoute: AppRouteWithChildren,
   ExamplesRoute: ExamplesRouteWithChildren,
-  SearchRoute: SearchRoute,
   SignInRoute: SignInRoute,
   OnboardingOsteopathRoute: OnboardingOsteopathRoute,
   OnboardingProfileRoute: OnboardingProfileRoute,

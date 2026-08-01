@@ -101,7 +101,7 @@ function OnboardingStatusPage() {
 				) : null}
 
 				<div className="mt-6">
-					<Link to="/search" className="text-sm font-semibold text-foreground underline">
+					<Link to="/" className="text-sm font-semibold text-foreground underline">
 						Go to osteopath directory
 					</Link>
 				</div>

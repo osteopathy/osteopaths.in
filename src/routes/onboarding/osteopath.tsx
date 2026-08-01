@@ -266,7 +266,7 @@ function OnboardingPage() {
 										</Button>
 									)}
 								</div>
-								<Link to="/search" className="text-sm font-medium text-foreground underline">
+								<Link to="/" className="text-sm font-medium text-foreground underline">
 									Browse osteopaths
 								</Link>
 							</div>

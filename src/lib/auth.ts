@@ -1,9 +1,7 @@
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
-import { anonymous } from 'better-auth/plugins/anonymous';
 import { organization } from 'better-auth/plugins/organization';
-import { eq } from 'drizzle-orm';
 import {
 	userTable,
 	userSessionTable,
@@ -14,8 +12,6 @@ import {
 	organizationInvitationTable,
 	organizationTeamTable,
 	organizationTeamMemberTable,
-	serviceProviderTable,
-	userApplicationTable,
 } from '#/db/schema';
 import { db } from "#/db"
 
@@ -64,38 +60,6 @@ export const auth = betterAuth({
 		}
 	},
 	plugins: [
-		anonymous({
-			onLinkAccount: async ({ anonymousUser, newUser }) => {
-				const anonymousUserId = anonymousUser.user.id;
-				const newUserId = newUser.user.id;
-
-				if (!anonymousUserId || !newUserId || anonymousUserId === newUserId) {
-					return;
-				}
-
-				await db.transaction(async (tx) => {
-					await tx
-						.update(userApplicationTable)
-						.set({ userId: newUserId, email: newUser.user.email })
-						.where(eq(userApplicationTable.userId, anonymousUserId));
-
-					await tx
-						.update(serviceProviderTable)
-						.set({ userId: newUserId })
-						.where(eq(serviceProviderTable.userId, anonymousUserId));
-
-					await tx
-						.update(organizationMemberTable)
-						.set({ userId: newUserId })
-						.where(eq(organizationMemberTable.userId, anonymousUserId));
-
-					await tx
-						.update(organizationTeamMemberTable)
-						.set({ userId: newUserId })
-						.where(eq(organizationTeamMemberTable.userId, anonymousUserId));
-				});
-			},
-		}),
 		organization({
 			teams: { enabled: true },
 			schema: {

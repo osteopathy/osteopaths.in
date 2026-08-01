@@ -25,6 +25,7 @@ export async function getOsteopathDirectory(
 
 	const baseConditions = [
 		eq(serviceProviderTable.status, "active"),
+		eq(serviceProviderTable.isPublic, true),
 		eq(serviceTable.slug, OSTEOPATHY_SLUG)
 	];
 
@@ -103,6 +104,7 @@ export async function getOsteopathProfileByUsername(
 			and(
 				eq(serviceProviderTable.username, username),
 				eq(serviceProviderTable.status, "active"),
+				eq(serviceProviderTable.isPublic, true),
 				eq(serviceTable.slug, OSTEOPATHY_SLUG)
 			)
 		)

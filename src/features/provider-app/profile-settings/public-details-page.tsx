@@ -44,7 +44,19 @@ export function PublicDetailsPage({ settingsOnly = false }: { settingsOnly?: boo
 		<main className="space-y-4">
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
 				<p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Public Details</p>
-				<h1 className="mt-1 text-xl font-semibold">Edit the profile patients see</h1>
+				<div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+					<h1 className="text-xl font-semibold">Edit the profile patients see</h1>
+					{data ? (
+						<Link
+							to="/$username"
+							params={{ username: data.username }}
+							target="_blank"
+							className="text-sm font-semibold text-foreground underline underline-offset-4"
+						>
+							Visit public profile
+						</Link>
+					) : null}
+				</div>
 
 				{notice ? <p className="mt-3 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</p> : null}
 				{submitError ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</p> : null}
@@ -55,7 +67,7 @@ export function PublicDetailsPage({ settingsOnly = false }: { settingsOnly?: boo
 					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData as Parameters<typeof onSubmit>[0]); }}>
 						{(Render) => (
 							<>
-								<Render className="grid gap-4 sm:grid-cols-2" />
+								<Render className="grid min-w-0 gap-4 sm:grid-cols-2" />
 								<Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save public details"}</Button>
 							</>
 						)}

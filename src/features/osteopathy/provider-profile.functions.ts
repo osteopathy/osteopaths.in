@@ -58,6 +58,7 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 
 	return {
 		...data,
+		isPublic: Boolean(data.isPublic),
 		username: data.username.trim(),
 		placeName: data.placeName?.trim() || "",
 		description: data.description?.trim() || "",

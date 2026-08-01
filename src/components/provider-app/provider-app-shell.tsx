@@ -1,7 +1,6 @@
 import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { BottomAppBar } from "#/components/provider-app/bottom-app-bar";
-import { readProviderAppTabs } from "#/features/provider-app/navigation";
 import { authClient } from "#/lib/auth-client";
 
 export function ProviderAppShell() {
@@ -32,8 +31,6 @@ export function ProviderAppShell() {
 		return null;
 	}
 
-	const tabs = readProviderAppTabs(session.user.id);
-
 	return (
 		<div className="min-h-svh bg-background">
 			<header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
@@ -46,7 +43,7 @@ export function ProviderAppShell() {
 			<main className="mx-auto max-w-md px-4 pt-4 pb-28">
 				<Outlet />
 			</main>
-			<BottomAppBar tabs={tabs} />
+			<BottomAppBar />
 		</div>
 	);
 }

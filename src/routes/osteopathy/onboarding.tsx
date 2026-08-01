@@ -90,6 +90,7 @@ function OsteopathyOnboardingPage() {
 	const [accountPassword, setAccountPassword] = useState("")
 	const [confirmPassword, setConfirmPassword] = useState("")
 	const [accountError, setAccountError] = useState<string | null>(null)
+	const [isOnboardingSubmitStarted, setIsOnboardingSubmitStarted] = useState(false)
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
@@ -101,10 +102,10 @@ function OsteopathyOnboardingPage() {
 	)
 
 	useEffect(() => {
-		if (!sessionPending && session?.user) {
+		if (!sessionPending && session?.user && !isOnboardingSubmitStarted) {
 			void navigate({ to: "/osteopathy" })
 		}
-	}, [navigate, session?.user, sessionPending])
+	}, [isOnboardingSubmitStarted, navigate, session?.user, sessionPending])
 
 	function setActiveStepNumber(errorPath: string) {
 		const rootPath = errorPath.replace(/\[(\d+)\]/g, ".$1").split(".")[0]
@@ -135,6 +136,7 @@ function OsteopathyOnboardingPage() {
 
 	async function submitWithOptionalSignup(data: InferFormShape<typeof onboardingFields>) {
 		setAccountError(null)
+		setIsOnboardingSubmitStarted(true)
 
 		if (!session?.user) {
 			if (!accountPassword || accountPassword.length < 8) {
@@ -155,6 +157,7 @@ function OsteopathyOnboardingPage() {
 
 			if (signup?.error) {
 				setAccountError("Unable to create this account. Please use a different email address.")
+				setIsOnboardingSubmitStarted(false)
 				return
 			}
 		}

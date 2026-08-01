@@ -12,21 +12,14 @@ import {
 
 const DEFAULT_ORGANIZATION_NAME = "Default Organization";
 const DEFAULT_ORGANIZATION_SLUG = "default";
+const OSTEOPATHY_SERVICE_NAME = "Osteopathy";
 const OSTEOPATHY_SERVICE_SLUG = "osteopathy";
+const OSTEOPATHY_SERVICE_DESCRIPTION = "Osteopathy practitioners and clinics.";
 const OSTEOPATHY_TEAM_NAME = "Osteopathy";
-const DEFAULT_USER_EMAIL = "test@gmail.com";
+const DEFAULT_USER_EMAIL = "s@gmail.com";
 
 async function seedDefault() {
 	await db.transaction(async (tx) => {
-		const service = await tx.query.serviceTable.findFirst({
-			where: eq(serviceTable.slug, OSTEOPATHY_SERVICE_SLUG),
-			columns: { id: true, organizationId: true },
-		});
-
-		if (!service) {
-			throw new Error("Osteopathy service is not configured.");
-		}
-
 		let organization = await tx.query.organizationTable.findFirst({
 			where: eq(organizationTable.slug, DEFAULT_ORGANIZATION_SLUG),
 		});
@@ -44,6 +37,28 @@ async function seedDefault() {
 
 		if (!organization) {
 			throw new Error("Unable to create the default organization.");
+		}
+
+		let service = await tx.query.serviceTable.findFirst({
+			where: eq(serviceTable.slug, OSTEOPATHY_SERVICE_SLUG),
+			columns: { id: true, organizationId: true },
+		});
+
+		if (!service) {
+			service = (await tx
+				.insert(serviceTable)
+				.values({
+					name: OSTEOPATHY_SERVICE_NAME,
+					slug: OSTEOPATHY_SERVICE_SLUG,
+					description: OSTEOPATHY_SERVICE_DESCRIPTION,
+					organizationId: organization.id,
+					createdAt: new Date(),
+				})
+				.returning({ id: serviceTable.id, organizationId: serviceTable.organizationId }))[0];
+		}
+
+		if (!service) {
+			throw new Error("Unable to create the osteopathy service.");
 		}
 
 		if (service.organizationId && service.organizationId !== organization.id) {

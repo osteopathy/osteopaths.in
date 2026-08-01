@@ -27,6 +27,11 @@ export function createPublicDetailsFields(
 	options: { includeAvailability?: boolean } = {},
 ): FieldRecord {
 	const fields: FieldRecord = {
+		isPublic: {
+			type: "checkbox",
+			label: "Public profile visible",
+			defaultValue: profile.isPublic,
+		},
 		identity: {
 			username: {
 				type: "text",
@@ -63,16 +68,16 @@ export function createPublicDetailsFields(
 				defaultValue: profile.supportEmail,
 			},
 		},
+		yearsOfExperience: {
+			type: "number",
+			label: "Years of experience",
+			required: true,
+			defaultValue: profile.yearsOfExperience,
+		},
 	};
 
 	if (options.includeAvailability !== false) {
 		Object.assign(fields, {
-			yearsOfExperience: {
-				type: "number",
-				label: "Years of experience",
-				required: true,
-				defaultValue: profile.yearsOfExperience,
-			},
 			links: {
 				bookingLink: {
 					type: "text",

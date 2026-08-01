@@ -6,6 +6,7 @@ import {
 	InboxIcon,
 	Notification02Icon,
 	QuillWrite01Icon,
+	Settings02Icon,
 	Tag01Icon,
 	UserMultiple02Icon,
 } from "@hugeicons/core-free-icons";
@@ -21,19 +22,38 @@ export const DEFAULT_PROVIDER_APP_TABS: ProviderAppPreference = [
 	"offerings",
 ];
 
+export const PHASE_ONE_PROVIDER_TABS = [
+	"appointments",
+	"clients",
+	"inbox",
+	"settings",
+] as const;
+
+export type PhaseOneProviderTab = (typeof PHASE_ONE_PROVIDER_TABS)[number];
+
+export const PHASE_ONE_PROVIDER_TAB_META: Record<
+	PhaseOneProviderTab,
+	{ label: string; to: string; icon: typeof UserMultiple02Icon }
+> = {
+	appointments: { label: "Appointments", to: "/osteopathy/appointments", icon: Calendar03Icon },
+	clients: { label: "Clients", to: "/osteopathy/clients", icon: UserMultiple02Icon },
+	inbox: { label: "Inbox", to: "/osteopathy/inbox", icon: InboxIcon },
+	settings: { label: "Settings", to: "/osteopathy/settings", icon: Settings02Icon },
+};
+
 export const PROVIDER_APP_MODULE_META: Record<
 	ProviderAppModule,
 	{ label: string; to: string; icon: typeof UserMultiple02Icon }
 > = {
-	clients: { label: "Clients", to: "/app/clients", icon: UserMultiple02Icon },
-	offerings: { label: "Offerings", to: "/app/offerings", icon: Tag01Icon },
-	testimonials: { label: "Testimonials", to: "/app/testimonials", icon: CommentIcon },
-	events: { label: "Events", to: "/app/events", icon: Calendar03Icon },
-	articles: { label: "Articles", to: "/app/articles", icon: QuillWrite01Icon },
-	availability: { label: "Availability", to: "/app/availability", icon: Clock01Icon },
-	inbox: { label: "Inbox", to: "/app/inbox", icon: InboxIcon },
-	notifications: { label: "Notifications", to: "/app/notifications", icon: Notification02Icon },
-	"public-details": { label: "Public Details", to: "/app/public-details", icon: IdIcon },
+	clients: { label: "Clients", to: "/osteopathy/clients", icon: UserMultiple02Icon },
+	offerings: { label: "Offerings", to: "/osteopathy/offerings", icon: Tag01Icon },
+	testimonials: { label: "Testimonials", to: "/osteopathy/testimonials", icon: CommentIcon },
+	events: { label: "Events", to: "/osteopathy/events", icon: Calendar03Icon },
+	articles: { label: "Articles", to: "/osteopathy/articles", icon: QuillWrite01Icon },
+	availability: { label: "Availability", to: "/osteopathy/availability", icon: Clock01Icon },
+	inbox: { label: "Inbox", to: "/osteopathy/inbox", icon: InboxIcon },
+	notifications: { label: "Notifications", to: "/osteopathy/notifications", icon: Notification02Icon },
+	"public-details": { label: "Public Details", to: "/osteopathy/public-details", icon: IdIcon },
 };
 
 export const PROVIDER_APP_MODULE_CATALOGUE = PROVIDER_APP_MODULES.map((id) => ({

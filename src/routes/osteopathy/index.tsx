@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { PROVIDER_APP_MODULE_META } from "#/features/provider-app/navigation";
-import { DEFAULT_PROVIDER_APP_TABS } from "#/features/provider-app/navigation";
+import {
+	PHASE_ONE_PROVIDER_TAB_META,
+	PHASE_ONE_PROVIDER_TABS,
+} from "#/features/provider-app/navigation";
 
 export const Route = createFileRoute("/osteopathy/")({
 	component: AppOverview,
@@ -12,11 +14,11 @@ function AppOverview() {
 		<div className="flex flex-col gap-4">
 			<h1 className="text-xl font-semibold text-foreground">Your workspace</h1>
 			<div className="grid grid-cols-2 gap-3">
-				{DEFAULT_PROVIDER_APP_TABS.map((moduleId) => {
-					const meta = PROVIDER_APP_MODULE_META[moduleId];
+				{PHASE_ONE_PROVIDER_TABS.map((tabId) => {
+					const meta = PHASE_ONE_PROVIDER_TAB_META[tabId];
 					return (
 						<Link
-							key={moduleId}
+							key={tabId}
 							to={meta.to}
 							className="flex min-h-24 flex-col justify-between rounded-2xl border border-border p-4"
 						>
@@ -31,14 +33,6 @@ function AppOverview() {
 						</Link>
 					);
 				})}
-				<Link
-					to="/osteopathy/settings"
-					className="flex min-h-24 flex-col justify-between rounded-2xl border border-border p-4"
-				>
-					<span className="text-sm font-medium text-foreground">
-						Profile & Settings
-					</span>
-				</Link>
 			</div>
 		</div>
 	);

@@ -4,30 +4,26 @@ import {
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
 import {
-	PROVIDER_APP_MODULE_META,
-	type ProviderAppPreference,
+	PHASE_ONE_PROVIDER_TAB_META,
+	PHASE_ONE_PROVIDER_TABS,
 } from "#/features/provider-app/navigation";
 
 const tabClass =
 	"flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors";
 const activeTabClass = "text-foreground";
 
-export function BottomAppBar({
-	tabs,
-}: {
-	tabs: ProviderAppPreference;
-}) {
+export function BottomAppBar() {
 	return (
 		<nav
 			aria-label="App navigation"
 			className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
 		>
 			<div className="mx-auto flex max-w-md items-stretch justify-between px-2 pt-1">
-				{tabs.map((moduleId) => {
-					const meta = PROVIDER_APP_MODULE_META[moduleId];
+				{PHASE_ONE_PROVIDER_TABS.map((tabId) => {
+					const meta = PHASE_ONE_PROVIDER_TAB_META[tabId];
 					return (
 						<Link
-							key={moduleId}
+							key={tabId}
 							to={meta.to}
 							className={tabClass}
 							activeProps={{ className: `${tabClass} ${activeTabClass}` }}
@@ -37,14 +33,6 @@ export function BottomAppBar({
 						</Link>
 					);
 				})}
-				<Link
-					to="/osteopathy/settings"
-					className={tabClass}
-					activeProps={{ className: `${tabClass} ${activeTabClass}` }}
-				>
-					<HugeiconsIcon icon={Settings02Icon} aria-hidden="true" className="size-5" />
-					<span>Profile & Settings</span>
-				</Link>
 			</div>
 		</nav>
 	);

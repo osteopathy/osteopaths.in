@@ -15,6 +15,7 @@ import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as OsteopathyIndexRouteImport } from './routes/osteopathy/index'
 import { Route as OsteopathyAboutRouteImport } from './routes/osteopathy/about'
+import { Route as OsteopathyAppointmentsRouteImport } from './routes/osteopathy/appointments'
 import { Route as OsteopathyArticlesRouteImport } from './routes/osteopathy/articles'
 import { Route as OsteopathyAvailabilityRouteImport } from './routes/osteopathy/availability'
 import { Route as OsteopathyClientsRouteImport } from './routes/osteopathy/clients'
@@ -59,6 +60,11 @@ const OsteopathyIndexRoute = OsteopathyIndexRouteImport.update({
 const OsteopathyAboutRoute = OsteopathyAboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => OsteopathyRoute,
+} as any)
+const OsteopathyAppointmentsRoute = OsteopathyAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
   getParentRoute: () => OsteopathyRoute,
 } as any)
 const OsteopathyArticlesRoute = OsteopathyArticlesRouteImport.update({
@@ -145,6 +151,7 @@ export interface FileRoutesByFullPath {
   '/osteopathy': typeof OsteopathyRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/osteopathy/about': typeof OsteopathyAboutRoute
+  '/osteopathy/appointments': typeof OsteopathyAppointmentsRoute
   '/osteopathy/articles': typeof OsteopathyArticlesRoute
   '/osteopathy/availability': typeof OsteopathyAvailabilityRoute
   '/osteopathy/clients': typeof OsteopathyClientsRouteWithChildren
@@ -167,6 +174,7 @@ export interface FileRoutesByTo {
   '/$username': typeof UsernameRoute
   '/sign-in': typeof SignInRoute
   '/osteopathy/about': typeof OsteopathyAboutRoute
+  '/osteopathy/appointments': typeof OsteopathyAppointmentsRoute
   '/osteopathy/articles': typeof OsteopathyArticlesRoute
   '/osteopathy/availability': typeof OsteopathyAvailabilityRoute
   '/osteopathy/clients': typeof OsteopathyClientsRouteWithChildren
@@ -191,6 +199,7 @@ export interface FileRoutesById {
   '/osteopathy': typeof OsteopathyRouteWithChildren
   '/sign-in': typeof SignInRoute
   '/osteopathy/about': typeof OsteopathyAboutRoute
+  '/osteopathy/appointments': typeof OsteopathyAppointmentsRoute
   '/osteopathy/articles': typeof OsteopathyArticlesRoute
   '/osteopathy/availability': typeof OsteopathyAvailabilityRoute
   '/osteopathy/clients': typeof OsteopathyClientsRouteWithChildren
@@ -216,6 +225,7 @@ export interface FileRouteTypes {
     | '/osteopathy'
     | '/sign-in'
     | '/osteopathy/about'
+    | '/osteopathy/appointments'
     | '/osteopathy/articles'
     | '/osteopathy/availability'
     | '/osteopathy/clients'
@@ -238,6 +248,7 @@ export interface FileRouteTypes {
     | '/$username'
     | '/sign-in'
     | '/osteopathy/about'
+    | '/osteopathy/appointments'
     | '/osteopathy/articles'
     | '/osteopathy/availability'
     | '/osteopathy/clients'
@@ -261,6 +272,7 @@ export interface FileRouteTypes {
     | '/osteopathy'
     | '/sign-in'
     | '/osteopathy/about'
+    | '/osteopathy/appointments'
     | '/osteopathy/articles'
     | '/osteopathy/availability'
     | '/osteopathy/clients'
@@ -330,6 +342,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/osteopathy/about'
       preLoaderRoute: typeof OsteopathyAboutRouteImport
+      parentRoute: typeof OsteopathyRoute
+    }
+    '/osteopathy/appointments': {
+      id: '/osteopathy/appointments'
+      path: '/appointments'
+      fullPath: '/osteopathy/appointments'
+      preLoaderRoute: typeof OsteopathyAppointmentsRouteImport
       parentRoute: typeof OsteopathyRoute
     }
     '/osteopathy/articles': {
@@ -453,6 +472,7 @@ const OsteopathyClientsRouteWithChildren =
 
 interface OsteopathyRouteChildren {
   OsteopathyAboutRoute: typeof OsteopathyAboutRoute
+  OsteopathyAppointmentsRoute: typeof OsteopathyAppointmentsRoute
   OsteopathyArticlesRoute: typeof OsteopathyArticlesRoute
   OsteopathyAvailabilityRoute: typeof OsteopathyAvailabilityRoute
   OsteopathyClientsRoute: typeof OsteopathyClientsRouteWithChildren
@@ -470,6 +490,7 @@ interface OsteopathyRouteChildren {
 
 const OsteopathyRouteChildren: OsteopathyRouteChildren = {
   OsteopathyAboutRoute: OsteopathyAboutRoute,
+  OsteopathyAppointmentsRoute: OsteopathyAppointmentsRoute,
   OsteopathyArticlesRoute: OsteopathyArticlesRoute,
   OsteopathyAvailabilityRoute: OsteopathyAvailabilityRoute,
   OsteopathyClientsRoute: OsteopathyClientsRouteWithChildren,

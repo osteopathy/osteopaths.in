@@ -25,7 +25,7 @@ export const Fields = withForm({
 	},
 	render: ({ form, className, fields, errors }) => {
 		return (
-			<div className={cn("flex gap-x-4", className)}>
+			<div className={cn("flex min-w-0 gap-x-4", className)}>
 				{Object.entries(fields).map(
 					([id, value]: [string, FieldRecord[string]]) => {
 						// DOESN"T DO NESTED GROUPS CHECK RENDERING
@@ -33,7 +33,7 @@ export const Fields = withForm({
 							return (
 								<Fields
 									form={form}
-									className={cn("flex gap-x-4")}
+									className="flex min-w-0 flex-col gap-y-4"
 									key={id}
 									errors={errors}
 									fields={value}

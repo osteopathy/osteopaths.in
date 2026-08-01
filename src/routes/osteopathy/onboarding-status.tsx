@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getOnboardingStatusFn } from "#/features/osteopathy/onboarding.functions";
 import { authClient } from "#/lib/auth-client";
 
-export const Route = createFileRoute("/onboarding/status")({
+export const Route = createFileRoute("/osteopathy/onboarding-status")({
 	component: OnboardingStatusPage
 });
 
@@ -42,7 +42,7 @@ function OnboardingStatusPage() {
 							<Link to="/sign-in" className="text-sm font-semibold text-foreground underline">
 								Sign in
 							</Link>
-							<Link to="/onboarding/osteopath" className="text-sm font-semibold text-foreground underline">
+							<Link to="/osteopathy/onboarding" className="text-sm font-semibold text-foreground underline">
 								Start onboarding
 							</Link>
 						</div>
@@ -62,7 +62,7 @@ function OnboardingStatusPage() {
 						<p className="m-0 text-sm text-muted-foreground">
 							No application found yet.
 						</p>
-						<Link to="/onboarding/osteopath" className="mt-3 inline-block text-sm font-semibold text-foreground underline">
+						<Link to="/osteopathy/onboarding" className="mt-3 inline-block text-sm font-semibold text-foreground underline">
 							Start application
 						</Link>
 					</div>
@@ -89,7 +89,7 @@ function OnboardingStatusPage() {
 						) : null}
 						{data.serviceProvider ? (
 							<div className="mt-4 flex flex-wrap items-center gap-4">
-								<Link to="/onboarding/profile" className="text-sm font-semibold text-foreground underline">
+								<Link to="/osteopathy" className="text-sm font-semibold text-foreground underline">
 									Manage my profile
 								</Link>
 								<Link to="/$username" params={{ username: data.serviceProvider.username }} className="text-sm font-semibold text-foreground underline">

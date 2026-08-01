@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { authClient } from "#/lib/auth-client";
 import { Button } from "#/components/ui/button";
@@ -81,7 +81,7 @@ function SignInPage() {
 					<CardHeader>
 						<CardTitle>Sign in</CardTitle>
 						<CardDescription>
-							Use your provisioned account credentials. Sign-up is currently disabled.
+							For Sign-up goto <Link className="text-green-600 " to="/osteopathy/onboarding">onboarding</Link>
 						</CardDescription>
 					</CardHeader>
 					<CardContent>

@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { PROVIDER_APP_MODULE_META } from "#/features/provider-app/navigation";
 import { DEFAULT_PROVIDER_APP_TABS } from "#/features/provider-app/navigation";
 
-export const Route = createFileRoute("/app/")({
+export const Route = createFileRoute("/osteopathy/")({
 	component: AppOverview,
 });
 
@@ -32,7 +32,7 @@ function AppOverview() {
 					);
 				})}
 				<Link
-					to="/app/settings"
+					to="/osteopathy/settings"
 					className="flex min-h-24 flex-col justify-between rounded-2xl border border-border p-4"
 				>
 					<span className="text-sm font-medium text-foreground">

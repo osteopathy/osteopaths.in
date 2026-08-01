@@ -38,7 +38,7 @@ export function BottomAppBar({
 					);
 				})}
 				<Link
-					to="/app/settings"
+					to="/osteopathy/settings"
 					className={tabClass}
 					activeProps={{ className: `${tabClass} ${activeTabClass}` }}
 				>

@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ModuleEmptyState } from "#/components/provider-app/module-empty-state";
 
-export const Route = createFileRoute("/app/notifications")({
+export const Route = createFileRoute("/osteopathy/articles")({
 	component: () => (
 		<ModuleEmptyState
-			title="Notifications"
-			description="Updates about your practice will appear here. Notification delivery is not connected yet."
+			title="Articles"
+			description="Draft and publish practice insights here. Article management is not available yet."
 		/>
 	),
 });

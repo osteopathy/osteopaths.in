@@ -26,8 +26,8 @@ import { HugeiconsIcon } from "@hugeicons/react"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
 
-export const Route = createFileRoute("/onboarding/osteopath")({
-	component: OnboardingPage,
+export const Route = createFileRoute("/osteopathy/onboarding")({
+	component: OsteopathyOnboardingPage,
 })
 
 const steps = [
@@ -58,7 +58,7 @@ const steps = [
 	},
 ] as const
 
-function OnboardingPage() {
+function OsteopathyOnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
 	const { data: session } = authClient.useSession()
@@ -234,8 +234,8 @@ function OnboardingPage() {
 							) : <></>)}
 							{!(currentStep < steps.length) && (
 								<p className="text-xs text-muted-foreground">
-								I confirm my details are accurate and I agree to manual verification by submitting this form.
-							</p>
+									I confirm my details are accurate and I agree to manual verification by submitting this form.
+								</p>
 							)}
 							{error ? (
 								<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
@@ -261,8 +261,8 @@ function OnboardingPage() {
 											Next
 										</Button>
 									) : (
-											<Button type="submit" disabled={isPending}>
-												{isPending ? "Submitting..." : session?.user ? "Submit application" : "Create account & submit application"}
+										<Button type="submit" disabled={isPending}>
+											{isPending ? "Submitting..." : session?.user ? "Submit application" : "Create account & submit application"}
 										</Button>
 									)}
 								</div>

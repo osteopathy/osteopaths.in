@@ -345,7 +345,7 @@ Expected: FAIL because `BottomAppBar` does not exist.
 Define a single module metadata array with labels, routes, and Hugeicons icons. The bar accepts three current tab IDs and always adds:
 
 ```tsx
-<Link to="/app/settings" className="..." activeProps={{ className: "..." }}>
+<Link to="/osteopathy/settings" className="..." activeProps={{ className: "..." }}>
   <HugeiconsIcon icon={Settings02Icon} aria-hidden="true" />
   <span>Profile & Settings</span>
 </Link>

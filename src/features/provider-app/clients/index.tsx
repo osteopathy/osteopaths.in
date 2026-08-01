@@ -46,7 +46,7 @@ export function ClientsPage() {
 						<p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Clients</p>
 						<h1 className="mt-1 text-xl font-semibold">Client directory</h1>
 					</div>
-					<Button asChild><Link to="/app/clients/new">Add client</Link></Button>
+					{/* <Button asChild><Link to="/osteopathy/clients/new">Add client</Link></Button> */}
 				</div>
 				<div className="mt-4 grid gap-3 sm:grid-cols-[1.5fr_180px]">
 					<Input placeholder="Search by name" value={search} onChange={(event) => setSearch(event.target.value)} />

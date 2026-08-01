@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ClientDetailPage } from "#/features/provider-app/clients/detail-page";
 
-export const Route = createFileRoute("/app/clients/$clientId")({
+export const Route = createFileRoute("/osteopathy/clients/$clientId")({
 	component: ClientDetailRoute,
 });
 

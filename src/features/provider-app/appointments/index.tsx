@@ -1,0 +1,74 @@
+import { useMemo, useState } from "react";
+import { authClient } from "#/lib/auth-client";
+import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
+import { Button } from "#/components/ui/button";
+import { Input } from "#/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
+import { useAppointments } from "./use-appointments";
+import { AppointmentEditor } from "./editor";
+import type { AppointmentStatus } from "./server";
+
+const STATUS_OPTIONS: Array<{ value: AppointmentStatus | "all"; label: string }> = [
+	{ value: "all", label: "All statuses" },
+	{ value: "requested", label: "Requested" },
+	{ value: "pending", label: "Pending" },
+	{ value: "accepted", label: "Accepted" },
+	{ value: "confirmed", label: "Confirmed" },
+	{ value: "completed", label: "Completed" },
+	{ value: "cancelled", label: "Cancelled" },
+];
+
+function formatAppointmentDate(value: Date | number) {
+	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+export function AppointmentsPage() {
+	const { data: session } = authClient.useSession();
+	const [from, setFrom] = useState("");
+	const [to, setTo] = useState("");
+	const [status, setStatus] = useState<AppointmentStatus | "all">("all");
+	const [editorOpen, setEditorOpen] = useState(false);
+	const filters = useMemo(() => ({
+		from: from || undefined,
+		to: to || undefined,
+		status: status === "all" ? undefined : status,
+	}), [from, status, to]);
+	const { appointments, isLoading, isRefreshing, error, retry } = useAppointments(Boolean(session?.user), filters);
+
+	if (!session?.user) {
+		return <main className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm"><h1 className="text-lg font-semibold">Appointments</h1><p className="text-sm text-muted-foreground">Please sign in to view your appointments.</p></main>;
+	}
+
+	return (
+		<main className="space-y-4">
+			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+				<div className="flex items-start justify-between gap-3">
+					<div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Appointments</p><h1 className="mt-1 text-xl font-semibold">Your schedule</h1></div>
+					<Button type="button" onClick={() => setEditorOpen(true)}>Add appointment</Button>
+				</div>
+				<p className="mt-1 text-sm text-muted-foreground">Filter appointments by date and status.</p>
+				<div className="mt-4 grid gap-3 sm:grid-cols-3">
+					<label className="space-y-1 text-sm font-medium">From<Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
+					<label className="space-y-1 text-sm font-medium">To<Input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>
+					<label className="space-y-1 text-sm font-medium">Status<Select value={status} onValueChange={(value) => setStatus(value as AppointmentStatus | "all")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{STATUS_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></label>
+				</div>
+			</section>
+
+			<ResponsiveFormOverlay
+				description="Add an appointment created directly by your practice."
+				onOpenChange={setEditorOpen}
+				open={editorOpen}
+				title="Add appointment"
+			>
+				<AppointmentEditor onSaved={() => setEditorOpen(false)} />
+			</ResponsiveFormOverlay>
+
+			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+				{error ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{error instanceof Error ? error.message : "Unable to load appointments."}</span><Button type="button" size="sm" variant="outline" onClick={() => void retry()}>Retry</Button></div> : null}
+				{isRefreshing ? <p className="mb-3 text-xs text-muted-foreground">Updating results...</p> : null}
+				{isLoading ? <p className="text-sm text-muted-foreground">Loading appointments...</p> : null}
+				{appointments.length > 0 ? <ul className="space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{appointment.patientName}</p><p className="text-sm text-muted-foreground">{formatAppointmentDate(appointment.startAt)} to {formatAppointmentDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.patientPhone}</p></div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div></li>)}</ul> : !isLoading && !error ? <p className="text-sm text-muted-foreground">No appointments match the current filters.</p> : null}
+			</section>
+		</main>
+	);
+}

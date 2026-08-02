@@ -6,6 +6,7 @@ import {
 	serviceProviderSocialLinkTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
+	serviceProviderWeeklyHoursTable,
 } from "#/db/schema";
 import { requireOsteopathyProvider } from "#/features/provider-app/provider-access.server";
 import type {
@@ -14,7 +15,12 @@ import type {
 	UpdateMyOsteopathProfileInput,
 	UpdateMyOsteopathProfileResponse,
 	UpdateProviderProfilePhotoInput,
+	UpdateProviderAvailabilityInput,
+	UpdateProviderLocationInput,
+	UpdateProviderBookingInput,
+	ProviderWeeklyHour,
 	UpdateProviderPublicDetailsInput,
+	UpsertProviderCredentialInput,
 } from "./types";
 
 function sanitizeUsername(value: string): string {
@@ -37,9 +43,21 @@ async function getProvider(providerId: string) {
 	return provider;
 }
 
+async function getWeeklyHours(providerId: string): Promise<ProviderWeeklyHour[]> {
+	return db
+		.select({
+			weekday: serviceProviderWeeklyHoursTable.weekday,
+			startTime: serviceProviderWeeklyHoursTable.startTime,
+			endTime: serviceProviderWeeklyHoursTable.endTime,
+		})
+		.from(serviceProviderWeeklyHoursTable)
+		.where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
+}
+
 export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const provider = await getProvider(providerId);
+	const weeklyHours = await getWeeklyHours(provider.id);
 
 	const [offerings, credentials, testimonials, socialLinks] = await Promise.all([
 		db
@@ -60,7 +78,12 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 				title: serviceProviderCredentialTable.title,
 				issuerName: serviceProviderCredentialTable.issuerName,
 				evidenceUrl: serviceProviderCredentialTable.evidenceUrl,
+				description: serviceProviderCredentialTable.description,
+				issuerUrl: serviceProviderCredentialTable.issuerUrl,
+				validFrom: serviceProviderCredentialTable.validFrom,
+				validUntil: serviceProviderCredentialTable.validUntil,
 				isPublic: serviceProviderCredentialTable.isPublic,
+				sortOrder: serviceProviderCredentialTable.sortOrder,
 			})
 			.from(serviceProviderCredentialTable)
 			.where(eq(serviceProviderCredentialTable.serviceProviderId, provider.id))
@@ -107,6 +130,13 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 			opensAt: provider.opensAt,
 			closesAt: provider.closesAt,
 			workingDays: provider.workingDays,
+			weeklyHours,
+			approvalMode: provider.approvalMode,
+			bookingVerificationMode: provider.bookingVerificationMode,
+			bookingDeliveryMode: provider.bookingDeliveryMode,
+			bookingPaymentMode: provider.bookingPaymentMode,
+			isPaymentCollectionEnabled: provider.isPaymentCollectionEnabled ?? false,
+			notifyVia: provider.notifyVia,
 			status: provider.status,
 		},
 		offerings,
@@ -155,6 +185,12 @@ export async function updateMyOsteopathProfile(
 				opensAt: input.opensAt.trim(),
 				closesAt: input.closesAt.trim(),
 				workingDays: input.workingDays,
+				approvalMode: input.approvalMode,
+				bookingVerificationMode: input.bookingVerificationMode ?? "no_otp",
+				bookingDeliveryMode: input.bookingDeliveryMode,
+				bookingPaymentMode: input.isPaymentCollectionEnabled ? input.bookingPaymentMode ?? "none" : "none",
+				isPaymentCollectionEnabled: input.isPaymentCollectionEnabled,
+				notifyVia: input.notifyVia,
 				status: "active",
 			})
 			.where(eq(serviceProviderTable.id, provider.id))
@@ -170,15 +206,67 @@ export async function updateMyOsteopathProfile(
 	};
 }
 
+export async function updateProviderAvailability(
+	headers: Headers,
+	input: UpdateProviderAvailabilityInput,
+): Promise<UpdateMyOsteopathProfileResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const weeklyHours = input.availabilityMode === "simple"
+		? input.workingDays.map((weekday) => ({ weekday, startTime: input.opensAt, endTime: input.closesAt }))
+		: input.weeklyHours;
+	const opensAt = weeklyHours.reduce((value, slot) => slot.startTime < value ? slot.startTime : value, "23:59");
+	const closesAt = weeklyHours.reduce((value, slot) => slot.endTime > value ? slot.endTime : value, "00:00");
+	const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));
+
+	const updated = await db.transaction(async (tx) => {
+		const provider = (
+			await tx
+				.update(serviceProviderTable)
+				.set({ timezone: input.timezone.trim(), opensAt, closesAt, workingDays })
+				.where(eq(serviceProviderTable.id, providerId))
+				.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })
+		)[0];
+
+		await tx.delete(serviceProviderWeeklyHoursTable).where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
+		if (weeklyHours.length > 0) {
+			await tx.insert(serviceProviderWeeklyHoursTable).values(
+				weeklyHours.map((slot) => ({ ...slot, serviceProviderId: providerId })),
+			);
+		}
+
+		return provider;
+	});
+
+	return { ok: true, provider: updated };
+}
+
 export async function getProviderProfileSummary(
 	headers: Headers,
 ): Promise<ProviderProfileSummary> {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const provider = await getProvider(providerId);
+	const weeklyHours = await getWeeklyHours(provider.id);
+	const credentials = await db
+		.select({
+			id: serviceProviderCredentialTable.id,
+			title: serviceProviderCredentialTable.title,
+			description: serviceProviderCredentialTable.description,
+			issuerName: serviceProviderCredentialTable.issuerName,
+			issuerUrl: serviceProviderCredentialTable.issuerUrl,
+			validFrom: serviceProviderCredentialTable.validFrom,
+			validUntil: serviceProviderCredentialTable.validUntil,
+			evidenceUrl: serviceProviderCredentialTable.evidenceUrl,
+			isPublic: serviceProviderCredentialTable.isPublic,
+			sortOrder: serviceProviderCredentialTable.sortOrder,
+		})
+		.from(serviceProviderCredentialTable)
+		.where(eq(serviceProviderCredentialTable.serviceProviderId, provider.id))
+		.orderBy(asc(serviceProviderCredentialTable.sortOrder));
 
 	return {
 		id: provider.id,
 		username: provider.username,
+		isPublic: provider.isPublic ?? true,
 		placeName: provider.placeName,
 		description: provider.description,
 		profilePhotoUrl: provider.profilePhotoUrl,
@@ -196,8 +284,55 @@ export async function getProviderProfileSummary(
 		opensAt: provider.opensAt,
 		closesAt: provider.closesAt,
 		workingDays: provider.workingDays,
+		weeklyHours,
+		approvalMode: provider.approvalMode,
+		bookingVerificationMode: provider.bookingVerificationMode,
+		bookingDeliveryMode: provider.bookingDeliveryMode,
+		bookingPaymentMode: provider.bookingPaymentMode,
+		isPaymentCollectionEnabled: provider.isPaymentCollectionEnabled ?? false,
+		notifyVia: provider.notifyVia,
 		status: provider.status,
+		credentials,
 	};
+}
+
+export async function upsertProviderCredential(
+	headers: Headers,
+	input: UpsertProviderCredentialInput,
+): Promise<{ ok: true; credential: UpsertProviderCredentialInput & { id: string } }> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const values = {
+		serviceProviderId: providerId,
+		title: input.title.trim(),
+		description: input.description?.trim() || null,
+		issuerName: input.issuerName.trim(),
+		issuerUrl: input.issuerUrl?.trim() || null,
+		validFrom: input.validFrom ? new Date(input.validFrom) : null,
+		validUntil: input.validUntil ? new Date(input.validUntil) : null,
+		evidenceUrl: input.evidenceUrl.trim(),
+		isPublic: Boolean(input.isPublic),
+		sortOrder: input.sortOrder ?? 0,
+	};
+
+	if (input.id) {
+		const existing = await db.query.serviceProviderCredentialTable.findFirst({
+			where: eq(serviceProviderCredentialTable.id, input.id),
+		});
+		if (!existing || existing.serviceProviderId !== providerId) throw new Error("Credential not found.");
+		await db.update(serviceProviderCredentialTable).set(values).where(eq(serviceProviderCredentialTable.id, input.id));
+		return { ok: true, credential: { ...input, id: input.id } };
+	}
+
+	const [credential] = await db.insert(serviceProviderCredentialTable).values(values).returning({ id: serviceProviderCredentialTable.id });
+	return { ok: true, credential: { ...input, id: credential.id } };
+}
+
+export async function deleteProviderCredential(headers: Headers, id: string): Promise<{ ok: true }> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const existing = await db.query.serviceProviderCredentialTable.findFirst({ where: eq(serviceProviderCredentialTable.id, id) });
+	if (!existing || existing.serviceProviderId !== providerId) throw new Error("Credential not found.");
+	await db.delete(serviceProviderCredentialTable).where(eq(serviceProviderCredentialTable.id, id));
+	return { ok: true };
 }
 
 export async function updateProviderPublicDetails(
@@ -221,20 +356,9 @@ export async function updateProviderPublicDetails(
 			isPublic: input.isPublic,
 			placeName: input.placeName?.trim() || null,
 			description: input.description?.trim() || null,
-			street: input.street.trim(),
-			city: input.city.trim(),
-			state: input.state.trim(),
-			postalCode: input.postalCode?.trim() || null,
-			country: input.country.trim(),
 			supportPhone: input.supportPhone.trim(),
 			supportEmail: input.supportEmail.trim(),
 			yearsOfExperience: input.yearsOfExperience,
-			bookingLink: input.bookingLink?.trim() || null,
-			googleMapLink: input.googleMapLink?.trim() || null,
-			timezone: input.timezone.trim(),
-			opensAt: input.opensAt.trim(),
-			closesAt: input.closesAt.trim(),
-			workingDays: input.workingDays,
 			status: "active",
 		})
 		.where(eq(serviceProviderTable.id, providerId))
@@ -242,6 +366,53 @@ export async function updateProviderPublicDetails(
 			id: serviceProviderTable.id,
 			username: serviceProviderTable.username,
 		});
+
+	return { ok: true, provider: updated };
+}
+
+export async function updateProviderLocation(
+	headers: Headers,
+	input: UpdateProviderLocationInput,
+): Promise<UpdateMyOsteopathProfileResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const updated = (
+		await db
+			.update(serviceProviderTable)
+			.set({
+				street: input.street.trim(),
+				city: input.city.trim(),
+				state: input.state.trim(),
+				postalCode: input.postalCode?.trim() || null,
+				country: input.country.trim(),
+				googleMapLink: input.googleMapLink?.trim() || null,
+			})
+			.where(eq(serviceProviderTable.id, providerId))
+			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })
+	)[0];
+
+	return { ok: true, provider: updated };
+}
+
+export async function updateProviderBooking(
+	headers: Headers,
+	input: UpdateProviderBookingInput,
+): Promise<UpdateMyOsteopathProfileResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const updated = (
+		await db
+			.update(serviceProviderTable)
+			.set({
+				approvalMode: input.approvalMode,
+				bookingVerificationMode: "no_otp",
+				bookingDeliveryMode: "wa_redirect",
+				bookingPaymentMode: "none",
+				isPaymentCollectionEnabled: false,
+				notifyVia: input.notifyVia,
+				bookingLink: input.bookingLink?.trim() || null,
+			})
+			.where(eq(serviceProviderTable.id, providerId))
+			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })
+	)[0];
 
 	return { ok: true, provider: updated };
 }

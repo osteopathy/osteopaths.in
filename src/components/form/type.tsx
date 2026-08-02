@@ -129,12 +129,12 @@ function ResolvableSelect({ field, value, onValueChange, formValues }: any) {
 				value={value}
 				onValueChange={onValueChange}
 			>
-				<SelectTrigger>
+				<SelectTrigger disabled={field.disabled}>
 					<SelectValue />
 				</SelectTrigger>
 				<SelectPopup>
-					{items?.map(({ label, value }: any) => (
-						<SelectItem key={label} value={value}>
+					{items?.map(({ label, value, disabled }: any) => (
+						<SelectItem key={label} value={value} disabled={disabled}>
 							{label}
 						</SelectItem>
 					))}
@@ -148,12 +148,12 @@ function ResolvableSelect({ field, value, onValueChange, formValues }: any) {
 			items={items || []}
 			defaultValue={typeof field?.defaultValue === "function" ? undefined : field?.defaultValue}
 		>
-			<SelectTrigger>
+			<SelectTrigger disabled={field.disabled}>
 				<SelectValue />
 			</SelectTrigger>
 			<SelectPopup>
-				{items?.map(({ label, value }: any) => (
-					<SelectItem key={label} value={value}>
+				{items?.map(({ label, value, disabled }: any) => (
+					<SelectItem key={label} value={value} disabled={disabled}>
 						{label}
 					</SelectItem>
 				))}
@@ -478,6 +478,7 @@ export function FieldType({
 					id={field.id}
 					name={field.name}
 					checked={normalizedBooleanValue}
+					disabled={field.disabled}
 					onCheckedChange={(value) => onValueChange(value)}
 					onBlur={onBlur}
 					aria-describedby={field["aria-describedby"]}
@@ -489,6 +490,7 @@ export function FieldType({
 					id={field.id}
 					name={field.name}
 					checked={normalizedBooleanValue}
+					disabled={field.disabled}
 					onCheckedChange={(value) => onValueChange(value)}
 					onBlur={onBlur}
 					aria-describedby={field["aria-describedby"]}

@@ -168,7 +168,7 @@ function OsteopathyOnboardingPage() {
 	return (
 		<main className="page-wrap px-4 pb-12 pt-10">
 			<section className="island-shell mx-auto max-w-6xl rounded-2xl p-6 sm:p-8">
-				<Button render={<Link to="/" />} type="button">
+				<Button nativeButton={false} render={<Link to="/" />} type="button">
 					<HugeiconsIcon icon={ArrowLeft} />
 					Back to Homepage
 				</Button>

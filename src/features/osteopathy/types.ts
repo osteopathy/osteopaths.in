@@ -1,5 +1,17 @@
 export type OnboardingStatusValue = "pending" | "under-review" | "approved" | "rejected";
 
+export type ProviderApprovalMode = "auto_approve" | "manual_approval" | "smart_approval";
+export type ProviderBookingVerificationMode = "otp_required" | "no_otp";
+export type ProviderBookingDeliveryMode = "wa_redirect" | "platform_notify";
+export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
+export type ProviderNotifyVia = "whatsapp" | "sms" | "both";
+export type ProviderAvailabilityMode = "simple" | "weekly";
+export type ProviderWeeklyHour = {
+	weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
+	startTime: string;
+	endTime: string;
+};
+
 export type OnboardingStatusResponse = {
 	userId: string;
 	hasApplication: boolean;
@@ -122,6 +134,12 @@ export type MyOsteopathProfileResponse = {
 		opensAt: string;
 		closesAt: string;
 		workingDays: string[];
+		approvalMode: ProviderApprovalMode;
+		bookingVerificationMode: ProviderBookingVerificationMode;
+		bookingDeliveryMode: ProviderBookingDeliveryMode;
+		bookingPaymentMode: ProviderBookingPaymentMode;
+		isPaymentCollectionEnabled: boolean;
+		notifyVia: ProviderNotifyVia;
 		status: "pending" | "active" | "inactive" | "suspended";
 	};
 	offerings: Array<{
@@ -171,6 +189,14 @@ export type UpdateMyOsteopathProfileInput = {
 	opensAt: string;
 	closesAt: string;
 	workingDays: string[];
+	weeklyHours: ProviderWeeklyHour[];
+	approvalMode: ProviderApprovalMode;
+	bookingVerificationMode?: ProviderBookingVerificationMode;
+	otpVerificationEnabled: boolean;
+	bookingDeliveryMode: ProviderBookingDeliveryMode;
+	bookingPaymentMode?: ProviderBookingPaymentMode;
+	isPaymentCollectionEnabled: boolean;
+	notifyVia: ProviderNotifyVia;
 };
 
 export type UpdateMyOsteopathProfileResponse = {
@@ -181,12 +207,55 @@ export type UpdateMyOsteopathProfileResponse = {
 	};
 };
 
-export type ProviderProfileSummary = MyOsteopathProfileResponse["provider"];
+export type ProviderCredential = MyOsteopathProfileResponse["credentials"][number] & {
+	description: string | null;
+	issuerUrl: string | null;
+	validFrom: number | null;
+	validUntil: number | null;
+	sortOrder: number;
+};
+
+export type ProviderProfileSummary = MyOsteopathProfileResponse["provider"] & {
+	credentials: ProviderCredential[];
+};
 
 export type UpdateProviderPublicDetailsInput = Omit<
 	UpdateMyOsteopathProfileInput,
-	"profilePhotoUrl"
+	"profilePhotoUrl" | "street" | "city" | "state" | "postalCode" | "country" | "timezone" | "opensAt" | "closesAt" | "workingDays" | "approvalMode" | "bookingVerificationMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink"
 >;
+
+export type UpdateProviderAvailabilityInput = Pick<
+	UpdateMyOsteopathProfileInput,
+	"timezone" | "opensAt" | "closesAt" | "workingDays"
+> & {
+	availabilityMode: ProviderAvailabilityMode;
+	weeklyHours: ProviderWeeklyHour[];
+};
+
+export type UpdateProviderLocationInput = Pick<
+	UpdateMyOsteopathProfileInput,
+	"street" | "city" | "state" | "postalCode" | "country" | "googleMapLink"
+>;
+
+export type UpsertProviderCredentialInput = {
+	id?: string;
+	title: string;
+	description?: string;
+	issuerName: string;
+	issuerUrl?: string;
+	validFrom?: number | null;
+	validUntil?: number | null;
+	evidenceUrl: string;
+	isPublic: boolean;
+	sortOrder?: number;
+};
+
+export type UpdateProviderBookingInput = Pick<
+	UpdateMyOsteopathProfileInput,
+	"approvalMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink"
+> & {
+	otpVerificationEnabled: boolean;
+};
 
 export type UpdateProviderProfilePhotoInput = {
 	profilePhotoUrl?: string;

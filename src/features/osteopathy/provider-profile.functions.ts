@@ -3,6 +3,10 @@ import { getRequest } from "@tanstack/react-start/server";
 import {
 	getMyOsteopathProfile,
 	getProviderProfileSummary,
+	updateProviderAvailability,
+	updateProviderLocation,
+	upsertProviderCredential,
+	deleteProviderCredential,
 	updateMyOsteopathProfile,
 	updateProviderProfilePhoto,
 	updateProviderPublicDetails,
@@ -13,10 +17,23 @@ import type {
 	UpdateMyOsteopathProfileInput,
 	UpdateMyOsteopathProfileResponse,
 	UpdateProviderProfilePhotoInput,
+	UpdateProviderAvailabilityInput,
+	UpdateProviderLocationInput,
+	UpsertProviderCredentialInput,
+	UpdateProviderBookingInput,
 	UpdateProviderPublicDetailsInput,
 } from "./types";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
+	const validBookingModes = {
+		approvalMode: ["auto_approve", "manual_approval", "smart_approval"],
+		notifyVia: ["whatsapp", "sms", "both"],
+	} as const;
+	for (const [field, values] of Object.entries(validBookingModes)) {
+		if (!values.includes(data[field as keyof typeof validBookingModes] as never)) {
+			throw new Error(`A valid ${field} is required.`);
+		}
+	}
 	if (!data?.username?.trim()) {
 		throw new Error("Username is required.");
 	}
@@ -62,11 +79,6 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 		username: data.username.trim(),
 		placeName: data.placeName?.trim() || "",
 		description: data.description?.trim() || "",
-		street: data.street.trim(),
-		city: data.city.trim(),
-		state: data.state.trim(),
-		postalCode: data.postalCode?.trim() || "",
-		country: data.country.trim(),
 		supportPhone: data.supportPhone.trim(),
 		supportEmail: data.supportEmail.trim(),
 		bookingLink: data.bookingLink?.trim() || "",
@@ -75,6 +87,60 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 		opensAt: data.opensAt.trim(),
 		closesAt: data.closesAt.trim(),
 		workingDays,
+		bookingVerificationMode: "no_otp",
+		otpVerificationEnabled: false,
+		bookingDeliveryMode: "wa_redirect",
+		bookingPaymentMode: data.isPaymentCollectionEnabled ? data.bookingPaymentMode : "none",
+		isPaymentCollectionEnabled: Boolean(data.isPaymentCollectionEnabled),
+	};
+}
+
+function normalizePublicDetailsInput(data: UpdateProviderPublicDetailsInput): UpdateProviderPublicDetailsInput {
+	if (!data?.username?.trim()) throw new Error("Username is required.");
+	if (!data?.supportPhone?.trim()) throw new Error("Support phone is required.");
+	if (!data?.supportEmail?.trim()) throw new Error("Support email is required.");
+	if (!Number.isFinite(data?.yearsOfExperience) || data.yearsOfExperience < 0) {
+		throw new Error("Years of experience must be 0 or greater.");
+	}
+
+	return {
+		...data,
+		isPublic: Boolean(data.isPublic),
+		username: data.username.trim(),
+		placeName: data.placeName?.trim() || "",
+		description: data.description?.trim() || "",
+		supportPhone: data.supportPhone.trim(),
+		supportEmail: data.supportEmail.trim(),
+	};
+}
+
+function normalizeLocationInput(data: UpdateProviderLocationInput): UpdateProviderLocationInput {
+	if (!data?.street?.trim()) throw new Error("Street is required.");
+	if (!data?.city?.trim()) throw new Error("City is required.");
+	if (!data?.state?.trim()) throw new Error("State is required.");
+	if (!data?.country?.trim()) throw new Error("Country is required.");
+	return {
+		street: data.street.trim(),
+		city: data.city.trim(),
+		state: data.state.trim(),
+		postalCode: data.postalCode?.trim() || "",
+		country: data.country.trim(),
+		googleMapLink: data.googleMapLink?.trim() || "",
+	};
+}
+
+function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProviderBookingInput {
+	if (!data?.approvalMode || !data?.bookingDeliveryMode || !data?.notifyVia) {
+		throw new Error("Complete the appointment booking settings.");
+	}
+	return {
+		approvalMode: data.approvalMode,
+		bookingDeliveryMode: "wa_redirect",
+		bookingPaymentMode: "none",
+		isPaymentCollectionEnabled: false,
+		notifyVia: data.notifyVia,
+		otpVerificationEnabled: false,
+		bookingLink: data.bookingLink?.trim() || "",
 	};
 }
 
@@ -100,10 +166,87 @@ export const getProviderProfileSummaryFn = createServerFn({ method: "GET" }).han
 );
 
 export const updateProviderPublicDetailsFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateProviderPublicDetailsInput) => normalizeUpdateInput(data))
+	.validator((data: UpdateProviderPublicDetailsInput) => normalizePublicDetailsInput(data))
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
 		return updateProviderPublicDetails(request.headers, data);
+	});
+
+export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
+	.validator((data: UpdateProviderAvailabilityInput) => {
+		if (!data?.timezone?.trim()) throw new Error("Timezone is required.");
+		if (data.availabilityMode !== "simple" && data.availabilityMode !== "weekly") {
+			throw new Error("A valid availability mode is required.");
+		}
+		const weeklyHours = Array.isArray(data.weeklyHours)
+			? data.weeklyHours.filter((slot) => slot?.weekday && slot?.startTime && slot?.endTime).map((slot) => ({
+				weekday: slot.weekday,
+				startTime: String(slot.startTime).trim(),
+				endTime: String(slot.endTime).trim(),
+			}))
+			: [];
+		if (weeklyHours.length === 0) throw new Error("Add at least one availability interval.");
+		const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));
+		const opensAt = data.opensAt?.trim() || weeklyHours.reduce((value, slot) => slot.startTime < value ? slot.startTime : value, "23:59");
+		const closesAt = data.closesAt?.trim() || weeklyHours.reduce((value, slot) => slot.endTime > value ? slot.endTime : value, "00:00");
+		return {
+			availabilityMode: data.availabilityMode,
+			timezone: data.timezone.trim(),
+			opensAt,
+			closesAt,
+			workingDays,
+			weeklyHours,
+		};
+	})
+	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
+		const request = getRequest();
+		return updateProviderAvailability(request.headers, data);
+	});
+
+export const updateProviderLocationFn = createServerFn({ method: "POST" })
+	.validator((data: UpdateProviderLocationInput) => normalizeLocationInput(data))
+	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
+		const request = getRequest();
+		return updateProviderLocation(request.headers, data);
+	});
+
+export const upsertProviderCredentialFn = createServerFn({ method: "POST" })
+	.validator((data: UpsertProviderCredentialInput) => {
+		if (!data?.title?.trim()) throw new Error("Credential title is required.");
+		if (!data?.issuerName?.trim()) throw new Error("Issuer name is required.");
+		if (!data?.evidenceUrl?.trim()) throw new Error("Certificate evidence is required.");
+		return {
+			...data,
+			title: data.title.trim(),
+			description: data.description?.trim() || "",
+			issuerName: data.issuerName.trim(),
+			issuerUrl: data.issuerUrl?.trim() || "",
+			evidenceUrl: data.evidenceUrl.trim(),
+			isPublic: Boolean(data.isPublic),
+			validFrom: data.validFrom ?? null,
+			validUntil: data.validUntil ?? null,
+		};
+	})
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		return upsertProviderCredential(request.headers, data);
+	});
+
+export const deleteProviderCredentialFn = createServerFn({ method: "POST" })
+	.validator((data: { id: string }) => {
+		if (!data?.id?.trim()) throw new Error("Credential id is required.");
+		return { id: data.id.trim() };
+	})
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		return deleteProviderCredential(request.headers, data.id);
+	});
+
+export const updateProviderBookingFn = createServerFn({ method: "POST" })
+	.validator((data: UpdateProviderBookingInput) => normalizeBookingInput(data))
+	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
+		const request = getRequest();
+		return updateProviderBooking(request.headers, data);
 	});
 
 export const updateProviderProfilePhotoFn = createServerFn({ method: "POST" })

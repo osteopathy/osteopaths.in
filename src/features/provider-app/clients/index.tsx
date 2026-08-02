@@ -85,7 +85,7 @@ export function ClientsPage() {
 					</div>
 				) : null}
 				<div className="mt-4 grid gap-3 sm:grid-cols-[1.5fr_180px]">
-					<Input placeholder="Search by name" value={search} onChange={(event) => setSearch(event.target.value)} />
+					<Input placeholder="Search by name or phone" value={search} onChange={(event) => setSearch(event.target.value)} />
 					<Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as ClientStatusFilter)}>
 						<SelectTrigger><SelectValue placeholder="All statuses" /></SelectTrigger>
 						<SelectContent>
@@ -112,7 +112,7 @@ export function ClientsPage() {
 										<p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{client.status}</p>
 									</div>
 									<div className="flex flex-wrap items-center gap-2">
-										<Button render={<Link to={`/osteopathy/clients/${client.id}`} />} type="button" variant="outline" size="sm">View</Button>
+										<Button nativeButton={false} render={<Link to="/osteopathy/clients/$clientId" params={{ clientId: client.id }} />} type="button" variant="outline" size="sm">View</Button>
 										<Button type="button" variant="outline" size="sm" onClick={() => startEdit(client)}>Edit</Button>
 										{client.status === "archived" ? (
 											<Button size="sm" variant="secondary" onClick={() => void restore(client.id)} disabled={isRestoring}>Restore</Button>

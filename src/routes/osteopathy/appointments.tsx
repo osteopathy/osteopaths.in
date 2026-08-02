@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModuleEmptyState } from "#/components/provider-app/module-empty-state";
+import { AppointmentsPage } from "#/features/provider-app/appointments";
 
 export const Route = createFileRoute("/osteopathy/appointments")({
-	component: () => (
-		<ModuleEmptyState
-			title="Appointments"
-			description="Appointment filters and your daily schedule will appear here."
-		/>
-	),
+	component: AppointmentsPage,
 });

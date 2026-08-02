@@ -70,7 +70,7 @@ export const FieldList = withForm({
 			<form.AppField
 				name={name}
 				mode="array"
-				defaultValue={defaultValue ?? []}
+				defaultValue={defaultValue}
 				validators={createFieldValidators({
 					label,
 					required,

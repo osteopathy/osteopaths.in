@@ -225,6 +225,7 @@ export type ResolverContext = {
 type BaseFieldType = {
   label?: string;
   description?: string;
+	disabled?: boolean;
   required?: boolean | string;
 	placeholder?: string;
 	showIf?: QueryExpression;
@@ -247,6 +248,7 @@ export type SelectItem = {
   label: string;
   value: string;
   description?: string;
+	disabled?: boolean;
 };
 
 type SelectableField = {

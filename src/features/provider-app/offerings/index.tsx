@@ -17,6 +17,7 @@ import {
 import { createOfferingFields } from "./form";
 import type { OfferingRecord } from "./server";
 import { useOfferingsManagement } from "./use-offerings-management";
+import { toast } from "#/components/ui/toast";
 
 export function OfferingsPage() {
 	const { data: session } = authClient.useSession();
@@ -31,7 +32,6 @@ export function OfferingsPage() {
 	} = useOfferingsManagement(Boolean(session?.user));
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
-	const [notice, setNotice] = useState<string | null>(null);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
 	const editingOffering = useMemo(
@@ -54,11 +54,10 @@ export function OfferingsPage() {
 			sortOrder: Number(data.sortOrder ?? 0),
 		};
 
-		setNotice(null);
 		setErrorMessage(null);
 		try {
 			await save({ id: editingId ?? undefined, input });
-			setNotice(editingId ? "Offering updated." : "Offering created.");
+			toast.add({ title: editingId ? "Offering updated" : "Offering created", type: "success" });
 			setEditingId(null);
 			setEditorOpen(false);
 		} catch (error) {
@@ -70,7 +69,7 @@ export function OfferingsPage() {
 		setErrorMessage(null);
 		try {
 			await remove(id);
-			setNotice("Offering removed.");
+			toast.add({ title: "Offering removed", type: "success" });
 		} catch (error) {
 			setErrorMessage(error instanceof Error ? error.message : "Unable to delete offering.");
 		}
@@ -79,21 +78,18 @@ export function OfferingsPage() {
 	function startEdit(offering: OfferingRecord) {
 		setEditingId(offering.id);
 		setEditorOpen(true);
-		setNotice(null);
 		setErrorMessage(null);
 	}
 
 	function closeEditor() {
 		setEditingId(null);
 		setEditorOpen(false);
-		setNotice(null);
 		setErrorMessage(null);
 	}
 
 	function startCreate() {
 		setEditingId(null);
 		setEditorOpen(true);
-		setNotice(null);
 		setErrorMessage(null);
 	}
 
@@ -117,7 +113,6 @@ export function OfferingsPage() {
 					<Button type="button" onClick={startCreate}>Add offering</Button>
 				</div>
 
-				{notice ? <p className="mt-3 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</p> : null}
 				{errorMessage ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage}</p> : null}
 				{loadError ? <p className="mt-3 text-sm text-red-600">{loadError instanceof Error ? loadError.message : "Unable to load offerings."}</p> : null}
 

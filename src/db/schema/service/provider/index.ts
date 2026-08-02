@@ -95,8 +95,6 @@ export const serviceProviderTable = createTable("service_provider", {
 	notifyVia: text("notify_via", { enum: ["whatsapp", "sms", "both"] })
 		.notNull()
 		.default("whatsapp"),
-	/** Provider-controlled destination for platform notifications (internal use). */
-	notifyDestination: text("notify_destination"),
 	/** Feature flag for payment capture rollout at provider level. */
 	isPaymentCollectionEnabled: integer("is_payment_collection_enabled", { mode: "boolean" }).default(false),
 	/** Whether provider allows offline/on-demand booking creation. */

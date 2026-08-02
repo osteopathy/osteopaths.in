@@ -1,4 +1,4 @@
-import { and, asc, eq, like } from "drizzle-orm";
+import { and, asc, eq, like, or } from "drizzle-orm";
 import type { InferSelectModel } from "drizzle-orm";
 import { requireOsteopathyProvider } from "../provider-access.server";
 import type { ClientFormInput } from "./form";
@@ -9,6 +9,10 @@ export type ClientListFilters = {
 	search?: string;
 	status?: "active" | "archived" | "blocked";
 };
+
+export function normalizeClientPhone(phone: string | null | undefined) {
+	return phone?.replace(/\D/g, "") ?? "";
+}
 
 export function normalizeClientInput(input: ClientFormInput) {
 	const name = input.name?.trim();
@@ -46,7 +50,12 @@ export async function listClients(headers: Headers, filters: ClientListFilters =
 
 	const search = filters.search?.trim();
 	if (search) {
-		whereClauses.push(and(like(serviceProviderClientTable.name, `%${search}%`)));
+		whereClauses.push(
+			or(
+				like(serviceProviderClientTable.name, `%${search}%`),
+				like(serviceProviderClientTable.phone, `%${search}%`),
+			),
+		);
 	}
 
 	return db.query.serviceProviderClientTable.findMany({
@@ -67,6 +76,23 @@ export async function getClient(headers: Headers, id: string) {
 	});
 	if (!client) throw new Error("Client not found.");
 	return client;
+}
+
+export async function findClientByPhone(headers: Headers, phone: string) {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const normalizedPhone = normalizeClientPhone(phone);
+	if (!normalizedPhone) return null;
+
+	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
+		import("#/db"),
+		import("#/db/schema"),
+	]);
+	const clients = await db.query.serviceProviderClientTable.findMany({
+		where: eq(serviceProviderClientTable.serviceProviderId, providerId),
+		orderBy: [asc(serviceProviderClientTable.name)],
+	});
+
+	return clients.find((client) => normalizeClientPhone(client.phone) === normalizedPhone) ?? null;
 }
 
 export async function createClient(headers: Headers, input: ClientFormInput) {

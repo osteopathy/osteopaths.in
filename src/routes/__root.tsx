@@ -1,3 +1,5 @@
+import { Toaster } from "@/components/ui/toast"
+
 import {
   HeadContent,
   Scripts,
@@ -87,6 +89,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         </TanStackQueryProvider>
 				{!isProviderRoute && <Footer />}
         <Scripts />
+				<Toaster />
       </body>
     </html>
   )

@@ -1,31 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import Form from "#/components/form";
-import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
+import { useState } from "react";
 import { Button } from "#/components/ui/button";
-import {
-	updateProviderProfilePhotoFn,
-} from "#/features/osteopathy/provider-profile.functions";
 import { authClient } from "#/lib/auth-client";
-import { createProfilePhotoFields } from "./form";
-import { PublicDetailsPage } from "./public-details-page";
-import { useProviderProfileSummary } from "./use-profile-summary";
 
 export function SettingsPage() {
 	const { data: session, isPending: sessionLoading } = authClient.useSession();
-	const [notice, setNotice] = useState<string | null>(null);
 	const [isSigningOut, setIsSigningOut] = useState(false);
-	const { data, isLoading, error, refetch } = useProviderProfileSummary(Boolean(session?.user));
-	const { onSubmit: savePhoto, error: photoError, formErrors, isPending } = useFormServerMutation(
-		updateProviderProfilePhotoFn,
-		{
-			onSuccess: async () => {
-				setNotice("Profile photo updated.");
-				await refetch();
-			},
-		},
-	);
-	const photoFields = useMemo(() => data ? createProfilePhotoFields(data.profilePhotoUrl) : null, [data]);
 
 	async function signOut() {
 		setIsSigningOut(true);
@@ -49,22 +29,78 @@ export function SettingsPage() {
 
 	return (
 		<main className="space-y-4">
-			<PublicDetailsPage settingsOnly />
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
 				<p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Profile & Settings</p>
 				<h1 className="mt-1 text-xl font-semibold">Manage your provider account</h1>
 				<p className="mt-1 text-sm text-muted-foreground">Update your profile and account preferences.</p>
 
-				{notice ? <p className="mt-3 rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-700">{notice}</p> : null}
-				{photoError ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{photoError}</p> : null}
-				{error ? <p className="mt-3 text-sm text-red-600">{error instanceof Error ? error.message : "Unable to load your profile."}</p> : null}
+				<section className="mt-6 border-t border-border pt-4">
+					<p className="text-sm font-semibold">Profile</p>
+					<div className="mt-3 flex flex-col gap-2">
+						<Link to="/osteopathy/public-details" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Public profile
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the profile details and visibility patients see.</span>
+						</Link>
+						<Link to="/osteopathy/location" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Location
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage the street address patients see.</span>
+						</Link>
+						<Link to="/osteopathy/credentials" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Credentials & certifications
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Add qualifications and upload evidence.</span>
+						</Link>
+					</div>
+				</section>
 
-				{isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading settings...</p> : null}
-				{photoFields ? (
-					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="mt-4 space-y-4 rounded-xl border border-border p-3" fields={photoFields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await savePhoto(formData as { profilePhotoUrl?: string }); }}>
-						{(Render) => <><Render /><Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save profile photo"}</Button></>}
-					</Form>
-				) : null}
+				<section className="mt-6 border-t border-border pt-4">
+					<p className="text-sm font-semibold">Contents</p>
+					<div className="mt-3 flex flex-col gap-2">
+						<Link to="/osteopathy/articles" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Articles
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Share educational content with patients.</span>
+						</Link>
+						<Link to="/osteopathy/events" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Events
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage workshops and patient events.</span>
+						</Link>
+						<Link to="/osteopathy/testimonials" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Client testimonials
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Collect and publish patient feedback.</span>
+						</Link>
+					</div>
+				</section>
+
+				<section className="mt-6 border-t border-border pt-4">
+					<p className="text-sm font-semibold">Practice settings</p>
+					<div className="mt-3 flex flex-col gap-2">
+						<Link to="/osteopathy/offerings" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Offerings
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage the services patients can view.</span>
+						</Link>
+						<Link to="/osteopathy/availability" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Availability
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Set weekly hours and exceptions.</span>
+						</Link>
+						<Link to="/osteopathy/appointment-booking" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Appointment booking
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage approval, booking links, and patient handoff.</span>
+						</Link>
+					</div>
+				</section>
+
+				<section className="mt-6 border-t border-border pt-4">
+					<p className="text-sm font-semibold">System settings</p>
+					<div className="mt-3 flex flex-col gap-2">
+						<Link to="/osteopathy/appearance" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Appearance
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Choose the app theme for this device.</span>
+						</Link>
+						<Link to="/osteopathy/notifications" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Notifications
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage updates about your practice.</span>
+						</Link>
+					</div>
+				</section>
 
 				<div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4">
 					<div>

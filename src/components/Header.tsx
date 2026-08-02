@@ -4,7 +4,7 @@ import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
   return (
-		<header className="sticky top-0 z-50 border-b border-[#315c4b]/10 bg-[#f4f1e9]/80 px-4 text-[#183329] backdrop-blur-2xl dark:border-white/10 dark:bg-[#10231d]/80 dark:text-[#eef3e8]">
+		<header className="sticky top-0 z-50 border-b border-[#2f8068]/15 bg-[#f5f7ef]/90 px-4 text-[#193b35] backdrop-blur-2xl dark:border-white/10 dark:bg-[#10231d]/90 dark:text-[#eef3e8]">
 			<nav className="page-wrap flex min-h-16 items-center gap-3 py-2">
 				<div className="m-0 shrink-0 font-['Avenir_Next','Gill_Sans',sans-serif] text-base font-semibold tracking-normal">
           <Link
@@ -17,6 +17,12 @@ export default function Header() {
 				</div>
 
 				<div className="ml-auto hidden items-center gap-5 text-sm font-medium md:flex">
+					<a
+						href="/#how-it-works"
+						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
+					>
+						How it works
+					</a>
 					<Link
 						to="/osteopathy/about"
 						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"

@@ -50,7 +50,7 @@ export default function Form<const T extends FieldRecord>({
 	errors: initialErrors,
 	defaultValues: initialValues,
 	onValuesChange,
-	onErrorsChange,
+	onSubmitInvalid,
 	...props
 }: {
 	children?: FormChildren;
@@ -61,7 +61,7 @@ export default function Form<const T extends FieldRecord>({
 		>,
 	) => Promise<void> | void;
 	errors?: FormErrors;
-		onErrorsChange?: (errors: FormErrors) => void;
+		onSubmitInvalid?: (errors: FormErrors) => void;
 		defaultValues?: Record<string, unknown>;
 		onValuesChange?: (values: Record<string, unknown>) => void;
 	fields: T;
@@ -70,7 +70,6 @@ export default function Form<const T extends FieldRecord>({
 	const [errors, setErrors] = useControllableState({
 		prop: initialErrors,
 		defaultProp: {},
-		onChange: onErrorsChange,
 		caller: "Form",
 	});
 	const defaultValues = useMemo(
@@ -89,7 +88,9 @@ export default function Form<const T extends FieldRecord>({
 			await onSubmit(value as InferFormShape<T>, setErrors);
 		},
 		onSubmitInvalid({ formApi }) {
-			setErrors(collectValidationErrors(formApi));
+			const validationErrors = collectValidationErrors(formApi);
+			setErrors(validationErrors);
+			onSubmitInvalid?.(validationErrors);
 		},
 	});
 

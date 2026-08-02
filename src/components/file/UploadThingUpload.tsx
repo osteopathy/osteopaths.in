@@ -1,10 +1,13 @@
-import { useRef, useMemo, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
+import Cropper, { type Area } from "react-easy-crop";
 import { HugeiconsIcon } from "@hugeicons/react";
 import {
 	AlertCircleIcon,
 	File02Icon,
 	MultiplicationSignIcon,
 	Upload01Icon,
+	ZoomInAreaIcon,
+	ZoomOutAreaIcon,
 } from "@hugeicons/core-free-icons";
 import { useUploadThing } from "#/components/file/uploadthing";
 import type { UploadRouter } from "#/lib/uploadthing.server";
@@ -13,6 +16,8 @@ import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { Progress } from "#/components/ui/progress";
 import { Alert, AlertDescription, AlertTitle } from "#/components/ui/alert";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "#/components/ui/dialog";
+import { Slider } from "#/components/ui/slider";
 
 type UploadKind = "image" | "video" | "file";
 
@@ -26,6 +31,8 @@ type UploadThingUploadProps = {
 	multiple?: boolean;
 	kind?: UploadKind;
 	className?: string;
+	aspectRatio?: number;
+	maxSize?: number;
 };
 
 const defaultAcceptByKind: Record<UploadKind, string> = {
@@ -44,11 +51,18 @@ export function UploadThingUpload({
 	multiple = false,
 	kind = "file",
 	className,
+	aspectRatio = 1,
+	maxSize = 2 * 1024 * 1024,
 }: UploadThingUploadProps) {
 	const inputRef = useRef<HTMLInputElement | null>(null);
 	const [progress, setProgress] = useState(0);
 	const [error, setError] = useState<string | null>(null);
 	const [isDragging, setIsDragging] = useState(false);
+	const [sourceImage, setSourceImage] = useState<string | null>(null);
+	const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
+	const [crop, setCrop] = useState({ x: 0, y: 0 });
+	const [zoom, setZoom] = useState(1);
+	const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
 
 	const currentUrls = useMemo(() => {
 		if (Array.isArray(value)) {
@@ -92,6 +106,42 @@ export function UploadThingUpload({
 		},
 	});
 
+	const onCropComplete = useCallback((_area: Area, nextArea: Area) => {
+		setCroppedAreaPixels(nextArea);
+	}, []);
+
+	const createCroppedFile = useCallback(async () => {
+		if (!sourceImage || !croppedAreaPixels) return null;
+
+		const image = new Image();
+		image.src = sourceImage;
+		await new Promise<void>((resolve, reject) => {
+			image.onload = () => resolve();
+			image.onerror = () => reject(new Error("The selected image could not be read."));
+		});
+
+		const canvas = document.createElement("canvas");
+		canvas.width = croppedAreaPixels.width;
+		canvas.height = croppedAreaPixels.height;
+		const context = canvas.getContext("2d");
+		if (!context) return null;
+
+		context.drawImage(
+			image,
+			croppedAreaPixels.x,
+			croppedAreaPixels.y,
+			croppedAreaPixels.width,
+			croppedAreaPixels.height,
+			0,
+			0,
+			croppedAreaPixels.width,
+			croppedAreaPixels.height,
+		);
+
+		const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.92));
+		return blob ? new File([blob], "cropped-image.jpg", { type: "image/jpeg" }) : null;
+	}, [croppedAreaPixels, sourceImage]);
+
 	function removeAtIndex(index: number) {
 		if (multiple) {
 			onValueChange(currentUrls.filter((_, itemIndex) => itemIndex !== index));
@@ -116,6 +166,30 @@ export function UploadThingUpload({
 		setError(null);
 		setProgress(0);
 
+		if (kind === "image" && !multiple) {
+			const file = selectedFiles[0];
+			if (!file.type.startsWith("image/")) {
+				setError("Please select an image file.");
+				return;
+			}
+			if (file.size > maxSize) {
+				setError(`Image is too large. Maximum size: ${Math.round(maxSize / (1024 * 1024))}MB.`);
+				return;
+			}
+
+			const reader = new FileReader();
+			reader.onload = () => {
+				setSourceImage(typeof reader.result === "string" ? reader.result : null);
+				setCrop({ x: 0, y: 0 });
+				setZoom(1);
+				setCroppedAreaPixels(null);
+				setIsCropDialogOpen(true);
+			};
+			reader.onerror = () => setError("The selected image could not be read.");
+			reader.readAsDataURL(file);
+			return;
+		}
+
 		const allowedCount = multiple
 			? Math.max(0, maxAllowedFiles - currentUrls.length)
 			: 1;
@@ -126,6 +200,22 @@ export function UploadThingUpload({
 		}
 
 		await startUpload(selectedFiles.slice(0, allowedCount));
+	}
+
+	async function handleCropApply() {
+		try {
+			const croppedFile = await createCroppedFile();
+			if (!croppedFile) {
+				setError("Choose a crop before uploading.");
+				return;
+			}
+			setIsCropDialogOpen(false);
+			setError(null);
+			setProgress(0);
+			await startUpload([croppedFile]);
+		} catch (cropError) {
+			setError(cropError instanceof Error ? cropError.message : "The image could not be cropped.");
+		}
 	}
 
 	if (kind === "image" && !multiple) {
@@ -219,6 +309,45 @@ export function UploadThingUpload({
 						<AlertDescription>{error}</AlertDescription>
 					</Alert>
 				) : null}
+
+				<Dialog open={isCropDialogOpen} onOpenChange={setIsCropDialogOpen}>
+					<DialogContent className="sm:max-w-lg">
+						<DialogHeader>
+							<DialogTitle>Crop image</DialogTitle>
+						</DialogHeader>
+						{sourceImage ? (
+							<div className="space-y-4">
+								<div className="relative h-80 w-full overflow-hidden rounded-lg bg-black">
+									<Cropper
+										image={sourceImage}
+										crop={crop}
+										zoom={zoom}
+										aspect={aspectRatio}
+										onCropChange={setCrop}
+										onCropComplete={onCropComplete}
+										onZoomChange={setZoom}
+									/>
+								</div>
+								<div className="flex items-center gap-3">
+									<span className="sr-only">Zoom</span>
+									<HugeiconsIcon icon={ZoomOutAreaIcon} strokeWidth={2} className="text-muted-foreground size-4" aria-hidden="true" />
+									<Slider
+										value={zoom}
+										min={1}
+										max={3}
+										step={0.1}
+										onValueChange={(value) => setZoom(typeof value === "number" ? value : (value[0] ?? 1))}
+									/>
+									<HugeiconsIcon icon={ZoomInAreaIcon} strokeWidth={2} className="text-muted-foreground size-4" aria-hidden="true" />
+								</div>
+								<div className="flex justify-end gap-2">
+									<Button type="button" variant="outline" onClick={() => setIsCropDialogOpen(false)}>Cancel</Button>
+									<Button type="button" onClick={handleCropApply} disabled={isUploading}>Apply crop</Button>
+								</div>
+							</div>
+						) : null}
+					</DialogContent>
+				</Dialog>
 			</div>
 		);
 	}

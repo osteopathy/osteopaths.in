@@ -79,6 +79,10 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 		username: data.username.trim(),
 		placeName: data.placeName?.trim() || "",
 		description: data.description?.trim() || "",
+		primarySpecialization: data.primarySpecialization?.trim() || "",
+		patientGroups: Array.isArray(data.patientGroups)
+			? data.patientGroups.map((group) => String(group).trim()).filter(Boolean)
+			: [],
 		supportPhone: data.supportPhone.trim(),
 		supportEmail: data.supportEmail.trim(),
 		bookingLink: data.bookingLink?.trim() || "",

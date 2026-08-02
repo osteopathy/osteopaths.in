@@ -6,6 +6,11 @@ export type ProviderBookingDeliveryMode = "wa_redirect" | "platform_notify";
 export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
 export type ProviderNotifyVia = "whatsapp" | "sms" | "both";
 export type ProviderAvailabilityMode = "simple" | "weekly";
+export type ProviderCareerStatus = "student" | "solo_practice" | "clinic_or_group" | "studying_and_practicing";
+export type ProviderStudentStage = "entry_level" | "midway" | "final_year_internship" | "postgraduate_specialization" | "other";
+export type ProviderProfessionalRole = "practicing_osteopath" | "clinic_owner" | "multi_location_leader" | "student" | "educator_trainer" | "retired_osteopath" | "other";
+export type ProviderPracticeContext = "solo_private_practice" | "single_location_clinic" | "multi_location_clinic_group" | "shared_health_space" | "hospital_medical_center" | "academic_research" | "other";
+export type ProviderPracticeModel = "solo" | "team" | "both";
 export type ProviderWeeklyHour = {
 	weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 	startTime: string;
@@ -119,6 +124,13 @@ export type MyOsteopathProfileResponse = {
 		isPublic: boolean;
 		placeName: string | null;
 		description: string | null;
+		careerStatus: ProviderCareerStatus | null;
+		studentStage: ProviderStudentStage | null;
+		professionalRole: ProviderProfessionalRole | null;
+		practiceContext: ProviderPracticeContext | null;
+		practiceModel: ProviderPracticeModel | null;
+		primarySpecialization: string | null;
+		patientGroups: string[];
 		profilePhotoUrl: string | null;
 		street: string;
 		city: string;
@@ -134,6 +146,7 @@ export type MyOsteopathProfileResponse = {
 		opensAt: string;
 		closesAt: string;
 		workingDays: string[];
+		weeklyHours: ProviderWeeklyHour[];
 		approvalMode: ProviderApprovalMode;
 		bookingVerificationMode: ProviderBookingVerificationMode;
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
@@ -174,6 +187,13 @@ export type UpdateMyOsteopathProfileInput = {
 	isPublic: boolean;
 	placeName?: string;
 	description?: string;
+	careerStatus?: ProviderCareerStatus | null;
+	studentStage?: ProviderStudentStage | null;
+	professionalRole?: ProviderProfessionalRole | null;
+	practiceContext?: ProviderPracticeContext | null;
+	practiceModel?: ProviderPracticeModel | null;
+	primarySpecialization?: string;
+	patientGroups?: string[];
 	profilePhotoUrl?: string;
 	street: string;
 	city: string;

@@ -16,7 +16,12 @@ import {
 import { auth } from "#/lib/auth";
 import type {
 	OnboardingStatusResponse,
-	SubmitOnboardingResponse
+	SubmitOnboardingResponse,
+	ProviderCareerStatus,
+	ProviderStudentStage,
+	ProviderProfessionalRole,
+	ProviderPracticeContext,
+	ProviderPracticeModel,
 } from "./types";
 import type { OnboardingFieldsPayload } from "./onboarding.form";
 
@@ -476,12 +481,19 @@ export async function submitOnboardingApplication(
 			.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
 	)[0];
 
-	const providerValues = {
+	const providerValues: typeof serviceProviderTable.$inferInsert = {
 		userId: user.id,
 		serviceId,
 		username,
 		isPublic: true,
 		description: payload.description,
+		careerStatus: payload.careerStatus as ProviderCareerStatus,
+		studentStage: payload.studentStage as ProviderStudentStage | undefined,
+		professionalRole: payload.professionalRole as ProviderProfessionalRole,
+		practiceContext: payload.practiceContext as ProviderPracticeContext | undefined,
+		practiceModel: payload.practiceModel as ProviderPracticeModel | undefined,
+		primarySpecialization: payload.primarySpecialization,
+		patientGroups: payload.patientGroups ?? [],
 		placeName: payload.placeName,
 		street: payload.address.street,
 		city: payload.address.city,

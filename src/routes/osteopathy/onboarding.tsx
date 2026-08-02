@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ArrowLeft, CheckIcon, HugeiconsFreeIcons, Loading01Icon } from "@hugeicons/core-free-icons"
+import { ArrowLeft, CheckIcon, Loading01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
@@ -35,6 +35,11 @@ const steps = [
 		title: "Profile basics",
 		description: "Start with your identity, profile photo, and short professional bio.",
 		paths: ["photo", "gp1", "email", "description"],
+	},
+	{
+		title: "Professional background",
+		description: "Tell patients and the directory how you study, practice, and serve people.",
+		paths: ["careerStatus", "studentStage", "professionalRole", "practiceContext", "practiceModel", "primarySpecialization", "patientGroups"],
 	},
 	{
 		title: "Location & contact",
@@ -70,27 +75,14 @@ function readOnboardingDraft(): Record<string, unknown> {
 	}
 }
 
-function isFieldGroup(value: unknown): value is Record<string, unknown> {
-	return Boolean(value && typeof value === "object" && !("type" in value))
-}
-
-function fieldGroupContains(field: unknown, key: string): boolean {
-	if (!isFieldGroup(field)) return false
-
-	return Object.entries(field).some(([childKey, childField]) =>
-		childKey === key || fieldGroupContains(childField, key),
-	)
-}
-
 function OsteopathyOnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
 	const [draftValues] = useState(readOnboardingDraft)
-	const { data: session, isPending: sessionPending } = authClient.useSession()
+	const { data: session } = authClient.useSession()
 	const [accountPassword, setAccountPassword] = useState("")
 	const [confirmPassword, setConfirmPassword] = useState("")
 	const [accountError, setAccountError] = useState<string | null>(null)
-	const [isOnboardingSubmitStarted, setIsOnboardingSubmitStarted] = useState(false)
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
@@ -101,18 +93,10 @@ function OsteopathyOnboardingPage() {
 		}
 	)
 
-	useEffect(() => {
-		if (!sessionPending && session?.user && !isOnboardingSubmitStarted) {
-			void navigate({ to: "/osteopathy" })
-		}
-	}, [isOnboardingSubmitStarted, navigate, session?.user, sessionPending])
-
 	function setActiveStepNumber(errorPath: string) {
 		const rootPath = errorPath.replace(/\[(\d+)\]/g, ".$1").split(".")[0]
 		const stepIndex = steps.findIndex((step) =>
-			step.paths.some((path) =>
-				path === rootPath || fieldGroupContains(onboardingFields[path], rootPath),
-			),
+			step.paths.some((path) => path === rootPath),
 		)
 
 		if (stepIndex >= 0) {
@@ -120,14 +104,7 @@ function OsteopathyOnboardingPage() {
 		}
 	}
 
-	useEffect(() => {
-		const firstErrorPath = formErrors ? Object.keys(formErrors)[0] : undefined
-		if (firstErrorPath) {
-			setActiveStepNumber(firstErrorPath)
-		}
-	}, [formErrors])
-
-	function handleFormErrors(errors: Record<string, string | string[]>) {
+	function handleSubmitInvalid(errors: Record<string, string | string[]>) {
 		const firstErrorPath = Object.keys(errors)[0]
 		if (firstErrorPath) {
 			setActiveStepNumber(firstErrorPath)
@@ -136,7 +113,6 @@ function OsteopathyOnboardingPage() {
 
 	async function submitWithOptionalSignup(data: InferFormShape<typeof onboardingFields>) {
 		setAccountError(null)
-		setIsOnboardingSubmitStarted(true)
 
 		if (!session?.user) {
 			if (!accountPassword || accountPassword.length < 8) {
@@ -157,7 +133,6 @@ function OsteopathyOnboardingPage() {
 
 			if (signup?.error) {
 				setAccountError("Unable to create this account. Please use a different email address.")
-				setIsOnboardingSubmitStarted(false)
 				return
 			}
 		}
@@ -189,8 +164,8 @@ function OsteopathyOnboardingPage() {
 						}
 					}}
 					errors={formErrors || undefined}
-					onErrorsChange={handleFormErrors}
 					onSubmit={submitWithOptionalSignup}
+					onSubmitInvalid={handleSubmitInvalid}
 				>
 					{(Render) => (
 						<>

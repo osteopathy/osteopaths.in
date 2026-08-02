@@ -245,25 +245,35 @@ export function OsteopathyLandingPage() {
 					{providers.map((provider) => (
 						<article
 							key={provider.id}
-							className="rounded-2xl border border-[#234a3b]/15 bg-[#f9f8f3] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_34px_rgba(24,53,43,0.08)] dark:border-white/15 dark:bg-[#17352a]"
+							className="group relative overflow-hidden rounded-[1.35rem] border border-[#234a3b]/15 bg-[#f5f3eb]/90 shadow-[0_12px_34px_rgba(24,53,43,0.08)] transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(24,53,43,0.14)] dark:border-white/15 dark:bg-[#17352a]/90"
 						>
-							<h3 className="m-0 text-lg font-semibold text-foreground">
-								<Link to="/$username" params={{ username: provider.username }} className="underline decoration-[#2f6652] underline-offset-4">
-									@{provider.username}
-								</Link>
-							</h3>
-							<p className="mt-1 text-sm text-muted-foreground">{provider.placeName || "Independent Practice"}</p>
-							<p className="mt-1 text-xs text-muted-foreground">
-								{[provider.city, provider.state, provider.country].filter(Boolean).join(", ") || "Location not provided"}
-							</p>
-							{provider.yearsOfExperience ? (
-								<p className="mt-2 text-xs font-medium text-[#345f4f] dark:text-[#afc7b4]">
-									{provider.yearsOfExperience} years of experience
+							<div className="relative min-h-28 overflow-hidden border-b border-[#234a3b]/10 bg-[#d6e3d3] p-5 dark:border-white/10 dark:bg-[#244d40]">
+								<div className="pointer-events-none absolute -right-8 -top-16 size-44 rounded-full border-24 border-[#7aa18d]/35" />
+								<div className="pointer-events-none absolute -bottom-20 left-10 size-40 rounded-full border-18 border-[#e1b89d]/35" />
+								<div className="relative flex size-12 items-center justify-center rounded-xl bg-[#1b201b] text-lg font-semibold text-[#f5f3eb] shadow-sm dark:bg-[#f1f0e8] dark:text-[#1b201b]">
+									{provider.username.slice(0, 1).toUpperCase()}
+								</div>
+							</div>
+							<div className="p-5 sm:p-6">
+								<div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-medium text-[#456356] dark:text-[#b9ceb9]">
+									<span>@{provider.username}</span>
+									<span aria-hidden="true">•</span>
+									<span>{provider.placeName || "Independent practice"}</span>
+								</div>
+								<h3 className="mt-3 text-2xl font-semibold leading-tight tracking-tight text-[#183329] dark:text-[#eef3e8]">
+									<Link to="/$username" params={{ username: provider.username }} className="no-underline transition-colors hover:text-[#2f6652] dark:hover:text-[#b9ceb9]">
+										{provider.placeName || "Osteopathic practice"}
+									</Link>
+								</h3>
+								<p className="mt-3 flex flex-wrap gap-x-2 gap-y-1 text-sm font-medium text-[#345f4f] dark:text-[#afc7b4]">
+									<span>{[provider.city, provider.state, provider.country].filter(Boolean).join(", ") || "Location on profile"}</span>
+									{provider.yearsOfExperience ? <><span aria-hidden="true">•</span><span>{provider.yearsOfExperience}+ years</span></> : null}
 								</p>
-							) : null}
-							{provider.description ? (
-								<p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{provider.description}</p>
-							) : null}
+								{provider.description ? <p className="mt-5 line-clamp-3 text-base leading-relaxed text-[#40584d] dark:text-[#c4d3c5]">{provider.description}</p> : <p className="mt-5 text-base leading-relaxed text-[#40584d] dark:text-[#c4d3c5]">Explore this practitioner’s approach, services, and clinic details.</p>}
+								<Link to="/$username" params={{ username: provider.username }} className="mt-6 inline-flex items-center gap-2 text-base font-semibold text-[#183329] no-underline transition-all group-hover:gap-3 dark:text-[#eef3e8]">
+									View profile <span aria-hidden="true">↗</span>
+								</Link>
+							</div>
 						</article>
 					))}
 				</section>

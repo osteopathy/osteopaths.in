@@ -43,6 +43,37 @@ export const serviceProviderTable = createTable("service_provider", {
 	description: text("description"),
 	/** Named venue/business, if any — e.g. "Acme Osteopathy Clinic", "Sunrise Photography Studio". */
 	placeName: text("place_name"),
+	careerStatus: text("career_status", {
+		enum: ["student", "solo_practice", "clinic_or_group", "studying_and_practicing"]
+	}),
+	studentStage: text("student_stage", {
+		enum: ["entry_level", "midway", "final_year_internship", "postgraduate_specialization", "other"]
+	}),
+	professionalRole: text("professional_role", {
+		enum: [
+			"practicing_osteopath",
+			"clinic_owner",
+			"multi_location_leader",
+			"student",
+			"educator_trainer",
+			"retired_osteopath",
+			"other"
+		]
+	}),
+	practiceContext: text("practice_context", {
+		enum: [
+			"solo_private_practice",
+			"single_location_clinic",
+			"multi_location_clinic_group",
+			"shared_health_space",
+			"hospital_medical_center",
+			"academic_research",
+			"other"
+		]
+	}),
+	practiceModel: text("practice_model", { enum: ["solo", "team", "both"] }),
+	primarySpecialization: text("primary_specialization"),
+	patientGroups: text("patient_groups", { mode: "json" }).$type<string[]>().notNull().default([]),
 	profilePhotoUrl: text("profile_photo_url"),
 	/** Where to find this provider in person, for directions — vertical-agnostic on purpose. */
 	street: text("street").notNull(),
@@ -95,6 +126,8 @@ export const serviceProviderTable = createTable("service_provider", {
 	notifyVia: text("notify_via", { enum: ["whatsapp", "sms", "both"] })
 		.notNull()
 		.default("whatsapp"),
+	/** Provider-controlled destination for platform notifications (internal use). */
+	notifyDestination: text("notify_destination"),
 	/** Feature flag for payment capture rollout at provider level. */
 	isPaymentCollectionEnabled: integer("is_payment_collection_enabled", { mode: "boolean" }).default(false),
 	/** Whether provider allows offline/on-demand booking creation. */

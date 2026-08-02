@@ -16,8 +16,8 @@ const careSteps = [
 		body: "Expect a conversation about your history, an assessment with your consent, and a practical discussion of options.",
 	},
 	{
-		title: "Choose with confidence",
-		body: "Compare experience, location, and profile details in one place before deciding who to contact.",
+		title: "Find with ease",
+		body: "Through location, and name you can contact to a osteopath nearby.",
 	},
 ] as const
 

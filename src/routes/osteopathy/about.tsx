@@ -1,156 +1,176 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import ThemeToggle from '#/components/ThemeToggle'
 
 export const Route = createFileRoute('/osteopathy/about')({
 	component: OsteopathyAboutPage,
 })
 
-const supportAreas = [
-	'Back, neck, and joint discomfort',
-	'Movement stiffness and postural strain',
-	'Recovery support after daily overuse',
-	'General mobility and function goals',
-] as const
-
-const prepChecklist = [
-	'A short timeline of your symptoms',
-	'Any recent scans, reports, or referrals',
-	'Questions you want to ask in the session',
-	'Comfortable clothing for movement checks',
-] as const
-
-const faqs = [
-	{
-		question: 'Is osteopathy the same as emergency medical care?',
-		answer:
-			'No. Osteopathy is not emergency care. For severe or sudden symptoms, seek urgent or emergency medical help first.',
-	},
-	{
-		question: 'Will treatment always involve hands-on techniques?',
-		answer:
-			'Not always. Your plan may include advice, movement strategies, and self-management options based on your needs and consent.',
-	},
-	{
-		question: 'How many sessions might I need?',
-		answer:
-			'This varies by condition, goals, and response to care. Your practitioner should explain expected progress and review plans regularly.',
-	},
-] as const
-
-
 function OsteopathyAboutPage() {
 	return (
-		<main className="bg-[#f4f1e9] px-4 py-12 text-[#183329] dark:bg-[#10231d] dark:text-[#eef3e8]">
-			<section className="page-wrap relative overflow-hidden rounded-[2rem] border border-[#234a3b]/15 bg-[#dce4d2] p-6 shadow-[0_26px_70px_rgba(24,53,43,0.1)] sm:p-10 dark:border-white/15 dark:bg-[#18352b]">
-				<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_80%_at_100%_0%,rgba(223,183,157,0.22),transparent_58%)]" />
-				<div className="relative">
-					<p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#3f6958] dark:text-[#a8c4a7]">About osteopathy</p>
-					<h1 className="mt-4 max-w-3xl font-['Avenir_Next','Gill_Sans',sans-serif] text-4xl font-semibold tracking-tight sm:text-5xl">
-						What osteopathy is and how it can support your care.
-					</h1>
-					<p className="mt-4 max-w-3xl text-sm leading-7 text-[#426256] sm:text-base dark:text-[#c2d3c3]">
-						Osteopathy is a hands-on approach focused on movement, function, and the relationship between different parts of the body. This guide gives you a practical overview so you can choose care with confidence.
-					</p>
+		<main className="min-h-screen overflow-hidden bg-[#fff8ef] text-[#172a3a] dark:bg-[#101a25] dark:text-[#f6f1e8]">
+			<div className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
+				<header className="flex items-center justify-between border-b border-[#172a3a]/15 pb-5 dark:border-white/15">
+					<a href="#top" className="flex items-center gap-3 no-underline">
+						<span className="grid size-10 place-items-center rounded-full bg-[#ff7058] text-lg font-black text-[#172a3a]">O</span>
+						<span className="text-sm font-bold uppercase tracking-[0.14em]">Osteopedia</span>
+					</a>
+					<nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Wiki navigation">
+						<a href="#origins" className="transition-colors hover:text-[#ef4e3f]">Origins</a>
+						<a href="#techniques" className="transition-colors hover:text-[#ef4e3f]">Techniques</a>
+						<a href="#people" className="transition-colors hover:text-[#ef4e3f]">People</a>
+						<a href="#evidence" className="transition-colors hover:text-[#ef4e3f]">Evidence</a>
+					</nav>
+					<div className="flex items-center gap-3">
+						<Link to="/" className="hidden min-h-10 items-center justify-center rounded-full bg-[#172a3a] px-4 py-2 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 lg:inline-flex dark:bg-[#ffdb58] dark:text-[#172a3a]">Find an osteopath</Link>
+						<a href="#sources" className="hidden text-sm font-bold text-[#ef4e3f] underline-offset-4 hover:underline dark:text-[#ffb4a7] sm:inline">Sources</a>
+						<ThemeToggle />
+					</div>
+				</header>
 
-					<ul className="mt-6 grid gap-3 text-sm sm:grid-cols-3">
-						<li className="rounded-xl bg-white/45 px-4 py-3 dark:bg-[#143126]/55">Whole-person assessment</li>
-						<li className="rounded-xl bg-white/45 px-4 py-3 dark:bg-[#143126]/55">Consent-led examination</li>
-						<li className="rounded-xl bg-white/45 px-4 py-3 dark:bg-[#143126]/55">Shared treatment planning</li>
-					</ul>
+				<section id="top" className="relative grid gap-8 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:py-16">
+					<div className="relative z-10">
+						<p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#ffdb58] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#172a3a]">
+							The living body, mapped
+						</p>
+						<h1 className="max-w-4xl font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">
+							Osteopathy is a way of seeing the <em className="text-[#ef4e3f]">whole</em> body.
+						</h1>
+						<p className="mt-7 max-w-2xl text-lg leading-8 text-[#40576a] dark:text-[#c9d4dc] sm:text-xl">
+							A living wiki about the history, ideas, hands-on techniques, people, and evidence behind osteopathy.
+						</p>
+						<div className="mt-8 flex flex-wrap gap-3">
+							<a href="#definition" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#172a3a] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#ffdb58] dark:text-[#172a3a]">Start exploring</a>
+							<Link to="/" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#172a3a]/20 px-6 py-3 text-sm font-bold text-[#172a3a] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#f6f1e8] dark:hover:bg-white/10">Find an osteopath</Link>
+						</div>
+					</div>
+					<div className="relative min-h-88 overflow-hidden rounded-[2rem] bg-[#ef4e3f] p-4 shadow-[18px_18px_0_#ffdb58] dark:bg-[#b93631] sm:min-h-112">
+						<img src="/Woman%20holding%20man's%20arm.jpg" alt="A practitioner assessing a person's shoulder" className="h-full min-h-80 w-full rounded-[1.4rem] object-cover dark:opacity-90" />
+						<div className="absolute bottom-8 left-8 max-w-56 rounded-2xl bg-[#172a3a] p-4 text-sm font-semibold leading-6 text-white shadow-xl">
+							Body, mind, and health are not separate chapters.
+						</div>
+					</div>
+				</section>
+
+				<div className="grid gap-3 border-y border-[#172a3a]/15 py-4 text-xs font-bold uppercase tracking-[0.14em] text-[#40576a] dark:border-white/15 dark:text-[#c9d4dc] sm:grid-cols-3">
+					<a href="#origins" className="rounded-lg bg-[#b8e7dc] px-4 py-3 text-[#172a3a] no-underline transition-transform hover:-translate-y-0.5">01 / Origins & ideas <span className="float-right">↘</span></a>
+					<a href="#techniques" className="rounded-lg bg-[#ffb4a7] px-4 py-3 text-[#172a3a] no-underline transition-transform hover:-translate-y-0.5">02 / Techniques <span className="float-right">↘</span></a>
+					<a href="#people" className="rounded-lg bg-[#c9b8ff] px-4 py-3 text-[#172a3a] no-underline transition-transform hover:-translate-y-0.5">03 / People & practice <span className="float-right">↘</span></a>
 				</div>
-			</section>
 
-			<section className="page-wrap mt-10 grid gap-8 sm:grid-cols-2">
-				<article className="rounded-2xl border border-border bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(24,53,43,0.08)] dark:border-white/10 dark:bg-slate-950/80">
-					<h2 className="text-xl font-semibold text-foreground">What to expect in a first visit</h2>
-					<ol className="mt-3 space-y-3 text-sm leading-7 text-muted-foreground">
-						<li><strong>1. Conversation:</strong> You discuss symptoms, health history, and goals.</li>
-						<li><strong>2. Assessment:</strong> Movement and relevant areas are examined with your consent.</li>
-						<li><strong>3. Plan:</strong> You review options, expected benefits, and follow-up steps.</li>
-					</ol>
-				</article>
+				<section id="definition" className="grid gap-8 py-16 lg:grid-cols-[0.7fr_1.3fr] lg:py-24">
+					<div>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ef4e3f]">01 / The short version</p>
+						<h2 className="mt-4 max-w-sm font-[Georgia,serif] text-4xl leading-tight sm:text-5xl">A practice with more than one meaning.</h2>
+					</div>
+					<div className="space-y-6 text-base leading-8 text-[#40576a] dark:text-[#c9d4dc] sm:text-lg">
+						<p>In some countries, osteopathy is a regulated manual-therapy profession focused mainly on movement, pain, function, hands-on care, and exercise guidance.</p>
+						<p>In the United States, <strong className="text-[#172a3a] dark:text-white">osteopathic medicine</strong> means physician medicine practised by Doctors of Osteopathic Medicine, or DOs. A DO is a licensed physician who may use osteopathic manipulative treatment as one part of comprehensive medical care.</p>
+						<div className="border-l-4 border-[#ffdb58] pl-5 text-sm leading-7">Definitions, protected titles, registration, and scope vary by country. Always check the practitioner’s local credentials.</div>
+					</div>
+				</section>
 
-				<article className="rounded-2xl border border-border bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:shadow-[0_14px_34px_rgba(24,53,43,0.08)] dark:border-white/10 dark:bg-slate-950/80">
-					<h2 className="text-xl font-semibold text-foreground">How to choose the right practitioner</h2>
-					<ul className="mt-3 space-y-2 text-sm leading-7 text-muted-foreground">
-						<li>Check credentials and years of practical experience.</li>
-						<li>Review clinic location and appointment options.</li>
-						<li>Read profile details to understand treatment focus areas.</li>
-						<li>Use an intro call or message to confirm fit and communication style.</li>
-					</ul>
-				</article>
-			</section>
+				<section id="origins" className="grid gap-8 rounded-[2rem] bg-[#172a3a] p-7 text-[#fff8ef] sm:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:p-16">
+					<div>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ffdb58]">02 / Origins & ideas</p>
+						<h2 className="mt-4 max-w-md font-[Georgia,serif] text-5xl leading-[0.95] sm:text-6xl">A movement born in the late nineteenth century.</h2>
+						<p className="mt-6 max-w-md text-sm leading-7 text-[#b9cbd6]">Andrew Taylor Still (1828-1917) founded osteopathy in the United States. His books are primary historical sources: valuable records of his ideas, but not modern evidence or clinical guidance.</p>
+					</div>
+					<blockquote className="flex flex-col justify-between border-l border-[#b8e7dc]/50 pl-6 sm:pl-10">
+						<p className="font-[Georgia,serif] text-4xl leading-tight text-[#b8e7dc] sm:text-5xl">“The Osteopath should find health.”</p>
+						<footer className="mt-8 text-sm leading-6 text-[#b9cbd6]">Andrew Taylor Still, <cite>Philosophy of Osteopathy</cite>, 1899, p. 28. Historical quotation, not a current medical claim.</footer>
+					</blockquote>
+				</section>
 
-			<section className="page-wrap mt-10 grid gap-8 lg:grid-cols-2">
-				<article className="rounded-2xl border border-[#234a3b]/15 bg-[#f9f8f3] p-6 dark:border-white/15 dark:bg-[#17352a]">
-					<h2 className="text-xl font-semibold text-foreground">What osteopathy may support</h2>
-					<ul className="mt-3 space-y-2 text-sm leading-7 text-muted-foreground">
-						{supportAreas.map((item) => (
-							<li key={item} className="flex items-start gap-2">
-								<span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#1f503e] dark:bg-[#a7c2a8]" />
-								<span>{item}</span>
-							</li>
-						))}
-					</ul>
-				</article>
-
-				<article className="rounded-2xl border border-[#234a3b]/15 bg-[#f9f8f3] p-6 dark:border-white/15 dark:bg-[#17352a]">
-					<h2 className="text-xl font-semibold text-foreground">How to prepare before your appointment</h2>
-					<ul className="mt-3 space-y-2 text-sm leading-7 text-muted-foreground">
-						{prepChecklist.map((item) => (
-							<li key={item} className="flex items-start gap-2">
-								<span className="mt-2 size-1.5 shrink-0 rounded-full bg-[#1f503e] dark:bg-[#a7c2a8]" />
-								<span>{item}</span>
-							</li>
-						))}
-					</ul>
-				</article>
-			</section>
-
-			<section className="page-wrap mt-10">
-				<div className="rounded-2xl border border-[#244a3b]/20 bg-[#1c4a39] p-6 text-white sm:p-8">
-					<h2 className="text-xl font-semibold">Safety note</h2>
-					<p className="mt-3 max-w-3xl text-sm leading-7 text-[#d1e1d4] sm:text-base">
-						Directory content is general information and not a diagnosis. If you have severe, sudden, or worsening symptoms, seek urgent or emergency medical care first.
-					</p>
-				</div>
-			</section>
-
-			<section className="page-wrap mt-10">
-				<div className="rounded-2xl border border-border bg-white p-6 dark:border-white/10 dark:bg-slate-950/80 sm:p-8">
-					<h2 className="text-xl font-semibold text-foreground">Frequently asked questions</h2>
-					<div className="mt-4 space-y-4">
-						{faqs.map((item) => (
-							<article key={item.question} className="rounded-xl border border-border/70 bg-[#f9f8f3] p-4 dark:border-white/10 dark:bg-[#17352a]">
-								<h3 className="text-sm font-semibold text-foreground sm:text-base">{item.question}</h3>
-								<p className="mt-2 text-sm leading-7 text-muted-foreground">{item.answer}</p>
+				<section id="techniques" className="py-16 sm:py-24">
+					<div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+						<div>
+							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ef4e3f]">03 / The toolkit</p>
+							<h2 className="mt-4 max-w-2xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Touch, movement, conversation.</h2>
+						</div>
+						<p className="max-w-sm text-sm leading-7 text-[#40576a] dark:text-[#c9d4dc]">Techniques vary by practitioner, training, and local scope. They are examples, not a guaranteed treatment menu.</p>
+					</div>
+					<div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+						{[
+							['01', 'Massage', 'Pressure or movement applied to muscles and other soft tissues.'],
+							['02', 'Stretching', 'Guided movement intended to support flexibility or comfort.'],
+							['03', 'Mobilisation', 'Gentle, repeated joint movement within a range.'],
+							['04', 'Manipulation', 'A faster joint movement that requires individual risk screening.'],
+							['05', 'Exercise advice', 'Movement, posture, lifestyle, and self-management guidance.'],
+							['06', 'Dry needling', 'A technique used by some practitioners within their authorised scope.'],
+						].map(([number, title, description], index) => (
+							<article key={title} className={`min-h-52 rounded-[1.5rem] p-6 text-[#172a3a] ${index % 3 === 0 ? 'bg-[#ffb4a7]' : index % 3 === 1 ? 'bg-[#b8e7dc]' : 'bg-[#c9b8ff]'}`}>
+								<p className="text-sm font-black">{number}</p>
+								<h3 className="mt-10 text-2xl font-black">{title}</h3>
+								<p className="mt-2 text-sm leading-6 text-[#172a3a]/75">{description}</p>
 							</article>
 						))}
 					</div>
-				</div>
-			</section>
+				</section>
 
-			<section className="page-wrap mt-10">
-				<div className="rounded-2xl border border-border bg-[#dce4d2] p-6 text-[#183329] dark:border-white/10 dark:bg-[#17352b] dark:text-[#eef3e8]">
-					<p className="text-sm font-semibold uppercase tracking-[0.16em] text-[#3f6958] dark:text-[#a8c4a7]">Next step</p>
-					<p className="mt-4 max-w-3xl text-base leading-7 text-[#426256] dark:text-[#c2d3c3]">
-						When you are ready, return to the directory to compare profiles and connect with the osteopath who best fits your needs.
-					</p>
-					<div className="mt-6 flex flex-wrap gap-3">
-						<Link
-							to="/"
-							className="inline-flex min-h-11 items-center justify-center rounded-full bg-[#1f503e] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#173f31]"
-						>
-							Return to directory
-						</Link>
-						<a
-							href="/#directory"
-							className="inline-flex min-h-11 items-center justify-center rounded-full border border-[#2d5847]/25 px-5 py-3 text-sm font-semibold text-[#1f503e] no-underline transition hover:bg-white/60 dark:border-white/20 dark:text-[#dbe9db] dark:hover:bg-white/10"
-						>
-							Jump to search filters
-						</a>
+				<section id="people" className="grid gap-8 border-t border-[#172a3a]/15 py-16 dark:border-white/15 sm:py-24 lg:grid-cols-2">
+					<div>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ef4e3f]">04 / People & practice</p>
+						<h2 className="mt-4 max-w-lg font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Different bodies. Different contexts.</h2>
+						<p className="mt-6 max-w-lg text-base leading-8 text-[#40576a] dark:text-[#c9d4dc]">Adults commonly seek care for back, neck, shoulder, joint, muscle, sports, and movement problems. Pregnancy, children, older adults, and people with complex health conditions need individual clinical screening.</p>
 					</div>
-				</div>
-			</section>
+					<div className="space-y-3">
+						{[
+							['Everyday movement', 'Stiffness, restricted function, posture, and self-management support.'],
+							['Sport & work', 'Injury recovery and the physical demands of work, training, or daily life.'],
+							['Life stages', 'Care for children, pregnancy, and older adults depends on training and clinical judgment.'],
+						].map(([title, description], index) => (
+							<details key={title} className="group border-b border-[#172a3a]/20 py-4 dark:border-white/15" open={index === 0}>
+								<summary className="flex cursor-pointer list-none items-center justify-between text-lg font-black">{title}<span className="text-2xl font-normal text-[#ef4e3f] transition-transform group-open:rotate-45">+</span></summary>
+								<p className="mt-3 max-w-xl pr-10 text-sm leading-7 text-[#40576a] dark:text-[#c9d4dc]">{description}</p>
+							</details>
+						))}
+					</div>
+				</section>
+
+				<section id="evidence" className="grid gap-8 rounded-[2rem] bg-[#ffdb58] p-7 text-[#172a3a] sm:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:p-16">
+					<div>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#172a3a]/70">05 / Evidence, honestly</p>
+						<h2 className="mt-4 max-w-md font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Useful care needs useful boundaries.</h2>
+					</div>
+					<div className="space-y-6 text-base leading-8 text-[#172a3a]/80">
+						<p>NICE recommends considering manual therapy for low back pain with or without sciatica only as part of a treatment package that includes exercise. That is a specific, bounded recommendation, not proof that osteopathy treats every condition.</p>
+						<p>Some people may feel sore for 24-48 hours after treatment. Tell your practitioner if treatment is painful, and do not use complementary care as a substitute for medical evaluation or prescribed treatment.</p>
+						<a href="https://www.nice.org.uk/guidance/ng59/chapter/Recommendations" target="_blank" rel="noreferrer" className="inline-flex font-black text-[#ef4e3f] underline decoration-2 underline-offset-4">Read the NICE guidance ↗</a>
+					</div>
+				</section>
+
+				<section className="grid gap-8 py-16 sm:py-24 lg:grid-cols-[1.2fr_0.8fr]">
+					<div className="rounded-[2rem] bg-[#ef4e3f] p-7 text-[#fff8ef] sm:p-12">
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ffdb58]">06 / Care boundary</p>
+						<h2 className="mt-4 max-w-xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Not for emergencies.</h2>
+						<p className="mt-6 max-w-xl text-base leading-8 text-[#fff8ef]/85">For severe, sudden, or worsening symptoms, major trauma, or symptoms that concern you, seek urgent medical care first. Osteopathy should not delay investigation or treatment for serious conditions.</p>
+					</div>
+					<div className="rounded-[2rem] border-2 border-[#172a3a] bg-white p-7 dark:border-white dark:bg-[#172a3a] sm:p-10">
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ef4e3f]">Keep reading</p>
+						<h2 className="mt-4 font-[Georgia,serif] text-4xl leading-tight">A first visit is a conversation before it is a technique.</h2>
+						<p className="mt-5 text-sm leading-7 text-[#40576a] dark:text-[#c9d4dc]">Your history, goals, movement, and consent shape what happens next. You can ask questions, pause, or decline a step.</p>
+					</div>
+				</section>
+
+				<section id="sources" className="border-t border-[#172a3a]/15 py-12 dark:border-white/15 sm:py-16">
+					<div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+						<div>
+							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#ef4e3f]">Sources & further reading</p>
+							<h2 className="mt-4 font-[Georgia,serif] text-4xl sm:text-5xl">Start with the sources.</h2>
+						</div>
+						<div className="flex max-w-xl flex-wrap gap-x-5 gap-y-3 text-sm font-bold text-[#40576a] dark:text-[#c9d4dc]">
+							<a href="https://osteopathic.org/what-is-osteopathic-medicine/what-is-a-do/" target="_blank" rel="noreferrer" className="underline decoration-[#ffdb58] decoration-2 underline-offset-4">American Osteopathic Association ↗</a>
+							<a href="https://www.osteopathy.org.uk/for-patients/about-osteopathy/what-is-osteopathy/" target="_blank" rel="noreferrer" className="underline decoration-[#b8e7dc] decoration-2 underline-offset-4">General Osteopathic Council ↗</a>
+							<a href="https://www.healthdirect.gov.au/osteopathy" target="_blank" rel="noreferrer" className="underline decoration-[#c9b8ff] decoration-2 underline-offset-4">Healthdirect Australia ↗</a>
+							<a href="https://archive.org/details/philosophyofoste00stil" target="_blank" rel="noreferrer" className="underline decoration-[#ffb4a7] decoration-2 underline-offset-4">Still, 1899 ↗</a>
+						</div>
+					</div>
+					<div className="mt-10 flex flex-wrap gap-3">
+						<Link to="/" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#172a3a] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#f6f1e8] dark:text-[#172a3a]">Find an osteopath</Link>
+						<a href="#top" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#172a3a]/20 px-6 py-3 text-sm font-bold no-underline dark:border-white/20">Back to top</a>
+					</div>
+				</section>
+			</div>
 		</main>
 	)
 }

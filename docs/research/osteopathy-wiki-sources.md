@@ -1,6 +1,6 @@
 # Osteopathy wiki: research sources
 
-**Research date:** 2026-08-02  
+**Research date:** 2026-08-02
 **Intended use:** factual source pack for a public-facing osteopathy wiki page. This is editorial research, not medical advice and not a substitute for local clinical or legal review.
 
 ## Editorial guardrails

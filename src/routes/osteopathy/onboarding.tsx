@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
@@ -78,6 +78,7 @@ function readOnboardingDraft(): Record<string, unknown> {
 function OsteopathyOnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
+	const stepperNavViewport = useRef<HTMLDivElement>(null)
 	const [draftValues] = useState(readOnboardingDraft)
 	const { data: session } = authClient.useSession()
 	const [accountPassword, setAccountPassword] = useState("")
@@ -92,6 +93,11 @@ function OsteopathyOnboardingPage() {
 			},
 		}
 	)
+
+	useEffect(() => {
+		const activeStep = stepperNavViewport.current?.querySelector<HTMLElement>('[data-state="active"]')
+		activeStep?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" })
+	}, [currentStep])
 
 	function setActiveStepNumber(errorPath: string) {
 		const rootPath = errorPath.replace(/\[(\d+)\]/g, ".$1").split(".")[0]
@@ -178,14 +184,15 @@ function OsteopathyOnboardingPage() {
 								}}
 								className="w-full space-y-8"
 							>
-								<StepperNav className="gap-3">
+								<div ref={stepperNavViewport} className="min-w-0">
+									<StepperNav className="flex w-full snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain pb-3 sm:gap-3 sm:overflow-visible sm:pb-0 sm:snap-none">
 									{steps.map((step, index) => (
 										<StepperItem
 											key={step.title}
 											step={index + 1}
-											className="relative flex-1 items-start"
+											className="relative min-w-38 shrink-0 snap-center items-start sm:min-w-0 sm:flex-1 sm:shrink"
 										>
-											<StepperTrigger type="button" className="flex grow flex-col items-start justify-center gap-2.5 rounded-2xl px-0">
+											<StepperTrigger type="button" className="flex min-w-0 grow flex-col items-start justify-center gap-2.5 rounded-2xl px-0">
 												<StepperIndicator className="size-8 border-2 data-[state=inactive]:border-border data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground data-[state=completed]:text-background">
 													{index + 1}
 												</StepperIndicator>
@@ -210,11 +217,12 @@ function OsteopathyOnboardingPage() {
 											</StepperTrigger>
 
 											{steps.length > index + 1 && (
-												<StepperSeparator className="absolute inset-x-0 inset-s-9 top-4 m-0 group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none" />
+												<StepperSeparator className="absolute inset-x-0 inset-s-9 top-4 m-0 hidden group-data-[orientation=horizontal]/stepper-nav:w-[calc(100%-2rem)] group-data-[orientation=horizontal]/stepper-nav:flex-none sm:block" />
 											)}
 										</StepperItem>
 									))}
-								</StepperNav>
+									</StepperNav>
+								</div>
 
 								<StepperPanel className="text-sm">
 									{steps.map((step, index) => (

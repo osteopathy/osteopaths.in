@@ -11,14 +11,14 @@ export default function Header() {
             to="/"
 						className="inline-flex min-h-11 items-center gap-2 text-sm no-underline"
           >
-						<span className="grid size-8 place-items-center rounded-full bg-[#1f503e] text-xs font-bold text-[#edf3e7] dark:bg-[#a8c4a7] dark:text-[#16372b]">LT</span>
-						Lead Teacher
+						<img src="/logo.svg" alt="" className="size-8 rounded-full bg-white object-contain p-1" />
+						osteopaths.in
           </Link>
 				</div>
 
 				<div className="ml-auto hidden items-center gap-5 text-sm font-medium md:flex">
 					<Link
-						to="/about/osteopathy"
+						to="/osteopathy/about"
 						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
 					>
 						About osteopathy

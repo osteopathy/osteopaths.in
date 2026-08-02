@@ -33,19 +33,15 @@ function ProviderProfilePage() {
 	const { data, isLoading, error } = useQuery<OsteopathProfileResponse>({
 		queryKey: ["osteopaths", "profile", username],
 		queryFn: () => getProfile({ data: { username } }),
+		retry: false,
 	});
 
 	if (isLoading) {
-		return <main className="mx-auto max-w-5xl px-6 py-24 text-sm text-muted-foreground">Loading profile...</main>;
+		return <main className="mx-auto max-w-5xl px-6 py-24 text-sm text-muted-foreground">Loading page...</main>;
 	}
 
 	if (error || !data) {
-		return (
-			<main className="mx-auto max-w-5xl px-6 py-24">
-				<p className="text-sm text-red-700">{error instanceof Error ? error.message : "Unable to load"}</p>
-				<Link to="/" className="mt-3 inline-block text-sm font-semibold underline underline-offset-4">Back to directory</Link>
-			</main>
-		);
+		return <ProfileNotFound />;
 	}
 
 	const { provider, offerings, credentials, testimonials } = data;
@@ -127,6 +123,16 @@ function ProviderProfilePage() {
 			<footer className="border-t border-border bg-secondary/40 px-6 py-16"><div className="mx-auto flex max-w-5xl flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><p>osteopaths.in/{provider.username}</p><p>Bookings are confirmed directly by the clinic.</p></div></footer>
 			{!provider.bookingLink && provider.supportPhone ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} contactPhone={provider.supportPhone} /> : null}
 		</div>
+	);
+}
+
+function ProfileNotFound() {
+	return (
+		<main className="mx-auto max-w-5xl px-6 py-24">
+			<h1 className="text-2xl font-semibold">Page not found</h1>
+			<p className="mt-2 text-sm text-muted-foreground">This address does not point to an osteopath profile.</p>
+			<Link to="/" className="mt-4 inline-block text-sm font-semibold underline underline-offset-4">Back to directory</Link>
+		</main>
 	);
 }
 

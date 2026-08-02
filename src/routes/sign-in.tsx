@@ -5,6 +5,8 @@ import { Button } from "#/components/ui/button";
 import Form from "#/components/form";
 import type { FieldRecord, FlattenInferFieldValue } from "#/components/form/config";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#/components/ui/card";
+import { ArrowRight01Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 export const Route = createFileRoute("/sign-in")({
 	component: SignInPage
@@ -75,19 +77,17 @@ function SignInPage() {
 	}
 
 	return (
-		<main className="page-wrap px-4 pb-12 pt-10">
-			<section className="mx-auto max-w-md">
-				<Card className="ring-1 ring-border/70">
-					<CardHeader>
-						<CardTitle>Sign in</CardTitle>
-						<CardDescription>
-							Create an account through <Link className="text-green-600 " to="/osteopathy/onboarding">osteopathy onboarding</Link>.
-						</CardDescription>
+		<main className="page-wrap flex flex-1 items-center px-4 py-12 sm:py-16">
+			<section className="mx-auto w-full max-w-md">
+				<Card className="w-full border-border/70 shadow-xl shadow-black/5">
+					<CardHeader className="gap-3 pb-5">
+						<CardTitle className="text-2xl">Sign in</CardTitle>
+						<CardDescription>Use your account to continue.</CardDescription>
 					</CardHeader>
-					<CardContent>
+					<CardContent className="space-y-6">
 						<Form fields={signInFields} onSubmit={handleSubmit} className="space-y-4">
 							{errorMessage ? (
-								<p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+								<p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
 									{errorMessage}
 								</p>
 							) : null}
@@ -96,6 +96,28 @@ function SignInPage() {
 								{submitting ? "Signing in..." : "Sign in"}
 							</Button>
 						</Form>
+
+						<div className="border-t border-border/70 pt-5">
+							<div className="flex items-start gap-3">
+								<div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+									<HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} className="size-5" />
+								</div>
+								<div className="min-w-0 flex-1">
+									<p className="font-semibold text-foreground">New to Osteopaths.in?</p>
+									<p className="mt-1 text-sm leading-relaxed text-muted-foreground">Create your osteopath profile and start your application.</p>
+								</div>
+							</div>
+							<Button
+								type="button"
+								variant="secondary"
+								className="mt-4 w-full justify-between"
+								nativeButton={false}
+								render={<Link to="/osteopathy/onboarding" />}
+							>
+								Start osteopathy onboarding
+								<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
+							</Button>
+						</div>
 					</CardContent>
 				</Card>
 			</section>

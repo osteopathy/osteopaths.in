@@ -7,15 +7,15 @@ export function ProviderAppShell() {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const { data: session, isPending } = authClient.useSession();
-	const isSignedOutEntry = pathname === "/osteopathy/onboarding" || pathname === "/osteopathy/onboarding-status";
+	const isPublicEntry = pathname === "/osteopathy/about" || pathname === "/osteopathy/onboarding" || pathname === "/osteopathy/onboarding-status";
 
 	useEffect(() => {
-		if (!isSignedOutEntry && !isPending && !session?.user) {
+		if (!isPublicEntry && !isPending && !session?.user) {
 			void navigate({ to: "/" });
 		}
-	}, [isPending, isSignedOutEntry, navigate, session?.user]);
+	}, [isPending, isPublicEntry, navigate, session?.user]);
 
-	if (isSignedOutEntry) {
+	if (isPublicEntry) {
 		return <Outlet />;
 	}
 

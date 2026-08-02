@@ -39,7 +39,7 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
         content: 'width=device-width, initial-scale=1',
       },
       {
-				title: 'Lead Teacher | Find an Osteopath',
+        title: 'osteopaths.in | Find an Osteopath',
 			},
 			{
 				name: 'description',
@@ -68,8 +68,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
-			<body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
+			<body className="flex min-h-screen flex-col font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
 				{showSiteChrome && <Header />}
+				<div className="flex min-h-0 flex-1 flex-col">
         <TanStackQueryProvider>
 					<NuqsAdapter>
 				<TooltipProvider>
@@ -89,6 +90,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					</TooltipProvider>
 					</NuqsAdapter>
         </TanStackQueryProvider>
+				</div>
 				{showSiteChrome && <Footer />}
         <Scripts />
 				<Toaster />

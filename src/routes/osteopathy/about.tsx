@@ -1,11 +1,58 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from 'react'
 import ThemeToggle from '#/components/ThemeToggle'
 
 export const Route = createFileRoute('/osteopathy/about')({
 	component: OsteopathyAboutPage,
 })
 
+const historicalQuotes = [
+	{
+		quote: 'The Osteopath should find health.',
+		author: 'Andrew Taylor Still',
+		work: 'The Philosophy of Osteopathy',
+		year: '1899, p. 28',
+		context: 'Still framed this as the osteopath’s professional aim. It records nineteenth-century philosophy, not a modern claim about clinical effectiveness.',
+		source: 'https://archive.org/details/philosophyofoste00stil',
+	},
+	{
+		quote: 'Osteopathy as Dr. Still wrung it from Nature in the work of years before anyone else recognized anything in it; it is not simply another variety of therapeutics measures, nor is it simply an offshoot of any other system or systems.',
+		author: 'C. M. Turner Hulett, D.O.',
+		work: 'Some Queries, Journal of Osteopathy',
+		year: '1899, vol. 6, no. 4, pp. 140-141',
+		context: 'Hulett argued that osteopathy should be understood as a distinct professional system rather than merely another treatment technique.',
+		source: 'https://archive.org/details/IAPSOP-journal_of_osteopathy_v6_n4_1899_september',
+	},
+	{
+		quote: 'Man is a multiplication of self-preserving, self repairing and self constructing machines.',
+		author: 'A. M. King, D.O.',
+		work: 'The Mind of Man, the Chemist of God, Journal of Osteopathy',
+		year: '1899, vol. 6, no. 4, p. 133',
+		context: 'King used mechanical and chemical metaphors to explain the period’s osteopathic view of the body. “Machine” is historical language, not current physiology.',
+		source: 'https://archive.org/details/IAPSOP-journal_of_osteopathy_v6_n4_1899_september',
+	},
+	{
+		quote: 'To go forth into the world, knowing that within one’s self is the power to relieve pain, needing no other agent save one’s own hands—this is gratification not to be surpassed.',
+		author: 'Irene Harwood',
+		work: 'Woman in Osteopathy, Journal of Osteopathy',
+		year: '1899, vol. 6, no. 4, p. 142',
+		context: 'Harwood described the professional and emotional appeal of osteopathic practice to women entering the field. This is historical reflection, not a claim that manual care replaces medical treatment.',
+		source: 'https://archive.org/details/IAPSOP-journal_of_osteopathy_v6_n4_1899_september',
+	},
+] as const
+
 function OsteopathyAboutPage() {
+	const [activeQuote, setActiveQuote] = useState(0)
+	const quote = historicalQuotes[activeQuote]
+
+	const showPreviousQuote = () => {
+		setActiveQuote((current) => (current - 1 + historicalQuotes.length) % historicalQuotes.length)
+	}
+
+	const showNextQuote = () => {
+		setActiveQuote((current) => (current + 1) % historicalQuotes.length)
+	}
+
 	return (
 		<main className="min-h-screen overflow-hidden bg-[#fff8ef] text-[#172a3a] dark:bg-[#101a25] dark:text-[#f6f1e8]">
 			<div className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
@@ -75,10 +122,30 @@ function OsteopathyAboutPage() {
 						<h2 className="mt-4 max-w-md font-[Georgia,serif] text-5xl leading-[0.95] sm:text-6xl">A movement born in the late nineteenth century.</h2>
 						<p className="mt-6 max-w-md text-sm leading-7 text-[#b9cbd6]">Andrew Taylor Still (1828-1917) founded osteopathy in the United States. His books are primary historical sources: valuable records of his ideas, but not modern evidence or clinical guidance.</p>
 					</div>
-					<blockquote className="flex flex-col justify-between border-l border-[#b8e7dc]/50 pl-6 sm:pl-10">
-						<p className="font-[Georgia,serif] text-4xl leading-tight text-[#b8e7dc] sm:text-5xl">“The Osteopath should find health.”</p>
-						<footer className="mt-8 text-sm leading-6 text-[#b9cbd6]">Andrew Taylor Still, <cite>Philosophy of Osteopathy</cite>, 1899, p. 28. Historical quotation, not a current medical claim.</footer>
-					</blockquote>
+					<div aria-live="polite" className="flex min-w-0 flex-col justify-between border-l border-[#b8e7dc]/50 pl-6 sm:pl-10">
+						<div>
+							<p className="text-xs font-black uppercase tracking-[0.16em] text-[#ffdb58]">Voices from the archive</p>
+							<blockquote className="mt-5">
+								<p className="font-[Georgia,serif] text-3xl leading-tight text-[#b8e7dc] sm:text-5xl">“{quote.quote}”</p>
+								<footer className="mt-7 text-sm leading-6 text-[#b9cbd6]">
+									<cite className="font-bold not-italic text-[#fff8ef]">{quote.author}</cite> · {quote.work}, {quote.year}
+								</footer>
+							</blockquote>
+							<p className="mt-6 max-w-2xl text-sm leading-7 text-[#b9cbd6]">{quote.context}</p>
+							<a href={quote.source} target="_blank" rel="noreferrer" className="mt-4 inline-flex text-sm font-bold text-[#ffdb58] underline decoration-2 underline-offset-4">Open primary source ↗</a>
+						</div>
+						<div className="mt-10 flex items-center justify-between gap-4">
+							<div className="flex gap-2" aria-label="Quote slides">
+								{historicalQuotes.map((item, index) => (
+									<button key={item.author} type="button" aria-label={`Show quote ${index + 1} of ${historicalQuotes.length}`} aria-current={index === activeQuote} onClick={() => setActiveQuote(index)} className={`size-3 rounded-full border border-[#b8e7dc] transition-transform ${index === activeQuote ? 'scale-125 bg-[#ffdb58]' : 'bg-transparent'}`} />
+								))}
+							</div>
+							<div className="flex gap-2">
+								<button type="button" onClick={showPreviousQuote} aria-label="Previous quote" className="grid size-11 place-items-center rounded-full border border-[#b8e7dc]/60 text-xl text-[#b8e7dc] transition-colors hover:bg-[#b8e7dc] hover:text-[#172a3a]">←</button>
+								<button type="button" onClick={showNextQuote} aria-label="Next quote" className="grid size-11 place-items-center rounded-full bg-[#ffdb58] text-xl text-[#172a3a] transition-transform hover:-translate-y-0.5">→</button>
+							</div>
+						</div>
+					</div>
 				</section>
 
 				<section id="techniques" className="py-16 sm:py-24">

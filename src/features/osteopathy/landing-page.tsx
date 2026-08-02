@@ -143,7 +143,7 @@ export function OsteopathyLandingPage() {
 	const providers = (data?.providers || []) as OsteopathDirectoryItem[]
 
 	return (
-		<main className="min-h-[calc(100svh-4rem)] bg-[#f4f1e9] text-[#183329] dark:bg-[#10231d] dark:text-[#eef3e8]">
+		<main className="leaf min-h-[calc(100svh-4rem)] text-[#183329] dark:text-[#eef3e8]">
 			<section className="relative overflow-hidden">
 				<div className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_120%_at_0%_0%,rgba(111,163,139,0.22),transparent_60%),radial-gradient(70%_90%_at_100%_10%,rgba(222,177,151,0.2),transparent_55%)]" />
 				<div className="mx-auto border border-[#234a3b]/15 bg-[#dce4d2]/90 p-6 shadow-[0_26px_70px_rgba(24,53,43,0.12)] backdrop-blur-sm sm:p-10 dark:border-white/15 dark:bg-[#18352b]/90">

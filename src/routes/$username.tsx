@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { getOsteopathProfileByUsernameFn } from "#/features/osteopathy/directory.functions";
+import { PublicBookingDialog } from "#/features/osteopathy/public-booking-dialog";
 import type { OsteopathProfileResponse } from "#/features/osteopathy/types";
 
 export const Route = createFileRoute("/$username")({
@@ -28,6 +29,7 @@ function ProviderProfilePage() {
 	const { username } = Route.useParams();
 	const getProfile = useServerFn(getOsteopathProfileByUsernameFn);
 	const [copied, setCopied] = useState(false);
+	const [bookingOpen, setBookingOpen] = useState(false);
 	const { data, isLoading, error } = useQuery<OsteopathProfileResponse>({
 		queryKey: ["osteopaths", "profile", username],
 		queryFn: () => getProfile({ data: { username } }),
@@ -87,7 +89,7 @@ function ProviderProfilePage() {
 					</nav>
 					<div className="flex shrink-0 items-center gap-2">
 						<button type="button" onClick={share} aria-label="Share profile" className="rounded-full border border-border bg-card px-3 py-2 text-sm font-medium transition hover:bg-muted">{copied ? "Link copied" : "Share"}</button>
-						{provider.bookingLink ? <a href={provider.bookingLink} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 sm:px-4">Book appointment</a> : null}
+						{provider.bookingLink ? <a href={provider.bookingLink} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 sm:px-4">Book appointment</a> : provider.supportPhone ? <button type="button" onClick={() => setBookingOpen(true)} className="rounded-full bg-primary px-3 py-2 text-sm font-medium text-primary-foreground transition hover:opacity-90 sm:px-4">Book appointment</button> : null}
 					</div>
 				</div>
 			</div>
@@ -101,7 +103,7 @@ function ProviderProfilePage() {
 					</div>
 					{provider.description ? <p className="max-w-2xl text-lg leading-relaxed text-muted-foreground">{provider.description}</p> : null}
 					<div className="flex flex-col items-center gap-3 sm:flex-row">
-						{provider.bookingLink ? <a href={provider.bookingLink} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 hover:shadow-lg">Book your first appointment</a> : provider.supportPhone ? <a href={`tel:${provider.supportPhone}`} className="rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 hover:shadow-lg">Call to book</a> : null}
+						{provider.bookingLink ? <a href={provider.bookingLink} target="_blank" rel="noopener noreferrer" className="rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 hover:shadow-lg">Book your first appointment</a> : provider.supportPhone ? <button type="button" onClick={() => setBookingOpen(true)} className="rounded-full bg-primary px-8 py-3 text-sm font-semibold text-primary-foreground transition hover:opacity-90 hover:shadow-lg">Book your first appointment</button> : null}
 						{offerings.length ? <a href="#services" className="rounded-full border border-border px-8 py-3 text-sm font-semibold transition hover:bg-muted">View services</a> : null}
 					</div>
 					<div className="mt-8 grid w-full max-w-lg grid-cols-3 gap-4">
@@ -123,6 +125,7 @@ function ProviderProfilePage() {
 			</main>
 
 			<footer className="border-t border-border bg-secondary/40 px-6 py-16"><div className="mx-auto flex max-w-5xl flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><p>osteopaths.in/{provider.username}</p><p>Bookings are confirmed directly by the clinic.</p></div></footer>
+			{!provider.bookingLink && provider.supportPhone ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} contactPhone={provider.supportPhone} /> : null}
 		</div>
 	);
 }

@@ -59,6 +59,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 	const isProviderRoute = pathname === '/osteopathy' || pathname.startsWith('/osteopathy/')
+	const isPublicProfileRoute = pathname !== '/sign-in' && pathname.split('/').filter(Boolean).length === 1
+	const showSiteChrome = !isProviderRoute && !isPublicProfileRoute
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -66,8 +68,8 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 				<script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <HeadContent />
       </head>
-      <body className="font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
-				{!isProviderRoute && <Header />}
+			<body className="leaf font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
+				{showSiteChrome && <Header />}
         <TanStackQueryProvider>
 					<NuqsAdapter>
 				<TooltipProvider>
@@ -87,7 +89,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 					</TooltipProvider>
 					</NuqsAdapter>
         </TanStackQueryProvider>
-				{!isProviderRoute && <Footer />}
+				{showSiteChrome && <Footer />}
         <Scripts />
 				<Toaster />
       </body>

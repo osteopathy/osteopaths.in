@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import BetterAuthHeader from '../integrations/better-auth/header-user.tsx'
+import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 
 export default function Header() {
@@ -11,8 +12,8 @@ export default function Header() {
             to="/"
 						className="inline-flex min-h-11 items-center gap-2 text-sm no-underline"
           >
-						<img src="/logo.svg" alt="" className="size-8 rounded-full bg-white object-contain p-1" />
-						osteopaths.in
+						<Logo className="size-10 rounded-full bg-background p-1" />
+						<span className="whitespace-nowrap">Find Your Osteopath</span>
           </Link>
 				</div>
 

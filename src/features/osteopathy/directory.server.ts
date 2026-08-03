@@ -82,6 +82,7 @@ export async function getOsteopathProfileByUsername(
 		.select({
 			id: serviceProviderTable.id,
 			username: serviceProviderTable.username,
+			profilePhotoUrl: serviceProviderTable.profilePhotoUrl,
 			description: serviceProviderTable.description,
 			placeName: serviceProviderTable.placeName,
 			street: serviceProviderTable.street,

@@ -72,6 +72,7 @@ export type OsteopathProfileResponse = {
 	provider: {
 		id: string;
 		username: string;
+		profilePhotoUrl: string | null;
 		description: string | null;
 		placeName: string | null;
 		street: string | null;

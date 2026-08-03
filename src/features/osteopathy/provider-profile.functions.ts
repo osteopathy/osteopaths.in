@@ -95,6 +95,7 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 		bookingVerificationMode: "no_otp",
 		otpVerificationEnabled: false,
 		bookingDeliveryMode: data.bookingDeliveryMode,
+		notifyVia: "none",
 		bookingPaymentMode: data.isPaymentCollectionEnabled ? data.bookingPaymentMode : "none",
 		isPaymentCollectionEnabled: Boolean(data.isPaymentCollectionEnabled),
 	};
@@ -149,7 +150,7 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 		bookingDeliveryMode: data.bookingDeliveryMode,
 		bookingPaymentMode: "none",
 		isPaymentCollectionEnabled: false,
-		notifyVia: data.notifyVia,
+		notifyVia: "none",
 		otpVerificationEnabled: false,
 		bookingLink: data.bookingLink?.trim() || "",
 	};

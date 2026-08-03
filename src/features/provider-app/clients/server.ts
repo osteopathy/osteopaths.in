@@ -24,6 +24,7 @@ export function normalizeClientInput(input: ClientFormInput) {
 		name,
 		email: input.email?.trim() || null,
 		phone: input.phone?.trim() || null,
+		normalizedPhone: normalizeClientPhone(input.phone),
 		internalNotes: input.internalNotes?.trim() || null,
 		status: input.status === "blocked" ? "blocked" : "active" as const,
 	};
@@ -92,7 +93,7 @@ export async function findClientByPhone(headers: Headers, phone: string) {
 		orderBy: [asc(serviceProviderClientTable.name)],
 	});
 
-	return clients.find((client) => normalizeClientPhone(client.phone) === normalizedPhone) ?? null;
+	return clients.find((client) => (client.normalizedPhone || normalizeClientPhone(client.phone)) === normalizedPhone) ?? null;
 }
 
 export async function createClient(headers: Headers, input: ClientFormInput) {

@@ -1,6 +1,10 @@
 import { and, asc, eq, gte, lt } from "drizzle-orm";
+import { db } from "#/db";
+import { serviceProviderAppointmentTable, serviceProviderClientTable, serviceProviderOfferingTable, serviceProviderTable } from "#/db/schema";
+import { hasAppointmentOverlap, isWithinAvailability } from "#/features/osteopathy/booking-domain";
+import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
-import { findClientByPhone } from "../clients/server";
+import { findClientByPhone, normalizeClientPhone } from "../clients/server";
 
 export type AppointmentRecord = typeof import("#/db/schema").serviceProviderAppointmentTable.$inferSelect;
 
@@ -20,6 +24,18 @@ export type CreateAppointmentInput = {
 	endAt: string;
 	offeringId?: string;
 	notes?: string;
+};
+
+export type AppointmentTransitionInput = {
+	appointmentId: string;
+	status: "confirmed" | "rejected" | "cancelled" | "completed" | "no-show";
+	reason?: string;
+};
+
+export type RescheduleAppointmentInput = {
+	appointmentId: string;
+	startAt: string;
+	endAt: string;
 };
 
 function dateBoundary(value: string | undefined, endOfDay = false) {
@@ -76,10 +92,8 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
 	if (startAt >= endAt) throw new Error("Appointment end must be after the start.");
 
-	const [{ db }, { serviceProviderAppointmentTable, serviceProviderOfferingTable }] = await Promise.all([
-		import("#/db"),
-		import("#/db/schema"),
-	]);
+	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+	if (!provider) throw new Error("Provider not found.");
 	let offeringId = input.offeringId?.trim() || null;
 	if (offeringId) {
 		const offering = await db.query.serviceProviderOfferingTable.findFirst({
@@ -87,24 +101,156 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 		});
 		if (!offering) throw new Error("Offering not found.");
 	}
+	if (!input.endAt) throw new Error("Appointment end is required.");
+	const localDateParts = new Intl.DateTimeFormat("en-US", { timeZone: provider.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(startAt);
+	const localDateValues = Object.fromEntries(localDateParts.map((part) => [part.type, part.value]));
+	const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
+	const intervals = await availabilityIntervals(db, providerId, localDate, provider.timezone);
+	if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
+		throw new Error("The appointment is outside the provider's availability.");
+	}
+	const normalizedPhone = normalizeClientPhone(phone);
 
-	const client = await findClientByPhone(headers, phone);
-	const [created] = await db.insert(serviceProviderAppointmentTable).values({
-		userId,
-		serviceProviderId: providerId,
-		offeringId,
-		clientId: client?.id ?? null,
-		patientName: name,
-		patientEmail: input.email?.trim() || "",
-		patientPhone: phone,
-		notes: input.notes?.trim() || null,
-		source: "provider_offline",
-		createdByRole: "provider",
-		status: "confirmed",
-		startAt,
-		endAt,
-	}).returning();
+	return db.transaction(async (transaction) => {
+		const existingAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			columns: { startAt: true, endAt: true, status: true },
+		});
+		if (hasAppointmentOverlap({ startAt, endAt }, existingAppointments)) throw new Error("That time is no longer available.");
 
-	if (!created) throw new Error("Unable to create appointment.");
-	return created;
+		const existingClient = await transaction.query.serviceProviderClientTable.findFirst({
+			where: and(
+				eq(serviceProviderClientTable.serviceProviderId, providerId),
+				eq(serviceProviderClientTable.normalizedPhone, normalizedPhone),
+			),
+		});
+		if (existingClient?.status === "blocked") {
+			throw new Error("This client is blocked and cannot receive an appointment.");
+		}
+
+		const linkedClient = existingClient
+			? (await transaction.update(serviceProviderClientTable).set({
+				name,
+				email: input.email?.trim() || existingClient.email,
+				phone,
+				status: "active",
+			}).where(eq(serviceProviderClientTable.id, existingClient.id)).returning())[0]
+			: (await transaction.insert(serviceProviderClientTable).values({
+				serviceProviderId: providerId,
+				name,
+				email: input.email?.trim() || null,
+				phone,
+				normalizedPhone,
+				status: "active",
+			}).returning())[0];
+		if (!linkedClient) throw new Error("Unable to create or update client.");
+
+		const [created] = await transaction.insert(serviceProviderAppointmentTable).values({
+			userId,
+			serviceProviderId: providerId,
+			offeringId,
+			clientId: linkedClient.id,
+			patientName: name,
+			patientEmail: input.email?.trim() || "",
+			patientPhone: phone,
+			notes: input.notes?.trim() || null,
+			source: "provider_offline",
+			createdByRole: "provider",
+			status: "confirmed",
+			startAt,
+			endAt,
+		}).returning();
+
+		if (!created) throw new Error("Unable to create appointment.");
+		return created;
+	});
+}
+
+const allowedTransitions: Record<AppointmentRecord["status"], AppointmentTransitionInput["status"][]> = {
+	requested: ["confirmed", "rejected", "cancelled"],
+	pending: ["confirmed", "rejected", "cancelled"],
+	accepted: ["confirmed", "cancelled"],
+	confirmed: ["cancelled", "completed", "no-show"],
+	rejected: [],
+	withdrawn: [],
+	cancelled: [],
+	completed: [],
+	"no-show": [],
+};
+
+export async function transitionAppointment(headers: Headers, input: AppointmentTransitionInput) {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const appointmentId = input.appointmentId?.trim();
+	if (!appointmentId) throw new Error("Appointment id is required.");
+
+	const appointment = await db.query.serviceProviderAppointmentTable.findFirst({
+		where: and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)),
+	});
+	if (!appointment) throw new Error("Appointment not found.");
+	if (!allowedTransitions[appointment.status].includes(input.status)) {
+		throw new Error(`Cannot change ${appointment.status} appointment to ${input.status}.`);
+	}
+
+	const [updated] = await db
+		.update(serviceProviderAppointmentTable)
+		.set({ status: input.status, statusReason: input.reason?.trim() || null })
+		.where(and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)))
+		.returning();
+	if (!updated) throw new Error("Unable to update appointment.");
+	return updated;
+}
+
+export async function rescheduleAppointment(headers: Headers, input: RescheduleAppointmentInput) {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const appointmentId = input.appointmentId?.trim();
+	if (!appointmentId) throw new Error("Appointment id is required.");
+
+	const startAt = appointmentTimestamp(input.startAt, "Appointment start");
+	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
+	if (startAt >= endAt) throw new Error("Appointment end must be after the start.");
+
+	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+	if (!provider) throw new Error("Provider not found.");
+
+	return db.transaction(async (transaction) => {
+		const appointment = await transaction.query.serviceProviderAppointmentTable.findFirst({
+			where: and(
+				eq(serviceProviderAppointmentTable.id, appointmentId),
+				eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			),
+		});
+		if (!appointment) throw new Error("Appointment not found.");
+		if (!["requested", "pending", "accepted", "confirmed"].includes(appointment.status)) {
+			throw new Error(`Cannot reschedule ${appointment.status} appointment.`);
+		}
+
+		const localDateParts = new Intl.DateTimeFormat("en-US", {
+			timeZone: provider.timezone,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+		}).formatToParts(startAt);
+		const localDateValues = Object.fromEntries(localDateParts.map((part) => [part.type, part.value]));
+		const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
+		const intervals = await availabilityIntervals(transaction, providerId, localDate, provider.timezone);
+		if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
+			throw new Error("The appointment is outside the provider's availability.");
+		}
+
+		const existingAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			columns: { id: true, startAt: true, endAt: true, status: true },
+		});
+		if (hasAppointmentOverlap({ startAt, endAt }, existingAppointments.filter((candidate) => candidate.id !== appointmentId))) {
+			throw new Error("That time is no longer available.");
+		}
+
+		const [updated] = await transaction
+			.update(serviceProviderAppointmentTable)
+			.set({ startAt, endAt })
+			.where(and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)))
+			.returning();
+		if (!updated) throw new Error("Unable to reschedule appointment.");
+		return updated;
+	});
 }

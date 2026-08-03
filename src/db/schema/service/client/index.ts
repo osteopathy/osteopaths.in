@@ -1,4 +1,4 @@
-import { index, text } from "drizzle-orm/sqlite-core";
+import { index, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { createTable, id, timestamps } from "../../../utils";
 import { serviceProviderTable } from "../provider";
 import { userTable } from "../../user";
@@ -23,6 +23,7 @@ export const serviceProviderClientTable = createTable(
 		name: text("name").notNull(),
 		email: text("email"),
 		phone: text("phone"),
+		normalizedPhone: text("normalized_phone"),
 		status: text("status", { enum: ["active", "archived", "blocked"] })
 			.notNull()
 			.default("active"),
@@ -34,7 +35,11 @@ export const serviceProviderClientTable = createTable(
 		index("service_provider_client_provider_idx").on(table.serviceProviderId),
 		index("service_provider_client_linked_user_idx").on(table.linkedUserId),
 		index("service_provider_client_email_idx").on(table.email),
-		index("service_provider_client_phone_idx").on(table.phone)
+		index("service_provider_client_phone_idx").on(table.phone),
+		uniqueIndex("service_provider_client_provider_phone_unique").on(
+			table.serviceProviderId,
+			table.normalizedPhone,
+		)
 	]
 );
 

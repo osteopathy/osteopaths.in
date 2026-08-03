@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useRef, useState } from "react";
 import Form from "#/components/form";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
@@ -39,8 +39,18 @@ export function PublicBookingDialog({
 }: PublicBookingDialogProps) {
 	const fields = useMemo(() => createPublicBookingFields(services), [services]);
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
+	const submissionKey = useRef<string | null>(null);
+	const [resultMessage, setResultMessage] = useState<string | null>(null);
+	const handleOpenChange = (nextOpen: boolean) => {
+		if (!nextOpen) {
+			submissionKey.current = null;
+			setResultMessage(null);
+		}
+		onOpenChange(nextOpen);
+	};
 
 	const submit = async (data: Record<string, unknown>) => {
+		if (!submissionKey.current) submissionKey.current = crypto.randomUUID();
 		const service = services.find((item) => item.id === data.serviceId);
 		const lines = [
 			`Hello ${practitionerName}, I'd like to request an appointment.`,
@@ -54,23 +64,30 @@ export function PublicBookingDialog({
 			providerUsername,
 			name: String(data.name ?? ""),
 			phone: String(data.phone ?? ""),
+			email: data.email ? String(data.email) : undefined,
 			appointmentDate: String(data.appointmentDate ?? ""),
 			startTime: String(data.startTime ?? ""),
 			offeringId: data.serviceId ? String(data.serviceId) : undefined,
 			notes: String(data.notes ?? ""),
+			idempotencyKey: submissionKey.current,
 		});
 		if (!result) return;
+		if (result.deliveryStatus === "failed") {
+			setResultMessage(`Your appointment was saved${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}, but the optional message handoff could not be completed. Please use the provider's contact details below.`);
+			return;
+		}
 		if ((result.mode === "wa_redirect" || result.mode === "both") && result.whatsappNumber) {
+			if (result.appointment?.id) lines.splice(1, 0, `Appointment reference: ${result.appointment.id}`);
 			window.location.href = `https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines)}`;
 			return;
 		}
-		onOpenChange(false);
+		setResultMessage(`${result.replayed ? "Your original appointment was recovered" : "Your appointment was saved"}${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}.`);
 	};
 
 	return (
 		<ResponsiveFormOverlay
 			description={deliveryMode === "wa_redirect" ? `Your request will open a message to ${clinicName} on WhatsApp.` : `Your appointment request will be recorded for ${clinicName}${deliveryMode === "both" ? " and then opened in WhatsApp" : ""}.`}
-			onOpenChange={onOpenChange}
+			onOpenChange={handleOpenChange}
 			open={open}
 			title="Request an appointment"
 		>
@@ -78,8 +95,9 @@ export function PublicBookingDialog({
 				{(Render) => (
 					<>
 						{error ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
+						{resultMessage ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">{resultMessage}</p> : null}
 						<Render className="grid gap-x-6 gap-y-6 sm:grid-cols-2" />
-						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => onOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
+						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
 					</>
 				)}
 			</Form>

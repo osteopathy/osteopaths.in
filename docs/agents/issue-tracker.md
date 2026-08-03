@@ -1,30 +1,58 @@
-# Issue tracker: Local Markdown
+<!-- chartr-tracker-adapter: v1 — chartr wrote this file; it is safe to edit, and chartr will ask before replacing it. -->
 
-Issues and specs (you may know a spec as a PRD) for this repo live as markdown files in `.scratch/`.
+# Issue tracker: chartr (local markdown)
 
-## Conventions
+This repo's wayfinder tracker is **chartr**: plain markdown under `.plan/maps/`,
+committed to git, watched live. **No remote tracker, no `.scratch/`.** Every
+wayfinder skill reads and writes maps by this file — the format below is the
+contract; don't invent shapes or fall back to any `.scratch/` default.
 
-- One feature per directory: `.scratch/<feature-slug>/`
-- The spec is `.scratch/<feature-slug>/spec.md`
-- Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` — never a single combined tickets file
-- Triage state is recorded as a `Status:` line near the top of each issue file
-- Comments and conversation history append to the bottom of the file under a `## Comments` heading
+## Layout
 
-## When a skill says "publish to the issue tracker"
+```
+.plan/maps/<slug>/          # planning map + its spec.md (siblings)
+  map.md                    # H1 title; ## Destination, Notes, Decisions so far,
+  tickets/NN-slug.md        #   Not yet specified, Out of scope
+  assets/
+.plan/maps/<slug>-impl/     # implementation map, same shape
+```
 
-Create a new file under `.scratch/<feature-slug>/` (creating the directory if needed).
+Implementation maps go under `<slug>-impl/`. `NN` is a ticket's permanent
+identity — never reused or renumbered. (`.plan/handoffs/`, `.plan/research/` are
+not maps.)
 
-## When a skill says "fetch the relevant ticket"
+## A ticket — `tickets/NN-slug.md`
 
-Read the file at the referenced path. The user will normally pass the path or the issue number directly.
+```markdown
+---
+type: task            # task | grilling | research | prototype
+blocked_by: [01, 02]  # ticket numbers whose ## Answer this builds on
+claimed_by: <session> # set while worked; chartr writes/clears it (by hand only offline)
+---
+# Title
+## Question   — what it asks, workable cold
+## Done when  — the concrete condition
+## Answer     — what was decided/built (writing it resolves the ticket)
+```
 
-## Wayfinding operations
+## Status is derived, never stored — no `status:` field
 
-Used by `/wayfinder`. The **map** is a file with one **child** file per ticket.
+- `## Answer` with prose → **resolved** · `## Ruled out` with prose → **out_of_scope**
+- `claimed_by` and no closing section → **claimed** · else → **open**
 
-- **Map**: `.scratch/<effort>/map.md` — the Notes / Decisions-so-far / Fog body.
-- **Child ticket**: `.scratch/<effort>/issues/NN-<slug>.md`, numbered from `01`, with the question in the body. A `Type:` line records the ticket type (`research`/`prototype`/`grilling`/`task`); a `Status:` line records `claimed`/`resolved`.
-- **Blocking**: a `Blocked by: NN, NN` line near the top. A ticket is unblocked when every file it lists is `resolved`.
-- **Frontier**: scan `.scratch/<effort>/issues/` for files that are open, unblocked, and unclaimed; first by number wins.
-- **Claim**: set `Status: claimed` and save before any work.
-- **Resolve**: append the answer under an `## Answer` heading, set `Status: resolved`, then append a context pointer (gist + link) to the map's Decisions-so-far in `map.md`.
+**Frontier** = open tickets whose `blocked_by` are all resolved — the work that can
+start now. Computed, never written. A blocker clears the instant its `## Answer`
+lands.
+
+## Rules
+
+1. Write only under `.plan/maps/` — never `.scratch/`, remote, or `docs/`; maps
+   elsewhere are invisible to chartr.
+2. Never store status; the agent writes prose, the tooling derives.
+3. The map is the memory — anything the next session needs lives in an `## Answer`
+   or the map's Notes.
+
+## Before committing
+
+Every `blocked_by` names a real ticket; each number used once; no stated progress
+counts (they're derived). chartr checks these live when it's driving.

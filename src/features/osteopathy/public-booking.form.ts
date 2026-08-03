@@ -19,6 +19,10 @@ export function createPublicBookingFields(
 			required: true,
 			validator: isValidPhone,
 		},
+		email: {
+			type: "email",
+			label: "Email (optional)",
+		},
 		appointmentDate: {
 			type: "date",
 			label: "Appointment date",

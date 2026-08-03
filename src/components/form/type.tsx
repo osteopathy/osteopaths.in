@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { FieldType, ResolverContext } from "./config";
+import type { FieldPattern } from "./validator";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -34,6 +35,16 @@ import {
 import { getValueAtPath, useLazyItems, useLazyDefaultValue } from "./use-resolvable-field";
 import { FileUpload, ImageUpload } from "#/components/ui/file-upload";
 import { UploadThingUpload } from "#/components/file/UploadThingUpload";
+import {
+	InputGroup,
+	InputGroupAddon,
+	InputGroupButton,
+	InputGroupInput,
+} from "#/components/ui/input-group";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "#/components/ui/input-otp";
+import { PhoneInput } from "#/components/reui/phone-input";
+import { EyeIcon, EyeOffIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 
 function getResolverContext(field: { name: string; dependsOn?: string[] }, formValues?: Record<string, unknown>): ResolverContext {
 	const values = formValues ?? {};
@@ -331,60 +342,138 @@ function ResolvableCombobox({ field, value, onValueChange, formValues }: any) {
 	);
 }
 
-// export function TextPasswordVariant({
-// 	...field
-// }: FieldType & {
-// 	id?: string;
-// 	// name is unique key path for a specific field inside a form (e.g. user.email, user.profile.firstName)
-// 	// name is part of FormData, so it should be unique across the entire form
-// 	name: string;
-// 	"aria-describedby"?: string;
-// 	className?: string;
-// }) {
-// 	const [showPassword, setShowPassword] = useState(false);
+function resolveLengthConstraint(
+	constraint?: number | { value: number },
+) {
+	return typeof constraint === "number" ? constraint : constraint?.value;
+}
 
-// 	return (
-// 		<InputGroup>
-// 			<InputGroupInput
-// 				aria-label="Password with toggle visibility"
-// 				placeholder={
-// 					typeof field?.placeholder === "string"
-// 						? field.placeholder
-// 						: "Enter your password"
-// 				}
-// 				type={showPassword ? "text" : "password"}
-// 				id={field.id}
-// 				name={field.name}
-// 				className={field.className}
-// 				defaultValue={
-// 					typeof field?.defaultValue === "string"
-// 						? field.defaultValue
-// 						: undefined
-// 				}
-// 				aria-describedby={field["aria-describedby"]}
-// 			/>
-// 			<InputGroupAddon align="inline-end">
-// 				<Tooltip>
-// 					<TooltipTrigger
-// 						render={
-// 							<Button
-// 								aria-label={showPassword ? "Hide password" : "Show password"}
-// 								onClick={() => setShowPassword(!showPassword)}
-// 								size="icon-xs"
-// 								variant="ghost"
-// 							/>
-// 						}
-// 					>
-// 						{showPassword ? <EyeOffIcon /> : <EyeIcon />}
-// 					</TooltipTrigger>
-// 					<TooltipContent>
-// 						{showPassword ? "Hide password" : "Show password"}
-// 					</TooltipContent>
-// 				</Tooltip>
-// 			</InputGroupAddon>
-// 		</InputGroup>
-// 	);
-// }
+function resolveInputPattern(pattern?: FieldPattern) {
+	if (!pattern) {
+		return "[0-9]*";
+	}
+
+	if (pattern instanceof RegExp) {
+		return pattern.source;
+	}
+
+	return pattern.value.source;
+}
+
+type RenderableTextField = Extract<FieldType, { type: "text" }> & {
+	id?: string;
+	name: string;
+	"aria-invalid"?: boolean;
+	"aria-describedby"?: string;
+};
+
+function TextFieldInput({
+	field,
+	value,
+	onValueChange,
+	onBlur,
+}: {
+	field: RenderableTextField;
+	value: string;
+	onValueChange: (value: string) => void;
+	onBlur: React.FocusEventHandler<HTMLElement>;
+}) {
+	const [showPassword, setShowPassword] = useState(false);
+	const variant = field.variant ?? "default";
+	const commonProps = {
+		id: field.id,
+		name: field.name,
+		disabled: field.disabled,
+		required: Boolean(field.required),
+		placeholder: field.placeholder,
+		className: field.className,
+		"aria-invalid": field["aria-invalid"],
+		"aria-describedby": field["aria-describedby"],
+		onBlur,
+	};
+
+	if (variant === "password" && field.showPasswordToggle !== false) {
+		return (
+			<InputGroup data-disabled={field.disabled || undefined}>
+				<InputGroupInput
+					{...commonProps}
+					type={showPassword ? "text" : "password"}
+					autoComplete={field.autoComplete ?? "current-password"}
+					value={value}
+					onChange={(event) => onValueChange(event.currentTarget.value)}
+				/>
+				<InputGroupAddon align="inline-end">
+					<InputGroupButton
+						aria-label={showPassword ? "Hide password" : "Show password"}
+						aria-pressed={showPassword}
+						disabled={field.disabled}
+						onClick={() => setShowPassword((current) => !current)}
+						size="icon-sm"
+						className="size-11"
+					>
+						<HugeiconsIcon
+							icon={showPassword ? EyeOffIcon : EyeIcon}
+							strokeWidth={2}
+						/>
+					</InputGroupButton>
+				</InputGroupAddon>
+			</InputGroup>
+		);
+	}
+
+	if (variant === "otp") {
+		const otpLength = resolveLengthConstraint(field.maxLength) ?? 6;
+
+		return (
+			<InputOTP
+				{...commonProps}
+				maxLength={otpLength}
+				minLength={resolveLengthConstraint(field.minLength)}
+				value={value}
+				onChange={onValueChange}
+				inputMode="numeric"
+				autoComplete="one-time-code"
+				pattern={resolveInputPattern(field.pattern)}
+			>
+				<InputOTPGroup aria-invalid={field["aria-invalid"]}>
+					{Array.from({ length: otpLength }, (_, index) => (
+						<InputOTPSlot key={index} index={index} />
+					))}
+				</InputOTPGroup>
+			</InputOTP>
+		);
+	}
+
+	if (variant === "phone") {
+		return (
+			<PhoneInput
+				{...commonProps}
+				value={value}
+				onChange={(nextValue) => onValueChange(nextValue ?? "")}
+				defaultCountry={field.defaultCountry}
+				placeholder={field.placeholder}
+			/>
+		);
+	}
+
+	const inputType = variant === "email" ? "email" : "text";
+	return (
+		<Input
+			{...commonProps}
+			type={inputType}
+			inputMode={
+				field.inputMode ??
+				(variant === "email" ? "email" : undefined)
+			}
+			autoComplete={
+				field.autoComplete ??
+				(variant === "email" ? "email" : undefined)
+			}
+			value={value}
+			onChange={(event) => onValueChange(event.currentTarget.value)}
+		/>
+	);
+}
 
 export function FieldType({
 	value, onValueChange, onBlur, formValues,
@@ -395,6 +484,7 @@ export function FieldType({
 	// name is part of FormData, so it should be unique across the entire form
 	name: string;
 	"aria-describedby"?: string;
+	"aria-invalid"?: boolean;
 	className?: string;
 	value: any;
 		formValues?: Record<string, unknown>;
@@ -431,16 +521,11 @@ export function FieldType({
 	switch (field.type) {
 		case "text":
 			return (
-				<Input
-					id={field.id}
-					type="text"
-					name={field.name}
-					className={field.className}
-					placeholder={field?.placeholder}
+				<TextFieldInput
+					field={field}
 					value={normalizedTextValue}
-					onChange={(e) => onValueChange(e.currentTarget.value)}
+					onValueChange={onValueChange}
 					onBlur={onBlur}
-					aria-describedby={field["aria-describedby"]}
 				/>);
 		case "number":
 			return (

@@ -22,6 +22,8 @@ import type {
   ValidationTrigger,
 } from "./validator";
 import type { FileMetadata } from "#/hooks/use-file-upload";
+import type { Country } from "react-phone-number-input";
+import type { InputHTMLAttributes } from "react";
 
 export const fieldTypesRecord = {
   text: {
@@ -228,9 +230,9 @@ type BaseFieldType = {
 	disabled?: boolean;
   required?: boolean | string;
 	placeholder?: string;
+	className?: string;
 	showIf?: QueryExpression;
 	linked?: LinkedFieldEffect | LinkedFieldEffect[];
-	variant?: string;
 	dependsOn?: string[];
 	validateOn?: ValidationTrigger | ValidationTrigger[];
   minLength?: FieldLengthConstraint;
@@ -240,6 +242,18 @@ type BaseFieldType = {
   pattern?: FieldPattern;
 
   validator?: FieldValidator;
+};
+
+export type TextVariant = "default" | "password" | "email" | "otp" | "phone";
+
+type TextField = BaseFieldType & {
+	type: "text";
+	variant?: TextVariant;
+	defaultValue?: Resolvable<string>;
+	autoComplete?: InputHTMLAttributes<HTMLInputElement>["autoComplete"];
+	inputMode?: InputHTMLAttributes<HTMLInputElement>["inputMode"];
+	showPasswordToggle?: boolean;
+	defaultCountry?: Country;
 };
 
 export type Resolvable<T, TContext = void> = T | ((context: TContext) => T | Promise<T>);
@@ -361,10 +375,13 @@ export type FieldType =
           | "fieldset"
           | "fieldlist"
           ? {}
+          : K extends "text"
+          ? never
           : {
               defaultValue?: Resolvable<DataTypeToType[FieldTypeToDataType[K]]>;
             });
     }[FieldTypeId]
+  | TextField
   | FieldRecord;
 
 // type LabelToId<S extends string> =

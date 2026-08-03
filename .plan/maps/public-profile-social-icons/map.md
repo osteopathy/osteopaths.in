@@ -17,6 +17,7 @@ The `/$username` public profile displays configured Instagram, Facebook, and Lin
 
 - [Expose Selected Social Links in the Public Profile Contract](tickets/01-public-social-link-contract.md) — the public response returns persisted Instagram, Facebook, and LinkedIn links in saved order after public-boundary filtering.
 - [Define Social Icon and URL Safety Mapping](tickets/02-social-icon-and-url-safety.md) — supported links use Hugeicons and safe external navigation; invalid or unsupported records are omitted.
+- [Present Social Icons in the Contact Section](tickets/03-contact-section-presentation.md) — qualifying links appear as responsive, accessible, platform-colored circular links in an optional contact-section block.
 
 ## Not yet specified
 

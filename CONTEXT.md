@@ -19,3 +19,13 @@ _Avoid_: booking record, visit unless referring to a completed encounter
 **Booking request**:
 A client's request to create an appointment with a service provider before the provider has completed its lifecycle decision.
 _Avoid_: lead, inquiry
+
+## Public presence
+
+**Public profile**:
+The public-facing profile for an active service provider, addressed by its username and containing the provider information shared with clients.
+_Avoid_: username page, account page
+
+**Social link**:
+A provider-owned online-presence link that a client can follow from the public profile to an external platform.
+_Avoid_: social media account, contact link

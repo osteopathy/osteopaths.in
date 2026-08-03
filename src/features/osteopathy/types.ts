@@ -1,3 +1,5 @@
+import type { PublicSocialLink } from "./public-social-links";
+
 export type OnboardingStatusValue = "pending" | "under-review" | "approved" | "rejected";
 
 export type ProviderApprovalMode = "auto_approve" | "manual_approval" | "smart_approval";
@@ -120,6 +122,7 @@ export type OsteopathProfileResponse = {
 		videoUrl: string | null;
 		sortOrder: number;
 	}>;
+	socialLinks: PublicSocialLink[];
 };
 
 export type MyOsteopathProfileResponse = {

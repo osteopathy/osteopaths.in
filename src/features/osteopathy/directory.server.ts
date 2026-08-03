@@ -3,6 +3,7 @@ import { db } from "#/db";
 import {
 	serviceProviderCredentialTable,
 	serviceProviderOfferingTable,
+	serviceProviderSocialLinkTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
 	serviceTable
@@ -12,6 +13,7 @@ import type {
 	OsteopathDirectoryResponse,
 	OsteopathProfileResponse
 } from "./types";
+import { selectPublicSocialLinks } from "./public-social-links";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
@@ -121,7 +123,7 @@ export async function getOsteopathProfileByUsername(
 
 	const providerId = provider[0].id;
 
-	const [offerings, credentials, testimonials] = await Promise.all([
+	const [offerings, credentials, testimonials, socialLinks] = await Promise.all([
 		db
 			.select({
 				id: serviceProviderOfferingTable.id,
@@ -165,13 +167,22 @@ export async function getOsteopathProfileByUsername(
 			})
 			.from(serviceProviderTestimonialTable)
 			.where(eq(serviceProviderTestimonialTable.serviceProviderId, providerId))
-			.orderBy(asc(serviceProviderTestimonialTable.sortOrder))
+			.orderBy(asc(serviceProviderTestimonialTable.sortOrder)),
+		db
+			.select({
+				platform: serviceProviderSocialLinkTable.platform,
+				url: serviceProviderSocialLinkTable.url,
+			})
+			.from(serviceProviderSocialLinkTable)
+			.where(eq(serviceProviderSocialLinkTable.serviceProviderId, providerId))
+			.orderBy(asc(serviceProviderSocialLinkTable.sortOrder))
 	]);
 
 	return {
 		provider: provider[0],
 		offerings,
 		credentials,
-		testimonials
+		testimonials,
+		socialLinks: selectPublicSocialLinks(socialLinks),
 	};
 }

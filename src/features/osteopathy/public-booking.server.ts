@@ -1,5 +1,4 @@
 import { and, eq } from "drizzle-orm";
-import { auth } from "#/lib/auth";
 import { db } from "#/db";
 import {
 	serviceProviderAppointmentTable,
@@ -15,7 +14,6 @@ export type PublicBookingInput = {
 	providerUsername: string;
 	name: string;
 	phone: string;
-	email?: string;
 	appointmentDate: string;
 	startTime: string;
 	offeringId?: string;
@@ -120,12 +118,21 @@ export async function createPublicBooking(headers: Headers, input: PublicBooking
 		throw new Error("Appointment date and start time are required.");
 	}
 
-	const session = await auth.api.getSession({ headers });
 	const previousClients = await db.query.serviceProviderClientTable.findMany({
 		where: eq(serviceProviderClientTable.serviceProviderId, provider.id),
 	});
 	const normalizedPhone = normalizePhone(phone);
-	const hasPreviousVisit = previousClients.some((client) => normalizePhone(client.phone ?? "") === normalizedPhone);
+	const existingClient = previousClients.find((client) => normalizePhone(client.phone ?? "") === normalizedPhone);
+	const client = existingClient ?? (await db.insert(serviceProviderClientTable).values({
+		serviceProviderId: provider.id,
+		name,
+		phone,
+		email: null,
+		internalNotes: null,
+		status: "active",
+	}).returning())[0];
+	if (!client) throw new Error("Unable to create client.");
+	const hasPreviousVisit = Boolean(existingClient);
 	const previousAppointments = await db.query.serviceProviderAppointmentTable.findMany({
 		where: eq(serviceProviderAppointmentTable.serviceProviderId, provider.id),
 		columns: { patientPhone: true },
@@ -134,12 +141,11 @@ export async function createPublicBooking(headers: Headers, input: PublicBooking
 	const startAt = localDateTimeToUtc(input.appointmentDate, input.startTime, provider.timezone);
 	const endAt = new Date(startAt.getTime() + (offering?.durationMinutes ?? DEFAULT_DURATION_MINUTES) * 60_000);
 	const [appointment] = await db.insert(serviceProviderAppointmentTable).values({
-		userId: session?.user?.id ?? null,
 		serviceProviderId: provider.id,
 		offeringId: offering?.id ?? null,
-		clientId: previousClients.find((client) => normalizePhone(client.phone ?? "") === normalizedPhone)?.id ?? null,
+		clientId: client.id,
 		patientName: name,
-		patientEmail: input.email?.trim() || "",
+		patientEmail: "",
 		patientPhone: phone,
 		notes: input.notes?.trim() || null,
 		source: "platform_online",

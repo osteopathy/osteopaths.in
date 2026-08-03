@@ -1,10 +1,5 @@
 import type { FieldRecord } from "#/components/form/config";
 
-function isValidEmail(value: unknown) {
-	if (!value) return true;
-	return /^\S+@\S+\.\S+$/.test(String(value)) || "Please enter a valid email address.";
-}
-
 function isValidPhone(value: unknown) {
 	return String(value ?? "").replace(/\D/g, "").length >= 7 || "Please enter a valid phone number.";
 }
@@ -23,11 +18,6 @@ export function createPublicBookingFields(
 			label: "Phone",
 			required: true,
 			validator: isValidPhone,
-		},
-		email: {
-			type: "text",
-			label: "Email (optional)",
-			validator: isValidEmail,
 		},
 		appointmentDate: {
 			type: "date",

@@ -16,6 +16,7 @@ A handoff-ready specification for a codebase styleguide that catalogues this rep
 - [Name the Styleguide's Audience and Job](tickets/01-audience-and-purpose.md) — Agent sessions and contributors; prevents duplicate coding patterns by canonicalizing Form, DataTable, server-function seams, and uploads.
 - [Inventory the Reusable Pieces That Exist Today](tickets/02-reusable-piece-inventory.md) — Inventory completed: Form System (10+), Server Seams (all features), FileUpload (3-4), Shared Hooks (3-4 each), Provider-App Layout (all routes). UI Primitives and feature-owned logic are excluded.
 - [Decide Where the Styleguide Lives and What Form It Takes](tickets/03-artifact-location-and-format.md) — Single markdown file at `docs/styleguide.md` with clean, concise entries; discovered via README and AGENTS; PATTERN.md remains the deep reference.
+- [Define the Anatomy of One Styleguide Entry](tickets/04-entry-anatomy.md) — What | When to use | Import path | Minimal example | Key props | Real caller link. Excluded: deep implementation, testing, advanced edge cases.
 
 ## Not yet specified
 

@@ -252,7 +252,7 @@ function resolveWeeklyAvailability(payload: OnboardingFieldsPayload) {
 
 async function requireUser(headers: Headers) {
 	const session = await auth.api.getSession({ headers });
-	if (!session?.user?.id || session.user.isAnonymous) {
+	if (!session?.user?.id) {
 		throw new Error("Please sign in to continue.");
 	}
 

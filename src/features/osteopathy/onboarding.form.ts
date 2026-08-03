@@ -250,7 +250,7 @@ export const onboardingFields = {
 			required: true,
 			defaultValue: "1",
 			items: [
-				{ label: 'less than 1 year', value: '1/2' },
+				{ label: 'less than 1 year', value: '0' },
 				{ label: '1 year', value: '1' },
 				{ label: '2 years', value: '2' },
 				{ label: '3 years', value: '3' },
@@ -412,7 +412,7 @@ export const onboardingFields = {
 							try {
 								return Intl.supportedValuesOf('currency').map(curreny => ({ value: curreny, label: curreny }))
 							} catch {
-								return [{ value: 'Asia/Kolkata', label: 'Asia/Kolkata' }, { value: 'UTC', label: 'UTC' }];
+								return [{ value: 'INR', label: 'INR' }, { value: 'USD', label: 'USD' }];
 							}
 						},
 						defaultValue: () => {

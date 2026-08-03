@@ -28,6 +28,16 @@ function formatPrice(price: number, currency: string) {
 	return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(price);
 }
 
+function formatDateForBooking(value: unknown) {
+	const date = value instanceof Date ? value : new Date(String(value));
+	if (Number.isNaN(date.getTime())) return "";
+
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
+}
+
 export function PublicBookingDialog({
 	open,
 	onOpenChange,
@@ -37,7 +47,7 @@ export function PublicBookingDialog({
 	providerUsername,
 	deliveryMode,
 }: PublicBookingDialogProps) {
-	const fields = useMemo(() => createPublicBookingFields(services), [services]);
+	const formSchema = useMemo(() => createPublicBookingFields(services), [services]);
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
 	const submissionKey = useRef<string | null>(null);
 	const [resultMessage, setResultMessage] = useState<string | null>(null);
@@ -50,7 +60,8 @@ export function PublicBookingDialog({
 	};
 
 	const submit = async (data: Record<string, unknown>) => {
-		if (!submissionKey.current) submissionKey.current = crypto.randomUUID();
+		const idempotencyKey = submissionKey.current ?? crypto.randomUUID();
+		submissionKey.current = idempotencyKey;
 		const service = services.find((item) => item.id === data.serviceId);
 		const lines = [
 			`Hello ${practitionerName}, I'd like to request an appointment.`,
@@ -59,17 +70,17 @@ export function PublicBookingDialog({
 			service ? `Service: ${service.name} (${service.durationMinutes} min, ${formatPrice(service.price, service.currency)})` : null,
 			`Date: ${String(data.appointmentDate ?? "")} at ${String(data.startTime ?? "")}`,
 			data.notes ? `Notes: ${String(data.notes)}` : null,
-		].filter(Boolean).join("\n");
+		].filter((line): line is string => Boolean(line));
 		const result = await onSubmit({
 			providerUsername,
 			name: String(data.name ?? ""),
 			phone: String(data.phone ?? ""),
-			email: data.email ? String(data.email) : undefined,
-			appointmentDate: String(data.appointmentDate ?? ""),
+			email: data.email ? String(data.email) : "",
+			appointmentDate: data.appointmentDate ? formatDateForBooking(data.appointmentDate) : "",
 			startTime: String(data.startTime ?? ""),
-			offeringId: data.serviceId ? String(data.serviceId) : undefined,
+			offeringId: data.serviceId ? String(data.serviceId) : "",
 			notes: String(data.notes ?? ""),
-			idempotencyKey: submissionKey.current,
+			idempotencyKey,
 		});
 		if (!result) return;
 		if (result.deliveryStatus === "failed") {
@@ -78,7 +89,7 @@ export function PublicBookingDialog({
 		}
 		if ((result.mode === "wa_redirect" || result.mode === "both") && result.whatsappNumber) {
 			if (result.appointment?.id) lines.splice(1, 0, `Appointment reference: ${result.appointment.id}`);
-			window.location.href = `https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines)}`;
+			window.location.href = `https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
 			return;
 		}
 		setResultMessage(`${result.replayed ? "Your original appointment was recovered" : "Your appointment was saved"}${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}.`);
@@ -91,7 +102,7 @@ export function PublicBookingDialog({
 			open={open}
 			title="Request an appointment"
 		>
-			<Form fields={fields} errors={formErrors ?? undefined} onSubmit={submit} className="space-y-7 [&_input]:h-12 [&_input]:bg-muted/30 [&_textarea]:min-h-24 [&_textarea]:bg-muted/30 **:data-[slot=select-trigger]:h-12 **:data-[slot=select-trigger]:bg-muted/30">
+			<Form fields={formSchema.fields} errors={formErrors ?? undefined} onSubmit={submit} className="space-y-7 [&_input]:h-12 [&_input]:bg-muted/30 [&_textarea]:min-h-24 [&_textarea]:bg-muted/30 **:data-[slot=select-trigger]:h-12 **:data-[slot=select-trigger]:bg-muted/30">
 				{(Render) => (
 					<>
 						{error ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}

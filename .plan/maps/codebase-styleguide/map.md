@@ -13,7 +13,8 @@ A handoff-ready specification for a codebase styleguide that catalogues this rep
 
 ## Decisions so far
 
-<!-- Resolved tickets are added here as one-line gists with links to their detail. -->
+- [Name the Styleguide's Audience and Job](tickets/01-audience-and-purpose.md) — Agent sessions and contributors; prevents duplicate coding patterns by canonicalizing Form, DataTable, server-function seams, and uploads.
+- [Inventory the Reusable Pieces That Exist Today](tickets/02-reusable-piece-inventory.md) — Inventory completed: Form System (10+), Server Seams (all features), FileUpload (3-4), Shared Hooks (3-4 each), Provider-App Layout (all routes). UI Primitives and feature-owned logic are excluded.
 
 ## Not yet specified
 

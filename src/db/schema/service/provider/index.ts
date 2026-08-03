@@ -82,6 +82,7 @@ export const serviceProviderTable = createTable("service_provider", {
 	postalCode: text("postal_code"),
 	country: text("country").notNull().default("India"),
 	supportPhone: text("support_phone").notNull(),
+	whatsappNumber: text("whatsapp_number"),
 	supportEmail: text("support_email").notNull(),
 	yearsOfExperience: integer("years_of_experience").notNull(),
 	/** Average rating (e.g. out of 5) — universal across verticals, like yearsOfExperience. */
@@ -107,10 +108,10 @@ export const serviceProviderTable = createTable("service_provider", {
 		.default("no_otp"),
 	/** How booking details are handed off to provider. */
 	bookingDeliveryMode: text("booking_delivery_mode", {
-		enum: ["wa_redirect", "platform_notify"]
+		enum: ["platform", "wa_redirect", "both"]
 	})
 		.notNull()
-		.default("wa_redirect"),
+		.default("platform"),
 	/**
 	 * Payment behavior for bookings:
 	 * - none: no payment signal in booking flow
@@ -122,10 +123,10 @@ export const serviceProviderTable = createTable("service_provider", {
 	})
 		.notNull()
 		.default("none"),
-	/** Channel used when `bookingDeliveryMode=platform_notify`. */
-	notifyVia: text("notify_via", { enum: ["whatsapp", "sms", "both"] })
+	/** Channel used by platform notification integrations. */
+	notifyVia: text("notify_via", { enum: ["none", "whatsapp", "sms", "email"] })
 		.notNull()
-		.default("whatsapp"),
+		.default("none"),
 	/** Provider-controlled destination for platform notifications (internal use). */
 	notifyDestination: text("notify_destination"),
 	/** Feature flag for payment capture rollout at provider level. */

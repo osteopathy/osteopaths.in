@@ -4,6 +4,7 @@ import {
 	getMyOsteopathProfile,
 	getProviderProfileSummary,
 	updateProviderAvailability,
+	updateProviderBooking,
 	updateProviderLocation,
 	upsertProviderCredential,
 	deleteProviderCredential,
@@ -27,7 +28,7 @@ import type {
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
 	const validBookingModes = {
 		approvalMode: ["auto_approve", "manual_approval", "smart_approval"],
-		notifyVia: ["whatsapp", "sms", "both"],
+		notifyVia: ["none", "whatsapp", "sms", "email"],
 	} as const;
 	for (const [field, values] of Object.entries(validBookingModes)) {
 		if (!values.includes(data[field as keyof typeof validBookingModes] as never)) {
@@ -93,7 +94,7 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 		workingDays,
 		bookingVerificationMode: "no_otp",
 		otpVerificationEnabled: false,
-		bookingDeliveryMode: "wa_redirect",
+		bookingDeliveryMode: data.bookingDeliveryMode,
 		bookingPaymentMode: data.isPaymentCollectionEnabled ? data.bookingPaymentMode : "none",
 		isPaymentCollectionEnabled: Boolean(data.isPaymentCollectionEnabled),
 	};
@@ -137,9 +138,15 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 	if (!data?.approvalMode || !data?.bookingDeliveryMode || !data?.notifyVia) {
 		throw new Error("Complete the appointment booking settings.");
 	}
+	if (!["platform", "wa_redirect", "both"].includes(data.bookingDeliveryMode)) {
+		throw new Error("Choose a valid booking delivery mode.");
+	}
+	if (!["none", "whatsapp", "sms", "email"].includes(data.notifyVia)) {
+		throw new Error("Choose a valid notification channel.");
+	}
 	return {
 		approvalMode: data.approvalMode,
-		bookingDeliveryMode: "wa_redirect",
+		bookingDeliveryMode: data.bookingDeliveryMode,
 		bookingPaymentMode: "none",
 		isPaymentCollectionEnabled: false,
 		notifyVia: data.notifyVia,

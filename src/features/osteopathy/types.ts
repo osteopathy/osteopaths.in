@@ -2,9 +2,9 @@ export type OnboardingStatusValue = "pending" | "under-review" | "approved" | "r
 
 export type ProviderApprovalMode = "auto_approve" | "manual_approval" | "smart_approval";
 export type ProviderBookingVerificationMode = "otp_required" | "no_otp";
-export type ProviderBookingDeliveryMode = "wa_redirect" | "platform_notify";
+export type ProviderBookingDeliveryMode = "platform" | "wa_redirect" | "both";
 export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
-export type ProviderNotifyVia = "whatsapp" | "sms" | "both";
+export type ProviderNotifyVia = "none" | "whatsapp" | "sms" | "email";
 export type ProviderAvailabilityMode = "simple" | "weekly";
 export type ProviderCareerStatus = "student" | "solo_practice" | "clinic_or_group" | "studying_and_practicing";
 export type ProviderStudentStage = "entry_level" | "midway" | "final_year_internship" | "postgraduate_specialization" | "other";
@@ -80,6 +80,7 @@ export type OsteopathProfileResponse = {
 		state: string | null;
 		country: string | null;
 		supportPhone: string | null;
+		whatsappNumber: string | null;
 		supportEmail: string | null;
 		yearsOfExperience: number | null;
 		rating: number | null;
@@ -88,6 +89,9 @@ export type OsteopathProfileResponse = {
 		opensAt: string | null;
 		closesAt: string | null;
 		workingDays: string[] | null;
+		timezone: string;
+		approvalMode: ProviderApprovalMode;
+		bookingDeliveryMode: ProviderBookingDeliveryMode;
 	};
 	offerings: Array<{
 		id: string;
@@ -139,6 +143,7 @@ export type MyOsteopathProfileResponse = {
 		postalCode: string | null;
 		country: string;
 		supportPhone: string;
+		whatsappNumber: string | null;
 		supportEmail: string;
 		yearsOfExperience: number;
 		bookingLink: string | null;
@@ -202,6 +207,7 @@ export type UpdateMyOsteopathProfileInput = {
 	postalCode?: string;
 	country: string;
 	supportPhone: string;
+	whatsappNumber?: string;
 	supportEmail: string;
 	yearsOfExperience: number;
 	bookingLink?: string;

@@ -501,6 +501,7 @@ export async function submitOnboardingApplication(
 		postalCode: payload.address.postalCode,
 		country: payload.address.country || "India",
 		supportPhone: payload.supportPhone,
+		whatsappNumber: payload.whatsappNumber?.trim() || null,
 		supportEmail: payload.supportEmail,
 		profilePhotoUrl: getFirstUploadUrl(payload.photo),
 		yearsOfExperience: +`${payload.yearsOfExperience}`,

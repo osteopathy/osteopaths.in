@@ -29,6 +29,17 @@ export function createPublicBookingFields(
 			label: "Email (optional)",
 			validator: isValidEmail,
 		},
+		appointmentDate: {
+			type: "date",
+			label: "Appointment date",
+			required: true,
+		},
+		startTime: {
+			type: "text",
+			label: "Start time",
+			required: true,
+			placeholder: "09:00",
+		},
 		...(services.length
 			? {
 				serviceId: {
@@ -45,11 +56,6 @@ export function createPublicBookingFields(
 				},
 			}
 			: {}),
-		preferredTime: {
-			type: "text",
-			label: "Preferred date or time (optional)",
-			placeholder: "e.g. Tuesday morning",
-		},
 		notes: {
 			type: "textarea",
 			label: "Anything we should know? (optional)",

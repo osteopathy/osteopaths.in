@@ -140,6 +140,7 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 		},
 		contact: {
 			supportPhone: { type: "text", label: "Support phone", required: true, defaultValue: profile.supportPhone },
+			whatsappNumber: { type: "text", label: "WhatsApp number", defaultValue: profile.whatsappNumber ?? "", placeholder: "Leave empty to use support phone" },
 			supportEmail: {
 				type: "text",
 				label: "Support email",
@@ -183,11 +184,12 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary):
 		bookingDeliveryMode: {
 			type: "select",
 			label: "How should booking details reach you?",
-			description: "For now, patients are redirected to the phone number you provide on WhatsApp at no charge.",
-			defaultValue: "wa_redirect",
+			description: "Choose whether requests are saved in the platform, sent to WhatsApp, or both.",
+			defaultValue: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
 			items: [
-				{ value: "wa_redirect", label: "WhatsApp redirect (default)" },
-				{ value: "platform_notify", label: "Automated message from platform (coming soon)", disabled: true },
+				{ value: "platform", label: "Platform only" },
+				{ value: "wa_redirect", label: "WhatsApp redirect only" },
+				{ value: "both", label: "Platform and WhatsApp" },
 			],
 		},
 		isPaymentCollectionEnabled: {
@@ -200,13 +202,14 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary):
 		notifyVia: {
 			type: "select",
 			label: "Notification channel",
-			description: "Used when booking delivery is set to platform notification.",
-			showIf: ["bookingDeliveryMode", "eq", "platform_notify"],
-			defaultValue: profile.notifyVia,
+			description: "Choose how platform appointment notifications are sent. None keeps the appointment in the platform only.",
+			showIf: ["bookingDeliveryMode", "eq", "platform"],
+			defaultValue: ["none", "whatsapp", "sms", "email"].includes(profile.notifyVia) ? profile.notifyVia : "none",
 			items: [
+				{ value: "none", label: "None (platform appointment listing only)" },
 				{ value: "whatsapp", label: "WhatsApp" },
 				{ value: "sms", label: "SMS" },
-				{ value: "both", label: "WhatsApp and SMS" },
+				{ value: "email", label: "Email" },
 			],
 		},
 		bookingLink: {

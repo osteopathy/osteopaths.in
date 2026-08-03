@@ -90,6 +90,7 @@ export async function getOsteopathProfileByUsername(
 			state: serviceProviderTable.state,
 			country: serviceProviderTable.country,
 			supportPhone: serviceProviderTable.supportPhone,
+			whatsappNumber: serviceProviderTable.whatsappNumber,
 			supportEmail: serviceProviderTable.supportEmail,
 			yearsOfExperience: serviceProviderTable.yearsOfExperience,
 			rating: serviceProviderTable.rating,
@@ -97,7 +98,10 @@ export async function getOsteopathProfileByUsername(
 			googleMapLink: serviceProviderTable.googleMapLink,
 			opensAt: serviceProviderTable.opensAt,
 			closesAt: serviceProviderTable.closesAt,
-			workingDays: serviceProviderTable.workingDays
+			workingDays: serviceProviderTable.workingDays,
+			timezone: serviceProviderTable.timezone,
+			approvalMode: serviceProviderTable.approvalMode,
+			bookingDeliveryMode: serviceProviderTable.bookingDeliveryMode
 		})
 		.from(serviceProviderTable)
 		.innerJoin(serviceTable, eq(serviceProviderTable.serviceId, serviceTable.id))

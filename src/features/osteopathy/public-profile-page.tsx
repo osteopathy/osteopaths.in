@@ -143,7 +143,7 @@ export function OsteopathPublicProfilePage() {
 
 				<footer className="flex flex-col justify-between gap-4 border-t border-[#193b35]/15 py-7 text-sm text-[#4f6d63] dark:border-white/15 dark:text-[#b9d0c5] sm:flex-row sm:items-center"><p>osteopaths.in/{provider.username}</p><div className="flex flex-wrap gap-5 font-semibold"><Link to="/" className="text-[#2f8068] no-underline hover:underline">Find another osteopath</Link><Link to="/osteopathy/about" className="text-[#2f8068] no-underline hover:underline">Learn about osteopathy</Link></div></footer>
 			</div>
-			{!provider.bookingLink && provider.supportPhone ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} contactPhone={provider.supportPhone} /> : null}
+			{!provider.bookingLink && provider.supportPhone ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} providerUsername={provider.username} deliveryMode={provider.bookingDeliveryMode} /> : null}
 		</main>
 	);
 }

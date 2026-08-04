@@ -37,16 +37,19 @@ function mergeRoomMessages(queryClient: ReturnType<typeof useQueryClient>, conne
 	});
 }
 
-export function useInbox(enabled: boolean, selectedProviderId?: string, selectedConnectionId?: string) {
+export function useInbox(enabled: boolean, selectedProviderId?: string, selectedConnectionId?: string, selectedConversationId?: string) {
 	const queryClient = useQueryClient();
 	const socketRef = useRef<ReturnType<typeof createInboxSocket> | null>(null);
 	const pendingRef = useRef(new Map<string, PendingMessage>());
 	const [transportStatus, setTransportStatus] = useState<TransportStatus>("idle");
 	const [transportError, setTransportError] = useState<string | null>(null);
 	const query = useQuery({ queryKey: INBOX_QUERY_KEY, queryFn: () => inboxClient.listInbox(), enabled });
+	const selectedConversation = queryClient.getQueryData<InboxData>(INBOX_QUERY_KEY)?.conversations.find((item) => item.id === selectedConversationId);
+	const activeProviderId = selectedProviderId ?? selectedConversation?.participant.id;
+	const activeConnectionId = selectedConnectionId ?? selectedConversation?.connectionId;
 
 	useEffect(() => {
-		if (!PARTYKIT_ENABLED || !enabled || !selectedConnectionId) {
+		if (!PARTYKIT_ENABLED || !enabled || !activeConnectionId) {
 			socketRef.current?.close();
 			socketRef.current = null;
 			setTransportStatus("idle");
@@ -55,7 +58,7 @@ export function useInbox(enabled: boolean, selectedProviderId?: string, selected
 		}
 		let socket: ReturnType<typeof createInboxSocket>;
 		try {
-			socket = createInboxSocket(selectedConnectionId);
+			socket = createInboxSocket(activeConnectionId);
 		} catch (error) {
 			setTransportStatus("disconnected");
 			setTransportError(error instanceof Error ? error.message : "Unable to connect to inbox.");
@@ -65,7 +68,7 @@ export function useInbox(enabled: boolean, selectedProviderId?: string, selected
 		setTransportStatus("connecting");
 		setTransportError(null);
 		const markRead = () => {
-			const conversation = queryClient.getQueryData<InboxData>(INBOX_QUERY_KEY)?.conversations.find((item) => item.connectionId === selectedConnectionId);
+			const conversation = queryClient.getQueryData<InboxData>(INBOX_QUERY_KEY)?.conversations.find((item) => item.connectionId === activeConnectionId);
 			if (!conversation) return;
 			void inboxClient.markConversationRead(conversation.id).then(() => {
 				queryClient.setQueryData<InboxData>(INBOX_QUERY_KEY, (current) => current ? { ...current, fellows: current.fellows.map((fellow) => fellow.id === conversation.participant.id ? { ...fellow, unreadCount: 0 } : fellow) } : current);
@@ -91,7 +94,7 @@ export function useInbox(enabled: boolean, selectedProviderId?: string, selected
 				? (payload.messages ?? []).map(asRoomMessage).filter((message): message is InboxRoomMessageRecord => Boolean(message))
 				: [asRoomMessage(payload.message)].filter((message): message is InboxRoomMessageRecord => Boolean(message));
 			const messages = records.map(toInboxMessage);
-			mergeRoomMessages(queryClient, selectedConnectionId, messages);
+			mergeRoomMessages(queryClient, activeConnectionId, messages);
 			if (messages.length) markRead();
 			if (payload.type === "ack" && records[0]) {
 				const key = records[0].clientMessageId;
@@ -117,14 +120,14 @@ export function useInbox(enabled: boolean, selectedProviderId?: string, selected
 			socket.close();
 			if (socketRef.current === socket) socketRef.current = null;
 		};
-	}, [enabled, queryClient, selectedConnectionId]);
+	}, [activeConnectionId, enabled, queryClient]);
 
 	const sendMessage = useMutation({
 		mutationFn: async (input: SendMessageInput) => {
 			const socket = socketRef.current;
 			const conversation = queryClient.getQueryData<InboxData>(INBOX_QUERY_KEY)?.conversations.find((item) => item.id === input.conversationId);
 			if (!conversation) throw new Error("Select a Conversation before sending a message.");
-			if (PARTYKIT_ENABLED && conversation.connectionId !== selectedConnectionId) {
+			if (PARTYKIT_ENABLED && conversation.connectionId !== activeConnectionId) {
 				throw new Error("Select this Conversation before sending a message.");
 			}
 			const clientMessageId = crypto.randomUUID();
@@ -140,9 +143,9 @@ export function useInbox(enabled: boolean, selectedProviderId?: string, selected
 		onError: (error) => setTransportError(error instanceof Error ? error.message : "Unable to send message."),
 	});
 	const providerProfile = useQuery({
-		queryKey: [...INBOX_QUERY_KEY, "provider-profile", selectedProviderId],
-		queryFn: () => inboxClient.getProviderProfileContext(selectedProviderId!),
-		enabled: enabled && Boolean(selectedProviderId),
+		queryKey: [...INBOX_QUERY_KEY, "provider-profile", activeProviderId],
+		queryFn: () => inboxClient.getProviderProfileContext(activeProviderId!),
+		enabled: enabled && Boolean(activeProviderId),
 		retry: false,
 	});
 	const openConversation = useMutation({

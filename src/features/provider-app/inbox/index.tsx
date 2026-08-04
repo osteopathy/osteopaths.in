@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { useProviderProfileSummary } from "../profile-settings/use-profile-summary";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
@@ -11,7 +12,7 @@ function initials(name: string) {
 	return name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 }
 
-function ProfileContext({ context, isLoading, error, onRetry }: { context?: ProviderProfileContext; isLoading: boolean; error: unknown; onRetry: () => void }) {
+export function ProfileContext({ context, isLoading, error, onRetry }: { context?: ProviderProfileContext; isLoading: boolean; error: unknown; onRetry: () => void }) {
 	if (isLoading) return <aside className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground shadow-sm">Loading public profile context...</aside>;
 	if (error) return <aside className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive shadow-sm"><span>Unable to load this public profile context.</span><Button type="button" size="sm" variant="outline" onClick={onRetry}>Retry</Button></aside>;
 	if (!context) return null;
@@ -32,7 +33,7 @@ function ProfileContext({ context, isLoading, error, onRetry }: { context?: Prov
 	</aside>;
 }
 
-function FellowRow({ fellow, selected, onSelect }: { fellow: FellowServiceProvider; selected: boolean; onSelect: () => void }) {
+export function FellowRow({ fellow, selected, onSelect }: { fellow: FellowServiceProvider; selected: boolean; onSelect: () => void }) {
 	return (
 		<button type="button" onClick={onSelect} className={`flex min-h-16 w-full items-center gap-3 border-b border-border px-3 py-3 text-left transition-colors hover:bg-muted ${selected ? "bg-muted" : ""}`}>
 			<Avatar size="default">
@@ -50,7 +51,7 @@ function FellowRow({ fellow, selected, onSelect }: { fellow: FellowServiceProvid
 	);
 }
 
-function ConversationView({ conversation, currentUserId, onSend, isSending }: { conversation: Conversation; currentUserId?: string; onSend: (body: string) => Promise<void>; isSending: boolean }) {
+export function ConversationView({ conversation, currentUserId, onSend, isSending }: { conversation: Conversation; currentUserId?: string; onSend: (body: string) => Promise<void>; isSending: boolean }) {
 	const [body, setBody] = useState("");
 	const submit = async (event: React.FormEvent<HTMLFormElement>) => {
 		event.preventDefault();
@@ -89,25 +90,17 @@ function ConversationView({ conversation, currentUserId, onSend, isSending }: { 
 	);
 }
 
-export function InboxPage() {
+export function InboxListPage() {
 	const { data: session } = authClient.useSession();
 	const { data: profile } = useProviderProfileSummary(Boolean(session?.user));
-	const [selectedProviderId, setSelectedProviderId] = useState<string>();
-	const [selectedConnectionId, setSelectedConnectionId] = useState<string>();
-	const { data, isLoading, isFetching, error, refetch, sendMessage, openConversation, providerProfile, transportError, transportStatus } = useInbox(Boolean(session?.user), selectedProviderId, selectedConnectionId);
-	const [selectedId, setSelectedId] = useState<string>();
+	const navigate = useNavigate();
+	const { data, isLoading, isFetching, error, refetch, openConversation } = useInbox(Boolean(session?.user));
 	const [conversationError, setConversationError] = useState<unknown>();
-	const selectedConversation = useMemo(() => data?.conversations.find((conversation) => conversation.id === selectedId) ?? data?.conversations[0], [data?.conversations, selectedId]);
-	useEffect(() => {
-		if (!selectedConnectionId && selectedConversation) setSelectedConnectionId(selectedConversation.connectionId);
-	}, [selectedConnectionId, selectedConversation]);
 	const handleSelect = async (providerId: string) => {
-		setSelectedProviderId(providerId);
 		setConversationError(undefined);
 		try {
 			const conversation = await openConversation.mutateAsync(providerId);
-			setSelectedId(conversation.id);
-			setSelectedConnectionId(conversation.connectionId);
+			await navigate({ to: "/osteopathy/inbox/$conversationId", params: { conversationId: conversation.id } });
 		} catch (selectError) {
 			setConversationError(selectError);
 		}
@@ -124,19 +117,34 @@ export function InboxPage() {
 			</header>
 			{profile ? <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm shadow-sm"><Avatar size="sm"><AvatarImage src={profile.profilePhotoUrl ?? undefined} alt="" /><AvatarFallback>{initials(profile.placeName || session.user.name || "You")}</AvatarFallback></Avatar><span><strong>{profile.placeName || session.user.name || "Your practice"}</strong><span className="ml-2 text-muted-foreground">Your profile</span></span></div> : null}
 			{error ? <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{error instanceof Error ? error.message : "Unable to load inbox."}</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button></div> : null}
-			{transportError ? <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{transportError}</span><span className="text-xs">{transportStatus === "reconnecting" ? "Reconnecting..." : "Connection unavailable"}</span></div> : null}
 			{isFetching && !isLoading ? <p className="text-xs text-muted-foreground">Updating inbox...</p> : null}
-			<div className="grid gap-4 lg:grid-cols-[minmax(16rem,0.8fr)_minmax(0,1.5fr)]">
-				<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-					<div className="border-b border-border px-3 py-3 text-sm font-semibold">Conversations</div>
-					{isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading conversations...</p> : data?.fellows.length ? data.fellows.map((fellow) => <FellowRow key={fellow.id} fellow={fellow} selected={selectedConversation?.participant.id === fellow.id} onSelect={() => void handleSelect(fellow.id)} />) : <p className="p-4 text-sm text-muted-foreground">No fellow service-provider conversations yet.</p>}
-				</section>
-				<div className="space-y-4">
-					{conversationError ? <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{conversationError instanceof Error ? conversationError.message : "Unable to create or authorize this Conversation."}</span><Button type="button" size="sm" variant="outline" onClick={() => selectedProviderId ? void handleSelect(selectedProviderId) : undefined}>Retry</Button></div> : null}
-					<ProfileContext context={providerProfile.data} isLoading={providerProfile.isLoading} error={providerProfile.error} onRetry={() => void providerProfile.refetch()} />
-					{selectedConversation ? <ConversationView conversation={selectedConversation} currentUserId={session.user.id} isSending={sendMessage.isPending} onSend={async (body) => { await sendMessage.mutateAsync({ conversationId: selectedConversation.id, body }); }} /> : <section className="grid min-h-[28rem] place-items-center rounded-2xl border border-dashed border-border bg-card p-6 text-center shadow-sm"><div><h2 className="font-semibold">Select a conversation</h2><p className="mt-1 text-sm text-muted-foreground">Choose a fellow service provider to view the conversation.</p></div></section>}
-				</div>
-			</div>
+			<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+				<div className="border-b border-border px-3 py-3 text-sm font-semibold">Conversations</div>
+				{conversationError ? <div className="m-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{conversationError instanceof Error ? conversationError.message : "Unable to create or authorize this Conversation."}</div> : null}
+				{isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading conversations...</p> : data?.conversations.length ? data.conversations.map((conversation) => <FellowRow key={conversation.id} fellow={conversation.participant} selected={false} onSelect={() => void navigate({ to: "/osteopathy/inbox/$conversationId", params: { conversationId: conversation.id } })} />) : <p className="p-4 text-sm text-muted-foreground">No Conversations yet. Choose a fellow service provider to start one.</p>}
+			</section>
+			{data?.fellows.length ? <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+				<div className="border-b border-border px-3 py-3 text-sm font-semibold">Start a Conversation</div>
+				{data.fellows.filter((fellow) => !data.conversations.some((conversation) => conversation.participant.id === fellow.id)).map((fellow) => <FellowRow key={fellow.id} fellow={fellow} selected={false} onSelect={() => void handleSelect(fellow.id)} />)}
+			</section> : null}
 		</main>
 	);
+}
+
+export function InboxConversationPage({ conversationId }: { conversationId: string }) {
+	const { data: session } = authClient.useSession();
+	const navigate = useNavigate();
+	const { data, isLoading, error, sendMessage, providerProfile, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, undefined, conversationId);
+	const conversation = useMemo(() => data?.conversations.find((item) => item.id === conversationId), [conversationId, data?.conversations]);
+
+	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">Please sign in to use your inbox.</main>;
+	if (isLoading) return <main className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading Conversation...</main>;
+	if (error || !conversation) return <main className="space-y-4"><Button type="button" variant="outline" onClick={() => void navigate({ to: "/osteopathy/inbox" })}>Back to Inbox</Button><div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error instanceof Error ? error.message : "Conversation not found."}</div></main>;
+
+	return <main className="space-y-4">
+		<Button type="button" variant="outline" onClick={() => void navigate({ to: "/osteopathy/inbox" })}>Back to Inbox</Button>
+		{transportError ? <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{transportError}</span><span className="ml-2 text-xs">{transportStatus === "reconnecting" ? "Reconnecting..." : "Connection unavailable"}</span></div> : null}
+		<ProfileContext context={providerProfile.data} isLoading={providerProfile.isLoading} error={providerProfile.error} onRetry={() => void providerProfile.refetch()} />
+		<ConversationView conversation={conversation} currentUserId={session.user.id} isSending={sendMessage.isPending} onSend={async (body) => { await sendMessage.mutateAsync({ conversationId: conversation.id, body }); }} />
+	</main>;
 }

@@ -3,5 +3,8 @@
 	"name": "osteopaths-in",
 	"compatibility_date": "2026-08-04",
   "compatibility_flags": ["nodejs_compat"],
-  "main": "@tanstack/react-start/server-entry"
+	"main": "@tanstack/react-start/server-entry",
+	"vars": {
+		"VITE_ENABLE_PARTYKIT": "false"
+	}
 }

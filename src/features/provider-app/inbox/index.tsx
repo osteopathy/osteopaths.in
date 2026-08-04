@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { authClient } from "#/lib/auth-client";
 import { useProviderProfileSummary } from "../profile-settings/use-profile-summary";
 import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
@@ -33,9 +33,10 @@ export function ProfileContext({ context, isLoading, error, onRetry }: { context
 	</aside>;
 }
 
-export function FellowRow({ fellow, selected, onSelect }: { fellow: FellowServiceProvider; selected: boolean; onSelect: () => void }) {
-	return (
-		<button type="button" onClick={onSelect} className={`flex min-h-16 w-full items-center gap-3 border-b border-border px-3 py-3 text-left transition-colors hover:bg-muted ${selected ? "bg-muted" : ""}`}>
+export function FellowRow({ fellow, selected, onSelect, href }: { fellow: FellowServiceProvider; selected: boolean; onSelect?: () => void; href?: string }) {
+	const className = `flex min-h-16 w-full items-center gap-3 border-b border-border px-3 py-3 text-left transition-colors hover:bg-muted ${selected ? "bg-muted" : ""}`;
+	const content = (
+		<>
 			<Avatar size="default">
 				{fellow.profilePhotoUrl ? <AvatarImage src={fellow.profilePhotoUrl} alt="" /> : null}
 				<AvatarFallback>{initials(fellow.displayName)}</AvatarFallback>
@@ -47,8 +48,10 @@ export function FellowRow({ fellow, selected, onSelect }: { fellow: FellowServic
 				</span>
 				<span className="block truncate text-xs text-muted-foreground">{fellow.lastMessagePreview || fellow.specialization || "Service provider"}</span>
 			</span>
-		</button>
+		</>
 	);
+	if (href) return <Link to={href} className={className}>{content}</Link>;
+	return <button type="button" onClick={onSelect} className={className}>{content}</button>;
 }
 
 export function ConversationView({ conversation, currentUserId, onSend, isSending }: { conversation: Conversation; currentUserId?: string; onSend: (body: string) => Promise<void>; isSending: boolean }) {
@@ -121,7 +124,7 @@ export function InboxListPage() {
 			<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 				<div className="border-b border-border px-3 py-3 text-sm font-semibold">Conversations</div>
 				{conversationError ? <div className="m-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{conversationError instanceof Error ? conversationError.message : "Unable to create or authorize this Conversation."}</div> : null}
-				{isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading conversations...</p> : data?.conversations.length ? data.conversations.map((conversation) => <FellowRow key={conversation.id} fellow={conversation.participant} selected={false} onSelect={() => void navigate({ to: "/osteopathy/inbox/$conversationId", params: { conversationId: conversation.id } })} />) : <p className="p-4 text-sm text-muted-foreground">No Conversations yet. Choose a fellow service provider to start one.</p>}
+				{isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading conversations...</p> : data?.conversations.length ? data.conversations.map((conversation) => <FellowRow key={conversation.id} fellow={conversation.participant} selected={false} href={`/osteopathy/inbox/${conversation.id}`} />) : <p className="p-4 text-sm text-muted-foreground">No Conversations yet. Choose a fellow service provider to start one.</p>}
 			</section>
 			{data?.fellows.length ? <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 				<div className="border-b border-border px-3 py-3 text-sm font-semibold">Start a Conversation</div>

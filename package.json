@@ -29,6 +29,7 @@
     "@libsql/client": "^0.17.4",
     "@oslojs/crypto": "^1.0.1",
     "@rolldown/plugin-babel": "^0.2.3",
+    "@shadcn/react": "^0.2.1",
     "@tailwindcss/vite": "^4.3.3",
     "@tanstack/match-sorter-utils": "latest",
     "@tanstack/react-devtools": "latest",

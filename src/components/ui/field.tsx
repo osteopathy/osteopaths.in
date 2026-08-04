@@ -1,3 +1,5 @@
+"use client"
+
 import { useMemo } from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
@@ -171,68 +173,43 @@ function FieldSeparator({
   )
 }
 
-type ErrorInput = string | string[] | { message?: string } | undefined;
-
-interface FieldErrorProps extends React.ComponentProps<"div"> {
-	errors?: ErrorInput[];
-}
-
 function FieldError({
   className,
   children,
   errors,
   ...props
-}: FieldErrorProps) {
-
+}: React.ComponentProps<"div"> & {
+  errors?: Array<{ message?: string } | undefined>
+}) {
   const content = useMemo(() => {
     if (children) {
-			return children;
+      return children
     }
 
     if (!errors?.length) {
-			return null;
-		}
+      return null
+    }
 
-		// 1. Flatten and extract all error strings
-		const extractedMessages: string[] = [];
+    const uniqueErrors = [
+      ...new Map(errors.map((error) => [error?.message, error])).values(),
+    ]
 
-		errors.forEach((error) => {
-			if (!error) return;
-
-			if (typeof error === "string") {
-				extractedMessages.push(error);
-			} else if (Array.isArray(error)) {
-				extractedMessages.push(...error);
-			} else if (typeof error === "object" && error.message) {
-				extractedMessages.push(error.message);
-			}
-		});
-
-		// 2. Filter out empty strings and remove duplicates
-		const uniqueErrors = Array.from(
-			new Set(extractedMessages.map((msg) => msg.trim()).filter(Boolean))
-		);
-
-		// 3. Render logic based on counts
-		if (uniqueErrors.length === 0) {
-			return null;
-		}
-
-		if (uniqueErrors.length === 1) {
-			return uniqueErrors[0];
+    if (uniqueErrors?.length == 1) {
+      return uniqueErrors[0]?.message
     }
 
     return (
       <ul className="ml-4 flex list-disc flex-col gap-1">
-				{uniqueErrors.map((message, index) => (
-					<li key={index}>{message}</li>
-				))}
+        {uniqueErrors.map(
+          (error, index) =>
+            error?.message && <li key={index}>{error.message}</li>
+        )}
       </ul>
-		);
-	}, [children, errors]);
+    )
+  }, [children, errors])
 
   if (!content) {
-		return null;
+    return null
   }
 
   return (
@@ -244,7 +221,7 @@ function FieldError({
     >
       {content}
     </div>
-	);
+  )
 }
 
 export {

@@ -6,31 +6,25 @@ import { Avatar, AvatarFallback, AvatarImage } from "#/components/ui/avatar";
 import { Button } from "#/components/ui/button";
 import { Textarea } from "#/components/ui/textarea";
 import { useInbox } from "./use-inbox";
-import type { Conversation, FellowServiceProvider, ProviderProfileContext } from "./types";
+import type { Conversation, FellowServiceProvider } from "./types";
 
 function initials(name: string) {
 	return name.split(/\s+/).map((part) => part[0]).join("").slice(0, 2).toUpperCase();
 }
 
-export function ProfileContext({ context, isLoading, error, onRetry }: { context?: ProviderProfileContext; isLoading: boolean; error: unknown; onRetry: () => void }) {
-	if (isLoading) return <aside className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground shadow-sm">Loading public profile context...</aside>;
-	if (error) return <aside className="flex items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive shadow-sm"><span>Unable to load this public profile context.</span><Button type="button" size="sm" variant="outline" onClick={onRetry}>Retry</Button></aside>;
-	if (!context) return null;
-	const { provider, offerings, credentials } = context;
-	return <aside className="space-y-4 rounded-2xl border border-border bg-card p-4 shadow-sm">
-		<div>
-			<p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">Public profile</p>
-			<h2 className="mt-1 font-semibold">{provider.displayName}</h2>
-			<p className="text-sm text-muted-foreground">{[provider.specialization, provider.location].filter(Boolean).join(" · ") || "Service provider"}</p>
-		</div>
-		{provider.description ? <p className="text-sm leading-6 text-muted-foreground">{provider.description}</p> : null}
-		<div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-			{provider.yearsOfExperience ? <span>{provider.yearsOfExperience}+ years of experience</span> : null}
-			{provider.rating ? <span>Rating {provider.rating.toFixed(1)}</span> : null}
-		</div>
-		{offerings.length ? <div><h3 className="text-sm font-semibold">Services</h3><ul className="mt-2 space-y-2">{offerings.map((offering) => <li key={offering.id} className="text-sm"><span className="font-medium">{offering.name}</span><span className="ml-2 text-xs text-muted-foreground">{offering.durationMinutes} min · {offering.currency} {offering.price}</span>{offering.description ? <p className="text-xs text-muted-foreground">{offering.description}</p> : null}</li>)}</ul></div> : null}
-		{credentials.length ? <div><h3 className="text-sm font-semibold">Training and credentials</h3><ul className="mt-2 space-y-2">{credentials.map((credential) => <li key={credential.id} className="text-sm"><span className="font-medium">{credential.title}</span><span className="ml-2 text-xs text-muted-foreground">{credential.issuerName}</span>{credential.description ? <p className="text-xs text-muted-foreground">{credential.description}</p> : null}</li>)}</ul></div> : null}
-	</aside>;
+function OwnProfileCompact({ profile, fallbackName }: { profile?: { username: string; profilePhotoUrl?: string | null; placeName?: string | null }; fallbackName: string }) {
+	if (!profile) return null;
+	const displayName = profile.placeName || fallbackName;
+	return <Link to="/$username" params={{ username: profile.username }} className="flex items-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm shadow-sm transition-colors hover:bg-muted">
+		<Avatar size="sm">
+			{profile.profilePhotoUrl ? <AvatarImage src={profile.profilePhotoUrl} alt="" /> : null}
+			<AvatarFallback>{initials(displayName)}</AvatarFallback>
+		</Avatar>
+		<span className="min-w-0">
+			<strong className="block truncate">{displayName}</strong>
+			<span className="block text-xs text-muted-foreground">Your profile</span>
+		</span>
+	</Link>;
 }
 
 export function FellowRow({ fellow, selected, onSelect, href }: { fellow: FellowServiceProvider; selected: boolean; onSelect?: () => void; href?: string }) {
@@ -67,14 +61,16 @@ export function ConversationView({ conversation, currentUserId, onSend, isSendin
 	return (
 		<section className="flex min-h-[28rem] flex-col rounded-2xl border border-border bg-card shadow-sm lg:min-h-[36rem]">
 			<header className="flex items-center gap-3 border-b border-border p-4">
-				<Avatar>
-					{conversation.participant.profilePhotoUrl ? <AvatarImage src={conversation.participant.profilePhotoUrl} alt="" /> : null}
-					<AvatarFallback>{initials(conversation.participant.displayName)}</AvatarFallback>
-				</Avatar>
-				<div className="min-w-0">
-					<h2 className="truncate font-semibold">{conversation.participant.displayName}</h2>
-					<p className="truncate text-xs text-muted-foreground">{conversation.participant.specialization || conversation.participant.location || "Service provider"}</p>
-				</div>
+				<Link to="/$username" params={{ username: conversation.participant.username ?? "" }} className="flex min-w-0 items-center gap-3 rounded-lg p-1 transition-colors hover:bg-muted">
+					<Avatar>
+						{conversation.participant.profilePhotoUrl ? <AvatarImage src={conversation.participant.profilePhotoUrl} alt="" /> : null}
+						<AvatarFallback>{initials(conversation.participant.displayName)}</AvatarFallback>
+					</Avatar>
+					<div className="min-w-0">
+						<h2 className="truncate font-semibold">{conversation.participant.displayName}</h2>
+						<p className="truncate text-xs text-muted-foreground">View public profile</p>
+					</div>
+				</Link>
 			</header>
 			<div className="flex-1 space-y-3 overflow-y-auto p-4">
 				{conversation.messages.length ? conversation.messages.map((message) => (
@@ -107,7 +103,7 @@ export function InboxListPage() {
 				<h1 className="mt-1 text-xl font-semibold">Fellow service providers</h1>
 				<p className="mt-1 text-sm text-muted-foreground">Keep one-to-one conversations with your professional network.</p>
 			</header>
-			{profile ? <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-3 text-sm shadow-sm"><Avatar size="sm"><AvatarImage src={profile.profilePhotoUrl ?? undefined} alt="" /><AvatarFallback>{initials(profile.placeName || session.user.name || "You")}</AvatarFallback></Avatar><span><strong>{profile.placeName || session.user.name || "Your practice"}</strong><span className="ml-2 text-muted-foreground">Your profile</span></span></div> : null}
+			<OwnProfileCompact profile={profile?.provider} fallbackName={session.user.name || "Your practice"} />
 			{error ? <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{error instanceof Error ? error.message : "Unable to load inbox."}</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button></div> : null}
 			{isFetching && !isLoading ? <p className="text-xs text-muted-foreground">Updating inbox...</p> : null}
 			<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -121,7 +117,8 @@ export function InboxListPage() {
 export function InboxConversationPage({ conversationId }: { conversationId: string }) {
 	const { data: session } = authClient.useSession();
 	const navigate = useNavigate();
-	const { data, isLoading, error, sendMessage, providerProfile, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, undefined, conversationId, true);
+	const { data, isLoading, error, sendMessage, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, conversationId, true);
+	const { data: profile } = useProviderProfileSummary(Boolean(session?.user));
 	const conversation = useMemo(() => data?.conversations.find((item) => item.id === conversationId), [conversationId, data?.conversations]);
 
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">Please sign in to use your inbox.</main>;
@@ -130,8 +127,8 @@ export function InboxConversationPage({ conversationId }: { conversationId: stri
 
 	return <main className="space-y-4">
 		<Button type="button" variant="outline" onClick={() => void navigate({ to: "/osteopathy/inbox" })}>Back to Inbox</Button>
+		<OwnProfileCompact profile={profile?.provider} fallbackName={session.user.name || "Your practice"} />
 		{transportError ? <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{transportError}</span><span className="ml-2 text-xs">{transportStatus === "reconnecting" ? "Reconnecting..." : "Connection unavailable"}</span></div> : null}
-		<ProfileContext context={providerProfile.data} isLoading={providerProfile.isLoading} error={providerProfile.error} onRetry={() => void providerProfile.refetch()} />
 		<ConversationView conversation={conversation} currentUserId={session.user.id} isSending={sendMessage.isPending} onSend={async (body) => { await sendMessage.mutateAsync({ conversationId: conversation.id, body }); }} />
 	</main>;
 }

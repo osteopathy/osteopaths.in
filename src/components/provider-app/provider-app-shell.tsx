@@ -33,13 +33,6 @@ export function ProviderAppShell() {
 
 	return (
 		<div className="min-h-svh bg-background">
-			<header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
-				<div className="mx-auto flex max-w-md items-center justify-between px-4 py-3">
-					<span className="text-sm font-semibold text-foreground">
-						{session.user.name || "Your practice"}
-					</span>
-				</div>
-			</header>
 			<main className="mx-auto max-w-md px-4 pt-4 pb-28">
 				<Outlet />
 			</main>

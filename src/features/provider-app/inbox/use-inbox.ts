@@ -39,7 +39,6 @@ function mergeRoomMessages(queryClient: ReturnType<typeof useQueryClient>, conne
 
 export function useInbox(
 	enabled: boolean,
-	selectedProviderId?: string,
 	selectedConnectionId?: string,
 	selectedConversationId?: string,
 	pollConversation = false,
@@ -51,7 +50,6 @@ export function useInbox(
 	const [transportError, setTransportError] = useState<string | null>(null);
 	const query = useQuery({ queryKey: INBOX_QUERY_KEY, queryFn: () => inboxClient.listInbox(), enabled });
 	const selectedConversation = queryClient.getQueryData<InboxData>(INBOX_QUERY_KEY)?.conversations.find((item) => item.id === selectedConversationId);
-	const activeProviderId = selectedProviderId ?? selectedConversation?.participant.id;
 	const activeConnectionId = selectedConnectionId ?? selectedConversation?.connectionId;
 
 	useEffect(() => {
@@ -159,12 +157,6 @@ export function useInbox(
 		},
 		onError: (error) => setTransportError(error instanceof Error ? error.message : "Unable to send message."),
 	});
-	const providerProfile = useQuery({
-		queryKey: [...INBOX_QUERY_KEY, "provider-profile", activeProviderId],
-		queryFn: () => inboxClient.getProviderProfileContext(activeProviderId!),
-		enabled: enabled && Boolean(activeProviderId),
-		retry: false,
-	});
 	const openConversation = useMutation({
 		mutationFn: (providerId: string) => inboxClient.openConversation(providerId),
 		onSuccess: (conversation) => {
@@ -175,5 +167,5 @@ export function useInbox(
 			});
 		},
 	});
-	return { ...query, sendMessage, openConversation, providerProfile, transportStatus, transportError };
+	return { ...query, sendMessage, openConversation, transportStatus, transportError };
 }

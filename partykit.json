@@ -3,7 +3,7 @@
   "name": "osteopaths-in-inbox",
   "main": "./party/conversation.ts",
 	"domain": "party.osteopaths.in",
-	"compatibilityDate": "2026-08-04",
+	"compatibilityDate": "2026-07-21",
   "parties": {
     "conversation": "./party/conversation.ts"
   },

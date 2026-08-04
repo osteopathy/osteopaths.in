@@ -134,7 +134,7 @@ export function InboxListPage() {
 export function InboxConversationPage({ conversationId }: { conversationId: string }) {
 	const { data: session } = authClient.useSession();
 	const navigate = useNavigate();
-	const { data, isLoading, error, sendMessage, providerProfile, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, undefined, conversationId);
+	const { data, isLoading, error, sendMessage, providerProfile, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, undefined, conversationId, true);
 	const conversation = useMemo(() => data?.conversations.find((item) => item.id === conversationId), [conversationId, data?.conversations]);
 
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">Please sign in to use your inbox.</main>;

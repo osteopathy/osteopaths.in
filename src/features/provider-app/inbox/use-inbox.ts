@@ -37,7 +37,13 @@ function mergeRoomMessages(queryClient: ReturnType<typeof useQueryClient>, conne
 	});
 }
 
-export function useInbox(enabled: boolean, selectedProviderId?: string, selectedConnectionId?: string, selectedConversationId?: string) {
+export function useInbox(
+	enabled: boolean,
+	selectedProviderId?: string,
+	selectedConnectionId?: string,
+	selectedConversationId?: string,
+	pollConversation = false,
+) {
 	const queryClient = useQueryClient();
 	const socketRef = useRef<ReturnType<typeof createInboxSocket> | null>(null);
 	const pendingRef = useRef(new Map<string, PendingMessage>());
@@ -47,6 +53,17 @@ export function useInbox(enabled: boolean, selectedProviderId?: string, selected
 	const selectedConversation = queryClient.getQueryData<InboxData>(INBOX_QUERY_KEY)?.conversations.find((item) => item.id === selectedConversationId);
 	const activeProviderId = selectedProviderId ?? selectedConversation?.participant.id;
 	const activeConnectionId = selectedConnectionId ?? selectedConversation?.connectionId;
+
+	useEffect(() => {
+		if (!enabled || !pollConversation || !selectedConversationId) return;
+		const intervalId = window.setInterval(() => {
+			void queryClient.invalidateQueries({
+				queryKey: INBOX_QUERY_KEY,
+				refetchType: "active",
+			});
+		}, 1000);
+		return () => window.clearInterval(intervalId);
+	}, [enabled, pollConversation, queryClient, selectedConversationId]);
 
 	useEffect(() => {
 		if (!PARTYKIT_ENABLED || !enabled || !activeConnectionId) {

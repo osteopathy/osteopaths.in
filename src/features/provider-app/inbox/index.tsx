@@ -97,18 +97,7 @@ export function InboxListPage() {
 	const { data: session } = authClient.useSession();
 	const { data: profile } = useProviderProfileSummary(Boolean(session?.user));
 	const navigate = useNavigate();
-	const { data, isLoading, isFetching, error, refetch, openConversation } = useInbox(Boolean(session?.user));
-	const [conversationError, setConversationError] = useState<unknown>();
-	const handleSelect = async (providerId: string) => {
-		setConversationError(undefined);
-		try {
-			const conversation = await openConversation.mutateAsync(providerId);
-			await navigate({ to: "/osteopathy/inbox/$conversationId", params: { conversationId: conversation.id } });
-		} catch (selectError) {
-			setConversationError(selectError);
-		}
-	};
-
+	const { data, isLoading, isFetching, error, refetch } = useInbox(Boolean(session?.user));
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">Please sign in to use your inbox.</main>;
 
 	return (
@@ -123,13 +112,8 @@ export function InboxListPage() {
 			{isFetching && !isLoading ? <p className="text-xs text-muted-foreground">Updating inbox...</p> : null}
 			<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 				<div className="border-b border-border px-3 py-3 text-sm font-semibold">Conversations</div>
-				{conversationError ? <div className="m-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{conversationError instanceof Error ? conversationError.message : "Unable to create or authorize this Conversation."}</div> : null}
 				{isLoading ? <p className="p-4 text-sm text-muted-foreground">Loading conversations...</p> : data?.conversations.length ? data.conversations.map((conversation) => <FellowRow key={conversation.id} fellow={conversation.participant} selected={false} href={`/osteopathy/inbox/${conversation.id}`} />) : <p className="p-4 text-sm text-muted-foreground">No Conversations yet. Choose a fellow service provider to start one.</p>}
 			</section>
-			{data?.fellows.length ? <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
-				<div className="border-b border-border px-3 py-3 text-sm font-semibold">Start a Conversation</div>
-				{data.fellows.filter((fellow) => !data.conversations.some((conversation) => conversation.participant.id === fellow.id)).map((fellow) => <FellowRow key={fellow.id} fellow={fellow} selected={false} onSelect={() => void handleSelect(fellow.id)} />)}
-			</section> : null}
 		</main>
 	);
 }

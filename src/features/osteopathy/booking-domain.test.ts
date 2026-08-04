@@ -36,6 +36,12 @@ describe("booking domain", () => {
 		expect(isWithinAvailability(start, end, [{ start: "09:00", end: "09:45" }], "Asia/Kolkata", 15, 15)).toBe(false);
 	});
 
+	it("accepts availability times persisted without a leading zero", () => {
+		const start = resolveProviderLocalDateTime("2026-08-10", "09:00", "Asia/Kolkata");
+		const end = new Date(start.getTime() + 30 * 60_000);
+		expect(isWithinAvailability(start, end, [{ start: "9:00", end: "18:00" }], "Asia/Kolkata", 0, 0)).toBe(true);
+	});
+
 	it("treats adjacent appointments as non-overlapping and active appointments as reserving time", () => {
 		const candidate = { startAt: new Date("2026-08-10T04:30:00.000Z"), endAt: new Date("2026-08-10T05:00:00.000Z") };
 		expect(hasAppointmentOverlap(candidate, [{ startAt: new Date("2026-08-10T04:00:00.000Z"), endAt: new Date("2026-08-10T04:30:00.000Z"), status: "confirmed" }])).toBe(false);

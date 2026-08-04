@@ -52,7 +52,7 @@ function matchesLocal(value: Date, year: number, month: number, day: number, hou
 }
 
 export function resolveProviderLocalDateTime(date: string, time: string, timezone: string) {
-	if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) {
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{1,2}:\d{2}$/.test(time)) {
 		throw new Error("Choose a valid appointment date and start time.");
 	}
 

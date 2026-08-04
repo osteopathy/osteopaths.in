@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModuleEmptyState } from "#/components/provider-app/module-empty-state";
+import { InboxPage } from "#/features/provider-app/inbox";
 
 export const Route = createFileRoute("/osteopathy/inbox")({
-	component: () => (
-		<ModuleEmptyState
-			title="Inbox"
-			description="Client conversations will appear here. Messaging is not connected yet."
-		/>
-	),
+	component: InboxPage,
 });

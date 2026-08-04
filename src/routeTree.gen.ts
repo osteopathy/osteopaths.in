@@ -33,6 +33,9 @@ import { Route as OsteopathyPublicDetailsRouteImport } from './routes/osteopathy
 import { Route as OsteopathySettingsRouteImport } from './routes/osteopathy/settings'
 import { Route as OsteopathyTestimonialsRouteImport } from './routes/osteopathy/testimonials'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiInboxAuthorizeRouteImport } from './routes/api/inbox/authorize'
+import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
+import { Route as ApiInboxMessagesRouteImport } from './routes/api/inbox/messages'
 import { Route as ApiUploadthingIndexRouteImport } from './routes/api/uploadthing/index'
 import { Route as OsteopathyClientsClientIdRouteImport } from './routes/osteopathy/clients/$clientId'
 
@@ -158,6 +161,21 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiInboxAuthorizeRoute = ApiInboxAuthorizeRouteImport.update({
+  id: '/api/inbox/authorize',
+  path: '/api/inbox/authorize',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInboxHistoryRoute = ApiInboxHistoryRouteImport.update({
+  id: '/api/inbox/history',
+  path: '/api/inbox/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiInboxMessagesRoute = ApiInboxMessagesRouteImport.update({
+  id: '/api/inbox/messages',
+  path: '/api/inbox/messages',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiUploadthingIndexRoute = ApiUploadthingIndexRouteImport.update({
   id: '/api/uploadthing/',
   path: '/api/uploadthing/',
@@ -195,6 +213,9 @@ export interface FileRoutesByFullPath {
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
+  '/api/inbox/history': typeof ApiInboxHistoryRoute
+  '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
 }
@@ -222,6 +243,9 @@ export interface FileRoutesByTo {
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/osteopathy': typeof OsteopathyIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
+  '/api/inbox/history': typeof ApiInboxHistoryRoute
+  '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
   '/api/uploadthing': typeof ApiUploadthingIndexRoute
 }
@@ -251,6 +275,9 @@ export interface FileRoutesById {
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
+  '/api/inbox/history': typeof ApiInboxHistoryRoute
+  '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
 }
@@ -281,6 +308,9 @@ export interface FileRouteTypes {
     | '/osteopathy/testimonials'
     | '/osteopathy/'
     | '/api/auth/$'
+    | '/api/inbox/authorize'
+    | '/api/inbox/history'
+    | '/api/inbox/messages'
     | '/osteopathy/clients/$clientId'
     | '/api/uploadthing/'
   fileRoutesByTo: FileRoutesByTo
@@ -308,6 +338,9 @@ export interface FileRouteTypes {
     | '/osteopathy/testimonials'
     | '/osteopathy'
     | '/api/auth/$'
+    | '/api/inbox/authorize'
+    | '/api/inbox/history'
+    | '/api/inbox/messages'
     | '/osteopathy/clients/$clientId'
     | '/api/uploadthing'
   id:
@@ -336,6 +369,9 @@ export interface FileRouteTypes {
     | '/osteopathy/testimonials'
     | '/osteopathy/'
     | '/api/auth/$'
+    | '/api/inbox/authorize'
+    | '/api/inbox/history'
+    | '/api/inbox/messages'
     | '/osteopathy/clients/$clientId'
     | '/api/uploadthing/'
   fileRoutesById: FileRoutesById
@@ -346,6 +382,9 @@ export interface RootRouteChildren {
   OsteopathyRoute: typeof OsteopathyRouteWithChildren
   SignInRoute: typeof SignInRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiInboxAuthorizeRoute: typeof ApiInboxAuthorizeRoute
+  ApiInboxHistoryRoute: typeof ApiInboxHistoryRoute
+  ApiInboxMessagesRoute: typeof ApiInboxMessagesRoute
   ApiUploadthingIndexRoute: typeof ApiUploadthingIndexRoute
 }
 
@@ -519,6 +558,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/inbox/authorize': {
+      id: '/api/inbox/authorize'
+      path: '/api/inbox/authorize'
+      fullPath: '/api/inbox/authorize'
+      preLoaderRoute: typeof ApiInboxAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/inbox/history': {
+      id: '/api/inbox/history'
+      path: '/api/inbox/history'
+      fullPath: '/api/inbox/history'
+      preLoaderRoute: typeof ApiInboxHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/inbox/messages': {
+      id: '/api/inbox/messages'
+      path: '/api/inbox/messages'
+      fullPath: '/api/inbox/messages'
+      preLoaderRoute: typeof ApiInboxMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/uploadthing/': {
       id: '/api/uploadthing/'
       path: '/api/uploadthing'
@@ -601,6 +661,9 @@ const rootRouteChildren: RootRouteChildren = {
   OsteopathyRoute: OsteopathyRouteWithChildren,
   SignInRoute: SignInRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiInboxAuthorizeRoute: ApiInboxAuthorizeRoute,
+  ApiInboxHistoryRoute: ApiInboxHistoryRoute,
+  ApiInboxMessagesRoute: ApiInboxMessagesRoute,
   ApiUploadthingIndexRoute: ApiUploadthingIndexRoute,
 }
 export const routeTree = rootRouteImport

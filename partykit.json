@@ -1,0 +1,16 @@
+{
+  "$schema": "https://www.partykit.io/schema.json",
+  "name": "osteopaths-in-inbox",
+  "main": "./party/conversation.ts",
+	"domain": "party.osteopaths.in",
+	"compatibilityDate": "2026-08-04",
+  "parties": {
+    "conversation": "./party/conversation.ts"
+  },
+	"migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["Server"]
+    }
+  ]
+}

@@ -58,3 +58,4 @@ export * from "./application/poster";
 
 export * from "./notification/index";
 export * from "./notification/subscription";
+export * from "./inbox";

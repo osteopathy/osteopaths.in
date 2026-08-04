@@ -147,19 +147,19 @@ function OsteopathyOnboardingPage() {
 	}
 
 	return (
-		<main className="page-wrap px-4 pb-12 pt-10">
-			<section className="island-shell mx-auto max-w-6xl rounded-2xl p-6 sm:p-8">
+		<main className="page-wrap px-3 pb-8 pt-6 sm:px-4 sm:pb-12 sm:pt-10">
+			<section className="island-shell mx-auto max-w-6xl rounded-none p-0 sm:rounded-2xl sm:p-8">
 				<Button nativeButton={false} render={<Link to="/" />} type="button">
 					<HugeiconsIcon icon={ArrowLeft} />
 					Back to Homepage
 				</Button>
 
-				<h1 className="my-4 text-2xl font-semibold text-foreground sm:text-3xl">
+				<h1 className="my-4 text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
 					Apply to join the osteopathy directory
 				</h1>
 
 				<Form
-					className="space-y-8"
+					className="space-y-6 sm:space-y-8"
 					fields={onboardingFields}
 					defaultValues={draftValues}
 					onValuesChange={(values) => {
@@ -182,15 +182,15 @@ function OsteopathyOnboardingPage() {
 									completed: <HugeiconsIcon icon={CheckIcon} className="size-3.5" />,
 									loading: <HugeiconsIcon icon={Loading01Icon} className="size-3.5 animate-spin" />,
 								}}
-								className="w-full space-y-8"
+								className="w-full space-y-6 sm:space-y-8"
 							>
 								<div ref={stepperNavViewport} className="min-w-0">
-									<StepperNav className="flex w-full snap-x snap-mandatory gap-6 overflow-x-auto overscroll-x-contain pb-3 sm:gap-3 sm:overflow-visible sm:pb-0 sm:snap-none">
+									<StepperNav className="flex w-full snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain pb-1 sm:gap-3 sm:overflow-visible sm:pb-0 sm:snap-none">
 									{steps.map((step, index) => (
 										<StepperItem
 											key={step.title}
 											step={index + 1}
-											className="relative min-w-38 shrink-0 snap-center items-start sm:min-w-0 sm:flex-1 sm:shrink"
+											className="relative min-w-32 shrink-0 snap-center items-start sm:min-w-0 sm:flex-1 sm:shrink"
 										>
 											<StepperTrigger type="button" className="flex min-w-0 grow flex-col items-start justify-center gap-2.5 rounded-2xl px-0">
 												<StepperIndicator className="size-8 border-2 data-[state=inactive]:border-border data-[state=inactive]:bg-transparent data-[state=inactive]:text-muted-foreground data-[state=completed]:text-background">
@@ -230,9 +230,9 @@ function OsteopathyOnboardingPage() {
 											key={step.title}
 											forceMount
 											value={index + 1}
-											className="rounded-2xl border border-border/60 bg-background/70 p-5 sm:p-6"
+											className="rounded-none border-0 bg-background/70 p-0 sm:rounded-2xl sm:border sm:border-border/60 sm:p-6"
 										>
-											<div className="mb-5">
+												<div className="mb-4 sm:mb-5">
 												<h2 className="text-xl font-semibold text-foreground">{step.title}</h2>
 												<p className="mt-1 text-sm text-muted-foreground">{step.description}</p>
 											</div>
@@ -247,7 +247,7 @@ function OsteopathyOnboardingPage() {
 							</Stepper>
 
 							{!(currentStep < steps.length) && (!session?.user ? (
-								<div className="rounded-2xl border border-border/60 bg-background/70 p-4 sm:p-5">
+								<div className="rounded-none border-0 bg-background/70 p-0 sm:rounded-2xl sm:border sm:border-border/60 sm:p-5">
 									<p className="mb-3 text-sm font-semibold text-foreground">Create your account to finish onboarding</p>
 									<div className="grid gap-3 sm:grid-cols-2">
 										<div className="space-y-1.5">

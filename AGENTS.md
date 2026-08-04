@@ -12,4 +12,8 @@ Single-context: one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agent
 
 ### Frontend development
 
-Keep TanStack route files registration-only and place each workflow in a feature-owned vertical slice. Use the shared Form abstraction and responsive Dialog/Drawer presentation conventions described in `docs/agents/frontend-development.md`.
+See `docs/agents/frontend-development.md`.
+
+### Codebase styleguide
+
+See `docs/styleguide.md`.

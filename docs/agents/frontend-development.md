@@ -36,29 +36,11 @@ Put code in `src/components/` only when it is generic presentation with no busin
 - `src/components/form/`: generic Form rendering, validation plumbing, and responsive Form presentation.
 - `src/features/`: use-case fields, defaults, messages, workflow state, transport adapters, and persistence.
 
-Do not move feature presentation into `components/` merely because it renders JSX. Reuse is earned by multiple real callers; one caller does not justify a generic seam.
+Do not move feature presentation into `components/` merely because it renders JSX. Reuse is earned by multiple real callers; the test for whether a piece is reusable enough to document lives in [`docs/styleguide.md`](../styleguide.md).
 
 ## Form Use Cases
 
-Use the shared `Form` abstraction for structured editing.
-
-### Focused Create Or Edit
-
-Use `ResponsiveFormOverlay`. It renders a Dialog on larger screens and a Drawer on small screens. The feature owns the Form and passes it as the overlay content.
-
-Good fits include an Offering, Client, testimonial, availability exception, or another bounded record editor.
-
-### Page-Defining Form
-
-Keep long workflows such as Public Details full-page. A long Form inside a Drawer makes review and navigation harder and weakens the route's purpose.
-
-### Destructive Action
-
-Use `AlertDialog` for archive or delete confirmation. Keep destructive confirmation separate from the create/edit Form overlay.
-
-### Local-Only Settings
-
-Form may still be used when persistence is local, such as provider navigation preferences. Keep browser storage in the feature module and do not introduce a server seam when no server adapter exists.
+See the `ResponsiveFormOverlay` entry in [`docs/styleguide.md`](../styleguide.md) for which presentation to use for which editing use case.
 
 ## Data Flow
 
@@ -75,11 +57,12 @@ React Query owns remote loading, mutation state, and invalidation. The feature p
 
 ## Checklist
 
-- Route file is registration-only unless router behavior is required.
-- Business fields live in the feature Form module.
-- Focused editor uses Dialog on large screens and Drawer on small screens.
-- Long editor remains full-page.
-- Destructive action uses AlertDialog.
-- Server function is a transport adapter, not the business implementation.
-- Generic modules contain no feature-specific vocabulary.
-- Mobile content scrolls and clears safe areas.
+This checklist is an index. Where a line points elsewhere, that other place is the only source of the rule.
+
+- Route file is registration-only unless router behavior is required (see `## Ownership`).
+- Business fields live in the feature Form module (see `## Ownership` and `## Reuse`).
+- Generic modules contain no feature-specific vocabulary (see `## Reuse`).
+- Presentation choice for the editing workflow matches the `ResponsiveFormOverlay` entry in [`docs/styleguide.md`](../styleguide.md).
+- The server function stays a transport adapter, per the `createServerFn` transport seam entry in [`docs/styleguide.md`](../styleguide.md).
+- Mobile content keeps at least 44px targets, scrollable Drawer content, safe-area padding, and actions reachable without content overlap.
+- If this change alters a shared piece's public contract, its `docs/styleguide.md` entry is updated in this change. Run `npm test`.

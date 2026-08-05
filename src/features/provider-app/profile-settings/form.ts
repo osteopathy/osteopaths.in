@@ -355,39 +355,43 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 
 const locationFields = {
 		address: {
-			street: { type: "text", label: "Street", required: true },
-			grp: {
-				country: {
-					type: "select",
-					label: "Country",
-					required: true,
-					items: async () => fetchCountries(),
-					linked: () => [
-						{ path: "address.state", value: "" },
-						{ path: "address.city", value: "" },
-					],
+			type: "fieldset",
+			label: "Address",
+			fields: {
+				street: { type: "text", label: "Street", required: true },
+				grp: {
+					country: {
+						type: "select",
+						label: "Country",
+						required: true,
+						items: async () => fetchCountries(),
+						linked: () => [
+							{ path: "address.state", value: "" },
+							{ path: "address.city", value: "" },
+						],
+					},
+					state: {
+						type: "select",
+						label: "State",
+						required: true,
+						dependsOn: ["address.country"],
+						items: async ({ getValue }) => fetchStates(String(getValue("address.country") ?? "")),
+						linked: () => [{ path: "address.city", value: "" }],
+					},
 				},
-				state: {
-					type: "select",
-					label: "State",
-					required: true,
-					dependsOn: ["address.country"],
-					items: async ({ getValue }) => fetchStates(String(getValue("address.country") ?? "")),
-					linked: () => [{ path: "address.city", value: "" }],
+				grp2: {
+					city: {
+						type: "select",
+						label: "City",
+						required: true,
+						dependsOn: ["address.country", "address.state"],
+						items: async ({ getValue }) => fetchCities(
+							String(getValue("address.country") ?? ""),
+							String(getValue("address.state") ?? ""),
+						),
+					},
+					postalCode: { type: "text", label: "Postal code" },
 				},
-			},
-			grp2: {
-				city: {
-					type: "select",
-					label: "City",
-					required: true,
-					dependsOn: ["address.country", "address.state"],
-					items: async ({ getValue }) => fetchCities(
-						String(getValue("address.country") ?? ""),
-						String(getValue("address.state") ?? ""),
-					),
-				},
-				postalCode: { type: "text", label: "Postal code" },
 			},
 		},
 		googleMapLink: {

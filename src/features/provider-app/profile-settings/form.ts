@@ -234,7 +234,6 @@ const publicDetailsFields = {
 		},
 		contact: {
 			supportPhone: { type: "text", label: "Support phone", required: true },
-			whatsappNumber: { type: "text", label: "WhatsApp number", placeholder: "Leave empty to use support phone" },
 			supportEmail: {
 				type: "text",
 				label: "Support email",
@@ -269,7 +268,6 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary) {
 		description: profile.description ?? "",
 		contact: {
 			supportPhone: profile.supportPhone,
-			whatsappNumber: profile.whatsappNumber ?? "",
 			supportEmail: profile.supportEmail,
 		},
 		yearsOfExperience: profile.yearsOfExperience,
@@ -306,6 +304,12 @@ const appointmentBookingFields = {
 				{ value: "both", label: "Platform and WhatsApp browser handoff" },
 			],
 		},
+		whatsappNumber: {
+			type: "text",
+			label: "WhatsApp number",
+			description: "The number used for WhatsApp booking handoff.",
+			showIf: [["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
+		},
 		isPaymentCollectionEnabled: {
 			type: "switch",
 			label: "Enable payment collection",
@@ -341,6 +345,7 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 		approvalMode: "auto_approve",
 		otpVerificationEnabled: false,
 		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
+		whatsappNumber: profile.whatsappNumber ?? profile.supportPhone ?? "",
 		isPaymentCollectionEnabled: profile.isPaymentCollectionEnabled,
 		notifyVia: "none",
 		bookingLink: profile.bookingLink ?? "",

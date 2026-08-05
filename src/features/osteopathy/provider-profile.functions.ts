@@ -158,6 +158,7 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 		notifyVia: "none",
 		otpVerificationEnabled: false,
 		bookingLink: data.bookingLink?.trim() || "",
+		whatsappNumber: data.whatsappNumber?.trim() || "",
 	};
 }
 

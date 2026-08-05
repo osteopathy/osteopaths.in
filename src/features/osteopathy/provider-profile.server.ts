@@ -406,7 +406,6 @@ export async function updateProviderPublicDetails(
 			primarySpecialization: input.primarySpecialization?.trim() || null,
 			patientGroups: input.patientGroups ?? [],
 			supportPhone: input.supportPhone.trim(),
-			whatsappNumber: input.whatsappNumber?.trim() || null,
 			supportEmail: input.supportEmail.trim(),
 			yearsOfExperience: input.yearsOfExperience,
 			status: "active",
@@ -459,6 +458,9 @@ export async function updateProviderBooking(
 				isPaymentCollectionEnabled: false,
 				notifyVia: input.notifyVia,
 				bookingLink: input.bookingLink?.trim() || null,
+				...(input.bookingDeliveryMode === "wa_redirect" || input.bookingDeliveryMode === "both"
+					? { whatsappNumber: input.whatsappNumber?.trim() || null }
+					: {}),
 			})
 			.where(eq(serviceProviderTable.id, providerId))
 			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })

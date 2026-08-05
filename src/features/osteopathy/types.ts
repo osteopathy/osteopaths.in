@@ -263,7 +263,7 @@ export type ProviderProfileSummary = MyOsteopathProfileResponse["provider"] & {
 
 export type UpdateProviderPublicDetailsInput = Omit<
 	UpdateMyOsteopathProfileInput,
-	"profilePhotoUrl" | "street" | "city" | "state" | "postalCode" | "country" | "timezone" | "opensAt" | "closesAt" | "workingDays" | "approvalMode" | "bookingVerificationMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink"
+	"profilePhotoUrl" | "street" | "city" | "state" | "postalCode" | "country" | "timezone" | "opensAt" | "closesAt" | "workingDays" | "approvalMode" | "bookingVerificationMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink" | "whatsappNumber"
 >;
 
 export type UpdateProviderAvailabilityInput = Pick<
@@ -298,6 +298,7 @@ export type UpdateProviderBookingInput = Pick<
 	"approvalMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink"
 > & {
 	otpVerificationEnabled: boolean;
+whatsappNumber?: string;
 };
 
 export type UpdateProviderProfilePhotoInput = {

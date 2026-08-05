@@ -26,17 +26,17 @@ const timingField = {
 	fields: {
 		gp: {
 			startTime: {
-				type: 'select',
+				type: 'time',
 				label: "Start Time",
 				required: true,
-				items: Array.from({ length: 5 }).flatMap((_, index) => ([`${String(index + 7).padStart(2, "0")}:00`, `${String(index + 7).padStart(2, "0")}:30`])).map(time => ({ label: time, value: time })),
+				slots: { from: "07:00", to: "11:30", interval: 30 },
 				defaultValue: '07:00',
 			},
 			endTime: {
-				type: 'select',
+				type: 'time',
 				label: "End Time",
 				required: true,
-				items: Array.from({ length: 10 }).flatMap((_, index) => ([`${String(index + 13).padStart(2, "0")}:00`, `${String(index + 13).padStart(2, "0")}:30`])).map(time => ({ label: time, value: time })),
+				slots: { from: "13:00", to: "22:30", interval: 30 },
 				defaultValue: '17:00'
 			}
 		}
@@ -310,22 +310,18 @@ export const onboardingFields = {
 		fields: {
 			gp: {
 				opensAt: {
-					type: "select",
+					type: "time",
 					label: "Opens at",
 					required: true,
 					defaultValue: "09:00",
-					items: Array.from({ length: 12 })
-						.flatMap((_, index) => ([`${String(index + 7).padStart(2, "0")}:00`, `${String(index + 7).padStart(2, "0")}:30`]))
-						.map((time) => ({ label: time, value: time }))
+					slots: { from: "07:00", to: "18:30", interval: 30 },
 				},
 				closesAt: {
-					type: "select",
+					type: "time",
 					label: "Closes at",
 					required: true,
 					defaultValue: "18:00",
-					items: Array.from({ length: 12 })
-						.flatMap((_, index) => ([`${String(index + 13).padStart(2, "0")}:00`, `${String(index + 13).padStart(2, "0")}:30`]))
-						.map((time) => ({ label: time, value: time }))
+					slots: { from: "13:00", to: "23:30", interval: 30 },
 				},
 			},
 			workingDays: {
@@ -367,16 +363,20 @@ export const onboardingFields = {
 	},
 	bufGr: {
 		bufferBefore: {
-			type: 'select',
+			type: 'duration',
 			label: 'Buffer Before (min)',
-			items: Array.from({ length: 4 }).map((_, index) => ({ label: `${(index + 0) * 15} minutes`, value: `${(index + 0) * 15}` })),
-			defaultValue: '0'
+			defaultValue: 0,
+			min: 0,
+			max: 45,
+			interval: 15,
 		},
 		bufferAfter: {
-			type: 'select',
+			type: 'duration',
 			label: 'Buffer After (min)',
-			items: Array.from({ length: 4 }).map((_, index) => ({ label: `${(index + 0) * 15} minutes`, value: `${(index + 0) * 15}` })),
-			defaultValue: '0'
+			defaultValue: 0,
+			min: 0,
+			max: 45,
+			interval: 15,
 		}
 	},
 	services: {
@@ -400,11 +400,13 @@ export const onboardingFields = {
 				},
 				gro: {
 					duration: {
-						type: "select",
+						type: "duration",
 						label: "Duration",
 						required: true,
-						defaultValue: '45',
-						items: Array.from({ length: 2 }).map((_, index) => ({ label: `${(index + 3) * 15} minutes`, value: `${(index + 3) * 15}` }))
+						defaultValue: 45,
+						min: 45,
+						max: 60,
+						interval: 15,
 					},
 					currency: {
 						type: "select",

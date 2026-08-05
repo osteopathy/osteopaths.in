@@ -9,7 +9,7 @@ import { createAppointmentFields, editAppointmentFields, type CreateAppointmentF
 import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
 import type { AppointmentRecord } from "./server";
-import { updateFormFields } from "#/components/form/config";
+import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 
 function formatTimeValue(value: Date) {
 	return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
@@ -51,11 +51,14 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
 	const fields = useMemo(() => {
 		if (mode === "edit") {
-			let fields = updateFormFields(editAppointmentFields, ["appointmentId"], "defaultValue", appointment?.id ?? "");
-			fields = updateFormFields(fields, ["date"], "defaultValue", initialDate);
-			fields = updateFormFields(fields, ["time", "startAt"], "defaultValue", appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00");
-			fields = updateFormFields(fields, ["time", "endAt"], "defaultValue", appointment ? formatTimeValue(new Date(appointment.endAt)) : "09:30");
-			return fields;
+			return addDefaultValues(editAppointmentFields, {
+				appointmentId: appointment?.id ?? "",
+				date: initialDate,
+				time: {
+					startAt: appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00",
+					endAt: appointment ? formatTimeValue(new Date(appointment.endAt)) : "09:30",
+				},
+			});
 		}
 
 		return updateFormFields(

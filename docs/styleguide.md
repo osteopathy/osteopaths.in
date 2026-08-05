@@ -267,6 +267,11 @@ export const clientSchema = defineForm(clientFields);
   it alongside the record.
 - Use `type: "date-range"` for a range picker. It submits a `{ from?: Date; to?: Date }`
   value; `type: "date"` is reserved for a single date.
+- Use `type: "time"` for an `HH:mm` string. It renders a select from `06:00` through
+  `23:00` in 30-minute intervals by default; override it with
+  `slots: { from: "10:30", to: "22:00", interval: 30 }`, or use `variant: "input"`.
+- Use `type: "duration"` for minutes. It renders `0, 15, 30, 45, 60` by default; configure
+  `min`, `max`, and `interval`, or use `variant: "numeric-input"`.
 
 **Form-to-persistence flow**
 
@@ -293,11 +298,13 @@ FieldRecord
 ## Field record composition
 
 **What** — `updateFormFields` creates a cloned field record with one nested field property
-updated while preserving the field record's type information.
+updated while preserving the field record's type information. `addDefaultValues` creates a
+cloned field record from an edit-value object whose shape is inferred from the fields.
 
 **When to use** — Keep static field configuration, options, and defaults in the feature's
-`form.ts`. Use `updateFormFields` in the editor only for values that arrive at runtime, such as
-an existing record's id, edit defaults, or asynchronously loaded select items.
+`form.ts`. Use `addDefaultValues` in edit flows when an existing record supplies several
+defaults at once. Use `updateFormFields` for individual runtime changes, such as
+asynchronously loaded select items.
 
 **When NOT to use** — Do not rebuild or update a field for a static value that can be declared
 where the field is defined. Do not use a nested path past a leaf field; paths descend only
@@ -306,16 +313,23 @@ through plain groups, `fieldset` fields, and a `fieldlist`'s static `field` temp
 **Import path**
 
 ```ts
-import { updateFormFields } from "#/components/form/config";
+import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 ```
 
 **Minimal example**
 
 ```ts
-const fields = updateFormFields(editAppointmentFields, ["appointmentId"], "defaultValue", appointment.id);
-const fieldsWithDate = updateFormFields(fields, ["date"], "defaultValue", new Date(appointment.startAt));
+const fields = addDefaultValues(editAppointmentFields, {
+  appointmentId: appointment.id,
+  date: new Date(appointment.startAt),
+  time: {
+    startAt: formatTime(appointment.startAt),
+    endAt: formatTime(appointment.endAt),
+  },
+});
+
 const fieldsWithItems = updateFormFields(
-  fieldsWithDate,
+  fields,
   ["offeringId"],
   "items",
   offerings.map((offering) => ({ label: offering.name, value: offering.id })),
@@ -327,6 +341,9 @@ const fieldsWithItems = updateFormFields(
 - `path` is a typed tuple. A leaf path such as `["offeringId"]` cannot be extended with
   another segment; nested paths are available only for groups, `fieldset` fields, and the
   `field` template of a `fieldlist`.
+- `addDefaultValues(fields, defaultValues)` infers `defaultValues` from the field record,
+  including nested groups and fieldsets. A fieldlist array sets its `defaultValue`; its first
+  item also seeds the static template when that template is a fieldset or leaf field.
 - A `fieldlist`'s static template can be updated with a path such as
   `["services", "field"]`; this changes the template used for newly rendered entries, not
   values already entered in the list.

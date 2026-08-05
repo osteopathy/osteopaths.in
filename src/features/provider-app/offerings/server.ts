@@ -1,6 +1,5 @@
 import { and, asc, eq } from "drizzle-orm";
 import { requireOsteopathyProvider } from "../provider-access.server";
-
 export type OfferingInput = {
 	name: string;
 	description?: string;

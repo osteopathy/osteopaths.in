@@ -1,18 +1,11 @@
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 
-export const appointmentTimeItems = Array.from({ length: 16 })
-	.flatMap((_, index) => {
-		const hour = String(index + 7).padStart(2, "0");
-		return [`${hour}:00`, `${hour}:30`];
-	})
-	.map((time) => ({ label: time, value: time }));
-
 const appointmentScheduleFields = {
 	date: { type: "date", label: "Date", required: true },
 	time: {
-		startAt: { type: "select", label: "Starts at", required: true, items: appointmentTimeItems, defaultValue: "09:00" },
-		endAt: { type: "select", label: "Ends at", required: true, items: appointmentTimeItems, defaultValue: "09:30" },
+		startAt: { type: "time", label: "Starts at", required: true, defaultValue: "09:00" },
+		endAt: { type: "time", label: "Ends at", required: true, defaultValue: "09:30" },
 	},
 } satisfies FieldRecord;
 

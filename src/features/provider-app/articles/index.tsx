@@ -8,8 +8,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 import { createArticleFn, deleteArticleFn, updateArticleFn } from "./functions";
-import { createArticleFields } from "./form";
-import type { ArticleRecord } from "./server";
+import { createArticleFields, editArticleFields, type CreateArticleFormValues, type EditArticleFormValues } from "./form";
+import { addDefaultValues } from "#/components/form/helpers";
 import { toast } from "#/components/ui/toast";
 import { articlesQueryOptions, providerAppQueryKeys } from "../query-options";
 
@@ -26,10 +26,20 @@ export function ArticlesPage() {
 	const [isRemoving, setIsRemoving] = useState(false);
 	const [removeError, setRemoveError] = useState<string | null>(null);
 	const editingArticle = articles.find((article) => article.id === editingId) ?? null;
-	const fields = useMemo(() => createArticleFields(editingArticle), [editingArticle]);
+	const fields = useMemo(() => {
+		if (!editingArticle) return createArticleFields;
+		return addDefaultValues(editArticleFields, {
+			id: editingArticle.id,
+			title: editingArticle.title,
+			excerpt: editingArticle.excerpt,
+			content: editingArticle.content,
+			coverImage: editingArticle.coverImage ?? "",
+			status: editingArticle.status,
+		});
+	}, [editingArticle]);
 
-	async function handleSave(data: Record<string, unknown>) {
-		await save({ id: editingId ?? undefined, title: String(data.title ?? ""), excerpt: String(data.excerpt ?? ""), content: String(data.content ?? ""), coverImage: String(data.coverImage ?? ""), status: data.status as ArticleRecord["status"] });
+	async function handleSave(data: CreateArticleFormValues | EditArticleFormValues) {
+		await save(data);
 	}
 
 	async function handleDelete(id: string) {
@@ -49,7 +59,7 @@ export function ArticlesPage() {
 			{saveError || removeError ? <p className="mt-3 text-sm text-destructive">{saveError || removeError}</p> : null}
 		</section>
 		<ResponsiveFormOverlay description={editingId ? "Update this article." : "Add an article for your public content library."} onOpenChange={(open) => { if (!open) { setEditorOpen(false); setEditingId(null); } }} open={editorOpen} title={editingId ? "Edit article" : "Add article"}>
-			<Form key={editingId ?? "new"} fields={fields} onSubmit={async (data) => { await handleSave(data as Record<string, unknown>); }} errors={formErrors ?? undefined}>
+			<Form key={editingId ?? "new"} fields={fields} onSubmit={handleSave} errors={formErrors ?? undefined}>
 				{(Render) => <><Render className="flex min-w-0 flex-col gap-5" /><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={() => { setEditorOpen(false); setEditingId(null); }}>Cancel</Button><Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : editingId ? "Save article" : "Add article"}</Button></div></>}
 			</Form>
 		</ResponsiveFormOverlay>

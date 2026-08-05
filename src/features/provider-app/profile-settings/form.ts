@@ -298,18 +298,18 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 			fields: {
 				gp: {
 					opensAt: {
-						type: "select",
+						type: "time",
 						label: "Opens at",
 						required: true,
 						defaultValue: profile.opensAt,
-						items: Array.from({ length: 12 }).flatMap((_, index) => ([`${index + 7}:00`, `${index + 7}:30`])).map((time) => ({ label: time, value: time })),
+						slots: { from: "07:00", to: "18:30", interval: 30 },
 					},
 					closesAt: {
-						type: "select",
+						type: "time",
 						label: "Closes at",
 						required: true,
 						defaultValue: profile.closesAt,
-						items: Array.from({ length: 12 }).flatMap((_, index) => ([`${index + 13}:00`, `${index + 13}:30`])).map((time) => ({ label: time, value: time })),
+						slots: { from: "13:00", to: "23:30", interval: 30 },
 					},
 				},
 				workingDays: {
@@ -348,15 +348,15 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 					fields: {
 						gp: {
 							startTime: {
-								type: "select",
+								type: "time",
 								label: "Start time",
-								items: Array.from({ length: 12 }).flatMap((_, index) => ([`${index + 7}:00`, `${index + 7}:30`])).map((time) => ({ label: time, value: time })),
+								slots: { from: "07:00", to: "18:30", interval: 30 },
 								defaultValue: "09:00",
 							},
 							endTime: {
-								type: "select",
+								type: "time",
 								label: "End time",
-								items: Array.from({ length: 12 }).flatMap((_, index) => ([`${index + 13}:00`, `${index + 13}:30`])).map((time) => ({ label: time, value: time })),
+								slots: { from: "13:00", to: "23:30", interval: 30 },
 								defaultValue: "17:00",
 							},
 						},

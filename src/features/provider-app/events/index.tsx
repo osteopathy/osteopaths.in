@@ -8,8 +8,8 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 import { createEventFn, deleteEventFn, updateEventFn } from "./functions";
-import { createEventFields } from "./form";
-import type { EventRecord } from "./server";
+import { createEventFields, editEventFields, type CreateEventFormValues, type EditEventFormValues } from "./form";
+import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 import { toast } from "#/components/ui/toast";
 import { eventsQueryOptions, providerAppQueryKeys } from "../query-options";
 
@@ -26,11 +26,25 @@ export function EventsPage() {
 	const [isRemoving, setIsRemoving] = useState(false);
 	const [removeError, setRemoveError] = useState<string | null>(null);
 	const editingEvent = events.find((event) => event.id === editingId) ?? null;
-	const fields = useMemo(() => createEventFields(editingEvent), [editingEvent]);
+	const fields = useMemo(() => {
+		if (!editingEvent) {
+			let next = updateFormFields(createEventFields, ["schedule", "startsAt"], "defaultValue", new Date(Date.now() + 86400000));
+			next = updateFormFields(next, ["schedule", "endsAt"], "defaultValue", new Date(Date.now() + 90000000));
+			return next;
+		}
+		return addDefaultValues(editEventFields, {
+			id: editingEvent.id,
+			title: editingEvent.title,
+			description: editingEvent.description,
+			schedule: {
+				startsAt: editingEvent.startsAt,
+				endsAt: editingEvent.endsAt,
+			},
+		});
+	}, [editingEvent]);
 
-	async function handleSave(data: Record<string, unknown>) {
-		const schedule = data.schedule as Record<string, unknown> | undefined;
-		await save({ id: editingId ?? undefined, title: String(data.title ?? ""), description: String(data.description ?? ""), eventType: data.eventType as EventRecord["eventType"], format: data.format as EventRecord["format"], startsAt: schedule?.startsAt instanceof Date ? schedule.startsAt.getTime() : 0, endsAt: schedule?.endsAt instanceof Date ? schedule.endsAt.getTime() : 0, timezone: String(data.timezone ?? "Asia/Kolkata"), venueName: String(data.venueName ?? ""), virtualMeetingLink: String(data.virtualMeetingLink ?? ""), maxCapacity: data.maxCapacity === "" ? null : Number(data.maxCapacity), isFree: Boolean(data.isFree), price: Number(data.price ?? 0), currency: String(data.currency ?? "INR"), status: data.status as EventRecord["status"], isPublic: Boolean(data.isPublic) });
+	async function handleSave(data: CreateEventFormValues | EditEventFormValues) {
+		await save(data);
 	}
 
 	async function handleDelete(id: string) {
@@ -50,7 +64,7 @@ export function EventsPage() {
 			{saveError || removeError ? <p className="mt-3 text-sm text-destructive">{saveError || removeError}</p> : null}
 		</section>
 		<ResponsiveFormOverlay description={editingId ? "Update this event." : "Add an event for your patients and community."} onOpenChange={(open) => { if (!open) { setEditorOpen(false); setEditingId(null); } }} open={editorOpen} title={editingId ? "Edit event" : "Add event"}>
-			<Form key={editingId ?? "new"} fields={fields} onSubmit={async (data) => { await handleSave(data as Record<string, unknown>); }} errors={formErrors ?? undefined}>
+			<Form key={editingId ?? "new"} fields={fields} onSubmit={handleSave} errors={formErrors ?? undefined}>
 				{(Render) => <><Render className="flex min-w-0 flex-col gap-5" /><div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><Button type="button" variant="outline" onClick={() => { setEditorOpen(false); setEditingId(null); }}>Cancel</Button><Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : editingId ? "Save event" : "Add event"}</Button></div></>}
 			</Form>
 		</ResponsiveFormOverlay>

@@ -9,18 +9,6 @@ function isValidEmail(value: unknown) {
 	return /^\S+@\S+\.\S+$/.test(String(value)) || "Please enter a valid email address.";
 }
 
-function isValidStartTime(value: unknown) {
-	return /^\d{2}:\d{2}$/.test(String(value ?? "")) || "Please enter a valid start time.";
-}
-
-const timeItems = Array.from({ length: 34 }, (_, index) => {
-	const totalMinutes = 7 * 60 + index * 30;
-	const hour = Math.floor(totalMinutes / 60);
-	const minute = totalMinutes % 60;
-	const time = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-	return { label: time, value: time };
-});
-
 const publicBookingSubmissionFields = {
 	providerUsername: {
 		type: "text",
@@ -49,10 +37,9 @@ const publicBookingSubmissionFields = {
 		required: true,
 	},
 	startTime: {
-		type: "text",
+		type: "time",
 		label: "Start time",
 		required: true,
-		validator: isValidStartTime,
 	},
 	offeringId: {
 		type: "text",
@@ -99,10 +86,9 @@ export function createPublicBookingFields(
 			required: true,
 		},
 		startTime: {
-			type: "select",
+			type: "time",
 			label: "Start time",
 			required: true,
-			items: timeItems,
 			defaultValue: "09:00",
 		},
 		...(services.length

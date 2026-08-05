@@ -1,15 +1,12 @@
 import { useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Form from "#/components/form";
-import type { FieldRecord } from "#/components/form/config";
-import type { InferFormShape } from "#/components/form/schema";
+import { addDefaultValues } from "#/components/form/helpers";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
-import { clientFields } from "./form";
+import { createClientFields, editClientFields, type CreateClientFormValues, type EditClientFormValues } from "./form";
 import { createClientFn, updateClientFn } from "./functions";
 import type { ClientRecord } from "./server";
-
-type ClientFormValues = InferFormShape<typeof clientFields>;
 
 export function ClientEditor({
 	mode,
@@ -21,14 +18,19 @@ export function ClientEditor({
 		onSaved: () => Promise<void> | void;
 }) {
 	const queryClient = useQueryClient();
-	const fields = useMemo<FieldRecord>(() => ({
-		...clientFields,
-		name: { ...clientFields.name, defaultValue: initialValues?.name ?? "" },
-		email: { ...clientFields.email, defaultValue: initialValues?.email ?? "" },
-		phone: { ...clientFields.phone, defaultValue: initialValues?.phone ?? "" },
-		status: { ...clientFields.status, defaultValue: initialValues?.status ?? "active" },
-		internalNotes: { ...clientFields.internalNotes, defaultValue: initialValues?.internalNotes ?? "" },
-	}), [initialValues]);
+	const fields = useMemo(() => {
+		if (mode === "create") {
+			return createClientFields;
+		}
+		return addDefaultValues(editClientFields, {
+			id: initialValues?.id ?? "",
+			name: initialValues?.name ?? "",
+			email: initialValues?.email ?? "",
+			phone: initialValues?.phone ?? "",
+			status: initialValues?.status ?? "active",
+			internalNotes: initialValues?.internalNotes ?? "",
+		});
+	}, [initialValues, mode]);
 
 	const createMutation = useFormServerMutation(createClientFn, {
 		onSuccess: async () => {
@@ -48,14 +50,13 @@ export function ClientEditor({
 		return <p className="text-sm text-destructive" role="alert">Client id is required to edit a client.</p>;
 	}
 
-	async function handleSubmit(data: Record<string, unknown>) {
-		const values = data as ClientFormValues;
+	async function handleSubmit(data: CreateClientFormValues | EditClientFormValues) {
 		if (mode === "edit") {
-			await updateMutation.onSubmit({ ...values, id: initialValues.id });
+			await updateMutation.onSubmit(data as EditClientFormValues);
 			return;
 		}
 
-		await createMutation.onSubmit(values);
+		await createMutation.onSubmit(data as CreateClientFormValues);
 	}
 
 	return (

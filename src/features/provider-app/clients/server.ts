@@ -1,7 +1,7 @@
 import { and, asc, eq, like, or } from "drizzle-orm";
 import type { InferSelectModel } from "drizzle-orm";
 import { requireOsteopathyProvider } from "../provider-access.server";
-import type { ClientFormInput } from "./form";
+import type { CreateClientFormValues, EditClientFormValues } from "./form";
 
 export type ClientRecord = InferSelectModel<typeof import("#/db/schema").serviceProviderClientTable>;
 
@@ -14,7 +14,7 @@ export function normalizeClientPhone(phone: string | null | undefined) {
 	return phone?.replace(/\D/g, "") ?? "";
 }
 
-export function normalizeClientInput(input: ClientFormInput) {
+export function normalizeClientInput(input: CreateClientFormValues) {
 	const name = input.name?.trim();
 	if (!name) {
 		throw new Error("Client name is required.");
@@ -26,15 +26,15 @@ export function normalizeClientInput(input: ClientFormInput) {
 		phone: input.phone?.trim() || null,
 		normalizedPhone: normalizeClientPhone(input.phone),
 		internalNotes: input.internalNotes?.trim() || null,
-		status: input.status === "blocked" ? "blocked" : "active" as const,
+		status: (input.status === "blocked" ? "blocked" : "active") as "active" | "blocked",
 	};
 }
 
-export function normalizeClientUpdateInput(input: ClientFormInput & { status?: "active" | "archived" | "blocked" }) {
+export function normalizeClientUpdateInput(input: EditClientFormValues) {
 	const base = normalizeClientInput(input);
 	return {
 		...base,
-		status: input.status === "archived" ? "archived" : base.status,
+		status: (input.status === "archived" ? "archived" : base.status) as "active" | "archived" | "blocked",
 	};
 }
 
@@ -96,7 +96,7 @@ export async function findClientByPhone(headers: Headers, phone: string) {
 	return clients.find((client) => (client.normalizedPhone || normalizeClientPhone(client.phone)) === normalizedPhone) ?? null;
 }
 
-export async function createClient(headers: Headers, input: ClientFormInput) {
+export async function createClient(headers: Headers, input: CreateClientFormValues) {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const normalized = normalizeClientInput(input);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
@@ -113,7 +113,7 @@ export async function createClient(headers: Headers, input: ClientFormInput) {
 	return created;
 }
 
-export async function updateClient(headers: Headers, input: ClientFormInput & { id: string; status?: "active" | "archived" | "blocked" }) {
+export async function updateClient(headers: Headers, input: EditClientFormValues) {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const normalized = normalizeClientUpdateInput(input);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([

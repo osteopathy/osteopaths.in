@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { FieldType, ResolverContext } from "./config";
+import type {
+	DurationSettings,
+	FieldType,
+	ResolverContext,
+	SelectItem as FormSelectItem,
+	TimeSlotSettings,
+} from "./config";
 import type { DateRange } from "react-day-picker";
 import type { FieldPattern } from "./validator";
 import { Input } from "@/components/ui/input";
@@ -49,6 +55,44 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar } from "#/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover";
 import { Button } from "#/components/ui/button";
+
+function parseTimeToMinutes(value: string): number {
+	const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
+	if (!match) throw new Error(`Invalid time slot "${value}". Expected HH:mm.`);
+	return Number(match[1]) * 60 + Number(match[2]);
+}
+
+function createTimeItems(settings: TimeSlotSettings = {}): FormSelectItem[] {
+	const from = settings.from ?? "06:00";
+	const to = settings.to ?? "23:00";
+	const interval = settings.interval ?? 30;
+	const start = parseTimeToMinutes(from);
+	const end = parseTimeToMinutes(to);
+	if (!Number.isInteger(interval) || interval <= 0) throw new Error("Time interval must be a positive integer.");
+	if (start > end) throw new Error("Time slot start must be before its end.");
+
+	return Array.from({ length: Math.floor((end - start) / interval) + 1 }, (_, index) => {
+		const minutes = start + index * interval;
+		const hour = String(Math.floor(minutes / 60)).padStart(2, "0");
+		const minute = String(minutes % 60).padStart(2, "0");
+		const value = `${hour}:${minute}`;
+		return { label: value, value };
+	});
+}
+
+function createDurationItems(settings: DurationSettings = {}): FormSelectItem[] {
+	const min = settings.min ?? 0;
+	const max = settings.max ?? 60;
+	const interval = settings.interval ?? 15;
+	if (!Number.isInteger(min) || !Number.isInteger(max) || !Number.isInteger(interval) || interval <= 0 || min > max) {
+		throw new Error("Duration range must use valid integer min, max, and interval values.");
+	}
+
+	return Array.from({ length: Math.floor((max - min) / interval) + 1 }, (_, index) => {
+		const value = String(min + index * interval);
+		return { label: `${value} minutes`, value };
+	});
+}
 
 function getResolverContext(field: { name: string; dependsOn?: string[] }, formValues?: Record<string, unknown>): ResolverContext {
 	const values = formValues ?? {};
@@ -710,6 +754,65 @@ export function FieldType({
 					placeholder={field?.placeholder}
 					value={dateInputValue}
 					onChange={(e) => onValueChange(e.currentTarget.valueAsDate ?? undefined)}
+					onBlur={onBlur}
+					aria-describedby={field["aria-describedby"]}
+				/>
+			);
+		case "time":
+			if (field.variant !== "input") {
+				const items = createTimeItems(field.slots);
+				return (
+					<Select value={normalizedTextValue} onValueChange={onValueChange} items={items}>
+						<SelectTrigger disabled={field.disabled}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectPopup>
+							{items.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+						</SelectPopup>
+					</Select>
+				);
+			}
+			return (
+				<Input
+					id={field.id}
+					type="time"
+					name={field.name}
+					className={field.className}
+					placeholder={field?.placeholder}
+					value={normalizedTextValue}
+					onChange={(e) => onValueChange(e.currentTarget.value)}
+					onBlur={onBlur}
+					aria-describedby={field["aria-describedby"]}
+				/>
+			);
+		case "duration":
+			if (field.variant !== "numeric-input") {
+				const items = createDurationItems({ min: field.min, max: field.max, interval: field.interval });
+				return (
+					<Select value={String(value ?? "")} onValueChange={onValueChange} items={items}>
+						<SelectTrigger disabled={field.disabled}>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectPopup>
+							{items.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+						</SelectPopup>
+					</Select>
+				);
+			}
+			return (
+				<Input
+					id={field.id}
+					type="number"
+					min={0}
+					step={1}
+					name={field.name}
+					className={field.className}
+					placeholder={field?.placeholder}
+					value={normalizedNumberValue}
+					onChange={(e) => {
+						const nextValue = e.currentTarget.valueAsNumber;
+						onValueChange(Number.isNaN(nextValue) ? undefined : nextValue);
+					}}
 					onBlur={onBlur}
 					aria-describedby={field["aria-describedby"]}
 				/>

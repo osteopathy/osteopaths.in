@@ -13,7 +13,8 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { createOfferingFields } from "./form";
+import { createOfferingFields, editOfferingFields, type CreateOfferingFormValues, type EditOfferingFormValues } from "./form";
+import { addDefaultValues } from "#/components/form/helpers";
 import type { OfferingRecord } from "./server";
 import { useOfferingsManagement } from "./use-offerings-management";
 import { toast } from "#/components/ui/toast";
@@ -29,6 +30,10 @@ export function OfferingsPage() {
 		remove,
 		isSaving,
 		isRemoving,
+		createError,
+		updateError,
+		createFormErrors,
+		updateFormErrors,
 	} = useOfferingsManagement(true);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
@@ -39,24 +44,25 @@ export function OfferingsPage() {
 		[offerings, editingId],
 	);
 
-	const offeringFields = useMemo(
-		() => createOfferingFields(editingOffering),
-		[editingOffering],
-	);
+	const offeringFields = useMemo(() => {
+		if (!editingOffering) return createOfferingFields;
+		return addDefaultValues(editOfferingFields, {
+			id: editingOffering.id,
+			name: editingOffering.name,
+			description: editingOffering.description ?? "",
+			durationMinutes: editingOffering.durationMinutes,
+			price: editingOffering.price,
+			currency: editingOffering.currency,
+			sortOrder: editingOffering.sortOrder,
+		});
+	}, [editingOffering]);
+	const mutationError = editingId ? updateError : createError;
+	const mutationFormErrors = editingId ? updateFormErrors : createFormErrors;
 
-	async function handleSubmit(data: Record<string, unknown>) {
-		const input = {
-			name: String(data.name ?? "").trim(),
-			description: String(data.description ?? "").trim() || undefined,
-			durationMinutes: Number(data.durationMinutes ?? 0),
-			price: Number(data.price ?? 0),
-			currency: String(data.currency ?? "INR").trim().toUpperCase() || "INR",
-			sortOrder: Number(data.sortOrder ?? 0),
-		};
-
+	async function handleSubmit(data: CreateOfferingFormValues | EditOfferingFormValues) {
 		setErrorMessage(null);
 		try {
-			await save({ id: editingId ?? undefined, input });
+			await save({ id: editingId ?? undefined, input: data });
 			toast.add({ title: editingId ? "Offering updated" : "Offering created", type: "success" });
 			setEditingId(null);
 			setEditorOpen(false);
@@ -164,10 +170,11 @@ export function OfferingsPage() {
 				open={editorOpen}
 				title={editingId ? "Edit offering" : "Add offering"}
 			>
-				<Form key={editingId ?? "new"} fields={offeringFields} onSubmit={handleSubmit}>
+				<Form key={editingId ?? "new"} fields={offeringFields} errors={mutationFormErrors ?? undefined} onSubmit={handleSubmit}>
 					{(Render) => (
 						<>
 							<Render className="grid gap-3 sm:grid-cols-2" />
+							{mutationError ? <p className="mt-3 text-sm text-destructive">{mutationError}</p> : null}
 							{errorMessage ? <p className="mt-3 text-sm text-destructive">{errorMessage}</p> : null}
 							<div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 								<Button type="button" variant="outline" onClick={closeEditor}>Cancel</Button>

@@ -1,15 +1,16 @@
+import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 
-export const clientFields = {
+const clientBaseFields = {
 	name: {
-		type: "text" as const,
+		type: "text",
 		label: "Client name",
 		required: true,
 		minLength: 2,
 		placeholder: "e.g. Asha Rao",
 	},
 	email: {
-		type: "text" as const,
+		type: "text",
 		label: "Email",
 		placeholder: "you@example.com",
 		validator: (value: unknown) => {
@@ -18,12 +19,12 @@ export const clientFields = {
 		},
 	},
 	phone: {
-		type: "text" as const,
+		type: "text",
 		label: "Phone",
 		placeholder: "+91 90000 00000",
 	},
 	status: {
-		type: "select" as const,
+		type: "select",
 		label: "Status",
 		defaultValue: "active",
 		items: [
@@ -32,18 +33,27 @@ export const clientFields = {
 		],
 	},
 	internalNotes: {
-		type: "textarea" as const,
+		type: "textarea",
 		label: "Internal notes",
 		placeholder: "Add context for future visits",
 	},
-};
+} satisfies FieldRecord;
 
-export const clientSchema = defineForm(clientFields);
+export const createClientFields = clientBaseFields;
+export const editClientFields = {
+	id: { type: "hidden", required: true },
+	...clientBaseFields,
+	status: {
+		...clientBaseFields.status,
+		items: [
+			{ label: "Active", value: "active" },
+			{ label: "Archived", value: "archived" },
+			{ label: "Blocked", value: "blocked" },
+		],
+	},
+} satisfies FieldRecord;
 
-export type ClientFormInput = {
-	name: string;
-	email?: string;
-	phone?: string;
-	status?: "active" | "blocked";
-	internalNotes?: string;
-};
+export const createClientSchema = defineForm(createClientFields);
+export const editClientSchema = defineForm(editClientFields);
+export type CreateClientFormValues = (typeof createClientSchema)["~standard"]["types"]["output"];
+export type EditClientFormValues = (typeof editClientSchema)["~standard"]["types"]["output"];

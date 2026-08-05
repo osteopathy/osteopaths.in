@@ -25,10 +25,13 @@ type DataTypeToValue = {
 	string: string;
 	number: number;
 	date: Date;
+	"date-range": { from?: Date; to?: Date };
 	boolean: boolean;
 	file: FileMetadata[];
 	object: Record<string, unknown>;
 	array: unknown[];
+	time: string;
+	duration: number;
 	null: null;
 };
 

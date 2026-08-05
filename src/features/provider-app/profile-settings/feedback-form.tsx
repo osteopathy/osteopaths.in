@@ -89,7 +89,7 @@ export function FeedbackFormAction() {
 					>
 						{(Render) => (
 							<>
-								<Render className="space-y-5" />
+								<Render className="space-y-5 flex flex-col" />
 								<div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 									<Button type="button" variant="outline" onClick={closeFeedback}>
 										Cancel

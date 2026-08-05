@@ -81,7 +81,6 @@ export function SettingsPage() {
 							Appearance
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Choose the app theme for this device.</span>
 						</Link>
-						<FeedbackFormAction />
 						<Link to="/osteopathy/notifications" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Notifications
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage updates about your practice.</span>
@@ -89,7 +88,9 @@ export function SettingsPage() {
 					</div>
 				</section>
 
-				<div className="mt-6 flex items-center justify-between gap-4 border-t border-border pt-4">
+				<div className="flex mt-6 flex-col border-t border-border pt-4 gap-y-4">
+					<FeedbackFormAction />
+					<div className="flex items-center justify-between gap-4">
 					<div>
 						<p className="text-sm font-semibold">Account</p>
 						<p className="text-sm text-muted-foreground">Sign out of this provider account.</p>
@@ -97,6 +98,7 @@ export function SettingsPage() {
 					<Button type="button" variant="outline" onClick={() => void signOut()} disabled={isSigningOut}>
 						{isSigningOut ? "Signing out..." : "Sign out"}
 					</Button>
+					</div>
 				</div>
 			</section>
 		</main>

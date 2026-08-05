@@ -6,10 +6,11 @@ import { useFormServerMutation } from "#/components/form/use-form-server-mutatio
 import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { FieldLabel } from "#/components/ui/field";
-import { createAppointmentFn, findAppointmentClientFn } from "./functions";
+import { createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
 import { createAppointmentFields } from "./form";
 import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
+import type { AppointmentRecord } from "./server";
 
 function normalizePhone(phone: string) {
 	return phone.replace(/\D/g, "");
@@ -27,12 +28,26 @@ function formatDateValue(value: unknown) {
 	return dateValue.slice(0, 10);
 }
 
-export function AppointmentEditor({ onSaved }: { onSaved: () => void }) {
+function formatTimeValue(value: Date) {
+	return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
+}
+
+export function AppointmentEditor({ mode, appointment, onSaved }: {
+	mode: "create" | "edit";
+	appointment?: AppointmentRecord;
+	onSaved: () => void;
+}) {
 	const queryClient = useQueryClient();
-	const [phone, setPhone] = useState("");
+	const [phone, setPhone] = useState(appointment?.patientPhone ?? "");
 	const [debouncedPhone, setDebouncedPhone] = useState("");
 	const lookupClient = useServerFn(findAppointmentClientFn);
 	const createAppointment = useFormServerMutation(createAppointmentFn, {
+		onSuccess: async () => {
+			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
+			onSaved();
+		},
+	});
+	const rescheduleAppointment = useFormServerMutation(rescheduleAppointmentFn, {
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
 			onSaved();
@@ -48,48 +63,61 @@ export function AppointmentEditor({ onSaved }: { onSaved: () => void }) {
 	const { data: client, isFetching: isLookingUp } = useQuery<ClientRecord | null>({
 		queryKey: ["provider-app", "appointment-client", normalizedPhone],
 		queryFn: () => lookupClient({ data: { phone: debouncedPhone } }) as Promise<ClientRecord | null>,
-		enabled: normalizedPhone.length >= 7,
+		enabled: mode === "create" && normalizedPhone.length >= 7,
 	});
 	const { data: offerings = [], isLoading: isLoadingOfferings } = useQuery(offeringsQueryOptions());
-	const fields = useMemo(() => createAppointmentFields(offerings), [offerings]);
+	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
+	const fields = useMemo(() => createAppointmentFields(offerings, mode, appointment ? {
+		date: initialDate,
+		startTime: formatTimeValue(new Date(appointment.startAt)),
+		endTime: formatTimeValue(new Date(appointment.endAt)),
+	} : undefined), [appointment, initialDate, mode, offerings]);
 
 	async function handleSubmit(data: Record<string, unknown>) {
+		const date = formatDateValue(data.date);
+		const startAt = `${date}T${String(data.startTime ?? "")}:00`;
+		const endAt = `${date}T${String(data.endTime ?? "")}:00`;
+		if (mode === "edit") {
+			if (!appointment) throw new Error("Appointment is required to edit an appointment.");
+			await rescheduleAppointment.onSubmit({ appointmentId: appointment.id, startAt, endAt });
+			return;
+		}
 		if (normalizePhone(phone).length < 7) {
 			throw new Error("Enter a valid patient phone number.");
 		}
-		const startAt = data.startAt as { date?: unknown; time?: unknown } | undefined;
-		const endAt = data.endAt as { date?: unknown; time?: unknown } | undefined;
 		await createAppointment.onSubmit({
 			name: String(data.name ?? ""),
 			email: String(data.email ?? ""),
 			phone,
-			startAt: `${formatDateValue(startAt?.date)}T${String(startAt?.time ?? "")}:00`,
-			endAt: `${formatDateValue(endAt?.date)}T${String(endAt?.time ?? "")}:00`,
+			startAt,
+			endAt,
 			offeringId: data.offeringId === "none" ? undefined : String(data.offeringId ?? ""),
 			notes: String(data.notes ?? ""),
 		});
 	}
 
+	const mutation = mode === "edit" ? rescheduleAppointment : createAppointment;
+
 	return (
 		<div className="space-y-4">
-			<div className="space-y-1">
+			{mode === "create" ? <div className="space-y-1">
 				<FieldLabel htmlFor="appointment-phone">Patient phone *</FieldLabel>
 				<Input id="appointment-phone" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 90000 00000" />
-			</div>
-			{isLookingUp ? <p className="text-xs text-muted-foreground">Looking for a matching client...</p> : null}
-			{client ? (
+			</div> : <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm"><p className="font-semibold">{appointment?.patientName}</p><p className="text-muted-foreground">{appointment?.patientPhone}</p></div>}
+			{mode === "create" && isLookingUp ? <p className="text-xs text-muted-foreground">Looking for a matching client...</p> : null}
+			{mode === "create" && client ? (
 				<div className="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800">
 					<p className="font-semibold">Existing client found: {client.name}</p>
 					<p>{client.email || "No email saved"} · This appointment will attach automatically.</p>
 				</div>
 			) : null}
 			{!isLoadingOfferings ? (
-				<Form fields={fields} errors={createAppointment.formErrors ?? undefined} onSubmit={handleSubmit} className="space-y-4">
+				<Form fields={fields} errors={mutation.formErrors ?? undefined} onSubmit={handleSubmit} className="space-y-4">
 					{(Render) => (
 						<>
 							<Render className="grid gap-3 sm:grid-cols-2" />
-							{createAppointment.error ? <p className="text-sm text-destructive">{createAppointment.error}</p> : null}
-							<Button type="submit" disabled={createAppointment.isPending}>{createAppointment.isPending ? "Saving..." : "Add appointment"}</Button>
+							{mutation.error ? <p className="text-sm text-destructive">{mutation.error}</p> : null}
+							<Button type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving..." : mode === "edit" ? "Save changes" : "Add appointment"}</Button>
 						</>
 					)}
 				</Form>

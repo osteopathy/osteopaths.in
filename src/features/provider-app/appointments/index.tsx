@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { authClient } from "#/lib/auth-client";
+import { Link } from "@tanstack/react-router";
 import Form from "#/components/form";
 import type { DateRangeValue } from "#/components/form/config";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
@@ -7,7 +8,7 @@ import { Button } from "#/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { useAppointments } from "./use-appointments";
 import { AppointmentEditor } from "./editor";
-import type { AppointmentStatus } from "./server";
+import type { AppointmentRecord, AppointmentStatus } from "./server";
 
 const STATUS_OPTIONS: Array<{ value: AppointmentStatus | "all"; label: string }> = [
 	{ value: "all", label: "All statuses" },
@@ -28,6 +29,7 @@ export function AppointmentsPage() {
 	const [dateRange, setDateRange] = useState<DateRangeValue>({});
 	const [status, setStatus] = useState<AppointmentStatus | "all">("all");
 	const [editorOpen, setEditorOpen] = useState(false);
+	const [editingAppointment, setEditingAppointment] = useState<AppointmentRecord | null>(null);
 	const filterFields = useMemo(() => ({
 		dateRange: { type: "date", variant: "date-range", label: "Date range" } as const,
 	}), []);
@@ -44,6 +46,10 @@ export function AppointmentsPage() {
 		status: status === "all" ? undefined : status,
 	}), [dateRange, status]);
 	const { appointments, isLoading, isRefreshing, error, retry, transition, transitionError, isTransitioning } = useAppointments(Boolean(session?.user), filters);
+	const closeEditor = () => {
+		setEditorOpen(false);
+		setEditingAppointment(null);
+	};
 
 	if (!session?.user) {
 		return <main className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm"><h1 className="text-lg font-semibold">Appointments</h1><p className="text-sm text-muted-foreground">Please sign in to view your appointments.</p></main>;
@@ -54,7 +60,7 @@ export function AppointmentsPage() {
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
 				<div className="flex items-start justify-between gap-3">
 					<div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Appointments</p><h1 className="mt-1 text-xl font-semibold">Your schedule</h1></div>
-					<Button type="button" onClick={() => setEditorOpen(true)}>Add appointment</Button>
+					<Button type="button" onClick={() => { setEditingAppointment(null); setEditorOpen(true); }}>Add appointment</Button>
 				</div>
 				<p className="mt-1 text-sm text-muted-foreground">Filter appointments by date and status.</p>
 				<div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -70,12 +76,17 @@ export function AppointmentsPage() {
 			</section>
 
 			<ResponsiveFormOverlay
-				description="Add an appointment created directly by your practice."
-				onOpenChange={setEditorOpen}
+				description={editingAppointment ? "Update the date and time for this appointment." : "Add an appointment created directly by your practice."}
+				onOpenChange={(open) => { if (!open) closeEditor(); }}
 				open={editorOpen}
-				title="Add appointment"
+				title={editingAppointment ? "Edit appointment" : "Add appointment"}
 			>
-				<AppointmentEditor onSaved={() => setEditorOpen(false)} />
+				<AppointmentEditor
+					key={editingAppointment?.id ?? "new"}
+					mode={editingAppointment ? "edit" : "create"}
+					appointment={editingAppointment ?? undefined}
+					onSaved={closeEditor}
+				/>
 			</ResponsiveFormOverlay>
 
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -83,7 +94,7 @@ export function AppointmentsPage() {
 				{isRefreshing ? <p className="mb-3 text-xs text-muted-foreground" aria-live="polite">Updating results...</p> : null}
 				{isLoading ? <p className="text-sm text-muted-foreground" role="status" aria-live="polite">Loading appointments...</p> : null}
 				{transitionError ? <p className="mb-3 text-sm text-destructive">{transitionError}</p> : null}
-				{appointments.length > 0 ? <ul className="space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{appointment.patientName}</p><p className="text-sm text-muted-foreground">{formatAppointmentDate(appointment.startAt)} to {formatAppointmentDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.patientPhone}</p></div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><div className="mt-3 flex flex-wrap gap-2">{["requested", "pending", "accepted"].includes(appointment.status) ? <><Button type="button" size="sm" onClick={() => void transition({ appointmentId: appointment.id, status: "confirmed" })} disabled={isTransitioning}>Confirm</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "rejected" })} disabled={isTransitioning}>Reject</Button></> : null}{appointment.status === "confirmed" ? <><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "completed" })} disabled={isTransitioning}>Complete</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "no-show" })} disabled={isTransitioning}>No-show</Button></> : null}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="ghost" onClick={() => void transition({ appointmentId: appointment.id, status: "cancelled" })} disabled={isTransitioning}>Cancel</Button> : null}</div></li>)}</ul> : !isLoading && !error ? <p className="text-sm text-muted-foreground">No appointments match the current filters.</p> : null}
+				{appointments.length > 0 ? <ul className="space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{appointment.patientName}</p><p className="text-sm text-muted-foreground">{formatAppointmentDate(appointment.startAt)} to {formatAppointmentDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.patientPhone}</p></div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><div className="mt-3 flex flex-wrap gap-2">{appointment.clientId ? <Button nativeButton={false} render={<Link to="/osteopathy/clients/$clientId" params={{ clientId: appointment.clientId }} />} type="button" size="sm" variant="ghost">Edit patient</Button> : null}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="outline" onClick={() => { setEditingAppointment(appointment); setEditorOpen(true); }}>Edit appointment</Button> : null}{["requested", "pending", "accepted"].includes(appointment.status) ? <><Button type="button" size="sm" onClick={() => void transition({ appointmentId: appointment.id, status: "confirmed" })} disabled={isTransitioning}>Confirm</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "rejected" })} disabled={isTransitioning}>Reject</Button></> : null}{appointment.status === "confirmed" ? <><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "completed" })} disabled={isTransitioning}>Complete</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "no-show" })} disabled={isTransitioning}>No-show</Button></> : null}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="ghost" onClick={() => void transition({ appointmentId: appointment.id, status: "cancelled" })} disabled={isTransitioning}>Cancel</Button> : null}</div></li>)}</ul> : !isLoading && !error ? <p className="text-sm text-muted-foreground">No appointments match the current filters.</p> : null}
 			</section>
 		</main>
 	);

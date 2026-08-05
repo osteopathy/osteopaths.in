@@ -13,7 +13,7 @@ import {
 	AlertDialogTitle,
 	AlertDialogTrigger,
 } from "#/components/ui/alert-dialog";
-import { Button } from "#/components/ui/button";
+import { Button, buttonVariants } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { ClientEditor } from "./editor";
@@ -112,7 +112,13 @@ export function ClientsPage() {
 										<p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{client.status}</p>
 									</div>
 									<div className="flex flex-wrap items-center gap-2">
-										<Button nativeButton={false} render={<Link to="/osteopathy/clients/$clientId" params={{ clientId: client.id }} />} type="button" variant="outline" size="sm">View</Button>
+										<Link
+											to="/osteopathy/clients/$clientId"
+											params={{ clientId: client.id }}
+											className={buttonVariants({ variant: "outline", size: "sm" })}
+										>
+											View
+										</Link>
 										<Button type="button" variant="outline" size="sm" onClick={() => startEdit(client)}>Edit</Button>
 										{client.status === "archived" ? (
 											<Button size="sm" variant="secondary" onClick={() => void restore(client.id)} disabled={isRestoring}>Restore</Button>

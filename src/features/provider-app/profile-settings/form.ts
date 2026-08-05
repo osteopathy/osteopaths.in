@@ -8,6 +8,13 @@ import {
 } from "../navigation";
 
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const BOOKING_LIMIT_ITEMS = [
+	{ value: "0", label: "Unlimited bookings" },
+	...Array.from({ length: 15 }, (_, index) => {
+		const count = index + 1;
+		return { value: String(count), label: `${count} booking${count === 1 ? "" : "s"}` };
+	}),
+];
 
 export const feedbackCategoryValues = ["bug_report", "feature_request", "general_feedback"] as const;
 export const feedbackCategories = [
@@ -501,11 +508,12 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 			defaultValue: policy.minimumBookingNoticeMinutes ?? 60,
 		},
 		maxBookingsPerDay: {
-			type: "number",
+			type: "select",
 			label: "Maximum bookings per provider-local day",
-			description: "Use 0 for unlimited bookings.",
+			description: "Choose 0 for unlimited bookings.",
 			required: true,
-			defaultValue: policy.maxBookingsPerDay ?? 0,
+			defaultValue: String(policy.maxBookingsPerDay ?? 15),
+			items: BOOKING_LIMIT_ITEMS,
 		},
 		weekly: {
 			type: "fieldset",

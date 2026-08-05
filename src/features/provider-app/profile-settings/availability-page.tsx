@@ -49,6 +49,11 @@ export function AvailabilityPage() {
 							closesAt: simple.closesAt,
 							workingDays: values.simpleAvailability?.workingDays ?? [],
 							weeklyHours,
+							bookingPolicy: {
+								maxAdvanceBookingDays: Number(values.maxAdvanceBookingDays ?? 30) || null,
+								minimumBookingNoticeMinutes: Number(values.minBookingNoticeMinutes ?? 60),
+								maxBookingsPerDay: Number(values.maxBookingsPerDay ?? 0) || null,
+							},
 						});
 					}}>
 						{(Render) => (

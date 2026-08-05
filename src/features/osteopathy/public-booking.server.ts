@@ -11,7 +11,9 @@ import {
 	serviceProviderWeeklyHoursTable,
 } from "#/db/schema";
 import {
-	hasAppointmentOverlap,
+	bookingPolicyFromProvider,
+	bookingPolicyMessage,
+	bookingPolicyViolation,
 	isWithinAvailability,
 	normalizeBookingPhone,
 	resolveInitialAppointmentStatus,
@@ -41,10 +43,16 @@ export type PublicBookingResult = {
 	replayed: boolean;
 };
 
+export type PublicBookingAvailability = {
+	timezone: string;
+	dates: Array<{ value: string; label: string; times: string[] }>;
+};
+
 export class BookingError extends Error {
 	constructor(
 		public readonly code: "validation" | "provider_unavailable" | "slot_unavailable" | "duplicate_replay" | "persistence" | "delivery",
 		message: string,
+		public readonly policyCode?: "outside_availability" | "overlap" | "maximum_advance" | "minimum_notice" | "daily_limit",
 	) {
 		super(message);
 		this.name = "BookingError";
@@ -58,8 +66,75 @@ function providerWeekday(date: string, timezone: string) {
 	return weekday as "Sun" | "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat";
 }
 
+function addCalendarDays(date: string, days: number) {
+	const value = new Date(`${date}T12:00:00.000Z`);
+	value.setUTCDate(value.getUTCDate() + days);
+	return value.toISOString().slice(0, 10);
+}
+
+function formatDateLabel(date: string, timezone: string) {
+	return new Intl.DateTimeFormat(undefined, { timeZone: timezone, weekday: "short", month: "short", day: "numeric" })
+		.format(new Date(`${date}T12:00:00.000Z`));
+}
+
+function localDateNow(timezone: string, now = new Date()) {
+	const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+	const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+	return `${values.year}-${values.month}-${values.day}`;
+}
+
+export async function getPublicBookingAvailability(
+	providerUsername: string,
+	durationMinutes: number,
+	now = new Date(),
+): Promise<PublicBookingAvailability> {
+	const provider = await db.query.serviceProviderTable.findFirst({
+		where: and(eq(serviceProviderTable.username, providerUsername.trim()), eq(serviceProviderTable.status, "active"), eq(serviceProviderTable.isPublic, true)),
+	});
+	if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
+	const duration = Number.isFinite(durationMinutes) && durationMinutes > 0 ? durationMinutes : DEFAULT_DURATION_MINUTES;
+	const appointments = await db.query.serviceProviderAppointmentTable.findMany({
+		where: eq(serviceProviderAppointmentTable.serviceProviderId, provider.id),
+		columns: { startAt: true, endAt: true, status: true },
+	});
+	const policy = bookingPolicyFromProvider(provider);
+	const firstDate = localDateNow(provider.timezone, now);
+	const days = policy.maxAdvanceBookingDays != null && policy.maxAdvanceBookingDays >= 0
+		? policy.maxAdvanceBookingDays
+		: 90;
+	const dates: PublicBookingAvailability["dates"] = [];
+
+	for (let day = 0; day <= days; day += 1) {
+		const date = addCalendarDays(firstDate, day);
+		const intervals = await availabilityIntervals(db, provider.id, date, provider.timezone);
+		const times: string[] = [];
+		for (const interval of intervals) {
+			const [startHour, startMinute] = interval.start.split(":").map(Number);
+			const [endHour, endMinute] = interval.end.split(":").map(Number);
+			let minutes = startHour * 60 + startMinute;
+			const endMinutes = endHour * 60 + endMinute;
+			while (minutes + duration <= endMinutes) {
+				const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+				try {
+					const startAt = resolveProviderLocalDateTime(date, time, provider.timezone);
+					const endAt = new Date(startAt.getTime() + duration * 60_000);
+					if (
+						isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)
+						&& !bookingPolicyViolation({ startAt, endAt }, appointments, policy, provider.timezone, now)
+					) times.push(time);
+				} catch {
+					// Skip nonexistent or ambiguous local times around DST transitions.
+				}
+				minutes += 15;
+			}
+		}
+		if (times.length) dates.push({ value: date, label: formatDateLabel(date, provider.timezone), times: [...new Set(times)] });
+	}
+	return { timezone: provider.timezone, dates };
+}
+
 export async function availabilityIntervals(
-	transaction: Parameters<Parameters<typeof db.transaction>[0]>[0],
+	transaction: Pick<typeof db, "select" | "query">,
 	providerId: string,
 	date: string,
 	timezone: string,
@@ -94,18 +169,23 @@ function validateInput(input: PublicBookingInput) {
 
 export async function createPublicBooking(_headers: Headers, input: PublicBookingInput): Promise<PublicBookingResult> {
 	const normalized = validateInput(input);
-	const provider = await db.query.serviceProviderTable.findFirst({
-		where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), eq(serviceProviderTable.isPublic, true)),
-	});
-	if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
-
-	const mode: ProviderBookingDeliveryMode = provider.bookingDeliveryMode === "wa_redirect"
-		? "wa_redirect"
-		: provider.bookingDeliveryMode === "both" ? "both" : "platform";
-	const whatsappNumber = provider.whatsappNumber?.trim() || provider.supportPhone?.trim() || null;
-	if (mode === "wa_redirect") return { mode, whatsappNumber, appointment: null, deliveryStatus: whatsappNumber ? "pending" : "failed", replayed: false };
-
+	// libsql's default write transaction is BEGIN IMMEDIATE. Starting it before
+	// reading the provider and reservations serializes the whole booking critical
+	// section against other appointment writers.
 	return db.transaction(async (transaction) => {
+		const provider = await transaction.query.serviceProviderTable.findFirst({
+			where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), eq(serviceProviderTable.isPublic, true)),
+		});
+		if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
+
+		const mode: ProviderBookingDeliveryMode = provider.bookingDeliveryMode === "wa_redirect"
+			? "wa_redirect"
+			: provider.bookingDeliveryMode === "both" ? "both" : "platform";
+		const whatsappNumber = provider.whatsappNumber?.trim() || provider.supportPhone?.trim() || null;
+		if (mode === "wa_redirect") {
+			return { mode, whatsappNumber, appointment: null, deliveryStatus: whatsappNumber ? "pending" : "failed", replayed: false };
+		}
+
 		const existingSubmission = await transaction
 			.select({ appointmentId: serviceProviderBookingSubmissionTable.appointmentId })
 			.from(serviceProviderBookingSubmissionTable)
@@ -130,14 +210,22 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		const endAt = new Date(startAt.getTime() + (offering?.durationMinutes ?? DEFAULT_DURATION_MINUTES) * 60_000);
 		const intervals = await availabilityIntervals(transaction, provider.id, input.appointmentDate, provider.timezone);
 		if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
-			throw new BookingError("slot_unavailable", "That time is outside the provider's availability.");
+			throw new BookingError("slot_unavailable", bookingPolicyMessage("outside_availability"), "outside_availability");
 		}
 
 		const appointments = await transaction.query.serviceProviderAppointmentTable.findMany({
 			where: eq(serviceProviderAppointmentTable.serviceProviderId, provider.id),
 			columns: { startAt: true, endAt: true, status: true },
 		});
-		if (hasAppointmentOverlap({ startAt, endAt }, appointments)) throw new BookingError("slot_unavailable", "That time is no longer available.");
+		const policyViolation = bookingPolicyViolation(
+			{ startAt, endAt },
+			appointments,
+			bookingPolicyFromProvider(provider),
+			provider.timezone,
+		);
+		if (policyViolation) {
+			throw new BookingError("slot_unavailable", bookingPolicyMessage(policyViolation), policyViolation);
+		}
 
 		const existingClient = await transaction.query.serviceProviderClientTable.findFirst({
 			where: and(eq(serviceProviderClientTable.serviceProviderId, provider.id), eq(serviceProviderClientTable.normalizedPhone, normalized.normalizedPhone)),
@@ -147,6 +235,33 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			? (await transaction.update(serviceProviderClientTable).set({ name: normalized.name, email: normalized.email || existingClient.email, phone: normalized.phone, status: "active" }).where(eq(serviceProviderClientTable.id, existingClient.id)).returning())[0]
 			: (await transaction.insert(serviceProviderClientTable).values({ serviceProviderId: provider.id, name: normalized.name, email: normalized.email || null, phone: normalized.phone, normalizedPhone: normalized.normalizedPhone, status: "active" }).returning())[0];
 		if (!client) throw new BookingError("persistence", "Unable to create the client record.");
+
+		// Keep this recheck immediately before the appointment write. It is
+		// intentionally in the same serialized transaction as the insert.
+		const finalIntervals = await availabilityIntervals(transaction, provider.id, input.appointmentDate, provider.timezone);
+		if (!isWithinAvailability(startAt, endAt, finalIntervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
+			throw new BookingError("slot_unavailable", bookingPolicyMessage("outside_availability"), "outside_availability");
+		}
+		const finalAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, provider.id),
+			columns: { startAt: true, endAt: true, status: true },
+		});
+		const finalPolicyViolation = bookingPolicyViolation(
+			{ startAt, endAt },
+			finalAppointments,
+			bookingPolicyFromProvider(provider),
+			provider.timezone,
+		);
+		if (finalPolicyViolation) {
+			const message = finalPolicyViolation === "maximum_advance"
+				? "That date is too far in advance to book."
+				: finalPolicyViolation === "minimum_notice"
+					? "That appointment does not meet the provider's minimum notice."
+					: finalPolicyViolation === "daily_limit"
+						? "The provider has reached the appointment limit for that day."
+						: "That time is no longer available.";
+			throw new BookingError("slot_unavailable", message, finalPolicyViolation);
+		}
 
 		const [appointment] = await transaction.insert(serviceProviderAppointmentTable).values({
 			serviceProviderId: provider.id,

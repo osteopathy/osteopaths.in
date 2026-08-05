@@ -201,6 +201,24 @@ export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
 		const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));
 		const opensAt = data.opensAt?.trim() || weeklyHours.reduce((value, slot) => slot.startTime < value ? slot.startTime : value, "23:59");
 		const closesAt = data.closesAt?.trim() || weeklyHours.reduce((value, slot) => slot.endTime > value ? slot.endTime : value, "00:00");
+		const policy = data.bookingPolicy;
+		if (!policy) throw new Error("Booking policy settings are required.");
+		if (policy.maxAdvanceBookingDays !== undefined && policy.maxAdvanceBookingDays !== null
+			&& (!Number.isInteger(policy.maxAdvanceBookingDays) || policy.maxAdvanceBookingDays < 0)) {
+			throw new Error("Maximum advance booking days must be 0 or greater.");
+		}
+		if (!Number.isInteger(policy.minimumBookingNoticeMinutes) || policy.minimumBookingNoticeMinutes < 0) {
+			throw new Error("Minimum booking notice must be 0 or greater.");
+		}
+		if (policy.maxBookingsPerDay !== undefined && policy.maxBookingsPerDay !== null
+			&& (!Number.isInteger(policy.maxBookingsPerDay) || policy.maxBookingsPerDay < 0)) {
+			throw new Error("Maximum bookings per day must be 0 or greater.");
+		}
+		const normalizedPolicy = {
+			maxAdvanceBookingDays: policy.maxAdvanceBookingDays || null,
+			minimumBookingNoticeMinutes: policy.minimumBookingNoticeMinutes,
+			maxBookingsPerDay: policy.maxBookingsPerDay || null,
+		};
 		return {
 			availabilityMode: data.availabilityMode,
 			timezone: data.timezone.trim(),
@@ -208,6 +226,7 @@ export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
 			closesAt,
 			workingDays,
 			weeklyHours,
+			bookingPolicy: normalizedPolicy,
 		};
 	})
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {

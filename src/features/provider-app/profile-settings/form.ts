@@ -264,6 +264,7 @@ export function createCredentialFields(credential?: ProviderProfileSummary["cred
 }
 
 export function createAvailabilityFields(profile: ProviderProfileSummary): FieldRecord {
+	const policy = profile.bookingPolicy;
 	const weeklyHours = profile.weeklyHours.filter((slot) => Boolean(
 		slot && slot.weekday && slot.startTime && slot.endTime,
 	));
@@ -333,6 +334,30 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 					return [{ value: "Asia/Kolkata", label: "Asia/Kolkata" }, { value: "UTC", label: "UTC" }];
 				}
 			},
+		},
+		maxAdvanceBookingDays: {
+			type: "number",
+			label: "Maximum booking advance (days)",
+			description: "How far ahead a Client can request an Appointment.",
+			required: true,
+			defaultValue: policy.maxAdvanceBookingDays ?? 30,
+		},
+		minBookingNoticeMinutes: {
+			type: "duration",
+			label: "Minimum notice before an Appointment",
+			description: "The shortest time between a booking request and the Appointment start.",
+			required: true,
+			min: 0,
+			max: 1440,
+			interval: 15,
+			defaultValue: policy.minimumBookingNoticeMinutes ?? 60,
+		},
+		maxBookingsPerDay: {
+			type: "number",
+			label: "Maximum bookings per provider-local day",
+			description: "Use 0 for unlimited bookings.",
+			required: true,
+			defaultValue: policy.maxBookingsPerDay ?? 0,
 		},
 		weekly: {
 			type: "fieldset",

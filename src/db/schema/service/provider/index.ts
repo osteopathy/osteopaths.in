@@ -141,6 +141,13 @@ export const serviceProviderTable = createTable("service_provider", {
 	timezone: text("timezone").notNull().default("Asia/Kolkata"),
 	bufferBeforeMinutes: integer("buffer_before_minutes").notNull().default(0),
 	bufferAfterMinutes: integer("buffer_after_minutes").notNull().default(0),
+	/**
+	 * Booking policy limits. Null means unlimited for the two maximums.
+	 * Zero minimum notice preserves the "book immediately" behavior.
+	 */
+	maxAdvanceBookingDays: integer("max_advance_booking_days"),
+	minimumBookingNoticeMinutes: integer("minimum_booking_notice_minutes").notNull().default(60),
+	maxBookingsPerDay: integer("max_bookings_per_day"),
 	/** Denormalized cache derived from weeklyHours at write time — cheap directory-listing filters/sorts. */
 	opensAt: text("opens_at").notNull().default("09:00"),
 	closesAt: text("closes_at").notNull().default("17:00"),

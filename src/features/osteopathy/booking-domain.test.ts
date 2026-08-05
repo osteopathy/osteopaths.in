@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+	bookingPolicyViolation,
 	hasAppointmentOverlap,
 	isWithinAvailability,
 	normalizeBookingPhone,
@@ -68,5 +69,23 @@ describe("booking domain", () => {
 		expect(resolveInitialAppointmentStatus("manual_approval", true)).toBe("requested");
 		expect(resolveInitialAppointmentStatus("smart_approval", false)).toBe("requested");
 		expect(resolveInitialAppointmentStatus("smart_approval", true)).toBe("confirmed");
+	});
+
+	it("enforces optional advance, notice, and provider-local daily limits", () => {
+		const now = new Date("2026-08-10T04:00:00.000Z");
+		const candidate = {
+			startAt: new Date("2026-08-11T04:00:00.000Z"),
+			endAt: new Date("2026-08-11T04:30:00.000Z"),
+		};
+		const appointment = {
+			startAt: new Date("2026-08-11T05:00:00.000Z"),
+			endAt: new Date("2026-08-11T05:30:00.000Z"),
+			status: "confirmed" as const,
+		};
+
+		expect(bookingPolicyViolation(candidate, [], { maxAdvanceBookingDays: 0, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: null }, "Asia/Kolkata", now)).toBe("maximum_advance");
+		expect(bookingPolicyViolation(candidate, [], { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 24 * 60 + 1, maxBookingsPerDay: null }, "Asia/Kolkata", now)).toBe("minimum_notice");
+		expect(bookingPolicyViolation(candidate, [appointment], { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: 1 }, "Asia/Kolkata", now)).toBe("daily_limit");
+		expect(bookingPolicyViolation(candidate, [appointment], { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: null }, "Asia/Kolkata", now)).toBeNull();
 	});
 });

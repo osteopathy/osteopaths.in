@@ -8,6 +8,16 @@ export type ProviderBookingDeliveryMode = "platform" | "wa_redirect" | "both";
 export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
 export type ProviderNotifyVia = "none" | "whatsapp" | "sms" | "email";
 export type ProviderAvailabilityMode = "simple" | "weekly";
+export type ProviderBookingPolicy = {
+	maxAdvanceBookingDays: number | null;
+	minimumBookingNoticeMinutes: number;
+	maxBookingsPerDay: number | null;
+};
+export type UpdateProviderBookingPolicyInput = {
+	maxAdvanceBookingDays?: number | null;
+	minimumBookingNoticeMinutes?: number;
+	maxBookingsPerDay?: number | null;
+};
 export type ProviderCareerStatus = "student" | "solo_practice" | "clinic_or_group" | "studying_and_practicing";
 export type ProviderStudentStage = "entry_level" | "midway" | "final_year_internship" | "postgraduate_specialization" | "other";
 export type ProviderProfessionalRole = "practicing_osteopath" | "clinic_owner" | "multi_location_leader" | "student" | "educator_trainer" | "retired_osteopath" | "other";
@@ -156,6 +166,7 @@ export type MyOsteopathProfileResponse = {
 		closesAt: string;
 		workingDays: string[];
 		weeklyHours: ProviderWeeklyHour[];
+		bookingPolicy: ProviderBookingPolicy;
 		approvalMode: ProviderApprovalMode;
 		bookingVerificationMode: ProviderBookingVerificationMode;
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
@@ -220,6 +231,7 @@ export type UpdateMyOsteopathProfileInput = {
 	closesAt: string;
 	workingDays: string[];
 	weeklyHours: ProviderWeeklyHour[];
+	bookingPolicy?: UpdateProviderBookingPolicyInput;
 	approvalMode: ProviderApprovalMode;
 	bookingVerificationMode?: ProviderBookingVerificationMode;
 	otpVerificationEnabled: boolean;
@@ -260,6 +272,7 @@ export type UpdateProviderAvailabilityInput = Pick<
 > & {
 	availabilityMode: ProviderAvailabilityMode;
 	weeklyHours: ProviderWeeklyHour[];
+	bookingPolicy: UpdateProviderBookingPolicyInput;
 };
 
 export type UpdateProviderLocationInput = Pick<

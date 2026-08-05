@@ -61,7 +61,11 @@ export type PublicBookingPayload = (typeof publicBookingSchema)["~standard"]["ty
 
 export function createPublicBookingFields(
 	services: Array<{ id: string; name: string; durationMinutes: number; price: number; currency: string }>,
+	availability: { dates: Array<{ value: string; label: string; times: string[] }> } = { dates: [] },
+	selectedDate?: string,
 ) {
+	const dates = availability.dates;
+	const currentDate = dates.find((date) => date.value === selectedDate) ?? dates[0];
 	return defineForm({
 		name: {
 			type: "text",
@@ -81,15 +85,18 @@ export function createPublicBookingFields(
 			validator: isValidEmail,
 		},
 		appointmentDate: {
-			type: "date",
+			type: "select",
 			label: "Appointment date",
 			required: true,
+			items: dates.map((date) => ({ value: date.value, label: date.label })),
+			defaultValue: currentDate?.value,
 		},
 		startTime: {
-			type: "time",
+			type: "select",
 			label: "Start time",
 			required: true,
-			defaultValue: "09:00",
+			items: (currentDate?.times ?? []).map((time) => ({ value: time, label: time })),
+			defaultValue: currentDate?.times[0],
 		},
 		...(services.length
 			? {

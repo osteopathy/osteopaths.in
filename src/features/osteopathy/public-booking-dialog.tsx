@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import Form from "#/components/form";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
-import { createPublicBookingFn } from "./public-booking.functions";
+import { createPublicBookingFn, getPublicBookingAvailabilityFn } from "./public-booking.functions";
 import { createPublicBookingFields } from "./public-booking.form";
 import type { ProviderBookingDeliveryMode } from "./types";
 
@@ -28,16 +30,6 @@ function formatPrice(price: number, currency: string) {
 	return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(price);
 }
 
-function formatDateForBooking(value: unknown) {
-	const date = value instanceof Date ? value : new Date(String(value));
-	if (Number.isNaN(date.getTime())) return "";
-
-	const year = date.getFullYear();
-	const month = String(date.getMonth() + 1).padStart(2, "0");
-	const day = String(date.getDate()).padStart(2, "0");
-	return `${year}-${month}-${day}`;
-}
-
 export function PublicBookingDialog({
 	open,
 	onOpenChange,
@@ -47,10 +39,24 @@ export function PublicBookingDialog({
 	providerUsername,
 	deliveryMode,
 }: PublicBookingDialogProps) {
-	const formSchema = useMemo(() => createPublicBookingFields(services), [services]);
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
+	const getAvailability = useServerFn(getPublicBookingAvailabilityFn);
 	const submissionKey = useRef<string | null>(null);
 	const [resultMessage, setResultMessage] = useState<string | null>(null);
+	const [selectedServiceId, setSelectedServiceId] = useState(services[0]?.id ?? "");
+	const [selectedDate, setSelectedDate] = useState<string | undefined>();
+	const selectedService = services.find((service) => service.id === selectedServiceId) ?? services[0];
+	const { data: availability, isLoading: availabilityLoading } = useQuery({
+		queryKey: ["public-booking-availability", providerUsername, selectedService?.id, selectedService?.durationMinutes],
+		queryFn: () => getAvailability({ data: { providerUsername, durationMinutes: selectedService?.durationMinutes ?? 30 } }),
+		enabled: open,
+		staleTime: 30_000,
+	});
+	const availableDate = availability?.dates.find((date) => date.value === selectedDate) ?? availability?.dates[0];
+	const fields = useMemo(
+		() => createPublicBookingFields(services, availability ?? { dates: [] }, availableDate?.value),
+		[services, availability, availableDate?.value],
+	);
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen) {
 			submissionKey.current = null;
@@ -60,6 +66,7 @@ export function PublicBookingDialog({
 	};
 
 	const submit = async (data: Record<string, unknown>) => {
+		if (!data.appointmentDate || !data.startTime) return;
 		const idempotencyKey = submissionKey.current ?? crypto.randomUUID();
 		submissionKey.current = idempotencyKey;
 		const service = services.find((item) => item.id === data.serviceId);
@@ -76,7 +83,7 @@ export function PublicBookingDialog({
 			name: String(data.name ?? ""),
 			phone: String(data.phone ?? ""),
 			email: data.email ? String(data.email) : "",
-			appointmentDate: data.appointmentDate ? formatDateForBooking(data.appointmentDate) : "",
+			appointmentDate: String(data.appointmentDate),
 			startTime: String(data.startTime ?? ""),
 			offeringId: data.serviceId ? String(data.serviceId) : "",
 			notes: String(data.notes ?? ""),
@@ -102,13 +109,21 @@ export function PublicBookingDialog({
 			open={open}
 			title="Request an appointment"
 		>
-			<Form fields={formSchema.fields} errors={formErrors ?? undefined} onSubmit={submit} className="space-y-7 [&_input]:h-12 [&_input]:bg-muted/30 [&_textarea]:min-h-24 [&_textarea]:bg-muted/30 **:data-[slot=select-trigger]:h-12 **:data-[slot=select-trigger]:bg-muted/30">
+			<Form fields={fields.fields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
+				if (values.serviceId && values.serviceId !== selectedServiceId) {
+					setSelectedServiceId(String(values.serviceId));
+					setSelectedDate(undefined);
+				}
+				if (values.appointmentDate) setSelectedDate(String(values.appointmentDate));
+			}} className="space-y-7 [&_input]:h-12 [&_input]:bg-muted/30 [&_textarea]:min-h-24 [&_textarea]:bg-muted/30 **:data-[slot=select-trigger]:h-12 **:data-[slot=select-trigger]:bg-muted/30">
 				{(Render) => (
 					<>
+						{availabilityLoading ? <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">Loading available times...</p> : null}
+						{!availabilityLoading && !availability?.dates.length ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">There are no available times to book right now.</p> : null}
 						{error ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 						{resultMessage ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">{resultMessage}</p> : null}
 						<Render className="grid gap-x-6 gap-y-6 sm:grid-cols-2" />
-						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
+						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || !availability?.dates.length} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
 					</>
 				)}
 			</Form>

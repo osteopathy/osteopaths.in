@@ -1,7 +1,13 @@
 import { and, asc, eq, gte, lt } from "drizzle-orm";
 import { db } from "#/db";
 import { serviceProviderAppointmentTable, serviceProviderClientTable, serviceProviderOfferingTable, serviceProviderTable } from "#/db/schema";
-import { hasAppointmentOverlap, isWithinAvailability } from "#/features/osteopathy/booking-domain";
+import {
+	BookingPolicyError,
+	bookingPolicyFromProvider,
+	bookingPolicyMessage,
+	bookingPolicyViolation,
+	isWithinAvailability,
+} from "#/features/osteopathy/booking-domain";
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
 import { findClientByPhone, normalizeClientPhone } from "../clients/server";
@@ -92,31 +98,41 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
 	if (startAt >= endAt) throw new Error("Appointment end must be after the start.");
 
-	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
-	if (!provider) throw new Error("Provider not found.");
 	let offeringId = input.offeringId?.trim() || null;
-	if (offeringId) {
-		const offering = await db.query.serviceProviderOfferingTable.findFirst({
-			where: and(eq(serviceProviderOfferingTable.id, offeringId), eq(serviceProviderOfferingTable.serviceProviderId, providerId)),
-		});
-		if (!offering) throw new Error("Offering not found.");
-	}
 	if (!input.endAt) throw new Error("Appointment end is required.");
-	const localDateParts = new Intl.DateTimeFormat("en-US", { timeZone: provider.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(startAt);
-	const localDateValues = Object.fromEntries(localDateParts.map((part) => [part.type, part.value]));
-	const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
-	const intervals = await availabilityIntervals(db, providerId, localDate, provider.timezone);
-	if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
-		throw new Error("The appointment is outside the provider's availability.");
-	}
 	const normalizedPhone = normalizeClientPhone(phone);
 
+	// libsql's default write transaction is BEGIN IMMEDIATE, so acquire the
+	// write serialization boundary before reading availability or reservations.
 	return db.transaction(async (transaction) => {
+		const provider = await transaction.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+		if (!provider) throw new Error("Provider not found.");
+		if (offeringId) {
+			const offering = await transaction.query.serviceProviderOfferingTable.findFirst({
+				where: and(eq(serviceProviderOfferingTable.id, offeringId), eq(serviceProviderOfferingTable.serviceProviderId, providerId)),
+			});
+			if (!offering) throw new Error("Offering not found.");
+		}
+		const localDateParts = new Intl.DateTimeFormat("en-US", { timeZone: provider.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(startAt);
+		const localDateValues = Object.fromEntries(localDateParts.map((part) => [part.type, part.value]));
+		const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
+		const intervals = await availabilityIntervals(transaction, providerId, localDate, provider.timezone);
+		if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
+			throw new BookingPolicyError("outside_availability", bookingPolicyMessage("outside_availability"));
+		}
 		const existingAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
 			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
 			columns: { startAt: true, endAt: true, status: true },
 		});
-		if (hasAppointmentOverlap({ startAt, endAt }, existingAppointments)) throw new Error("That time is no longer available.");
+		const policyViolation = bookingPolicyViolation(
+			{ startAt, endAt },
+			existingAppointments,
+			bookingPolicyFromProvider(provider),
+			provider.timezone,
+		);
+		if (policyViolation) {
+			throw new BookingPolicyError(policyViolation, bookingPolicyMessage(policyViolation));
+		}
 
 		const existingClient = await transaction.query.serviceProviderClientTable.findFirst({
 			where: and(
@@ -144,6 +160,26 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 				status: "active",
 			}).returning())[0];
 		if (!linkedClient) throw new Error("Unable to create or update client.");
+
+		// Recheck availability and policy after all reads/mutations and immediately
+		// before the appointment insert.
+		const finalIntervals = await availabilityIntervals(transaction, providerId, localDate, provider.timezone);
+		if (!isWithinAvailability(startAt, endAt, finalIntervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
+			throw new BookingPolicyError("outside_availability", bookingPolicyMessage("outside_availability"));
+		}
+		const finalAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			columns: { startAt: true, endAt: true, status: true },
+		});
+		const finalPolicyViolation = bookingPolicyViolation(
+			{ startAt, endAt },
+			finalAppointments,
+			bookingPolicyFromProvider(provider),
+			provider.timezone,
+		);
+		if (finalPolicyViolation) {
+			throw new BookingPolicyError(finalPolicyViolation, bookingPolicyMessage(finalPolicyViolation));
+		}
 
 		const [created] = await transaction.insert(serviceProviderAppointmentTable).values({
 			userId,
@@ -209,10 +245,11 @@ export async function rescheduleAppointment(headers: Headers, input: RescheduleA
 	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
 	if (startAt >= endAt) throw new Error("Appointment end must be after the start.");
 
-	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
-	if (!provider) throw new Error("Provider not found.");
-
+	// libsql's default write transaction is BEGIN IMMEDIATE; begin it before
+	// reading the appointment, availability, or provider reservations.
 	return db.transaction(async (transaction) => {
+		const provider = await transaction.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+		if (!provider) throw new Error("Provider not found.");
 		const appointment = await transaction.query.serviceProviderAppointmentTable.findFirst({
 			where: and(
 				eq(serviceProviderAppointmentTable.id, appointmentId),
@@ -234,15 +271,41 @@ export async function rescheduleAppointment(headers: Headers, input: RescheduleA
 		const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
 		const intervals = await availabilityIntervals(transaction, providerId, localDate, provider.timezone);
 		if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
-			throw new Error("The appointment is outside the provider's availability.");
+			throw new BookingPolicyError("outside_availability", bookingPolicyMessage("outside_availability"));
 		}
 
 		const existingAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
 			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
 			columns: { id: true, startAt: true, endAt: true, status: true },
 		});
-		if (hasAppointmentOverlap({ startAt, endAt }, existingAppointments.filter((candidate) => candidate.id !== appointmentId))) {
-			throw new Error("That time is no longer available.");
+		const policyViolation = bookingPolicyViolation(
+			{ startAt, endAt },
+			existingAppointments.filter((candidate) => candidate.id !== appointmentId),
+			bookingPolicyFromProvider(provider),
+			provider.timezone,
+		);
+		if (policyViolation) {
+			throw new BookingPolicyError(policyViolation, bookingPolicyMessage(policyViolation));
+		}
+
+		// Recheck the complete policy immediately before the update while this
+		// provider's write transaction still owns the serialization boundary.
+		const finalIntervals = await availabilityIntervals(transaction, providerId, localDate, provider.timezone);
+		if (!isWithinAvailability(startAt, endAt, finalIntervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
+			throw new BookingPolicyError("outside_availability", bookingPolicyMessage("outside_availability"));
+		}
+		const finalAppointments = await transaction.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			columns: { id: true, startAt: true, endAt: true, status: true },
+		});
+		const finalPolicyViolation = bookingPolicyViolation(
+			{ startAt, endAt },
+			finalAppointments.filter((candidate) => candidate.id !== appointmentId),
+			bookingPolicyFromProvider(provider),
+			provider.timezone,
+		);
+		if (finalPolicyViolation) {
+			throw new BookingPolicyError(finalPolicyViolation, bookingPolicyMessage(finalPolicyViolation));
 		}
 
 		const [updated] = await transaction

@@ -139,6 +139,11 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 			closesAt: provider.closesAt,
 			workingDays: provider.workingDays,
 			weeklyHours,
+			bookingPolicy: {
+				maxAdvanceBookingDays: provider.maxAdvanceBookingDays,
+				minimumBookingNoticeMinutes: provider.minimumBookingNoticeMinutes ?? 60,
+				maxBookingsPerDay: provider.maxBookingsPerDay,
+			},
 			approvalMode: provider.approvalMode,
 			bookingVerificationMode: provider.bookingVerificationMode,
 			bookingDeliveryMode: provider.bookingDeliveryMode,
@@ -230,10 +235,26 @@ export async function updateProviderAvailability(
 		const provider = (
 			await tx
 				.update(serviceProviderTable)
-				.set({ timezone: input.timezone.trim(), opensAt, closesAt, workingDays })
+				.set({
+					timezone: input.timezone.trim(),
+					opensAt,
+					closesAt,
+					workingDays,
+					})
 				.where(eq(serviceProviderTable.id, providerId))
 				.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })
 		)[0];
+
+		if (input.bookingPolicy) {
+			await tx
+				.update(serviceProviderTable)
+				.set({
+					maxAdvanceBookingDays: input.bookingPolicy.maxAdvanceBookingDays,
+					minimumBookingNoticeMinutes: input.bookingPolicy.minimumBookingNoticeMinutes,
+					maxBookingsPerDay: input.bookingPolicy.maxBookingsPerDay,
+				})
+				.where(eq(serviceProviderTable.id, providerId));
+		}
 
 		await tx.delete(serviceProviderWeeklyHoursTable).where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
 		if (weeklyHours.length > 0) {
@@ -301,6 +322,11 @@ export async function getProviderProfileSummary(
 		closesAt: provider.closesAt,
 		workingDays: provider.workingDays,
 		weeklyHours,
+		bookingPolicy: {
+			maxAdvanceBookingDays: provider.maxAdvanceBookingDays,
+			minimumBookingNoticeMinutes: provider.minimumBookingNoticeMinutes ?? 60,
+			maxBookingsPerDay: provider.maxBookingsPerDay,
+		},
 		approvalMode: provider.approvalMode,
 		bookingVerificationMode: provider.bookingVerificationMode,
 		bookingDeliveryMode: provider.bookingDeliveryMode,

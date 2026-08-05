@@ -17,6 +17,49 @@ type AppointmentInterval = {
 	status: BookingAppointmentStatus;
 };
 
+export type BookingPolicy = {
+	maxAdvanceBookingDays: number | null;
+	minimumBookingNoticeMinutes: number;
+	maxBookingsPerDay: number | null;
+};
+
+export type BookingPolicyViolation =
+	| "outside_availability"
+	| "overlap"
+	| "maximum_advance"
+	| "minimum_notice"
+	| "daily_limit";
+
+export class BookingPolicyError extends Error {
+	constructor(public readonly code: BookingPolicyViolation, message: string) {
+		super(message);
+		this.name = "BookingPolicyError";
+	}
+}
+
+export function bookingPolicyMessage(violation: BookingPolicyViolation) {
+	if (violation === "outside_availability") return "The appointment is outside the provider's availability.";
+	if (violation === "maximum_advance") return "That date is too far in advance to book.";
+	if (violation === "minimum_notice") return "That appointment does not meet the provider's minimum notice.";
+	if (violation === "daily_limit") return "The provider has reached the appointment limit for that day.";
+	return "That time is no longer available.";
+}
+
+export const bookingPolicyViolationMessage = bookingPolicyMessage;
+
+export function bookingPolicyFromProvider(provider: unknown): BookingPolicy {
+	const values = provider as Record<string, unknown>;
+	const nested = values.bookingPolicy as Record<string, unknown> | undefined;
+	const source = nested && typeof nested === "object" ? nested : values;
+	return {
+		maxAdvanceBookingDays: typeof source.maxAdvanceBookingDays === "number" ? source.maxAdvanceBookingDays : null,
+		minimumBookingNoticeMinutes: typeof source.minimumBookingNoticeMinutes === "number"
+			? source.minimumBookingNoticeMinutes
+			: 60,
+		maxBookingsPerDay: typeof source.maxBookingsPerDay === "number" ? source.maxBookingsPerDay : null,
+	};
+}
+
 const reservingStatuses = new Set<BookingAppointmentStatus>([
 	"requested",
 	"pending",
@@ -120,6 +163,43 @@ export function hasAppointmentOverlap(candidate: Omit<AppointmentInterval, "stat
 		if (!reservingStatuses.has(appointment.status)) return false;
 		return candidate.startAt < appointment.endAt && candidate.endAt > appointment.startAt;
 	});
+}
+
+/**
+ * Applies the rules common to public requests, provider-created Appointments,
+ * and reschedules. Undefined or null policy values intentionally disable the
+ * corresponding rule for backwards compatibility.
+ */
+export function bookingPolicyViolation(
+	candidate: Omit<AppointmentInterval, "status">,
+	appointments: AppointmentInterval[],
+	policy: BookingPolicy,
+	timezone: string,
+	now = new Date(),
+): BookingPolicyViolation | null {
+	const maxAdvanceDays = policy.maxAdvanceBookingDays;
+	if (maxAdvanceDays != null && Number.isFinite(maxAdvanceDays) && maxAdvanceDays >= 0) {
+		if (candidate.startAt.getTime() > now.getTime() + maxAdvanceDays * 24 * 60 * 60_000) return "maximum_advance";
+	}
+
+	const minimumNoticeMinutes = policy.minimumBookingNoticeMinutes;
+	if (minimumNoticeMinutes != null && Number.isFinite(minimumNoticeMinutes) && minimumNoticeMinutes >= 0) {
+		if (candidate.startAt.getTime() < now.getTime() + minimumNoticeMinutes * 60_000) return "minimum_notice";
+	}
+
+	if (hasAppointmentOverlap(candidate, appointments)) return "overlap";
+
+	const dailyLimit = policy.maxBookingsPerDay;
+	if (dailyLimit != null && Number.isFinite(dailyLimit) && dailyLimit > 0) {
+		const candidateDate = localDate(candidate.startAt, timezone);
+		const appointmentsForDay = appointments.filter((appointment) =>
+			reservingStatuses.has(appointment.status)
+			&& localDate(appointment.startAt, timezone) === candidateDate,
+		).length;
+		if (appointmentsForDay >= dailyLimit) return "daily_limit";
+	}
+
+	return null;
 }
 
 export function resolveInitialAppointmentStatus(mode: BookingApprovalMode, hasPreviousVisit: boolean) {

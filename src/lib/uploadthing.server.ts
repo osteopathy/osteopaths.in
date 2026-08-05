@@ -24,6 +24,9 @@ export const uploadRouter = {
 		image: { maxFileSize: '8MB', maxFileCount: 5 },
 		pdf: { maxFileSize: '8MB', maxFileCount: 5 }
 	}, { awaitServerData: false }).onUploadComplete(({ file }) => ({ url: file.ufsUrl })),
+	feedbackScreenshot: f({ image: { maxFileSize: '10MB', maxFileCount: 1 } }, { awaitServerData: false }).onUploadComplete(({ file }) => ({
+		url: file.ufsUrl
+	})),
 	testimonialVideo: f({ video: { maxFileSize: '64MB', maxFileCount: 1 } }, { awaitServerData: false }).onUploadComplete(
 		({ file }) => ({ url: file.ufsUrl })
 	)

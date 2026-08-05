@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
+import { FeedbackFormAction } from "./feedback-form";
 
 export function SettingsPage() {
 	const [isSigningOut, setIsSigningOut] = useState(false);
@@ -80,6 +81,7 @@ export function SettingsPage() {
 							Appearance
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Choose the app theme for this device.</span>
 						</Link>
+						<FeedbackFormAction />
 						<Link to="/osteopathy/notifications" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Notifications
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage updates about your practice.</span>

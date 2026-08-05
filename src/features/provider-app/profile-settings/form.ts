@@ -9,6 +9,14 @@ import {
 
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
+export const feedbackCategoryValues = ["bug_report", "feature_request", "general_feedback"] as const;
+export const feedbackCategories = [
+	{ value: "bug_report", label: "Bug report" },
+	{ value: "feature_request", label: "Feature request" },
+	{ value: "general_feedback", label: "General feedback" },
+];
+export type FeedbackCategory = (typeof feedbackCategoryValues)[number];
+
 function optionalEmail(value: unknown) {
 	if (!value || String(value).trim() === "") return true;
 	return /^\S+@\S+\.\S+$/.test(String(value)) || "Please enter a valid email address.";
@@ -22,6 +30,95 @@ function optionalUrl(value: unknown) {
 	} catch {
 		return "Please enter a valid URL.";
 	}
+}
+
+function feedbackText(label: string, maxLength: number) {
+	return (value: unknown) => {
+		const text = String(value ?? "").trim();
+		if (!text) return `${label} is required.`;
+		return text.length <= maxLength || `${label} must be ${maxLength} characters or fewer.`;
+	};
+}
+
+function feedbackCategory(value: unknown) {
+	return feedbackCategoryValues.includes(String(value) as FeedbackCategory) || "Choose a feedback category.";
+}
+
+function feedbackScreenshotUrl(value: unknown) {
+	const text = String(value ?? "").trim();
+	if (!text) return true;
+	try {
+		const url = new URL(text);
+		return (url.protocol === "http:" || url.protocol === "https:") || "Screenshot URL must be valid.";
+	} catch {
+		return "Screenshot URL must be valid.";
+	}
+}
+
+export const feedbackFields = {
+	category: {
+		type: "select",
+		label: "Category",
+		required: true,
+		defaultValue: "",
+		items: feedbackCategories,
+		validator: feedbackCategory,
+	},
+	title: {
+		type: "text",
+		label: "Title",
+		required: true,
+		maxLength: 120,
+		placeholder: "A short summary",
+		validator: feedbackText("Title", 120),
+	},
+	description: {
+		type: "textarea",
+		label: "Description",
+		required: true,
+		maxLength: 5000,
+		placeholder: "Tell us what happened and what you'd like to see.",
+		validator: feedbackText("Description", 5000),
+	},
+	screenshotUrl: {
+		type: "uploadthing-image",
+		label: "Screenshot",
+		endpoint: "feedbackScreenshot",
+		accept: "image/png,image/jpeg,image/webp",
+		maxFiles: 1,
+		maxSize: 10 * 1024 * 1024,
+		validator: feedbackScreenshotUrl,
+	},
+} satisfies FieldRecord;
+
+export const feedbackSchema = defineForm(feedbackFields);
+
+const feedbackSubmissionFields = {
+	...feedbackFields,
+	routePath: {
+		type: "hidden",
+		required: true,
+		validator: feedbackText("Route", 2048),
+	},
+	routeContext: {
+		type: "hidden",
+		validator: (value: unknown) => {
+			const text = String(value ?? "").trim();
+			return text.length <= 500 || "Context must be 500 characters or fewer.";
+		},
+	},
+} satisfies FieldRecord;
+
+export const feedbackSubmissionSchema = defineForm(feedbackSubmissionFields);
+export type FeedbackFormValues = (typeof feedbackSchema)["~standard"]["types"]["output"];
+export type FeedbackSubmissionInput = (typeof feedbackSubmissionSchema)["~standard"]["types"]["output"];
+
+export function createFeedbackReference(id: string) {
+	return `FBK-${id.toUpperCase()}`;
+}
+
+export function getFeedbackCategoryLabel(category: FeedbackCategory) {
+	return feedbackCategories.find((item) => item.value === category)?.label ?? category;
 }
 
 const publicDetailsFields = {

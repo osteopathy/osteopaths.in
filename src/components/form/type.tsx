@@ -836,6 +836,7 @@ export function FieldType({
 					multiple={false}
 					kind="image"
 					label={field.label}
+					maxSize={field.maxSize}
 				/>
 			);
 		case "uploadthing-video":

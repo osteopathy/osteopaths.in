@@ -369,9 +369,10 @@ export type FieldType =
           ? CheckboxGroupField
 		: K extends "uploadthing-image"
 		? {
-			endpoint?: "photo";
+			endpoint?: "photo" | "feedbackScreenshot";
 			accept?: string;
 			maxFiles?: number;
+			maxSize?: number;
 			className?: string;
 		}
 		: K extends "uploadthing-video"

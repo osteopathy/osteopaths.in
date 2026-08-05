@@ -11,6 +11,7 @@ import { accountTable } from './account';
 import { organizationMemberTable } from '../organization/member';
 import { organizationInvitationTable } from '../organization/invitation';
 import { organizationTeamMemberTable } from '../organization/team_member';
+import { feedbackTable } from '../feedback';
 
 export const userTable = createTable('user', {
 	id,
@@ -45,5 +46,6 @@ export const userRelation = relations(userTable, ({ one, many }) => ({
 	userNotificationSubscriptions: many(userNotificationSubscriptionTable),
 	organizationMemberships: many(organizationMemberTable),
 	organizationInvitations: many(organizationInvitationTable),
-	organizationTeamMemberships: many(organizationTeamMemberTable)
+	organizationTeamMemberships: many(organizationTeamMemberTable),
+	feedbacks: many(feedbackTable)
 }));

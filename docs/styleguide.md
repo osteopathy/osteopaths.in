@@ -31,10 +31,10 @@ import type { InferFormShape } from "#/components/form/schema";
 **Minimal example** — trimmed from `src/features/provider-app/clients/editor.tsx`:
 
 ```tsx
-const fields = useMemo<FieldRecord>(() => ({
+const fields = useMemo(() => ({
   ...clientFields,
   name: { ...clientFields.name, defaultValue: initialValues?.name ?? "" },
-}), [initialValues]);
+} satisfies FieldRecord), [initialValues]);
 
 const mutation = useFormServerMutation(createClientFn, { onSuccess: onSaved });
 
@@ -50,12 +50,27 @@ const mutation = useFormServerMutation(createClientFn, { onSuccess: onSaved });
 </Form>
 ```
 
+The submit payload is inferred from the `fields` prop:
+
+```tsx
+<Form
+  fields={fields}
+  onSubmit={(data) => {
+    data.name; // typed from fields
+    data.status; // typed from fields
+  }}
+/>
+```
+
 **Key props/contract**
 
 - `fields: T extends FieldRecord` — required. The field record itself, not the `defineForm`
   result. If you hold a schema, pass `schema.fields`.
 - `onSubmit(data, setErrors)` — required. `data` is typed as `InferFormShape<T>`; the second
   argument pushes field errors back imperatively.
+- Do not annotate the submit payload as `Record<string, unknown>` or duplicate the form
+  value type. Preserve the field record's literals with `satisfies FieldRecord` or `as const`
+  so `Form` can infer the exact payload from `fields`.
 - `errors?: FormErrors` — controlled, keyed by dotted field path. Pass
   `mutation.formErrors || undefined`; see [useFormServerMutation](#useformservermutation)
   for where those keys come from.
@@ -250,8 +265,80 @@ export const clientSchema = defineForm(clientFields);
   [useFormServerMutation](#useformservermutation).
 - `InferFormShape<typeof fields>` is the submit payload type; derive it, do not hand-write
   it alongside the record.
+- Use `type: "date-range"` for a range picker. It submits a `{ from?: Date; to?: Date }`
+  value; `type: "date"` is reserved for a single date.
+
+**Form-to-persistence flow**
+
+The feature-owned `FieldRecord` is the input contract: it declares the values the user is
+allowed to submit. The same record is then used at each boundary:
+
+```text
+FieldRecord
+  -> Form renders controls and collects values
+  -> defineForm(FieldRecord) derives validation and value types
+  -> createServerFn(...).validator(schema) validates the request
+  -> server implementation applies domain rules and persists to the database
+```
+
+- Keep the `FieldRecord` and its `defineForm` schema in the feature's `form.ts`.
+- Pass `schema.fields` to `Form` and use the inferred output type for the submit handler.
+- Pass the same `schema` to the server function's `.validator()`; do not duplicate the form
+  shape in a second request schema.
+- Keep transport conversion in `functions.ts`; authentication, ownership checks,
+  normalization, domain operations, and database writes belong in the server implementation.
 
 **Real caller** — [`src/features/provider-app/clients/form.ts`](../src/features/provider-app/clients/form.ts)
+
+## Field record composition
+
+**What** — `updateFormFields` creates a cloned field record with one nested field property
+updated while preserving the field record's type information.
+
+**When to use** — Keep static field configuration, options, and defaults in the feature's
+`form.ts`. Use `updateFormFields` in the editor only for values that arrive at runtime, such as
+an existing record's id, edit defaults, or asynchronously loaded select items.
+
+**When NOT to use** — Do not rebuild or update a field for a static value that can be declared
+where the field is defined. Do not use a nested path past a leaf field; paths descend only
+through plain groups, `fieldset` fields, and a `fieldlist`'s static `field` template.
+
+**Import path**
+
+```ts
+import { updateFormFields } from "#/components/form/config";
+```
+
+**Minimal example**
+
+```ts
+const fields = updateFormFields(editAppointmentFields, ["appointmentId"], "defaultValue", appointment.id);
+const fieldsWithDate = updateFormFields(fields, ["date"], "defaultValue", new Date(appointment.startAt));
+const fieldsWithItems = updateFormFields(
+  fieldsWithDate,
+  ["offeringId"],
+  "items",
+  offerings.map((offering) => ({ label: offering.name, value: offering.id })),
+);
+```
+
+**Key props/contract**
+
+- `path` is a typed tuple. A leaf path such as `["offeringId"]` cannot be extended with
+  another segment; nested paths are available only for groups, `fieldset` fields, and the
+  `field` template of a `fieldlist`.
+- A `fieldlist`'s static template can be updated with a path such as
+  `["services", "field"]`; this changes the template used for newly rendered entries, not
+  values already entered in the list.
+- If the template is a `fieldset`, its nested fields can be addressed after `field`, for
+  example `["services", "field", "name"]`.
+- Nested path inference is deliberately bounded to six levels to keep editor autocomplete
+  responsive and avoid recursive compiler instantiation errors.
+- `property` and `value` are inferred from the field at the path, including optional
+  properties such as `defaultValue`.
+- The helper returns a cloned field record, so the static source record is not mutated.
+
+**Real caller** — [`src/features/provider-app/appointments/editor.tsx`](../src/features/provider-app/appointments/editor.tsx)
 
 ## Structured field types
 

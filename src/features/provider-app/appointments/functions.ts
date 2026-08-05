@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createAppointment, findAppointmentClient, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
+import { createAppointmentSchema, editAppointmentSchema } from "./form";
 
 const appointmentListFiltersSchema = z.object({
 	from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -35,21 +36,39 @@ export const findAppointmentClientFn = createServerFn({ method: "GET" })
 		return findAppointmentClient(request.headers, data.phone);
 	});
 
-const createAppointmentSchema = z.object({
-	name: z.string().trim().min(1),
-	email: z.string().trim().optional(),
-	phone: z.string().trim().min(1).max(40),
-	startAt: z.string().trim().min(1),
-	endAt: z.string().trim().min(1),
-	offeringId: z.string().trim().optional(),
-	notes: z.string().trim().optional(),
-});
+function formatAppointmentDate(value: Date) {
+	const year = value.getFullYear();
+	const month = String(value.getMonth() + 1).padStart(2, "0");
+	const day = String(value.getDate()).padStart(2, "0");
+	return `${year}-${month}-${day}`;
+}
+
+function formatAppointmentTimestamps(data: {
+	date: Date;
+	startAt: string;
+	endAt: string;
+}) {
+	const date = formatAppointmentDate(data.date);
+	return {
+		startAt: `${date}T${data.startAt}:00`,
+		endAt: `${date}T${data.endAt}:00`,
+	};
+}
 
 export const createAppointmentFn = createServerFn({ method: "POST" })
 	.validator(createAppointmentSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return createAppointment(request.headers, data);
+		const timestamps = formatAppointmentTimestamps(data);
+		return createAppointment(request.headers, {
+			name: data.name,
+			email: data.email,
+			phone: data.phone,
+			startAt: timestamps.startAt,
+			endAt: timestamps.endAt,
+			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
+			notes: data.notes,
+		});
 	});
 
 const transitionAppointmentSchema = z.object({
@@ -65,15 +84,14 @@ export const transitionAppointmentFn = createServerFn({ method: "POST" })
 		return transitionAppointment(request.headers, data);
 	});
 
-const rescheduleAppointmentSchema = z.object({
-	appointmentId: z.string().trim().min(1),
-	startAt: z.string().trim().min(1),
-	endAt: z.string().trim().min(1),
-});
-
 export const rescheduleAppointmentFn = createServerFn({ method: "POST" })
-	.validator(rescheduleAppointmentSchema)
+	.validator(editAppointmentSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return rescheduleAppointment(request.headers, data);
+		const timestamps = formatAppointmentTimestamps(data);
+		return rescheduleAppointment(request.headers, {
+			appointmentId: data.appointmentId,
+			startAt: timestamps.startAt,
+			endAt: timestamps.endAt,
+		});
 	});

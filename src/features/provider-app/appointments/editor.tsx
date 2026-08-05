@@ -4,29 +4,12 @@ import { useServerFn } from "@tanstack/react-start";
 import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
-import { FieldLabel } from "#/components/ui/field";
 import { createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
-import { appointmentFields, appointmentTimeItems, type AppointmentFormValues } from "./form";
+import { createAppointmentFields, editAppointmentFields, type CreateAppointmentFormValues, type EditAppointmentFormValues } from "./form";
 import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
 import type { AppointmentRecord } from "./server";
-import type { FieldRecord } from "#/components/form/config";
-
-function normalizePhone(phone: string) {
-	return phone.replace(/\D/g, "");
-}
-
-function formatDateValue(value: Date | undefined) {
-	if (value instanceof Date && !Number.isNaN(value.getTime())) {
-		const year = value.getFullYear();
-		const month = String(value.getMonth() + 1).padStart(2, "0");
-		const day = String(value.getDate()).padStart(2, "0");
-		return `${year}-${month}-${day}`;
-	}
-
-	return "";
-}
+import { updateFormFields } from "#/components/form/config";
 
 function formatTimeValue(value: Date) {
 	return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
@@ -59,60 +42,46 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 		return () => window.clearTimeout(timeout);
 	}, [phone]);
 
-	const normalizedPhone = normalizePhone(debouncedPhone);
 	const { data: client, isFetching: isLookingUp } = useQuery<ClientRecord | null>({
-		queryKey: ["provider-app", "appointment-client", normalizedPhone],
+		queryKey: ["provider-app", "appointment-client", debouncedPhone],
 		queryFn: () => lookupClient({ data: { phone: debouncedPhone } }) as Promise<ClientRecord | null>,
-		enabled: mode === "create" && normalizedPhone.length >= 7,
+		enabled: mode === "create" && debouncedPhone.length >= 7,
 	});
 	const { data: offerings = [], isLoading: isLoadingOfferings } = useQuery(offeringsQueryOptions());
 	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
-	const fields = useMemo(() => ({
-		...appointmentFields,
-		mode: { ...appointmentFields.mode, defaultValue: mode },
-		date: { ...appointmentFields.date, defaultValue: initialDate },
-		time: {
-			...appointmentFields.time,
-			startAt: { ...appointmentFields.time.startAt, items: appointmentTimeItems, defaultValue: appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00" },
-			endAt: { ...appointmentFields.time.endAt, items: appointmentTimeItems, defaultValue: appointment ? formatTimeValue(new Date(appointment.endAt)) : "09:30" },
-		},
-		offeringId: {
-			...appointmentFields.offeringId,
-			items: [{ value: "none", label: "No offering" }, ...offerings.map((offering) => ({ value: offering.id, label: offering.name }))],
-		},
-	} satisfies FieldRecord), [appointment, initialDate, mode, offerings]);
+	const fields = useMemo(() => {
+		if (mode === "edit") {
+			let fields = updateFormFields(editAppointmentFields, ["appointmentId"], "defaultValue", appointment?.id ?? "");
+			fields = updateFormFields(fields, ["date"], "defaultValue", initialDate);
+			fields = updateFormFields(fields, ["time", "startAt"], "defaultValue", appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00");
+			fields = updateFormFields(fields, ["time", "endAt"], "defaultValue", appointment ? formatTimeValue(new Date(appointment.endAt)) : "09:30");
+			return fields;
+		}
 
-	async function handleSubmit(data: AppointmentFormValues) {
-		const date = formatDateValue(data.date);
-		const startTimestamp = `${date}T${data.startAt}:00`;
-		const endTimestamp = `${date}T${data.endAt}:00`;
+		return updateFormFields(
+			createAppointmentFields,
+			["offeringId"],
+			"items",
+			[{ value: "none", label: "No offering" }, ...offerings.map((offering) => ({ value: offering.id, label: offering.name }))],
+		);
+	}, [appointment, initialDate, mode, offerings]);
+
+	async function handleSubmit(data: unknown) {
 		if (mode === "edit") {
 			if (!appointment) throw new Error("Appointment is required to edit an appointment.");
-			await rescheduleAppointment.onSubmit({ appointmentId: appointment.id, startAt: startTimestamp, endAt: endTimestamp });
+			if (!data || typeof data !== "object" || !("appointmentId" in data)) throw new Error("Appointment id is required to edit an appointment.");
+			await rescheduleAppointment.onSubmit(data as EditAppointmentFormValues);
 			return;
 		}
-		if (normalizePhone(phone).length < 7) {
-			throw new Error("Enter a valid patient phone number.");
-		}
-		await createAppointment.onSubmit({
-			name: data.name ?? "",
-			email: data.email ?? "",
-			phone,
-			startAt: startTimestamp,
-			endAt: endTimestamp,
-			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
-			notes: data.notes,
-		});
+		if (!data || typeof data !== "object" || !("phone" in data)) throw new Error("Patient phone is required to create an appointment.");
+		await createAppointment.onSubmit(data as CreateAppointmentFormValues);
 	}
 
 	const mutation = mode === "edit" ? rescheduleAppointment : createAppointment;
 
 	return (
 		<div className="space-y-4">
-			{mode === "create" ? <div className="space-y-1">
-				<FieldLabel htmlFor="appointment-phone">Patient phone *</FieldLabel>
-				<Input id="appointment-phone" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91 90000 00000" />
-			</div> : <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm"><p className="font-semibold">{appointment?.patientName}</p><p className="text-muted-foreground">{appointment?.patientPhone}</p></div>}
+			{mode === "edit" ? <div className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm"><p className="font-semibold">{appointment?.patientName}</p><p className="text-muted-foreground">{appointment?.patientPhone}</p></div> : null}
 			{mode === "create" && isLookingUp ? <p className="text-xs text-muted-foreground">Looking for a matching client...</p> : null}
 			{mode === "create" && client ? (
 				<div className="rounded-lg border border-green-300 bg-green-50 px-3 py-2 text-sm text-green-800">
@@ -121,7 +90,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 				</div>
 			) : null}
 			{!isLoadingOfferings ? (
-				<Form fields={fields} errors={mutation.formErrors ?? undefined} onSubmit={handleSubmit} className="space-y-4">
+				<Form fields={fields} errors={mutation.formErrors ?? undefined} onValuesChange={(values) => setPhone(String(values.phone ?? ""))} onSubmit={handleSubmit} className="space-y-4">
 					{(Render) => (
 						<>
 							<Render className="grid gap-3 sm:grid-cols-2" />

@@ -31,7 +31,7 @@ export function AppointmentsPage() {
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [editingAppointment, setEditingAppointment] = useState<AppointmentRecord | null>(null);
 	const filterFields = useMemo(() => ({
-		dateRange: { type: "date", variant: "date-range", label: "Date range" } as const,
+		dateRange: { type: "date-range", label: "Date range" } as const,
 	}), []);
 	const formatFilterDate = (value?: Date) => {
 		if (!value) return undefined;

@@ -693,15 +693,14 @@ export function FieldType({
 					aria-describedby={field["aria-describedby"]}
 				/>
 			);
+		case "date-range":
+			return (
+				<DateRangeFieldInput
+					value={value}
+					onValueChange={onValueChange}
+				/>
+			);
 		case "date":
-			if (field.variant === "date-range") {
-				return (
-					<DateRangeFieldInput
-						value={value}
-						onValueChange={onValueChange}
-					/>
-				);
-			}
 			return (
 				<Input
 					id={field.id}

@@ -68,6 +68,12 @@ export const fieldTypesRecord = {
     description: "A date picker.",
     dataType: "date" as const,
 	},
+  "date-range": {
+    label: "Date range",
+    icon: CalendarIcon,
+    description: "A date range picker.",
+    dataType: "date-range" as const,
+	},
   slider: {
     label: "Slider",
     icon: MinusIcon,
@@ -166,7 +172,8 @@ type DataTypeToType = {
 	file: FileMetadata[];
 	object: Record<string, unknown>;
 	array: Array<unknown>;
-  null: null;
+	"date-range": DateRangeValue;
+	null: null;
 };
 
 // Type mapping from field id to dataType
@@ -196,6 +203,8 @@ export function getFieldValue<T extends keyof FieldTypeToDataValue>(
       return Number(value) as FieldTypeToDataValue[T];
     case "date":
       return new Date(value) as FieldTypeToDataValue[T];
+    case "date-range":
+      return value as FieldTypeToDataValue[T];
     case "boolean":
       if (typeof value === "string")
         return (value === "on") as FieldTypeToDataValue[T];
@@ -319,6 +328,115 @@ export interface FieldRecord {
   [key: string]: FieldType;
 }
 
+type FieldDepth = 0 | 1 | 2 | 3 | 4 | 5 | 6;
+type NextFieldDepth<D extends FieldDepth> =
+	D extends 6 ? 5 : D extends 5 ? 4 : D extends 4 ? 3 : D extends 3 ? 2 : D extends 2 ? 1 : 0;
+
+type FieldPath<T extends FieldRecord, D extends FieldDepth = 6> = {
+	[K in keyof T & string]:
+		T[K] extends { type: "fieldset"; fields: infer F extends FieldRecord }
+			? D extends 0
+				? [K]
+				: [K, ...FieldPath<F, NextFieldDepth<D>>]
+			: T[K] extends { type: "fieldlist"; field: infer F extends FieldType }
+				? F extends { type: "fieldset"; fields: infer Fields extends FieldRecord }
+					? D extends 0
+						? [K, "field"]
+						: [K, "field", ...FieldPath<Fields, NextFieldDepth<D>>]
+					: [K, "field"]
+			: T[K] extends { type: string }
+				? [K]
+				: D extends 0
+					? [K]
+					: T[K] extends FieldRecord
+						? [K, ...FieldPath<T[K], NextFieldDepth<D>>]
+						: [K];
+}[keyof T & string];
+
+type FieldAtPath<T extends FieldRecord, P extends readonly string[], D extends FieldDepth = 6> =
+	P extends readonly [infer K extends keyof T & string, ...infer Rest extends string[]]
+		? Rest extends []
+			? T[K]
+			: D extends 0
+			? never
+			: T[K] extends { type: "fieldset"; fields: infer F extends FieldRecord }
+				? FieldAtPath<F, Rest, NextFieldDepth<D>>
+				: T[K] extends { type: "fieldlist"; field: infer F extends FieldType }
+					? Rest extends readonly ["field", ...infer FieldRest extends string[]]
+						? FieldRest extends []
+							? F
+							: F extends { type: "fieldset"; fields: infer Fields extends FieldRecord }
+								? FieldAtPath<Fields, FieldRest, NextFieldDepth<D>>
+								: never
+						: never
+				: T[K] extends { type: string }
+					? never
+					: T[K] extends FieldRecord
+							? FieldAtPath<T[K], Rest, NextFieldDepth<D>>
+							: never
+		: never;
+
+type FieldPropertyDefinition<F> =
+	F extends { type: infer Type extends FieldTypeId }
+		? Extract<FieldType, { type: Type }>
+		: never;
+type FieldPropertyKey<F> = F extends FieldRecord | FieldsetField ? never : keyof FieldPropertyDefinition<F>;
+type FieldPropertyValue<F, K extends PropertyKey> =
+	K extends keyof FieldPropertyDefinition<F> ? FieldPropertyDefinition<F>[K] : never;
+
+function cloneFormFields(fields: FieldRecord): FieldRecord {
+	return Object.fromEntries(
+		Object.entries(fields).map(([key, field]) => [
+			key,
+			field && typeof field === "object" && "type" in field && field.type === "fieldset"
+				? { ...field, fields: cloneFormFields(field.fields) }
+				: field && typeof field === "object" && !("type" in field)
+					? cloneFormFields(field as FieldRecord)
+					: field,
+		]),
+	) as FieldRecord;
+}
+
+export function updateFormFields<
+	T extends FieldRecord,
+	const P extends FieldPath<T>,
+	K extends FieldPropertyKey<FieldAtPath<T, P>>,
+>(
+	fields: T,
+	path: P,
+	property: K,
+	value: FieldPropertyValue<FieldAtPath<T, P>, K>,
+): T {
+	const nextFields = cloneFormFields(fields);
+	let target: FieldRecord = nextFields;
+
+	for (let index = 0; index < path.length - 1; index++) {
+		const segment = path[index] ?? "";
+		const nextSegment = path[index + 1];
+		const child = target[segment];
+		if (child && typeof child === "object" && "type" in child && child.type === "fieldset") {
+			target = child.fields;
+			continue;
+		}
+		if (child && typeof child === "object" && "type" in child && child.type === "fieldlist" && nextSegment === "field") {
+			target = child as unknown as FieldRecord;
+			continue;
+		}
+		if (!child || typeof child !== "object" || "type" in child) {
+			throw new Error(`Cannot update form field path "${path.join(".")}".`);
+		}
+		target = child as FieldRecord;
+	}
+
+	const field = target[path[path.length - 1] ?? ""];
+	if (!field || typeof field !== "object" || !("type" in field)) {
+		throw new Error(`Cannot update form field path "${path.join(".")}".`);
+	}
+
+	target[path[path.length - 1] ?? ""] = { ...field, [property]: value } as FieldType;
+	return nextFields as T;
+}
+
 export type FieldType =
   | {
       [K in FieldTypeId as K]: (K extends "select" | "combobox"
@@ -390,8 +508,7 @@ export type FieldType =
           ? never
           : K extends "date"
           ? {
-              variant?: "default" | "date-range";
-              defaultValue?: Resolvable<Date | DateRangeValue>;
+              defaultValue?: Resolvable<Date>;
             }
           : {
               defaultValue?: Resolvable<DataTypeToType[FieldTypeToDataType[K]]>;

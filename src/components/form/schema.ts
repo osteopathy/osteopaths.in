@@ -1,6 +1,7 @@
 import type { FieldRecord, FieldType } from './config';
 import type { FileMetadata } from '#/hooks/use-file-upload';
 import { fieldTypesRecord, getFieldValue } from './config';
+import { evaluateCondition } from './conditions';
 
 type StandardIssue = { message: string; path: (string | number)[] };
 
@@ -148,6 +149,10 @@ async function collectIssues(
 	for (const [key, fieldConfig] of Object.entries(fields)) {
 		if (isGroup(fieldConfig)) {
 			issues.push(...(await collectIssues(fieldConfig, value, path)));
+			continue;
+		}
+
+		if (fieldConfig.showIf && !evaluateCondition(fieldConfig.showIf, value)) {
 			continue;
 		}
 

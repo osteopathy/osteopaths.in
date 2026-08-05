@@ -2,6 +2,7 @@ import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { addDefaultValues } from "#/components/form/helpers";
 import type { ProviderProfileSummary, ProviderAvailabilityMode } from "#/features/osteopathy/types";
+import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
 import {
 	PROVIDER_APP_MODULE_CATALOGUE,
 	type ProviderAppPreference,
@@ -355,10 +356,39 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 const locationFields = {
 		address: {
 			street: { type: "text", label: "Street", required: true },
-			city: { type: "text", label: "City", required: true },
-			state: { type: "text", label: "State", required: true },
-			postalCode: { type: "text", label: "Postal code" },
-			country: { type: "text", label: "Country", required: true },
+			grp: {
+				country: {
+					type: "select",
+					label: "Country",
+					required: true,
+					items: async () => fetchCountries(),
+					linked: () => [
+						{ path: "address.state", value: "" },
+						{ path: "address.city", value: "" },
+					],
+				},
+				state: {
+					type: "select",
+					label: "State",
+					required: true,
+					dependsOn: ["address.country"],
+					items: async ({ getValue }) => fetchStates(String(getValue("address.country") ?? "")),
+					linked: () => [{ path: "address.city", value: "" }],
+				},
+			},
+			grp2: {
+				city: {
+					type: "select",
+					label: "City",
+					required: true,
+					dependsOn: ["address.country", "address.state"],
+					items: async ({ getValue }) => fetchCities(
+						String(getValue("address.country") ?? ""),
+						String(getValue("address.state") ?? ""),
+					),
+				},
+				postalCode: { type: "text", label: "Postal code" },
+			},
 		},
 		googleMapLink: {
 			type: "text",
@@ -374,10 +404,14 @@ export function createLocationFields(profile: ProviderProfileSummary) {
 	return addDefaultValues(locationFields, {
 		address: {
 			street: profile.street,
-			city: profile.city,
-			state: profile.state,
-			postalCode: profile.postalCode ?? "",
-			country: profile.country,
+			grp: {
+				country: profile.country ?? "India",
+				state: profile.state ?? "",
+			},
+			grp2: {
+				city: profile.city ?? "",
+				postalCode: profile.postalCode ?? "",
+			},
 		},
 		googleMapLink: profile.googleMapLink ?? "",
 	});

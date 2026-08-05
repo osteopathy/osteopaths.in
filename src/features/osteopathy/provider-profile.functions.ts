@@ -244,7 +244,10 @@ export const updateProviderLocationFn = createServerFn({ method: "POST" })
 	.validator(locationSchema)
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderLocation(request.headers, normalizeLocationInput(data));
+		return updateProviderLocation(request.headers, normalizeLocationInput({
+			...data.address,
+			googleMapLink: data.googleMapLink,
+		}));
 	});
 
 export const upsertProviderCredentialFn = createServerFn({ method: "POST" })

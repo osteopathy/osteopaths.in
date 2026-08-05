@@ -1,4 +1,6 @@
 import type { FieldRecord } from "#/components/form/config";
+import { defineForm } from "#/components/form/schema";
+import { addDefaultValues } from "#/components/form/helpers";
 import type { ProviderProfileSummary, ProviderAvailabilityMode } from "#/features/osteopathy/types";
 import {
 	PROVIDER_APP_MODULE_CATALOGUE,
@@ -22,31 +24,26 @@ function optionalUrl(value: unknown) {
 	}
 }
 
-export function createPublicDetailsFields(profile: ProviderProfileSummary): FieldRecord {
-	const fields: FieldRecord = {
+const publicDetailsFields = {
 		isPublic: {
 			type: "checkbox",
 			label: "Public profile visible",
-			defaultValue: profile.isPublic,
 		},
 		identity: {
 			username: {
 				type: "text",
 				label: "Username",
 				required: true,
-				defaultValue: profile.username,
 			},
 			placeName: {
 				type: "text",
 				label: "Clinic name",
-				defaultValue: profile.placeName ?? "",
 			},
 		},
-			careerStatus: {
+		careerStatus: {
 				type: "select",
 				label: "Current status in osteopathy",
 				required: true,
-				defaultValue: profile.careerStatus ?? "",
 				items: [
 					{ value: "student", label: "I am currently studying osteopathy" },
 					{ value: "solo_practice", label: "I am practicing solo" },
@@ -58,7 +55,6 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 				type: "select",
 				label: "Stage of osteopathy program",
 				showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
-				defaultValue: profile.studentStage ?? "",
 				items: [
 					{ value: "entry_level", label: "Entry level" },
 					{ value: "midway", label: "Midway through" },
@@ -71,7 +67,6 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 				type: "select",
 				label: "Role in the osteopathy field",
 				required: true,
-				defaultValue: profile.professionalRole ?? "",
 				items: [
 					{ value: "practicing_osteopath", label: "Practicing osteopath" },
 					{ value: "clinic_owner", label: "Clinic owner" },
@@ -86,7 +81,6 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 				type: "select",
 				label: "Practice context",
 				showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
-				defaultValue: profile.practiceContext ?? "",
 				items: [
 					{ value: "solo_private_practice", label: "Solo private practice" },
 					{ value: "single_location_clinic", label: "Single-location clinic with multiple practitioners" },
@@ -101,7 +95,6 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 				type: "radio-group",
 				label: "How do you practice?",
 				showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
-				defaultValue: profile.practiceModel ?? "",
 				items: [
 					{ value: "solo", label: "Solo" },
 					{ value: "team", label: "As part of a team" },
@@ -112,12 +105,10 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 				type: "text",
 				label: "Primary specialization or treatment focus",
 				placeholder: "e.g. Sports injury, chronic pain, or women's health",
-				defaultValue: profile.primarySpecialization ?? "",
 			},
 			patientGroups: {
 				type: "checkbox-group",
 				label: "Patient groups you serve most frequently",
-				defaultValue: profile.patientGroups,
 				items: [
 					{ value: "infants_children", label: "Infants and children" },
 					{ value: "teens", label: "Teens" },
@@ -136,32 +127,52 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary): Fiel
 			type: "textarea",
 			label: "Bio",
 			placeholder: "Write a short bio for patients",
-			defaultValue: profile.description ?? "",
 		},
 		contact: {
-			supportPhone: { type: "text", label: "Support phone", required: true, defaultValue: profile.supportPhone },
-			whatsappNumber: { type: "text", label: "WhatsApp number", defaultValue: profile.whatsappNumber ?? "", placeholder: "Leave empty to use support phone" },
+			supportPhone: { type: "text", label: "Support phone", required: true },
+			whatsappNumber: { type: "text", label: "WhatsApp number", placeholder: "Leave empty to use support phone" },
 			supportEmail: {
 				type: "text",
 				label: "Support email",
 				required: true,
 				validator: optionalEmail,
-				defaultValue: profile.supportEmail,
 			},
 		},
 		yearsOfExperience: {
 			type: "number",
 			label: "Years of experience",
 			required: true,
-			defaultValue: profile.yearsOfExperience,
 		},
-	};
+} satisfies FieldRecord;
 
-	return fields;
+export const publicDetailsSchema = defineForm(publicDetailsFields);
+export type PublicDetailsFormValues = (typeof publicDetailsSchema)["~standard"]["types"]["output"];
+
+export function createPublicDetailsFields(profile: ProviderProfileSummary) {
+	return addDefaultValues(publicDetailsFields, {
+		isPublic: profile.isPublic,
+		identity: {
+			username: profile.username,
+			placeName: profile.placeName ?? "",
+		},
+		careerStatus: profile.careerStatus ?? "",
+		studentStage: profile.studentStage ?? "",
+		professionalRole: profile.professionalRole ?? "",
+		practiceContext: profile.practiceContext ?? "",
+		practiceModel: profile.practiceModel ?? "",
+		primarySpecialization: profile.primarySpecialization ?? "",
+		patientGroups: profile.patientGroups,
+		description: profile.description ?? "",
+		contact: {
+			supportPhone: profile.supportPhone,
+			whatsappNumber: profile.whatsappNumber ?? "",
+			supportEmail: profile.supportEmail,
+		},
+		yearsOfExperience: profile.yearsOfExperience,
+	});
 }
 
-export function createAppointmentBookingFields(profile: ProviderProfileSummary): FieldRecord {
-	return {
+const appointmentBookingFields = {
 		approvalMode: {
 			type: "select",
 			label: "Appointment approval",
@@ -185,7 +196,6 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary):
 			type: "select",
 			label: "Where should booking requests be recorded?",
 			description: "Platform saves the appointment. WhatsApp options open a browser handoff after a successful booking; they do not send provider notifications.",
-			defaultValue: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
 			items: [
 				{ value: "platform", label: "Platform only" },
 				{ value: "wa_redirect", label: "WhatsApp browser handoff only" },
@@ -196,7 +206,6 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary):
 			type: "switch",
 			label: "Enable payment collection",
 			description: "Payment collection is coming soon. Booking requests will continue through the platform or optional browser handoff.",
-			defaultValue: profile.isPaymentCollectionEnabled,
 			disabled: true,
 		},
 		notifyVia: {
@@ -217,38 +226,63 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary):
 			type: "text",
 			label: "Booking link",
 			validator: optionalUrl,
-			defaultValue: profile.bookingLink ?? "",
 		},
-	};
+} satisfies FieldRecord;
+
+export const appointmentBookingSchema = defineForm(appointmentBookingFields);
+export type AppointmentBookingFormValues = (typeof appointmentBookingSchema)["~standard"]["types"]["output"];
+
+export function createAppointmentBookingFields(profile: ProviderProfileSummary) {
+	return addDefaultValues(appointmentBookingFields, {
+		approvalMode: "auto_approve",
+		otpVerificationEnabled: false,
+		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
+		isPaymentCollectionEnabled: profile.isPaymentCollectionEnabled,
+		notifyVia: "none",
+		bookingLink: profile.bookingLink ?? "",
+	});
 }
 
-export function createLocationFields(profile: ProviderProfileSummary): FieldRecord {
-	return {
+const locationFields = {
 		address: {
-			street: { type: "text", label: "Street", required: true, defaultValue: profile.street },
-			city: { type: "text", label: "City", required: true, defaultValue: profile.city },
-			state: { type: "text", label: "State", required: true, defaultValue: profile.state },
-			postalCode: { type: "text", label: "Postal code", defaultValue: profile.postalCode ?? "" },
-			country: { type: "text", label: "Country", required: true, defaultValue: profile.country },
+			street: { type: "text", label: "Street", required: true },
+			city: { type: "text", label: "City", required: true },
+			state: { type: "text", label: "State", required: true },
+			postalCode: { type: "text", label: "Postal code" },
+			country: { type: "text", label: "Country", required: true },
 		},
 		googleMapLink: {
 			type: "text",
 			label: "Google Maps link",
 			validator: optionalUrl,
-			defaultValue: profile.googleMapLink ?? "",
 		},
-	};
+} satisfies FieldRecord;
+
+export const locationSchema = defineForm(locationFields);
+export type LocationFormValues = (typeof locationSchema)["~standard"]["types"]["output"];
+
+export function createLocationFields(profile: ProviderProfileSummary) {
+	return addDefaultValues(locationFields, {
+		address: {
+			street: profile.street,
+			city: profile.city,
+			state: profile.state,
+			postalCode: profile.postalCode ?? "",
+			country: profile.country,
+		},
+		googleMapLink: profile.googleMapLink ?? "",
+	});
 }
 
-export function createCredentialFields(credential?: ProviderProfileSummary["credentials"][number]): FieldRecord {
-	return {
-		title: { type: "text", label: "Achievement or certificate name", required: true, defaultValue: credential?.title ?? "" },
-		description: { type: "textarea", label: "Description", defaultValue: credential?.description ?? "" },
-		issuerName: { type: "text", label: "Issuer name", required: true, defaultValue: credential?.issuerName ?? "" },
-		issuerUrl: { type: "text", label: "Issuer website", validator: optionalUrl, defaultValue: credential?.issuerUrl ?? "" },
+const credentialFields = {
+		id: { type: "hidden" },
+		title: { type: "text", label: "Achievement or certificate name", required: true },
+		description: { type: "textarea", label: "Description" },
+		issuerName: { type: "text", label: "Issuer name", required: true },
+		issuerUrl: { type: "text", label: "Issuer website", validator: optionalUrl },
 		validity: {
-			validFrom: { type: "date", label: "Issue date", defaultValue: credential?.validFrom ? new Date(credential.validFrom) : undefined },
-			validUntil: { type: "date", label: "Expiration date", defaultValue: credential?.validUntil ? new Date(credential.validUntil) : undefined },
+			validFrom: { type: "date", label: "Issue date" },
+			validUntil: { type: "date", label: "Expiration date" },
 		},
 		evidenceUrl: {
 			type: "uploadthing-file",
@@ -257,10 +291,27 @@ export function createCredentialFields(credential?: ProviderProfileSummary["cred
 			endpoint: "licenseDocuments",
 			accept: "image/*,application/pdf",
 			maxFiles: 1,
-			defaultValue: credential?.evidenceUrl ?? "",
 		},
-		isPublic: { type: "checkbox", label: "Show on public profile", defaultValue: credential?.isPublic ?? true },
-	};
+		isPublic: { type: "checkbox", label: "Show on public profile" },
+} satisfies FieldRecord;
+
+export const credentialSchema = defineForm(credentialFields);
+export type CredentialFormValues = (typeof credentialSchema)["~standard"]["types"]["output"];
+
+export function createCredentialFields(credential?: ProviderProfileSummary["credentials"][number]) {
+	return addDefaultValues(credentialFields, {
+		id: credential?.id,
+		title: credential?.title ?? "",
+		description: credential?.description ?? "",
+		issuerName: credential?.issuerName ?? "",
+		issuerUrl: credential?.issuerUrl ?? "",
+		validity: {
+			validFrom: credential?.validFrom ? new Date(credential.validFrom) : undefined,
+			validUntil: credential?.validUntil ? new Date(credential.validUntil) : undefined,
+		},
+		evidenceUrl: credential?.evidenceUrl ?? "",
+		isPublic: credential?.isPublic ?? true,
+	});
 }
 
 export function createAvailabilityFields(profile: ProviderProfileSummary): FieldRecord {
@@ -392,8 +443,7 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 	};
 }
 
-export function createProfilePhotoFields(profilePhotoUrl: string | null): FieldRecord {
-	return {
+const profilePhotoFields = {
 		profilePhotoUrl: {
 			type: "uploadthing-image",
 			label: "Profile photo",
@@ -401,9 +451,16 @@ export function createProfilePhotoFields(profilePhotoUrl: string | null): FieldR
 			endpoint: "photo",
 			accept: "image/*",
 			maxFiles: 1,
-			defaultValue: profilePhotoUrl ?? "",
 		},
-	};
+} satisfies FieldRecord;
+
+export const profilePhotoSchema = defineForm(profilePhotoFields);
+export type ProfilePhotoFormValues = (typeof profilePhotoSchema)["~standard"]["types"]["output"];
+
+export function createProfilePhotoFields(profilePhotoUrl: string | null) {
+	return addDefaultValues(profilePhotoFields, {
+		profilePhotoUrl: profilePhotoUrl ?? "",
+	});
 }
 
 export function createNavigationPreferenceFields(tabs: ProviderAppPreference): FieldRecord {

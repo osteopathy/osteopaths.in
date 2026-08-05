@@ -3,8 +3,7 @@ import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
 import { updateProviderProfilePhotoFn, updateProviderPublicDetailsFn } from "#/features/osteopathy/provider-profile.functions";
-import { createPublicDetailsFields } from "./form";
-import { createProfilePhotoFields } from "./form";
+import { createProfilePhotoFields, createPublicDetailsFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import { toast } from "#/components/ui/toast";
 import { Link } from "@tanstack/react-router";
@@ -64,12 +63,12 @@ export function PublicDetailsPage() {
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading profile...</p> : null}
 				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating profile...</p> : null}
 				{photoFields ? (
-					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="space-y-4 mt-4 rounded-xl border border-border p-3" fields={photoFields} errors={photoFormErrors ?? undefined} onSubmit={async (formData) => { await savePhoto(formData as { profilePhotoUrl?: string }); }}>
+					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="space-y-4 mt-4 rounded-xl border border-border p-3" fields={photoFields} errors={photoFormErrors ?? undefined} onSubmit={async (formData) => { await savePhoto(formData); }}>
 						{(Render) => <><Render /><Button type="submit" disabled={isSavingPhoto}>{isSavingPhoto ? "Saving..." : "Save profile photo"}</Button></>}
 					</Form>
 				) : null}
 				{fields ? (
-					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData as Parameters<typeof onSubmit>[0]); }}>
+					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData); }}>
 						{(Render) => (
 							<>
 								<Render className="grid min-w-0 gap-5 lg:grid-cols-2" />

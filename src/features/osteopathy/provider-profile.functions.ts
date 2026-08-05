@@ -17,13 +17,18 @@ import type {
 	ProviderProfileSummary,
 	UpdateMyOsteopathProfileInput,
 	UpdateMyOsteopathProfileResponse,
-	UpdateProviderProfilePhotoInput,
 	UpdateProviderAvailabilityInput,
 	UpdateProviderLocationInput,
-	UpsertProviderCredentialInput,
 	UpdateProviderBookingInput,
 	UpdateProviderPublicDetailsInput,
 } from "./types";
+import {
+	appointmentBookingSchema,
+	credentialSchema,
+	locationSchema,
+	profilePhotoSchema,
+	publicDetailsSchema,
+} from "#/features/provider-app/profile-settings/form";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
 	const validBookingModes = {
@@ -178,10 +183,10 @@ export const getProviderProfileSummaryFn = createServerFn({ method: "GET" }).han
 );
 
 export const updateProviderPublicDetailsFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateProviderPublicDetailsInput) => normalizePublicDetailsInput(data))
+	.validator(publicDetailsSchema)
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderPublicDetails(request.headers, data);
+		return updateProviderPublicDetails(request.headers, normalizePublicDetailsInput(data));
 	});
 
 export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
@@ -235,32 +240,27 @@ export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
 	});
 
 export const updateProviderLocationFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateProviderLocationInput) => normalizeLocationInput(data))
+	.validator(locationSchema)
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderLocation(request.headers, data);
+		return updateProviderLocation(request.headers, normalizeLocationInput(data));
 	});
 
 export const upsertProviderCredentialFn = createServerFn({ method: "POST" })
-	.validator((data: UpsertProviderCredentialInput) => {
-		if (!data?.title?.trim()) throw new Error("Credential title is required.");
-		if (!data?.issuerName?.trim()) throw new Error("Issuer name is required.");
-		if (!data?.evidenceUrl?.trim()) throw new Error("Certificate evidence is required.");
-		return {
-			...data,
+	.validator(credentialSchema)
+	.handler(async ({ data }) => {
+		const request = getRequest();
+		return upsertProviderCredential(request.headers, {
+			id: data.id,
 			title: data.title.trim(),
 			description: data.description?.trim() || "",
 			issuerName: data.issuerName.trim(),
 			issuerUrl: data.issuerUrl?.trim() || "",
 			evidenceUrl: data.evidenceUrl.trim(),
 			isPublic: Boolean(data.isPublic),
-			validFrom: data.validFrom ?? null,
-			validUntil: data.validUntil ?? null,
-		};
-	})
-	.handler(async ({ data }) => {
-		const request = getRequest();
-		return upsertProviderCredential(request.headers, data);
+			validFrom: data.validity?.validFrom instanceof Date ? data.validity.validFrom.getTime() : null,
+			validUntil: data.validity?.validUntil instanceof Date ? data.validity.validUntil.getTime() : null,
+		});
 	});
 
 export const deleteProviderCredentialFn = createServerFn({ method: "POST" })
@@ -274,17 +274,17 @@ export const deleteProviderCredentialFn = createServerFn({ method: "POST" })
 	});
 
 export const updateProviderBookingFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateProviderBookingInput) => normalizeBookingInput(data))
+	.validator(appointmentBookingSchema)
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderBooking(request.headers, data);
+		return updateProviderBooking(request.headers, normalizeBookingInput(data));
 	});
 
 export const updateProviderProfilePhotoFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateProviderProfilePhotoInput) => ({
-		profilePhotoUrl: data?.profilePhotoUrl?.trim() || "",
-	}))
+	.validator(profilePhotoSchema)
 	.handler(async ({ data }): Promise<{ ok: true; profilePhotoUrl: string | null }> => {
 		const request = getRequest();
-		return updateProviderProfilePhoto(request.headers, data);
+		return updateProviderProfilePhoto(request.headers, {
+			profilePhotoUrl: data.profilePhotoUrl?.trim() || "",
+		});
 	});

@@ -44,21 +44,6 @@ export function CredentialsPage() {
 	const editingCredential = data?.credentials.find((credential) => credential.id === editingId);
 	const fields = useMemo(() => createCredentialFields(editingCredential), [editingCredential]);
 
-	async function handleSave(formData: Record<string, unknown>) {
-		const validity = formData.validity as Record<string, unknown> | undefined;
-		await save({
-			id: editingId,
-			title: String(formData.title ?? ""),
-			description: String(formData.description ?? ""),
-			issuerName: String(formData.issuerName ?? ""),
-			issuerUrl: String(formData.issuerUrl ?? ""),
-			validFrom: validity?.validFrom instanceof Date ? validity.validFrom.getTime() : null,
-			validUntil: validity?.validUntil instanceof Date ? validity.validUntil.getTime() : null,
-			evidenceUrl: String(formData.evidenceUrl ?? ""),
-			isPublic: Boolean(formData.isPublic),
-		});
-	}
-
 	function editCredential(credential: ProviderCredential) {
 		setEditingId(credential.id);
 		setEditorOpen(true);
@@ -135,7 +120,7 @@ export function CredentialsPage() {
 				open={editorOpen}
 				title={editingId ? "Edit credential" : "Add credential"}
 			>
-				<Form key={editingId ?? "new"} className="space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await handleSave(formData as Record<string, unknown>); }}>
+				<Form key={editingId ?? "new"} className="space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await save(formData); }}>
 					{(Render) => <><Render className="flex min-w-0 flex-col gap-5" /><Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : editingId ? "Save credential" : "Add credential"}</Button></>}
 				</Form>
 			</ResponsiveFormOverlay>

@@ -3,6 +3,7 @@ import { authClient } from "#/lib/auth-client";
 import { Link } from "@tanstack/react-router";
 import Form from "#/components/form";
 import type { DateRangeValue } from "#/components/form/config";
+import { defineForm } from "#/components/form/schema";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
 import { Button } from "#/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
@@ -19,6 +20,10 @@ const STATUS_OPTIONS: Array<{ value: AppointmentStatus | "all"; label: string }>
 	{ value: "completed", label: "Completed" },
 	{ value: "cancelled", label: "Cancelled" },
 ];
+const appointmentFilterFields = {
+	dateRange: { type: "date-range", label: "Date range" },
+} as const;
+export const appointmentFilterSchema = defineForm(appointmentFilterFields);
 
 function formatAppointmentDate(value: Date | number) {
 	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -30,9 +35,6 @@ export function AppointmentsPage() {
 	const [status, setStatus] = useState<AppointmentStatus | "all">("all");
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [editingAppointment, setEditingAppointment] = useState<AppointmentRecord | null>(null);
-	const filterFields = useMemo(() => ({
-		dateRange: { type: "date-range", label: "Date range" } as const,
-	}), []);
 	const formatFilterDate = (value?: Date) => {
 		if (!value) return undefined;
 		const year = value.getFullYear();
@@ -65,7 +67,7 @@ export function AppointmentsPage() {
 				<p className="mt-1 text-sm text-muted-foreground">Filter appointments by date and status.</p>
 				<div className="mt-4 grid gap-3 sm:grid-cols-3">
 					<Form
-						fields={filterFields}
+						fields={appointmentFilterFields}
 						onSubmit={() => undefined}
 						onValuesChange={(values) => setDateRange((values.dateRange as DateRangeValue | undefined) ?? {})}
 					>

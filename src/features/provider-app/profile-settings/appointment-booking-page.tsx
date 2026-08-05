@@ -33,7 +33,7 @@ export function AppointmentBookingPage() {
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading appointment booking...</p> : null}
 				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating appointment booking...</p> : null}
 				{fields ? (
-					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData as Parameters<typeof onSubmit>[0]); }}>
+					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData); }}>
 						{(Render) => (
 							<>
 								<Render className="flex min-w-0 flex-col gap-5" />

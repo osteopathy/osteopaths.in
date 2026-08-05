@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { authClient } from "#/lib/auth-client";
 import { Button } from "#/components/ui/button";
 import Form from "#/components/form";
-import type { FieldRecord, FlattenInferFieldValue } from "#/components/form/config";
+import type { FieldRecord } from "#/components/form/config";
+import { defineForm } from "#/components/form/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#/components/ui/card";
 import { ArrowRight01Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -39,7 +40,8 @@ const signInFields = {
 	}
 } as const satisfies FieldRecord;
 
-type SignInValues = FlattenInferFieldValue<typeof signInFields>;
+const signInSchema = defineForm(signInFields);
+type SignInValues = (typeof signInSchema)["~standard"]["types"]["output"];
 
 function SignInPage() {
 	const navigate = useNavigate();

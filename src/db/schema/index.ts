@@ -30,6 +30,7 @@ export * from "./service/client/field";
 export * from "./service/client/option";
 export * from "./service/client/response";
 export * from "./service/client/review";
+export * from "./service/client/merge";
 export * from "./service/index";
 export * from "./service/stat_definition";
 export * from "./service/specialization";

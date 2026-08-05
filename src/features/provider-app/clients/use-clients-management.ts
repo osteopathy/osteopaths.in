@@ -16,12 +16,22 @@ export function useClientsManagement(enabled: boolean, filters: ClientListFilter
 
 	const archiveMutation = useMutation({
 		mutationFn: (clientId: string) => archiveClient({ data: { clientId } }),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
+		onSuccess: (_result, clientId) => Promise.all([
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.client(clientId) }),
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clientAppointments(clientId) }),
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments }),
+		]),
 	});
 
 	const restoreMutation = useMutation({
 		mutationFn: (clientId: string) => restoreClient({ data: { clientId } }),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
+		onSuccess: (_result, clientId) => Promise.all([
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.client(clientId) }),
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clientAppointments(clientId) }),
+			queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments }),
+		]),
 	});
 
 	return {

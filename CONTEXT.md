@@ -16,6 +16,10 @@ _Avoid_: patient when referring to the platform record
 A service provider's private record for a Client, which may be linked to that Client's User identity. A Client can have a distinct Client profile with each Service provider.
 _Avoid_: client account, global client record
 
+**Client profile merge**:
+The deliberate consolidation of one provider-owned Client profile into another, preserving one canonical profile and its related history.
+_Avoid_: account merge, automatic duplicate cleanup
+
 **User**:
 An authenticated platform identity. A User may be a Client for multiple Service providers and may also hold other platform roles.
 _Avoid_: account when referring to the platform identity

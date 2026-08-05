@@ -8,8 +8,8 @@ import { listAppointmentsFn } from "./appointments/functions";
 import type { AppointmentListFilters, AppointmentRecord } from "./appointments/server";
 import { listArticlesFn } from "./articles/functions";
 import type { ArticleRecord } from "./articles/server";
-import { getClientFn, listClientsFn } from "./clients/functions";
-import type { ClientListFilters, ClientRecord } from "./clients/server";
+import { getClientProfileFn, listClientAppointmentsFn, listClientsFn } from "./clients/functions";
+import type { ClientAppointmentView, ClientAppointmentsPage, ClientListFilters, ClientProfile, ClientRecord } from "./clients/server";
 import { listEventsFn } from "./events/functions";
 import type { EventRecord } from "./events/server";
 import { inboxClient } from "./inbox/client";
@@ -28,6 +28,9 @@ export const providerAppQueryKeys = {
 	clients: ["provider-app", "clients"] as const,
 	clientsWithFilters: (filters: ClientListFilters) => ["provider-app", "clients", filters] as const,
 	client: (clientId: string) => ["provider-app", "clients", clientId] as const,
+	clientAppointments: (clientId: string) => ["provider-app", "client-appointments", clientId] as const,
+	clientAppointmentsWithFilters: (input: { clientId: string; view: ClientAppointmentView; limit: number; cursor?: string }) =>
+		["provider-app", "client-appointments", input.clientId, input.view, input.limit, input.cursor ?? null] as const,
 	offerings: ["provider-app", "offerings"] as const,
 	events: ["provider-app", "events"] as const,
 	articles: ["provider-app", "articles"] as const,
@@ -83,9 +86,27 @@ export function clientsQueryOptions(filters: ClientListFilters) {
 }
 
 export function clientQueryOptions(clientId: string) {
-	return queryOptions<ClientRecord>({
+	return queryOptions<ClientProfile>({
 		queryKey: providerAppQueryKeys.client(clientId),
-		queryFn: () => (getClientFn as unknown as (input: { data: { id: string } }) => Promise<ClientRecord>)({ data: { id: clientId } }),
+		queryFn: () => getClientProfileFn({ data: { clientId } }) as Promise<ClientProfile>,
+	});
+}
+
+export function clientAppointmentsQueryOptions(input: {
+	clientId: string;
+	view?: ClientAppointmentView;
+	limit?: number;
+	cursor?: string;
+}) {
+	const data = { clientId: input.clientId, view: input.view ?? "upcoming", limit: input.limit ?? 25, cursor: input.cursor };
+	return queryOptions<ClientAppointmentsPage>({
+		queryKey: providerAppQueryKeys.clientAppointmentsWithFilters(data),
+		queryFn: () => listClientAppointmentsFn({ data }) as Promise<ClientAppointmentsPage>,
+		staleTime: 15_000,
+		gcTime: 5 * 60_000,
+		refetchOnMount: true,
+		refetchOnWindowFocus: true,
+		placeholderData: (previous) => previous,
 	});
 }
 

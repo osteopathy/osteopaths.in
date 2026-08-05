@@ -1,0 +1,22 @@
+---
+type: grilling
+blocked_by: [01, 02]
+claimed_by: copilot-cli
+---
+# Add and link Client from an Appointment
+## Question
+
+How should a provider create a Client profile from an unlinked Appointment, including snapshot prefill, duplicate detection, explicit attachment to an existing Client, successful linking, failure handling, and query refresh?
+
+## Done when
+
+The Add client flow uses the existing create drawer, defines duplicate/attach behavior without automatic merging, and specifies the appointment-linking and post-save experience.
+
+## Answer
+
+- **Entry and prefill:** An appointment with no `clientId` renders `Add client` in the Appointments list. The action opens the existing `ResponsiveFormOverlay` in `ClientEditor` create mode, keyed by the appointment id, with `name`, `email`, and `phone` initialized from `patientName`, `patientEmail`, and `patientPhone`. `status` defaults to `active`; internal notes are blank; appointment notes are not copied into the Client profile. The appointment id remains workflow context rather than a user-editable field.
+- **Provider-scoped matching signals:** Before or while the form is shown, run an advisory `findLikelyClients({ appointmentId, name, email, phone })` query scoped to the authenticated service provider. Normalize phone with the existing digits-only `normalizeClientPhone`; normalize email by trimming and case-folding; normalize name by trimming, collapsing whitespace, and case-folding. An exact non-empty normalized phone is a **strong** signal. An exact normalized email plus normalized-name match is also **strong**; exact email alone is **review**. Name alone, or fuzzy/partial contact matches, is never enough to suggest attachment. Search includes provider-owned active, archived, and blocked Clients and returns the signal(s), status, and contact summary; it never searches another provider or a global User identity.
+- **Review states and provider control:** The overlay has `checking`, `no-match`, `match-review`, `attach-confirmation`, `saving`, `linked`, and `error` states. In `match-review`, show each candidate and why it matched, with an explicit `Attach existing client` action. For a strong phone conflict, require choosing Attach or changing the form value; do not silently create a second record. For review-level candidates, the provider may either attach a selected Client or explicitly continue creating a new Client. No candidate automatically attaches, overwrites Client fields, or merges profiles. Attaching an archived or blocked Client displays its status and makes no status change.
+- **Mutations:** Use provider-authorized server mutations `createAndLinkClientFromAppointment` and `linkAppointmentClient`. Both require the appointment to belong to the provider and still have a null `clientId`; attachment additionally requires the target Client to belong to that provider. Attach updates only `appointment.clientId`, preserving the appointment's patient snapshot. Create-and-link normalizes and inserts the Client, then links the appointment, returning both records. The server rechecks all match/uniqueness and ownership rules; client-side duplicate detection is advisory. There is no automatic merge.
+- **Atomicity and failure:** Create plus link runs in one database transaction. If the insert, uniqueness check, or conditional appointment update fails, the transaction rolls back so no orphan Client remains. Attachment failure changes neither record. A concurrent link returns an explicit “appointment already linked” conflict and refreshes the appointment. A unique-phone race returns duplicate review rather than replacing an existing Client. Form values and candidate choices remain available for retry. A committed write is not rolled back because cache invalidation failed; show a refresh/retry notice and retain the returned ids.
+- **Refresh and navigation:** On either successful mutation, invalidate the appointment list prefix, all Clients list/filter queries, the linked Client profile query, and that Client's separate appointment query from Ticket 02. Close the overlay only after the mutation succeeds. Show “Client created and appointment linked” (or “Appointment linked”) with `Open client profile` as the primary action; it pushes `/osteopathy/clients/$clientId` and preserves normal browser Back to the originating Appointments view. A secondary `Stay on appointments` action leaves the provider in place. The profile action is offered, not a forced redirect, and can use the returned Client id even if background refetch is still pending.

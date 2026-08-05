@@ -28,13 +28,15 @@ const timingField = {
 			startTime: {
 				type: 'select',
 				label: "Start Time",
-				items: Array.from({ length: 5 }).flatMap((_, index) => ([`${index + 7}:00`, `${index + 7}:30`])).map(time => ({ label: time, value: time })),
-				defaultValue: '7:00',
+				required: true,
+				items: Array.from({ length: 5 }).flatMap((_, index) => ([`${String(index + 7).padStart(2, "0")}:00`, `${String(index + 7).padStart(2, "0")}:30`])).map(time => ({ label: time, value: time })),
+				defaultValue: '07:00',
 			},
 			endTime: {
 				type: 'select',
 				label: "End Time",
-				items: Array.from({ length: 10 }).flatMap((_, index) => ([`${index + 13}:00`, `${index + 13}:30`])).map(time => ({ label: time, value: time })),
+				required: true,
+				items: Array.from({ length: 10 }).flatMap((_, index) => ([`${String(index + 13).padStart(2, "0")}:00`, `${String(index + 13).padStart(2, "0")}:30`])).map(time => ({ label: time, value: time })),
 				defaultValue: '17:00'
 			}
 		}
@@ -313,7 +315,7 @@ export const onboardingFields = {
 					required: true,
 					defaultValue: "09:00",
 					items: Array.from({ length: 12 })
-						.flatMap((_, index) => ([`${index + 7}:00`, `${index + 7}:30`]))
+						.flatMap((_, index) => ([`${String(index + 7).padStart(2, "0")}:00`, `${String(index + 7).padStart(2, "0")}:30`]))
 						.map((time) => ({ label: time, value: time }))
 				},
 				closesAt: {
@@ -322,7 +324,7 @@ export const onboardingFields = {
 					required: true,
 					defaultValue: "18:00",
 					items: Array.from({ length: 12 })
-						.flatMap((_, index) => ([`${index + 13}:00`, `${index + 13}:30`]))
+						.flatMap((_, index) => ([`${String(index + 13).padStart(2, "0")}:00`, `${String(index + 13).padStart(2, "0")}:30`]))
 						.map((time) => ({ label: time, value: time }))
 				},
 			},

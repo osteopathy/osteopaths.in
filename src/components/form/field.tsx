@@ -105,6 +105,25 @@ export const Field = withForm({
 
 		function renderFieldWithValues(formValues: Record<string, unknown>) {
 			return (() => {
+			if (field.type === "hidden") {
+				return (
+					<form.AppField
+						name={name}
+						defaultValue={typeof field.defaultValue === "function" ? undefined : field.defaultValue as any}
+						children={(tanstack_field) => (
+							<FieldType
+								id={name}
+								name={tanstack_field.name}
+								value={tanstack_field.state.value}
+								formValues={formValues}
+								onBlur={tanstack_field.handleBlur}
+								onValueChange={tanstack_field.handleChange}
+								{...field}
+							/>
+						)}
+					/>
+				);
+			}
 			if (field.type === "fieldset") {
 				return (
 					<FieldSet

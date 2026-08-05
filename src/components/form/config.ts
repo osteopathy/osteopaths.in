@@ -32,6 +32,12 @@ export const fieldTypesRecord = {
     description: "A single line text input.",
     dataType: "string" as const,
   },
+  hidden: {
+    label: "Hidden",
+    icon: Type,
+    description: "A hidden form value.",
+    dataType: "string" as const,
+  },
   number: {
     label: "Number",
     icon: PiIcon,

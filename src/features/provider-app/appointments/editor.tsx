@@ -7,16 +7,17 @@ import { Button } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { FieldLabel } from "#/components/ui/field";
 import { createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
-import { createAppointmentFields } from "./form";
+import { appointmentFields, appointmentTimeItems, type AppointmentFormValues } from "./form";
 import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
 import type { AppointmentRecord } from "./server";
+import type { FieldRecord } from "#/components/form/config";
 
 function normalizePhone(phone: string) {
 	return phone.replace(/\D/g, "");
 }
 
-function formatDateValue(value: unknown) {
+function formatDateValue(value: Date | undefined) {
 	if (value instanceof Date && !Number.isNaN(value.getTime())) {
 		const year = value.getFullYear();
 		const month = String(value.getMonth() + 1).padStart(2, "0");
@@ -24,8 +25,7 @@ function formatDateValue(value: unknown) {
 		return `${year}-${month}-${day}`;
 	}
 
-	const dateValue = String(value ?? "").trim();
-	return dateValue.slice(0, 10);
+	return "";
 }
 
 function formatTimeValue(value: Date) {
@@ -67,32 +67,41 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 	});
 	const { data: offerings = [], isLoading: isLoadingOfferings } = useQuery(offeringsQueryOptions());
 	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
-	const fields = useMemo(() => createAppointmentFields(offerings, mode, appointment ? {
-		date: initialDate,
-		startTime: formatTimeValue(new Date(appointment.startAt)),
-		endTime: formatTimeValue(new Date(appointment.endAt)),
-	} : undefined), [appointment, initialDate, mode, offerings]);
+	const fields = useMemo(() => ({
+		...appointmentFields,
+		mode: { ...appointmentFields.mode, defaultValue: mode },
+		date: { ...appointmentFields.date, defaultValue: initialDate },
+		time: {
+			...appointmentFields.time,
+			startAt: { ...appointmentFields.time.startAt, items: appointmentTimeItems, defaultValue: appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00" },
+			endAt: { ...appointmentFields.time.endAt, items: appointmentTimeItems, defaultValue: appointment ? formatTimeValue(new Date(appointment.endAt)) : "09:30" },
+		},
+		offeringId: {
+			...appointmentFields.offeringId,
+			items: [{ value: "none", label: "No offering" }, ...offerings.map((offering) => ({ value: offering.id, label: offering.name }))],
+		},
+	} satisfies FieldRecord), [appointment, initialDate, mode, offerings]);
 
-	async function handleSubmit(data: Record<string, unknown>) {
+	async function handleSubmit(data: AppointmentFormValues) {
 		const date = formatDateValue(data.date);
-		const startAt = `${date}T${String(data.startTime ?? "")}:00`;
-		const endAt = `${date}T${String(data.endTime ?? "")}:00`;
+		const startTimestamp = `${date}T${data.startAt}:00`;
+		const endTimestamp = `${date}T${data.endAt}:00`;
 		if (mode === "edit") {
 			if (!appointment) throw new Error("Appointment is required to edit an appointment.");
-			await rescheduleAppointment.onSubmit({ appointmentId: appointment.id, startAt, endAt });
+			await rescheduleAppointment.onSubmit({ appointmentId: appointment.id, startAt: startTimestamp, endAt: endTimestamp });
 			return;
 		}
 		if (normalizePhone(phone).length < 7) {
 			throw new Error("Enter a valid patient phone number.");
 		}
 		await createAppointment.onSubmit({
-			name: String(data.name ?? ""),
-			email: String(data.email ?? ""),
+			name: data.name ?? "",
+			email: data.email ?? "",
 			phone,
-			startAt,
-			endAt,
-			offeringId: data.offeringId === "none" ? undefined : String(data.offeringId ?? ""),
-			notes: String(data.notes ?? ""),
+			startAt: startTimestamp,
+			endAt: endTimestamp,
+			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
+			notes: data.notes,
 		});
 	}
 

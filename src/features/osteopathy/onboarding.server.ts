@@ -129,7 +129,7 @@ function toMinutes(value: string): number | null {
 
 	const hour = Number(parts[0]);
 	const minute = Number(parts[1]);
-	if (!Number.isFinite(hour) || !Number.isFinite(minute)) {
+	if (!Number.isInteger(hour) || !Number.isInteger(minute) || hour < 0 || hour > 23 || minute < 0 || minute > 59) {
 		return null;
 	}
 
@@ -187,9 +187,14 @@ function resolveWeeklyHours(payload: OnboardingFieldsPayload) {
 			const startTime = String(range?.startTime ?? "").trim();
 			const endTime = String(range?.endTime ?? "").trim();
 			if (!startTime || !endTime) {
-				continue;
+				throw new Error(`Availability for ${day} must include a start and end time.`);
 			}
 
+			const startMinutes = toMinutes(startTime);
+			const endMinutes = toMinutes(endTime);
+			if (startMinutes === null || endMinutes === null || startMinutes >= endMinutes) {
+				throw new Error(`Availability for ${day} must have a valid end time after its start time.`);
+			}
 			weeklyHours.push({ weekday, startTime, endTime });
 		}
 	}

@@ -561,6 +561,8 @@ export function FieldType({
 			: "";
 
 	switch (field.type) {
+		case "hidden":
+			return <input id={field.id} name={field.name} type="hidden" value={normalizedTextValue} onChange={(event) => onValueChange(event.currentTarget.value)} />;
 		case "text":
 			return (
 				<TextFieldInput

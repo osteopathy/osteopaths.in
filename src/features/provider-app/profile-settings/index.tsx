@@ -88,10 +88,10 @@ export function SettingsPage() {
 					</div>
 				</section>
 
-				<div className="border-t border-border pt-4 gap-y-4">
+				<div className="border-t mt-6 border-border pt-4 gap-y-4">
 					<FeedbackFormAction />
 				</div>
-				<div className="border-t border-border pt-4 gap-y-4">
+				<div className="border-t mt-6 border-border pt-4 gap-y-4">
 					<div className="flex items-center justify-between gap-4">
 					<div>
 						<p className="text-sm font-semibold">Account</p>

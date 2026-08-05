@@ -1,23 +1,18 @@
-import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
-import { listAppointmentsFn, transitionAppointmentFn } from "./functions";
-import type { AppointmentListFilters, AppointmentRecord } from "./server";
-
-const APPOINTMENTS_QUERY_KEY = ["provider-app", "appointments"] as const;
+import { transitionAppointmentFn } from "./functions";
+import type { AppointmentListFilters } from "./server";
+import { appointmentsQueryOptions, providerAppQueryKeys } from "../query-options";
 
 export function useAppointments(enabled: boolean, filters: AppointmentListFilters) {
-	const listAppointments = useServerFn(listAppointmentsFn);
 	const queryClient = useQueryClient();
-	const query = useQuery<AppointmentRecord[]>({
-		queryKey: [...APPOINTMENTS_QUERY_KEY, filters],
-		queryFn: async () => listAppointments({ data: filters }) as Promise<AppointmentRecord[]>,
+	const query = useQuery({
+		...appointmentsQueryOptions(filters),
 		enabled,
-		placeholderData: keepPreviousData,
 	});
 	const transitionMutation = useFormServerMutation(transitionAppointmentFn, {
 		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: APPOINTMENTS_QUERY_KEY });
+			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
 		},
 	});
 

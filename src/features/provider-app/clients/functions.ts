@@ -20,6 +20,15 @@ const clientIdSchema = z.object({
 	clientId: z.string().trim().min(1, "Client id is required."),
 });
 
+const updateClientSchema = z.object({
+	id: z.string().trim().min(1, "Client id is required."),
+	name: z.string().trim().min(2, "Client name must be at least 2 characters."),
+	email: z.string().optional(),
+	phone: z.string().optional(),
+	status: z.enum(["active", "archived", "blocked"]).optional(),
+	internalNotes: z.string().optional(),
+});
+
 function requireClientId(data: unknown): string {
 	if (!data || typeof data !== "object") {
 		throw new Error("Client id is required.");
@@ -58,16 +67,9 @@ export const createClientFn = createServerFn({ method: "POST" }).validator(clien
 	return createClient(request.headers, data);
 });
 
-export const updateClientFn = createServerFn({ method: "POST" }).validator(clientSchema).handler(async ({ data }) => {
+export const updateClientFn = createServerFn({ method: "POST" }).validator(updateClientSchema).handler(async ({ data }) => {
 	const request = getRequest();
-	if (!data || typeof data !== "object") {
-		throw new Error("Client data is required.");
-	}
-	const payload = data as Record<string, unknown> & { id?: string };
-	if (typeof payload.id !== "string" || !payload.id.trim()) {
-		throw new Error("Client id is required.");
-	}
-	return updateClient(request.headers, payload as never);
+	return updateClient(request.headers, data);
 });
 
 export const archiveClientFn = createServerFn({ method: "POST" }).validator(clientIdSchema).handler(async ({ data }) => {

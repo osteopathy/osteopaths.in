@@ -4,27 +4,12 @@ import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 
 export function SettingsPage() {
-	const { data: session, isPending: sessionLoading } = authClient.useSession();
 	const [isSigningOut, setIsSigningOut] = useState(false);
 
 	async function signOut() {
 		setIsSigningOut(true);
 		await authClient.signOut();
 		window.location.assign("/sign-in");
-	}
-
-	if (sessionLoading) {
-		return <main className="space-y-4">Loading settings...</main>;
-	}
-
-	if (!session?.user) {
-		return (
-			<main className="space-y-3 rounded-2xl border border-border bg-card p-4">
-				<h1 className="text-lg font-semibold">Sign in required</h1>
-				<p className="text-sm text-muted-foreground">Please sign in to manage your profile and tabs.</p>
-				<Link to="/sign-in" className="text-sm font-semibold underline">Sign in</Link>
-			</main>
-		);
 	}
 
 	return (

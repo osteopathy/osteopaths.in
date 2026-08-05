@@ -25,6 +25,8 @@ export type Conversation = {
 	messages: InboxMessage[];
 };
 
+export type ConversationSummary = Omit<Conversation, "messages">;
+
 export type ProviderProfileContext = {
 	provider: FellowServiceProvider & {
 		description?: string | null;
@@ -50,16 +52,18 @@ export type ProviderProfileContext = {
 
 export type InboxData = {
 	fellows: FellowServiceProvider[];
-	conversations: Conversation[];
+	conversations: ConversationSummary[];
 };
 
 export type SendMessageInput = {
 	conversationId: string;
 	body: string;
+	clientMessageId?: string;
 };
 
 export type InboxClient = {
 	listInbox(): Promise<InboxData>;
+	listConversationHistory(conversationId: string): Promise<InboxMessage[]>;
 	getProviderProfileContext(providerId: string): Promise<ProviderProfileContext>;
 	openConversation(providerId: string): Promise<Conversation>;
 	markConversationRead(conversationId: string): Promise<void>;

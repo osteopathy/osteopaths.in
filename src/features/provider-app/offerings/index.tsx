@@ -1,7 +1,6 @@
 import { useMemo, useState } from "react";
 import Form from "#/components/form";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
-import { authClient } from "#/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import {
 	AlertDialog,
@@ -20,16 +19,17 @@ import { useOfferingsManagement } from "./use-offerings-management";
 import { toast } from "#/components/ui/toast";
 
 export function OfferingsPage() {
-	const { data: session } = authClient.useSession();
 	const {
 		offerings,
 		isLoading,
+		isRefreshing,
 		loadError,
+		retry,
 		save,
 		remove,
 		isSaving,
 		isRemoving,
-	} = useOfferingsManagement(Boolean(session?.user));
+	} = useOfferingsManagement(true);
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -93,15 +93,6 @@ export function OfferingsPage() {
 		setErrorMessage(null);
 	}
 
-	if (!session?.user) {
-		return (
-			<main className="space-y-3 rounded-2xl border border-border bg-card p-4 shadow-sm">
-				<h1 className="text-lg font-semibold">Offerings</h1>
-				<p className="text-sm text-muted-foreground">Please sign in to manage your consultation types.</p>
-			</main>
-		);
-	}
-
 	return (
 		<main className="space-y-4">
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
@@ -114,11 +105,17 @@ export function OfferingsPage() {
 				</div>
 
 				{errorMessage ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{errorMessage}</p> : null}
-				{loadError ? <p className="mt-3 text-sm text-red-600">{loadError instanceof Error ? loadError.message : "Unable to load offerings."}</p> : null}
+				{loadError ? (
+					<div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">
+						<span>{loadError instanceof Error ? loadError.message : "Unable to load offerings."}</span>
+						<Button type="button" size="sm" variant="outline" onClick={() => void retry()}>Retry</Button>
+					</div>
+				) : null}
 
 				<h2 className="text-lg font-semibold">Current offerings</h2>
-				{isLoading ? <p className="mt-2 text-sm text-muted-foreground">Loading offerings...</p> : null}
-				{offerings.length === 0 ? (
+				{isLoading ? <p className="mt-2 text-sm text-muted-foreground" role="status" aria-live="polite">Loading offerings...</p> : null}
+				{isRefreshing ? <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">Updating offerings...</p> : null}
+				{offerings.length === 0 && !isLoading && !loadError ? (
 					<p className="mt-2 text-sm text-muted-foreground">No offerings added yet.</p>
 				) : (
 					<ul className="mt-3 space-y-3">

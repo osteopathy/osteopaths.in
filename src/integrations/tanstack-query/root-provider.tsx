@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { instrumentQueryClient } from '#/lib/performance-instrumentation'
 
 let context:
   | {
@@ -12,7 +13,17 @@ export function getContext() {
     return context
   }
 
-  const queryClient = new QueryClient()
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        gcTime: 5 * 60_000,
+        refetchOnMount: true,
+        refetchOnWindowFocus: true,
+      },
+    },
+  })
+  instrumentQueryClient(queryClient)
 
   context = {
     queryClient,

@@ -14,7 +14,6 @@ import {
 	AlertDialogTrigger,
 } from "#/components/ui/alert-dialog";
 import { Button } from "#/components/ui/button";
-import { authClient } from "#/lib/auth-client";
 import {
 	deleteProviderCredentialFn,
 	upsertProviderCredentialFn,
@@ -25,29 +24,25 @@ import type { ProviderCredential } from "#/features/osteopathy/types";
 import { toast } from "#/components/ui/toast";
 
 export function CredentialsPage() {
-	const { data: session, isPending: sessionLoading } = authClient.useSession();
 	const [editingId, setEditingId] = useState<string | undefined>();
 	const [editorOpen, setEditorOpen] = useState(false);
-	const { data, isLoading, error, refetch } = useProviderProfileSummary(Boolean(session?.user));
+	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
 	const { onSubmit: save, error: saveError, formErrors, isPending: isSaving } = useFormServerMutation(upsertProviderCredentialFn, {
 		onSuccess: async () => {
 			toast.add({ title: editingId ? "Credential updated" : "Credential added", type: "success" });
 			setEditorOpen(false);
 			setEditingId(undefined);
-			await refetch();
+			await invalidate();
 		},
 	});
 	const { onSubmit: remove, error: removeError, isPending: isRemoving } = useFormServerMutation(deleteProviderCredentialFn, {
 		onSuccess: async () => {
 			toast.add({ title: "Credential removed", type: "success" });
-			await refetch();
+			await invalidate();
 		},
 	});
 	const editingCredential = data?.credentials.find((credential) => credential.id === editingId);
 	const fields = useMemo(() => createCredentialFields(editingCredential), [editingCredential]);
-
-	if (sessionLoading) return <main className="space-y-4">Loading credentials...</main>;
-	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4">Please sign in to manage credentials.</main>;
 
 	async function handleSave(formData: Record<string, unknown>) {
 		const validity = formData.validity as Record<string, unknown> | undefined;
@@ -93,10 +88,11 @@ export function CredentialsPage() {
 
 				{saveError ? <p className="mt-3 text-sm text-red-600">{saveError}</p> : null}
 				{removeError ? <p className="mt-3 text-sm text-red-600">{removeError}</p> : null}
-				{error ? <p className="mt-3 text-sm text-red-600">{error instanceof Error ? error.message : "Unable to load credentials."}</p> : null}
+				{error ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-destructive" role="alert"><span>{error instanceof Error ? error.message : "Unable to load credentials."}</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button></div> : null}
 
-				{isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading credentials...</p> : null}
-				{data?.credentials.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No credentials added yet.</p> : null}
+				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading credentials...</p> : null}
+				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating credentials...</p> : null}
+				{data?.credentials.length === 0 && !isLoading && !error ? <p className="mt-4 text-sm text-muted-foreground">No credentials added yet.</p> : null}
 				{data?.credentials.length ? (
 					<ul className="mt-4 space-y-3">
 						{data.credentials.map((credential) => (

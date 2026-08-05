@@ -1,34 +1,27 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { archiveClientFn, listClientsFn, restoreClientFn } from "./functions";
+import { archiveClientFn, restoreClientFn } from "./functions";
 import type { ClientListFilters, ClientRecord } from "./server";
-
-const CLIENTS_QUERY_KEY = ["provider-app", "clients"] as const;
+import { clientsQueryOptions, providerAppQueryKeys } from "../query-options";
 
 export function useClientsManagement(enabled: boolean, filters: ClientListFilters) {
-	const listClients = useServerFn(listClientsFn);
 	const archiveClient = useServerFn(archiveClientFn);
 	const restoreClient = useServerFn(restoreClientFn);
 	const queryClient = useQueryClient();
 
-	const query = useQuery<ClientRecord[]>({
-		queryKey: [...CLIENTS_QUERY_KEY, filters],
-		queryFn: async (): Promise<ClientRecord[]> => {
-			const result = await listClients({ data: filters });
-			return result as ClientRecord[];
-		},
+	const query = useQuery({
+		...clientsQueryOptions(filters),
 		enabled,
-		placeholderData: keepPreviousData,
 	});
 
 	const archiveMutation = useMutation({
 		mutationFn: (clientId: string) => archiveClient({ data: { clientId } }),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: CLIENTS_QUERY_KEY }),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
 	});
 
 	const restoreMutation = useMutation({
 		mutationFn: (clientId: string) => restoreClient({ data: { clientId } }),
-		onSuccess: () => queryClient.invalidateQueries({ queryKey: CLIENTS_QUERY_KEY }),
+		onSuccess: () => queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
 	});
 
 	return {

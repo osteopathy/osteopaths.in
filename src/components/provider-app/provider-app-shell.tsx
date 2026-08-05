@@ -2,12 +2,16 @@ import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 import { BottomAppBar } from "#/components/provider-app/bottom-app-bar";
 import { authClient } from "#/lib/auth-client";
+import { instrumentVisibleLoading } from "#/lib/performance-instrumentation";
 
 export function ProviderAppShell() {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const { data: session, isPending } = authClient.useSession();
 	const isPublicEntry = pathname === "/osteopathy/about" || pathname === "/osteopathy/onboarding" || pathname === "/osteopathy/onboarding-status";
+	useEffect(() => {
+		instrumentVisibleLoading("provider-app-shell", isPending, { pathname });
+	}, [isPending, pathname]);
 
 	useEffect(() => {
 		if (!isPublicEntry && !isPending && !session?.user) {
@@ -21,14 +25,19 @@ export function ProviderAppShell() {
 
 	if (isPending) {
 		return (
-			<main className="flex min-h-svh items-center justify-center">
+			<main className="flex min-h-svh items-center justify-center" aria-live="polite" aria-busy="true">
 				<div className="h-8 w-8 animate-pulse rounded-full bg-neutral-200 dark:bg-neutral-800" />
+				<span className="sr-only">Loading provider app...</span>
 			</main>
 		);
 	}
 
 	if (!session?.user) {
-		return null;
+		return (
+			<main className="flex min-h-svh items-center justify-center p-4" role="alert">
+				<p className="text-sm text-muted-foreground">Your session is no longer available. Returning to sign in...</p>
+			</main>
+		);
 	}
 
 	return (

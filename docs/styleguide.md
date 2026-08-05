@@ -472,7 +472,7 @@ it does not belong on public marketing pages.
 import { ModuleEmptyState } from "#/components/provider-app/module-empty-state";
 ```
 
-**Minimal example** — trimmed from `src/routes/osteopathy/inbox.tsx`:
+**Minimal example** — trimmed from `src/routes/osteopathy/notifications.tsx`:
 
 ```tsx
 <ModuleEmptyState
@@ -490,7 +490,7 @@ import { ModuleEmptyState } from "#/components/provider-app/module-empty-state";
 - It renders its own `section` with the panel styling and takes no `className`; wrap it if
   you need layout around it.
 
-**Real caller** — [`src/routes/osteopathy/inbox.tsx`](../src/routes/osteopathy/inbox.tsx)
+**Real caller** — [`src/routes/osteopathy/notifications.tsx`](../src/routes/osteopathy/notifications.tsx)
 
 ## One workflow end to end: creating a client
 

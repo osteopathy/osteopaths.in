@@ -21,6 +21,7 @@ import appCss from '../styles.css?url'
 import type { QueryClient } from '@tanstack/react-query'
 import Header from '#/components/Header'
 import Footer from '#/components/Footer'
+import { RouteErrorBoundary, RoutePendingBoundary } from '#/components/route-boundaries'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -53,6 +54,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
       },
     ],
   }),
+  pendingComponent: RoutePendingBoundary,
+  errorComponent: RouteErrorBoundary,
   shellComponent: RootDocument,
 })
 

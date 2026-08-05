@@ -79,7 +79,7 @@ export function ClientsPage() {
 					<Button type="button" onClick={startCreate}>Add client</Button>
 				</div>
 				{error ? (
-					<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+					<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert">
 						<span>{error instanceof Error ? error.message : "Unable to load clients."}</span>
 						<Button type="button" size="sm" variant="outline" onClick={() => void retry()}>Retry</Button>
 					</div>
@@ -99,8 +99,8 @@ export function ClientsPage() {
 			</section>
 
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-				{isLoading ? <p className="text-sm text-muted-foreground">Loading clients...</p> : null}
-				{isRefreshing ? <p className="mb-3 text-xs text-muted-foreground">Updating results...</p> : null}
+				{isLoading ? <p className="text-sm text-muted-foreground" role="status" aria-live="polite">Loading clients...</p> : null}
+				{isRefreshing ? <p className="mb-3 text-xs text-muted-foreground" aria-live="polite">Updating results...</p> : null}
 				{clients.length > 0 ? (
 					<ul className="space-y-3">
 						{clients.map((client) => (

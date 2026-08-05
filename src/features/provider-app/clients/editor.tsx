@@ -44,10 +44,14 @@ export function ClientEditor({
 	});
 	const mutation = mode === "edit" ? updateMutation : createMutation;
 
+	if (mode === "edit" && !initialValues?.id) {
+		return <p className="text-sm text-destructive" role="alert">Client id is required to edit a client.</p>;
+	}
+
 	async function handleSubmit(data: Record<string, unknown>) {
 		const values = data as ClientFormValues;
-		if (mode === "edit" && initialValues?.id) {
-			await updateMutation.onSubmit({ ...values, id: initialValues.id } as never);
+		if (mode === "edit") {
+			await updateMutation.onSubmit({ ...values, id: initialValues.id });
 			return;
 		}
 

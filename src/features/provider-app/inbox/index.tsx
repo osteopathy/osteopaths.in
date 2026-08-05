@@ -92,7 +92,6 @@ export function ConversationView({ conversation, currentUserId, onSend, isSendin
 export function InboxListPage() {
 	const { data: session } = authClient.useSession();
 	const { data: profile } = useProviderProfileSummary(Boolean(session?.user));
-	const navigate = useNavigate();
 	const { data, isLoading, isFetching, error, refetch } = useInbox(Boolean(session?.user));
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">Please sign in to use your inbox.</main>;
 
@@ -103,7 +102,7 @@ export function InboxListPage() {
 				<h1 className="mt-1 text-xl font-semibold">Fellow service providers</h1>
 				<p className="mt-1 text-sm text-muted-foreground">Keep one-to-one conversations with your professional network.</p>
 			</header>
-			<OwnProfileCompact profile={profile?.provider} fallbackName={session.user.name || "Your practice"} />
+			<OwnProfileCompact profile={profile} fallbackName={session.user.name || "Your practice"} />
 			{error ? <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{error instanceof Error ? error.message : "Unable to load inbox."}</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button></div> : null}
 			{isFetching && !isLoading ? <p className="text-xs text-muted-foreground">Updating inbox...</p> : null}
 			<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -117,17 +116,18 @@ export function InboxListPage() {
 export function InboxConversationPage({ conversationId }: { conversationId: string }) {
 	const { data: session } = authClient.useSession();
 	const navigate = useNavigate();
-	const { data, isLoading, error, sendMessage, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, conversationId, true);
+	const { data, isLoading, error, history, sendMessage, transportError, transportStatus } = useInbox(Boolean(session?.user), undefined, conversationId, true);
 	const { data: profile } = useProviderProfileSummary(Boolean(session?.user));
-	const conversation = useMemo(() => data?.conversations.find((item) => item.id === conversationId), [conversationId, data?.conversations]);
+	const conversationSummary = useMemo(() => data?.conversations.find((item) => item.id === conversationId), [conversationId, data?.conversations]);
+	const conversation = conversationSummary ? { ...conversationSummary, messages: history.data ?? [] } : undefined;
 
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4 text-sm text-muted-foreground">Please sign in to use your inbox.</main>;
-	if (isLoading) return <main className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading Conversation...</main>;
-	if (error || !conversation) return <main className="space-y-4"><Button type="button" variant="outline" onClick={() => void navigate({ to: "/osteopathy/inbox" })}>Back to Inbox</Button><div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error instanceof Error ? error.message : "Conversation not found."}</div></main>;
+	if (isLoading || (conversationSummary && history.isLoading)) return <main className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground">Loading Conversation...</main>;
+	if (error || history.error || !conversation) return <main className="space-y-4"><Button type="button" variant="outline" onClick={() => void navigate({ to: "/osteopathy/inbox" })}>Back to Inbox</Button><div className="rounded-2xl border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error instanceof Error ? error.message : history.error instanceof Error ? history.error.message : "Conversation not found."}</div></main>;
 
 	return <main className="space-y-4">
 		<Button type="button" variant="outline" onClick={() => void navigate({ to: "/osteopathy/inbox" })}>Back to Inbox</Button>
-		<OwnProfileCompact profile={profile?.provider} fallbackName={session.user.name || "Your practice"} />
+		<OwnProfileCompact profile={profile} fallbackName={session.user.name || "Your practice"} />
 		{transportError ? <div className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{transportError}</span><span className="ml-2 text-xs">{transportStatus === "reconnecting" ? "Reconnecting..." : "Connection unavailable"}</span></div> : null}
 		<ConversationView conversation={conversation} currentUserId={session.user.id} isSending={sendMessage.isPending} onSend={async (body) => { await sendMessage.mutateAsync({ conversationId: conversation.id, body }); }} />
 	</main>;

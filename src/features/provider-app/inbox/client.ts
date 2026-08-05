@@ -89,25 +89,22 @@ export const inboxClient: InboxClient = {
 			serverFunctions.listFellows(),
 			serverFunctions.listConversations(),
 		]);
-		const loadedConversations = await Promise.all(conversations.map(async (conversation) => {
-			const { messages } = await serverFunctions.listMessages({ data: { conversationId: conversation.id } });
-			return toConversation(conversation, messages);
-		}));
 		return {
 			fellows: providers.map((provider) => toFellow(provider, conversations.find((conversation) => conversation.participant.id === provider.id))),
-			conversations: loadedConversations,
+			conversations: conversations.map((conversation) => toConversation(conversation)),
 		};
+	},
+	async listConversationHistory(conversationId: string): Promise<InboxMessage[]> {
+		const { messages } = await serverFunctions.listMessages({ data: { conversationId } });
+		return messages.map(toMessage);
 	},
 	async getProviderProfileContext(providerId: string): Promise<ProviderProfileContext> {
 		return toProfileContext(await serverFunctions.getProviderProfileContext({ data: { providerId } }));
 	},
 	async openConversation(providerId: string): Promise<Conversation> {
 		const conversation = await serverFunctions.ensureConversation({ data: { providerId } });
-		const [{ messages }] = await Promise.all([
-			serverFunctions.listMessages({ data: { conversationId: conversation.id } }),
-			serverFunctions.markConversationRead({ data: { conversationId: conversation.id } }),
-		]);
-		return toConversation(conversation, messages);
+		await serverFunctions.markConversationRead({ data: { conversationId: conversation.id } });
+		return toConversation(conversation);
 	},
 	async markConversationRead(conversationId: string): Promise<void> {
 		await serverFunctions.markConversationRead({ data: { conversationId } });

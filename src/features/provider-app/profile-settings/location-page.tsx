@@ -1,39 +1,24 @@
-import { Link } from "@tanstack/react-router";
 import { useMemo } from "react";
 import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
 import { updateProviderLocationFn } from "#/features/osteopathy/provider-profile.functions";
-import { authClient } from "#/lib/auth-client";
 import { createLocationFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import { toast } from "#/components/ui/toast";
 
 export function LocationPage() {
-	const { data: session, isPending: sessionLoading } = authClient.useSession();
-	const { data, isLoading, error, refetch } = useProviderProfileSummary(Boolean(session?.user));
+	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
 	const { onSubmit, error: submitError, formErrors, isPending } = useFormServerMutation(
 		updateProviderLocationFn,
 		{
 			onSuccess: async () => {
 				toast.add({ title: "Location updated", type: "success" });
-				await refetch();
+				await invalidate();
 			},
 		},
 	);
 	const fields = useMemo(() => data ? createLocationFields(data) : null, [data]);
-
-	if (sessionLoading) return <main className="space-y-4">Loading location...</main>;
-
-	if (!session?.user) {
-		return (
-			<main className="space-y-3 rounded-2xl border border-border bg-card p-4">
-				<h1 className="text-lg font-semibold">Sign in required</h1>
-				<p className="text-sm text-muted-foreground">Please sign in to manage your clinic location.</p>
-				<Link to="/sign-in" className="text-sm font-semibold underline">Sign in</Link>
-			</main>
-		);
-	}
 
 	return (
 		<main className="space-y-4">
@@ -43,9 +28,10 @@ export function LocationPage() {
 				<p className="mt-1 text-sm text-muted-foreground">This address appears on your public profile and helps patients find you.</p>
 
 				{submitError ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{submitError}</p> : null}
-				{error ? <p className="mt-3 text-sm text-red-600">{error instanceof Error ? error.message : "Unable to load your location."}</p> : null}
+				{error ? <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-destructive" role="alert"><span>{error instanceof Error ? error.message : "Unable to load your location."}</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button></div> : null}
 
-				{isLoading ? <p className="mt-4 text-sm text-muted-foreground">Loading location...</p> : null}
+				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading location...</p> : null}
+				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating location...</p> : null}
 				{fields ? (
 					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData as Parameters<typeof onSubmit>[0]); }}>
 						{(Render) => (

@@ -8,10 +8,8 @@ import { Input } from "#/components/ui/input";
 import { FieldLabel } from "#/components/ui/field";
 import { createAppointmentFn, findAppointmentClientFn } from "./functions";
 import { createAppointmentFields } from "./form";
-import { listOfferingsFn } from "../offerings/functions";
+import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
-
-const APPOINTMENTS_QUERY_KEY = ["provider-app", "appointments"] as const;
 
 function normalizePhone(phone: string) {
 	return phone.replace(/\D/g, "");
@@ -34,10 +32,9 @@ export function AppointmentEditor({ onSaved }: { onSaved: () => void }) {
 	const [phone, setPhone] = useState("");
 	const [debouncedPhone, setDebouncedPhone] = useState("");
 	const lookupClient = useServerFn(findAppointmentClientFn);
-	const listOfferings = useServerFn(listOfferingsFn);
 	const createAppointment = useFormServerMutation(createAppointmentFn, {
 		onSuccess: async () => {
-			await queryClient.invalidateQueries({ queryKey: APPOINTMENTS_QUERY_KEY });
+			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
 			onSaved();
 		},
 	});
@@ -53,10 +50,7 @@ export function AppointmentEditor({ onSaved }: { onSaved: () => void }) {
 		queryFn: () => lookupClient({ data: { phone: debouncedPhone } }) as Promise<ClientRecord | null>,
 		enabled: normalizedPhone.length >= 7,
 	});
-	const { data: offerings = [], isLoading: isLoadingOfferings } = useQuery({
-		queryKey: ["provider-app", "offerings"],
-		queryFn: () => listOfferings() as Promise<Awaited<ReturnType<typeof listOfferings>>>,
-	});
+	const { data: offerings = [], isLoading: isLoadingOfferings } = useQuery(offeringsQueryOptions());
 	const fields = useMemo(() => createAppointmentFields(offerings), [offerings]);
 
 	async function handleSubmit(data: Record<string, unknown>) {

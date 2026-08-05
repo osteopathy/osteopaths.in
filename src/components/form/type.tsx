@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { FieldType, ResolverContext } from "./config";
+import type { DateRange } from "react-day-picker";
 import type { FieldPattern } from "./validator";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -43,8 +44,11 @@ import {
 } from "#/components/ui/input-group";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "#/components/ui/input-otp";
 import { PhoneInput } from "#/components/reui/phone-input";
-import { EyeIcon, EyeOffIcon } from "@hugeicons/core-free-icons";
+import { CalendarIcon, EyeIcon, EyeOffIcon, XCircle } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { Calendar } from "#/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover";
+import { Button } from "#/components/ui/button";
 
 function getResolverContext(field: { name: string; dependsOn?: string[] }, formValues?: Record<string, unknown>): ResolverContext {
 	const values = formValues ?? {};
@@ -62,6 +66,44 @@ function getItemsReloadKey(dependsOn: string[] | undefined, formValues?: Record<
 
 	const values = formValues ?? {};
 	return JSON.stringify(dependsOn.map((path) => getValueAtPath(values, path)));
+}
+
+function isDateRangeValue(value: unknown): value is DateRange {
+	return Boolean(value) && typeof value === "object" && !Array.isArray(value) && ("from" in value || "to" in value);
+}
+
+function formatDateRangeValue(value: DateRange) {
+	if (value.from && value.to) {
+		return `${value.from.toLocaleDateString()} - ${value.to.toLocaleDateString()}`;
+	}
+	return value.from?.toLocaleDateString() ?? value.to?.toLocaleDateString() ?? "Select date range";
+}
+
+function DateRangeFieldInput({
+	value,
+	onValueChange,
+}: {
+	value: unknown;
+	onValueChange: (value: DateRange | undefined) => void;
+}) {
+	const selectedRange = isDateRangeValue(value) ? value : {};
+	const hasValue = Boolean(selectedRange.from || selectedRange.to);
+
+	return (
+		<Popover>
+			<PopoverTrigger render={<Button type="button" variant="outline" className="justify-start font-normal" />}>
+				{hasValue ? <HugeiconsIcon icon={XCircle} /> : <HugeiconsIcon icon={CalendarIcon} />}
+				{formatDateRangeValue(selectedRange)}
+			</PopoverTrigger>
+			<PopoverContent className="w-auto p-0" align="start">
+				<Calendar
+					mode="range"
+					selected={selectedRange}
+					onSelect={(range) => onValueChange(range)}
+				/>
+			</PopoverContent>
+		</Popover>
+	);
 }
 
 function normalizeSelectableText(value: unknown) {
@@ -650,6 +692,14 @@ export function FieldType({
 				/>
 			);
 		case "date":
+			if (field.variant === "date-range") {
+				return (
+					<DateRangeFieldInput
+						value={value}
+						onValueChange={onValueChange}
+					/>
+				);
+			}
 			return (
 				<Input
 					id={field.id}

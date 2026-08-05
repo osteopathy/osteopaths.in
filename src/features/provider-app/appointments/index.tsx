@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
 import { authClient } from "#/lib/auth-client";
+import Form from "#/components/form";
+import type { DateRangeValue } from "#/components/form/config";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
 import { Button } from "#/components/ui/button";
-import { Input } from "#/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { useAppointments } from "./use-appointments";
 import { AppointmentEditor } from "./editor";
@@ -24,15 +25,24 @@ function formatAppointmentDate(value: Date | number) {
 
 export function AppointmentsPage() {
 	const { data: session } = authClient.useSession();
-	const [from, setFrom] = useState("");
-	const [to, setTo] = useState("");
+	const [dateRange, setDateRange] = useState<DateRangeValue>({});
 	const [status, setStatus] = useState<AppointmentStatus | "all">("all");
 	const [editorOpen, setEditorOpen] = useState(false);
+	const filterFields = useMemo(() => ({
+		dateRange: { type: "date", variant: "date-range", label: "Date range" } as const,
+	}), []);
+	const formatFilterDate = (value?: Date) => {
+		if (!value) return undefined;
+		const year = value.getFullYear();
+		const month = String(value.getMonth() + 1).padStart(2, "0");
+		const day = String(value.getDate()).padStart(2, "0");
+		return `${year}-${month}-${day}`;
+	};
 	const filters = useMemo(() => ({
-		from: from || undefined,
-		to: to || undefined,
+		from: formatFilterDate(dateRange.from),
+		to: formatFilterDate(dateRange.to),
 		status: status === "all" ? undefined : status,
-	}), [from, status, to]);
+	}), [dateRange, status]);
 	const { appointments, isLoading, isRefreshing, error, retry, transition, transitionError, isTransitioning } = useAppointments(Boolean(session?.user), filters);
 
 	if (!session?.user) {
@@ -48,8 +58,13 @@ export function AppointmentsPage() {
 				</div>
 				<p className="mt-1 text-sm text-muted-foreground">Filter appointments by date and status.</p>
 				<div className="mt-4 grid gap-3 sm:grid-cols-3">
-					<label className="space-y-1 text-sm font-medium">From<Input type="date" value={from} onChange={(event) => setFrom(event.target.value)} /></label>
-					<label className="space-y-1 text-sm font-medium">To<Input type="date" value={to} onChange={(event) => setTo(event.target.value)} /></label>
+					<Form
+						fields={filterFields}
+						onSubmit={() => undefined}
+						onValuesChange={(values) => setDateRange((values.dateRange as DateRangeValue | undefined) ?? {})}
+					>
+						{(Render) => <Render path="dateRange" />}
+					</Form>
 					<label className="space-y-1 text-sm font-medium">Status<Select value={status} onValueChange={(value) => setStatus(value as AppointmentStatus | "all")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{STATUS_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent></Select></label>
 				</div>
 			</section>

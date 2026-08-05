@@ -246,6 +246,11 @@ type BaseFieldType = {
 
 export type TextVariant = "default" | "password" | "email" | "otp" | "phone";
 
+export type DateRangeValue = {
+	from?: Date;
+	to?: Date;
+};
+
 type TextField = BaseFieldType & {
 	type: "text";
 	variant?: TextVariant;
@@ -377,6 +382,11 @@ export type FieldType =
           ? {}
           : K extends "text"
           ? never
+          : K extends "date"
+          ? {
+              variant?: "default" | "date-range";
+              defaultValue?: Resolvable<Date | DateRangeValue>;
+            }
           : {
               defaultValue?: Resolvable<DataTypeToType[FieldTypeToDataType[K]]>;
             });

@@ -33,6 +33,7 @@ const signInFields = {
 	},
 	password: {
 		type: "text",
+		variant: "password",
 		label: "Password",
 		required: true,
 		minLength: 8,

@@ -29,6 +29,7 @@ import {
 	profilePhotoSchema,
 	publicDetailsSchema,
 } from "#/features/provider-app/profile-settings/form";
+import { normalizeWeekday } from "./booking-domain";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
 	const validBookingModes = {
@@ -198,7 +199,7 @@ export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
 		}
 		const weeklyHours = Array.isArray(data.weeklyHours)
 			? data.weeklyHours.filter((slot) => slot?.weekday && slot?.startTime && slot?.endTime).map((slot) => ({
-				weekday: slot.weekday,
+				weekday: normalizeWeekday(slot.weekday),
 				startTime: String(slot.startTime).trim(),
 				endTime: String(slot.endTime).trim(),
 			}))

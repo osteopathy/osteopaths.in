@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type {
 	DurationSettings,
 	FieldType,
@@ -578,6 +578,12 @@ export function FieldType({
 	onValueChange: any;
 }) {
 	const { isLoadingDefault } = useLazyDefaultValue(field.defaultValue, value, onValueChange);
+	const timeItems = useMemo(
+		() => field.type === "time" && field.variant !== "input"
+			? createTimeItems(field.slots)
+			: undefined,
+		[field.type, field.variant, field.type === "time" ? field.slots?.from : undefined, field.type === "time" ? field.slots?.to : undefined, field.type === "time" ? field.slots?.interval : undefined],
+	);
 
 	if (isLoadingDefault) {
 		return <div className="text-sm text-muted-foreground flex items-center gap-2">Loading default value...</div>;
@@ -760,7 +766,7 @@ export function FieldType({
 			);
 		case "time":
 			if (field.variant !== "input") {
-				const items = createTimeItems(field.slots);
+				const items = timeItems ?? [];
 				return (
 					<Select value={normalizedTextValue} onValueChange={onValueChange} items={items}>
 						<SelectTrigger disabled={field.disabled}>

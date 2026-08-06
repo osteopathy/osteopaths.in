@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	serviceProviderAppointmentDeliveryAttemptTable,
@@ -16,6 +16,7 @@ import {
 	bookingPolicyViolation,
 	isWithinAvailability,
 	normalizeBookingPhone,
+	normalizeWeekday,
 	resolveInitialAppointmentStatus,
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
@@ -102,26 +103,83 @@ export async function getPublicBookingAvailability(
 	const days = policy.maxAdvanceBookingDays != null && policy.maxAdvanceBookingDays >= 0
 		? policy.maxAdvanceBookingDays
 		: 90;
+	const lastDate = addCalendarDays(firstDate, days);
+	const [weeklyHours, dateWiseSchedules] = await Promise.all([
+		db
+			.select({
+				weekday: serviceProviderWeeklyHoursTable.weekday,
+				start: serviceProviderWeeklyHoursTable.startTime,
+				end: serviceProviderWeeklyHoursTable.endTime,
+			})
+			.from(serviceProviderWeeklyHoursTable)
+			.where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, provider.id)),
+		db
+			.select({
+				date: serviceProviderDateWiseScheduleTable.date,
+				start: serviceProviderDateWiseScheduleTable.startTime,
+				end: serviceProviderDateWiseScheduleTable.endTime,
+				disabled: serviceProviderDateWiseScheduleTable.disabled,
+			})
+			.from(serviceProviderDateWiseScheduleTable)
+			.where(and(
+				eq(serviceProviderDateWiseScheduleTable.serviceProviderId, provider.id),
+				gte(serviceProviderDateWiseScheduleTable.date, firstDate),
+				lte(serviceProviderDateWiseScheduleTable.date, lastDate),
+			)),
+	]);
+	const overridesByDate = new Map<string, typeof dateWiseSchedules>();
+	for (const schedule of dateWiseSchedules) {
+		const schedules = overridesByDate.get(schedule.date) ?? [];
+		schedules.push(schedule);
+		overridesByDate.set(schedule.date, schedules);
+	}
 	const dates: PublicBookingAvailability["dates"] = [];
 
 	for (let day = 0; day <= days; day += 1) {
 		const date = addCalendarDays(firstDate, day);
-		const intervals = await availabilityIntervals(db, provider.id, date, provider.timezone);
+		const overrides = overridesByDate.get(date);
+		const intervals = overrides
+			? overrides
+				.filter((interval) => !interval.disabled && interval.start && interval.end)
+				.map((interval) => ({ start: interval.start as string, end: interval.end as string }))
+			: weeklyHours
+				.filter((interval) => {
+					try {
+						return normalizeWeekday(String(interval.weekday)) === providerWeekday(date, provider.timezone);
+					} catch {
+						return false;
+					}
+				})
+				.map((interval) => ({ start: interval.start as string, end: interval.end as string }));
 		const times: string[] = [];
 		for (const interval of intervals) {
 			const [startHour, startMinute] = interval.start.split(":").map(Number);
 			const [endHour, endMinute] = interval.end.split(":").map(Number);
 			let minutes = startHour * 60 + startMinute;
 			const endMinutes = endHour * 60 + endMinute;
+			let intervalStart: Date;
+			let intervalEnd: Date;
+			try {
+				intervalStart = resolveProviderLocalDateTime(date, interval.start, provider.timezone);
+				intervalEnd = resolveProviderLocalDateTime(date, interval.end, provider.timezone);
+			} catch {
+				continue;
+			}
+			const crossesTimezoneTransition = intervalEnd.getTime() - intervalStart.getTime()
+				!== (endMinutes - (startHour * 60 + startMinute)) * 60_000;
 			while (minutes + duration <= endMinutes) {
 				const time = `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 				try {
-					const startAt = resolveProviderLocalDateTime(date, time, provider.timezone);
+					const startAt = crossesTimezoneTransition
+						? resolveProviderLocalDateTime(date, time, provider.timezone)
+						: new Date(intervalStart.getTime() + (minutes - (startHour * 60 + startMinute)) * 60_000);
 					const endAt = new Date(startAt.getTime() + duration * 60_000);
-					if (
-						isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)
-						&& !bookingPolicyViolation({ startAt, endAt }, appointments, policy, provider.timezone, now)
-					) times.push(time);
+					const bufferedStart = startAt.getTime() - provider.bufferBeforeMinutes * 60_000;
+					const bufferedEnd = endAt.getTime() + provider.bufferAfterMinutes * 60_000;
+					const isInsideInterval = bufferedStart >= intervalStart.getTime() && bufferedEnd <= intervalEnd.getTime();
+					if (isInsideInterval && !bookingPolicyViolation({ startAt, endAt }, appointments, policy, provider.timezone, now)) {
+						times.push(time);
+					}
 				} catch {
 					// Skip nonexistent or ambiguous local times around DST transitions.
 				}
@@ -148,10 +206,23 @@ export async function availabilityIntervals(
 		return overrides.filter((interval) => !interval.disabled && interval.start && interval.end).map((interval) => ({ start: interval.start as string, end: interval.end as string }));
 	}
 
-	return transaction
-		.select({ start: serviceProviderWeeklyHoursTable.startTime, end: serviceProviderWeeklyHoursTable.endTime })
+	const weeklyHours = await transaction
+		.select({
+			weekday: serviceProviderWeeklyHoursTable.weekday,
+			start: serviceProviderWeeklyHoursTable.startTime,
+			end: serviceProviderWeeklyHoursTable.endTime,
+		})
 		.from(serviceProviderWeeklyHoursTable)
-		.where(and(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId), eq(serviceProviderWeeklyHoursTable.weekday, providerWeekday(date, timezone))));
+		.where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
+
+	const weekday = providerWeekday(date, timezone);
+	return weeklyHours.filter((interval) => {
+		try {
+			return normalizeWeekday(String(interval.weekday)) === weekday;
+		} catch {
+			return false;
+		}
+	});
 }
 
 function validateInput(input: PublicBookingInput) {

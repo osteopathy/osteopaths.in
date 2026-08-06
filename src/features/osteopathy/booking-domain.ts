@@ -30,6 +30,15 @@ export type BookingPolicyViolation =
 	| "minimum_notice"
 	| "daily_limit";
 
+const WEEKDAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+export function normalizeWeekday(value: string) {
+	const normalized = value.trim().slice(0, 3).toLowerCase();
+	const weekday = WEEKDAY_NAMES.find((name) => name.toLowerCase() === normalized);
+	if (!weekday) throw new Error(`Invalid weekday "${value}".`);
+	return weekday;
+}
+
 export class BookingPolicyError extends Error {
 	constructor(public readonly code: BookingPolicyViolation, message: string) {
 		super(message);

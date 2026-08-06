@@ -28,6 +28,7 @@ import { withForm } from "./hooks";
 import type { FormErrors } from "./validator";
 import { FieldError } from "#/components/ui/field";
 import { deriveFieldDefaultValue } from "./defaultvalue";
+import { getValueAtPath } from "./use-resolvable-field";
 
 
 export const FieldList = withForm({
@@ -66,11 +67,17 @@ export const FieldList = withForm({
 		if (!field) {
 			return <div>Define Field</div>;
 		}
+		const initialDefaultValue = getValueAtPath(
+			form.state.values as Record<string, unknown>,
+			name,
+		) === undefined
+			? defaultValue
+			: undefined;
 		return (
 			<form.AppField
 				name={name}
 				mode="array"
-				defaultValue={defaultValue}
+				defaultValue={initialDefaultValue}
 				validators={createFieldValidators({
 					label,
 					required,

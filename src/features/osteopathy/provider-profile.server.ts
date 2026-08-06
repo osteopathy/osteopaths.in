@@ -22,6 +22,7 @@ import type {
 	UpdateProviderPublicDetailsInput,
 	UpsertProviderCredentialInput,
 } from "./types";
+import { normalizeWeekday } from "./booking-domain";
 
 function sanitizeUsername(value: string): string {
 	return value
@@ -225,8 +226,8 @@ export async function updateProviderAvailability(
 ): Promise<UpdateMyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const weeklyHours = input.availabilityMode === "simple"
-		? input.workingDays.map((weekday) => ({ weekday, startTime: input.opensAt, endTime: input.closesAt }))
-		: input.weeklyHours;
+		? input.workingDays.map((weekday) => ({ weekday: normalizeWeekday(weekday), startTime: input.opensAt, endTime: input.closesAt }))
+		: input.weeklyHours.map((slot) => ({ ...slot, weekday: normalizeWeekday(slot.weekday) }));
 	const opensAt = weeklyHours.reduce((value, slot) => slot.startTime < value ? slot.startTime : value, "23:59");
 	const closesAt = weeklyHours.reduce((value, slot) => slot.endTime > value ? slot.endTime : value, "00:00");
 	const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));

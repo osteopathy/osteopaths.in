@@ -46,7 +46,7 @@ export function PublicBookingDialog({
 	const [selectedServiceId, setSelectedServiceId] = useState(services[0]?.id ?? "");
 	const [selectedDate, setSelectedDate] = useState<string | undefined>();
 	const selectedService = services.find((service) => service.id === selectedServiceId) ?? services[0];
-	const { data: availability, isLoading: availabilityLoading } = useQuery({
+	const { data: availability, error: availabilityError, isLoading: availabilityLoading } = useQuery({
 		queryKey: ["public-booking-availability", providerUsername, selectedService?.id, selectedService?.durationMinutes],
 		queryFn: () => getAvailability({ data: { providerUsername, durationMinutes: selectedService?.durationMinutes ?? 30 } }),
 		enabled: open,
@@ -109,7 +109,7 @@ export function PublicBookingDialog({
 			open={open}
 			title="Request an appointment"
 		>
-			<Form fields={fields.fields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
+			<Form key={`${selectedService?.id ?? ""}:${availableDate?.value ?? ""}:${availability ? "ready" : "loading"}`} fields={fields.fields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
 				if (values.serviceId && values.serviceId !== selectedServiceId) {
 					setSelectedServiceId(String(values.serviceId));
 					setSelectedDate(undefined);
@@ -119,11 +119,12 @@ export function PublicBookingDialog({
 				{(Render) => (
 					<>
 						{availabilityLoading ? <p className="rounded-lg border border-border bg-muted/30 px-3 py-2 text-sm text-muted-foreground">Loading available times...</p> : null}
-						{!availabilityLoading && !availability?.dates.length ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">There are no available times to book right now.</p> : null}
+						{availabilityError ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">Unable to load available times right now. Please try again.</p> : null}
+						{!availabilityLoading && !availabilityError && !availability?.dates.length ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">There are no available times to book right now.</p> : null}
 						{error ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 						{resultMessage ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">{resultMessage}</p> : null}
 						<Render className="grid gap-x-6 gap-y-6 sm:grid-cols-2" />
-						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || !availability?.dates.length} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
+						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || Boolean(availabilityError) || !availability?.dates.length} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
 					</>
 				)}
 			</Form>

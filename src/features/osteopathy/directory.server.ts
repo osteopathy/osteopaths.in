@@ -77,9 +77,25 @@ export async function getOsteopathDirectory(
 	return { providers };
 }
 
+export async function getPublicOsteopathUsernames(): Promise<string[]> {
+	const providers = await db
+		.select({ username: serviceProviderTable.username })
+		.from(serviceProviderTable)
+		.innerJoin(serviceTable, eq(serviceProviderTable.serviceId, serviceTable.id))
+		.where(
+			and(
+				eq(serviceProviderTable.status, "active"),
+				eq(serviceProviderTable.isPublic, true),
+				eq(serviceTable.slug, OSTEOPATHY_SLUG)
+			)
+		);
+
+	return providers.map(({ username }) => username);
+}
+
 export async function getOsteopathProfileByUsername(
 	username: string
-): Promise<OsteopathProfileResponse> {
+): Promise<OsteopathProfileResponse | null> {
 	const provider = await db
 		.select({
 			id: serviceProviderTable.id,
@@ -118,7 +134,7 @@ export async function getOsteopathProfileByUsername(
 		.limit(1);
 
 	if (!provider[0]) {
-		throw new Error("Provider not found");
+		return null;
 	}
 
 	const providerId = provider[0].id;

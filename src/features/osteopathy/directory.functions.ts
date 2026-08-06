@@ -28,6 +28,6 @@ export const getOsteopathProfileByUsernameFn = createServerFn({ method: "GET" })
 
 		return { username: data.username.trim() };
 	})
-	.handler(async ({ data }): Promise<OsteopathProfileResponse> => {
+	.handler(async ({ data }): Promise<OsteopathProfileResponse | null> => {
 		return getOsteopathProfileByUsername(data.username);
 	});

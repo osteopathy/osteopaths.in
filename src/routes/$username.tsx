@@ -1,6 +1,92 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { OsteopathPublicProfilePage } from "#/features/osteopathy/public-profile-page";
+import { publicProfileQueryOptions } from "#/features/osteopathy/directory.query-options";
+import type { OsteopathProfileResponse } from "#/features/osteopathy/types";
+
+const SITE_ORIGIN = "https://osteopaths.in";
+const FALLBACK_TITLE = "Osteopath public profile | osteopaths.in";
+const FALLBACK_DESCRIPTION = "Find an active osteopath public profile on osteopaths.in.";
+
+function truncate(value: string, maxLength: number) {
+	return value.length > maxLength ? `${value.slice(0, maxLength - 1).trimEnd()}…` : value;
+}
+
+function createProfileJsonLd(
+	profile: OsteopathProfileResponse,
+	canonicalUrl: string,
+) {
+	const { provider, socialLinks } = profile;
+	const displayName = provider.placeName || provider.username;
+	const address = Object.fromEntries(
+		[
+			["streetAddress", provider.street],
+			["addressLocality", provider.city],
+			["addressRegion", provider.state],
+			["addressCountry", provider.country],
+		].filter(([, value]) => value),
+	);
+	const person: Record<string, unknown> = {
+		"@type": "Person",
+		name: displayName,
+		url: canonicalUrl,
+	};
+
+	if (provider.profilePhotoUrl) person.image = provider.profilePhotoUrl;
+	if (Object.keys(address).length) person.address = { "@type": "PostalAddress", ...address };
+	if (socialLinks.length) person.sameAs = socialLinks.map(({ url }) => url);
+	if (provider.supportPhone) person.telephone = provider.supportPhone;
+	if (provider.supportEmail) person.email = provider.supportEmail;
+
+	return JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "ProfilePage",
+		url: canonicalUrl,
+		mainEntity: person,
+	}).replace(/</g, "\\u003c");
+}
 
 export const Route = createFileRoute("/$username")({
+	loader: ({ context, params }) =>
+		context.queryClient.ensureQueryData(publicProfileQueryOptions(params.username)),
+	head: ({ loaderData, params }) => {
+		const profile = loaderData;
+		const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.username)}`;
+		const displayName = profile?.provider.placeName || profile?.provider.username;
+		const title = displayName ? `${truncate(displayName, 60)} | osteopaths.in` : FALLBACK_TITLE;
+		const description = truncate(
+			profile?.provider.description ||
+				(displayName
+					? `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.`
+					: FALLBACK_DESCRIPTION),
+			160,
+		);
+
+		return {
+			meta: [
+				{ title },
+				{ name: "description", content: description },
+				{
+					name: "robots",
+					content: profile ? "index,follow" : "noindex,nofollow",
+				},
+				{ property: "og:title", content: title },
+				{ property: "og:description", content: description },
+				{ property: "og:url", content: canonicalUrl },
+				{ property: "og:type", content: "profile" },
+				{ property: "og:site_name", content: "osteopaths.in" },
+				{ property: "og:image", content: `${SITE_ORIGIN}/api/og/${encodeURIComponent(params.username)}` },
+				{ property: "og:image:width", content: "1200" },
+				{ property: "og:image:height", content: "630" },
+				{ name: "twitter:card", content: "summary_large_image" },
+				{ name: "twitter:title", content: title },
+				{ name: "twitter:description", content: description },
+				{ name: "twitter:image", content: `${SITE_ORIGIN}/api/og/${encodeURIComponent(params.username)}` },
+			],
+			links: [{ rel: "canonical", href: canonicalUrl }],
+			scripts: profile
+				? [{ type: "application/ld+json", children: createProfileJsonLd(profile, canonicalUrl) }]
+				: [],
+		};
+	},
 	component: OsteopathPublicProfilePage,
 });

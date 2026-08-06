@@ -1,13 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Facebook01Icon, InstagramIcon, Linkedin01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState, type ReactNode } from "react";
 import ThemeToggle from "#/components/ThemeToggle";
-import { getOsteopathProfileByUsernameFn } from "./directory.functions";
+import { publicProfileQueryOptions } from "./directory.query-options";
 import { PublicBookingDialog } from "./public-booking-dialog";
-import type { OsteopathProfileResponse } from "./types";
 
 const sectionLabels = {
 	services: "01 / Your care",
@@ -43,14 +41,9 @@ function ActionButton({ bookingLink, onBook, children }: { bookingLink: string |
 export function OsteopathPublicProfilePage() {
 	const { username: routeUsername } = useParams({ strict: false });
 	const username = routeUsername ?? "";
-	const getProfile = useServerFn(getOsteopathProfileByUsernameFn);
 	const [copied, setCopied] = useState(false);
 	const [bookingOpen, setBookingOpen] = useState(false);
-	const { data, isLoading, error } = useQuery<OsteopathProfileResponse>({
-		queryKey: ["osteopaths", "profile", username],
-		queryFn: () => getProfile({ data: { username } }),
-		retry: false,
-	});
+	const { data, isLoading, error } = useQuery(publicProfileQueryOptions(username));
 
 	if (isLoading) {
 		return <main className="min-h-screen bg-[#f5f7ef] px-5 py-24 text-center text-sm text-[#4f6d63] dark:bg-[#10231d] dark:text-[#b9d0c5]">Loading profile...</main>;

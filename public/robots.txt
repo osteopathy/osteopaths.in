@@ -1,3 +1,6 @@
-# https://www.robotstxt.org/robotstxt.html
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /osteopathy
+Disallow: /api/
+Disallow: /sign-in
+Sitemap: https://osteopaths.in/sitemap.xml

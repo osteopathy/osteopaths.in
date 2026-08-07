@@ -25,6 +25,12 @@ export default function Header() {
 						How it works
 					</a>
 					<Link
+						to="/about"
+						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
+					>
+						For osteopaths
+					</Link>
+					<Link
 						to="/osteopathy/about"
 						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
 					>

@@ -103,7 +103,8 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 	const isProviderRoute = pathname === '/osteopathy' || pathname.startsWith('/osteopathy/')
-	const isPublicProfileRoute = pathname !== '/sign-in' && pathname.split('/').filter(Boolean).length === 1
+	const isPublicProfileRoute =
+		!['/sign-in', '/about'].includes(pathname) && pathname.split('/').filter(Boolean).length === 1
 	const showSiteChrome = !isProviderRoute && !isPublicProfileRoute
 
   return (

@@ -19,6 +19,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 				const usernames = await getPublicOsteopathUsernames();
 				const publicRoutes = [
 					"",
+					"/about",
 					"/osteopathy/about",
 				];
 				const urls = [

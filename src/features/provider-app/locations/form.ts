@@ -1,5 +1,6 @@
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
+import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
 
 const optionalUrl = (value: unknown) => {
 	const input = String(value ?? "").trim();
@@ -16,10 +17,36 @@ export const practiceLocationFields = {
 	id: { type: "hidden", defaultValue: "" },
 	name: { type: "text", label: "Location name", placeholder: "e.g. Central clinic", required: true, minLength: 2 },
 	street: { type: "text", label: "Street address", autoComplete: "street-address", required: true, minLength: 2 },
-	city: { type: "text", label: "City", autoComplete: "address-level2", required: true, minLength: 2 },
-	state: { type: "text", label: "State", autoComplete: "address-level1", required: true, minLength: 2 },
+	country: {
+		type: "select",
+		label: "Country",
+		required: true,
+		defaultValue: "India",
+		items: async () => fetchCountries(),
+		linked: () => [
+			{ path: "state", value: "" },
+			{ path: "city", value: "" },
+		],
+	},
+	state: {
+		type: "select",
+		label: "State",
+		required: true,
+		dependsOn: ["country"],
+		items: async ({ getValue }) => fetchStates(String(getValue("country") ?? "")),
+		linked: () => [{ path: "city", value: "" }],
+	},
+	city: {
+		type: "select",
+		label: "City",
+		required: true,
+		dependsOn: ["country", "state"],
+		items: async ({ getValue }) => fetchCities(
+			String(getValue("country") ?? ""),
+			String(getValue("state") ?? ""),
+		),
+	},
 	postalCode: { type: "text", label: "Postal code", autoComplete: "postal-code" },
-	country: { type: "text", label: "Country", autoComplete: "country-name", required: true, minLength: 2, defaultValue: "India" },
 	supportPhone: { type: "text", label: "Support phone", variant: "phone", autoComplete: "tel" },
 	googleMapLink: { type: "text", label: "Google Maps link", placeholder: "https://maps.google.com/…", validator: optionalUrl },
 	enabledOfferingIds: { type: "checkbox-group", label: "Enabled offerings", items: [] },

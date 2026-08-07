@@ -1,8 +1,13 @@
-import { and, asc, eq, like, or } from "drizzle-orm";
+import { and, asc, desc, eq, gt, like, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
+	articleProviderTable,
+	articleTable,
+	eventOrganizerTable,
+	eventTable,
 	serviceProviderCredentialTable,
 	serviceProviderOfferingTable,
+	serviceProviderPracticeLocationTable,
 	serviceProviderSocialLinkTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
@@ -139,7 +144,28 @@ export async function getOsteopathProfileByUsername(
 
 	const providerId = provider[0].id;
 
-	const [offerings, credentials, testimonials, socialLinks] = await Promise.all([
+	const [locations, offerings, credentials, testimonials, socialLinks, articles, events] = await Promise.all([
+		db
+			.select({
+				id: serviceProviderPracticeLocationTable.id,
+				name: serviceProviderPracticeLocationTable.name,
+				street: serviceProviderPracticeLocationTable.street,
+				city: serviceProviderPracticeLocationTable.city,
+				state: serviceProviderPracticeLocationTable.state,
+				postalCode: serviceProviderPracticeLocationTable.postalCode,
+				country: serviceProviderPracticeLocationTable.country,
+				supportPhone: serviceProviderPracticeLocationTable.supportPhone,
+				googleMapLink: serviceProviderPracticeLocationTable.googleMapLink,
+				isPrimary: serviceProviderPracticeLocationTable.isPrimary,
+			})
+			.from(serviceProviderPracticeLocationTable)
+			.where(
+				and(
+					eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId),
+					eq(serviceProviderPracticeLocationTable.isActive, true),
+				),
+			)
+			.orderBy(desc(serviceProviderPracticeLocationTable.isPrimary), asc(serviceProviderPracticeLocationTable.name)),
 		db
 			.select({
 				id: serviceProviderOfferingTable.id,
@@ -191,14 +217,66 @@ export async function getOsteopathProfileByUsername(
 			})
 			.from(serviceProviderSocialLinkTable)
 			.where(eq(serviceProviderSocialLinkTable.serviceProviderId, providerId))
-			.orderBy(asc(serviceProviderSocialLinkTable.sortOrder))
+			.orderBy(asc(serviceProviderSocialLinkTable.sortOrder)),
+		db
+			.select({
+				id: articleTable.id,
+				slug: articleTable.slug,
+				title: articleTable.title,
+				excerpt: articleTable.excerpt,
+				coverImage: articleTable.coverImage,
+				publishedAt: articleTable.publishedAt,
+				readingTimeMinutes: articleTable.readingTimeMinutes,
+			})
+			.from(articleTable)
+			.innerJoin(articleProviderTable, eq(articleProviderTable.articleId, articleTable.id))
+			.where(
+				and(
+					eq(articleProviderTable.providerId, providerId),
+					eq(articleTable.status, "published"),
+				),
+			)
+			.orderBy(desc(articleTable.publishedAt), desc(articleTable.createdAt))
+			.limit(3),
+		db
+			.select({
+				id: eventTable.id,
+				slug: eventTable.slug,
+				title: eventTable.title,
+				description: eventTable.description,
+				eventType: eventTable.eventType,
+				format: eventTable.format,
+				startsAt: eventTable.startsAt,
+				endsAt: eventTable.endsAt,
+				timezone: eventTable.timezone,
+				venueName: eventTable.venueName,
+				isFree: eventTable.isFree,
+				price: eventTable.price,
+				currency: eventTable.currency,
+			})
+			.from(eventTable)
+			.innerJoin(eventOrganizerTable, eq(eventOrganizerTable.eventId, eventTable.id))
+			.where(
+				and(
+					eq(eventOrganizerTable.serviceProviderId, providerId),
+					eq(eventOrganizerTable.isPubliclyListed, true),
+					eq(eventTable.status, "published"),
+					eq(eventTable.isPublic, true),
+					gt(eventTable.endsAt, new Date()),
+				),
+			)
+			.orderBy(asc(eventTable.startsAt))
+			.limit(3),
 	]);
 
 	return {
 		provider: provider[0],
+		locations,
 		offerings,
 		credentials,
 		testimonials,
 		socialLinks: selectPublicSocialLinks(socialLinks),
+		articles,
+		events,
 	};
 }

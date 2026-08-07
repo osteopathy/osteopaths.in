@@ -105,6 +105,18 @@ export type OsteopathProfileResponse = {
 		approvalMode: ProviderApprovalMode;
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
 	};
+	locations: Array<{
+		id: string;
+		name: string;
+		street: string;
+		city: string;
+		state: string;
+		postalCode: string | null;
+		country: string;
+		supportPhone: string | null;
+		googleMapLink: string | null;
+		isPrimary: boolean;
+	}>;
 	offerings: Array<{
 		id: string;
 		name: string;
@@ -133,6 +145,30 @@ export type OsteopathProfileResponse = {
 		sortOrder: number;
 	}>;
 	socialLinks: PublicSocialLink[];
+	articles: Array<{
+		id: string;
+		slug: string;
+		title: string;
+		excerpt: string;
+		coverImage: string | null;
+		publishedAt: Date | null;
+		readingTimeMinutes: number | null;
+	}>;
+	events: Array<{
+		id: string;
+		slug: string;
+		title: string;
+		description: string;
+		eventType: string;
+		format: "in-person" | "virtual" | "hybrid";
+		startsAt: Date;
+		endsAt: Date;
+		timezone: string;
+		venueName: string | null;
+		isFree: boolean;
+		price: number | null;
+		currency: string | null;
+	}>;
 };
 
 export type MyOsteopathProfileResponse = {

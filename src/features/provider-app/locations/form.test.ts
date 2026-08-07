@@ -45,4 +45,19 @@ describe("practiceLocationSchema", () => {
 			label: "Enabled offerings",
 		});
 	});
+
+	it("uses dependent geo selects for country, state, and city", () => {
+		expect(practiceLocationFields.country).toMatchObject({
+			type: "select",
+			defaultValue: "India",
+		});
+		expect(practiceLocationFields.state).toMatchObject({
+			type: "select",
+			dependsOn: ["country"],
+		});
+		expect(practiceLocationFields.city).toMatchObject({
+			type: "select",
+			dependsOn: ["country", "state"],
+		});
+	});
 });

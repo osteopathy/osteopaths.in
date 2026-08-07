@@ -158,11 +158,9 @@ function OsteopathyAboutPage() {
 					</div>
 					<div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{[
-							['01', 'Massage', 'Pressure or movement applied to muscles and other soft tissues.'],
-							['02', 'Stretching', 'Guided movement intended to support flexibility or comfort.'],
-							['03', 'Mobilisation', 'Gentle, repeated joint movement within a range.'],
-							['04', 'Manipulation', 'A faster joint movement that requires individual risk screening.'],
-							['05', 'Exercise advice', 'Movement, posture, lifestyle, and self-management guidance.'],
+							['01', 'Stretching', 'Guided movement intended to support flexibility or comfort.'],
+							['02', 'Mobilisation', 'Gentle, repeated joint movement within a range.'],
+							['03', 'Manipulation', 'A faster joint movement that requires individual risk screening.'],
 						].map(([number, title, description], index) => (
 							<article key={title} className={`min-h-52 rounded-[1.5rem] p-6 text-[#193b35] ${index % 3 === 0 ? 'bg-[#d9e879]' : index % 3 === 1 ? 'bg-[#b9d0c5]' : 'bg-[#8dd2ba]'}`}>
 								<p className="text-sm font-black">{number}</p>

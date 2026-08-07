@@ -8,7 +8,8 @@ export const Route = createFileRoute("/robots.txt")({
 				const body = [
 					"User-agent: *",
 					"Allow: /",
-					"Disallow: /osteopathy",
+					"Disallow: /osteopathy/",
+					"Allow: /osteopathy/about",
 					"Disallow: /api/",
 					"Disallow: /sign-in",
 					`Sitemap: ${sitemapUrl}`,

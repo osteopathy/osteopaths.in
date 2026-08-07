@@ -1,3 +1,5 @@
+import { Link } from '@tanstack/react-router'
+
 export default function Footer() {
   const year = new Date().getFullYear()
 
@@ -8,6 +10,11 @@ export default function Footer() {
 					<p className="m-0 font-['Avenir_Next','Gill_Sans',sans-serif] text-sm font-semibold text-white">osteopaths.in</p>
 					<p className="mt-1 text-xs">Understand, compare, and connect with osteopaths.</p>
 				</div>
+				<nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
+					<Link to="/" className="no-underline hover:text-white">Find an osteopath</Link>
+					<Link to="/osteopathy/about" className="no-underline hover:text-white">About osteopathy</Link>
+					<Link to="/sign-in" className="no-underline hover:text-white">Sign in</Link>
+				</nav>
         <p className="m-0 text-sm">
 					&copy; {year} osteopaths.in. All rights reserved.
 				</p>

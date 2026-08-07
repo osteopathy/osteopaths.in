@@ -3,6 +3,16 @@ import { useState } from 'react'
 import ThemeToggle from '#/components/ThemeToggle'
 
 export const Route = createFileRoute('/osteopathy/about')({
+	head: () => ({
+		meta: [
+			{ title: 'About Osteopathy | osteopaths.in' },
+			{
+				name: 'description',
+				content: 'Learn what osteopathy means in different countries, how osteopathic care is practised, and where to find reliable sources.',
+			},
+		],
+		links: [{ rel: 'canonical', href: 'https://osteopaths.in/osteopathy/about' }],
+	}),
 	component: OsteopathyAboutPage,
 })
 

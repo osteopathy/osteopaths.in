@@ -28,6 +28,7 @@ interface MyRouterContext {
 }
 
 const THEME_INIT_SCRIPT = `(function(){try{var stored=window.localStorage.getItem('theme');var mode=(stored==='light'||stored==='dark'||stored==='auto')?stored:'auto';var prefersDark=window.matchMedia('(prefers-color-scheme: dark)').matches;var resolved=mode==='auto'?(prefersDark?'dark':'light'):mode;var root=document.documentElement;root.classList.remove('light','dark');root.classList.add(resolved);if(mode==='auto'){root.removeAttribute('data-theme')}else{root.setAttribute('data-theme',mode)}root.style.colorScheme=resolved;}catch(e){}})();`
+const SITE_ORIGIN = 'https://osteopaths.in'
 
 export const Route = createRootRouteWithContext<MyRouterContext>()({
   head: () => ({
@@ -46,16 +47,51 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 				name: 'description',
 				content: 'Understand osteopathy, compare practitioner profiles, and find an osteopath near you.',
       },
+			{
+				name: 'robots',
+				content: 'index,follow',
+			},
     ],
     links: [
-      {
-        rel: 'icon',
-        href: '/favicon.svg',
+			{
+				rel: 'canonical',
+				href: SITE_ORIGIN,
+			},
+			{
+				rel: 'icon',
+				href: '/favicon.svg',
         type: 'image/svg+xml',
       },
       {
         rel: 'stylesheet',
         href: appCss,
+      },
+    ],
+    scripts: [
+      {
+        type: 'application/ld+json',
+        children: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'osteopaths.in',
+          url: SITE_ORIGIN,
+          description: 'A directory to understand, compare, and connect with osteopaths.',
+          logo: `${SITE_ORIGIN}/favicon.svg`,
+        }),
+      },
+      {
+        type: 'application/ld+json',
+        children: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'osteopaths.in',
+          url: SITE_ORIGIN,
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: `${SITE_ORIGIN}/?q={search_term_string}`,
+            'query-input': 'required name=search_term_string',
+          },
+        }),
       },
     ],
   }),

@@ -17,14 +17,16 @@ export const Route = createFileRoute("/sitemap.xml")({
 		handlers: {
 			GET: async () => {
 				const usernames = await getPublicOsteopathUsernames();
-				const urls = [SITE_ORIGIN, ...new Set(usernames)]
+				const publicRoutes = [
+					"",
+					"/osteopathy/about",
+				];
+				const urls = [
+					...publicRoutes.map((route) => `${SITE_ORIGIN}${route}`),
+					...usernames.map((username) => `${SITE_ORIGIN}/${encodeURIComponent(username)}`),
+				]
 					.sort()
-					.map((urlOrUsername) => {
-						const url = urlOrUsername === SITE_ORIGIN
-							? SITE_ORIGIN
-							: `${SITE_ORIGIN}/${encodeURIComponent(urlOrUsername)}`;
-						return `\t<url><loc>${escapeXml(url)}</loc></url>`;
-					})
+					.map((url) => `\t<url><loc>${escapeXml(url)}</loc></url>`)
 					.join("\n");
 				const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls ? `\n${urls}\n` : ""}</urlset>\n`;
 

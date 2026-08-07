@@ -2,6 +2,7 @@ import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { addDefaultValues } from "#/components/form/helpers";
 import type { ProviderProfileSummary, ProviderAvailabilityMode } from "#/features/osteopathy/types";
+import type { ProviderLocationSettings } from "../locations/types";
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
 import {
 	PROVIDER_APP_MODULE_CATALOGUE,
@@ -461,24 +462,57 @@ export function createCredentialFields(credential?: ProviderProfileSummary["cred
 	});
 }
 
-export function createAvailabilityFields(profile: ProviderProfileSummary): FieldRecord {
+function availabilityDateDefault(value?: string) {
+	return value ? new Date(`${value}T00:00:00`) : new Date();
+}
+
+export function createAvailabilityFields(
+	profile: ProviderProfileSummary,
+	locationSettings?: ProviderLocationSettings,
+): FieldRecord {
 	const policy = profile.bookingPolicy;
-	const weeklyHours = profile.weeklyHours.filter((slot) => Boolean(
-		slot && slot.weekday && slot.startTime && slot.endTime,
-	));
+	const activeLocations = locationSettings?.locations.filter((location) => location.isActive) ?? [];
+	const primaryLocation = activeLocations.find((location) => location.isPrimary) ?? activeLocations[0];
+	const locationItems = activeLocations.map((location) => ({ value: location.id, label: location.name }));
+	const configuredWeeklyHours = (locationSettings?.weeklyWindows.length
+		? locationSettings.weeklyWindows
+		: profile.weeklyHours.map((slot) => ({ ...slot, locationId: primaryLocation?.id ?? "" })));
+	const weeklyHours = configuredWeeklyHours
+		.filter((slot) => locationSettings?.mode !== "single" || slot.locationId === primaryLocation?.id)
+		.filter((slot) => Boolean(slot && slot.weekday && slot.startTime && slot.endTime));
 	const weeklyByDay = Object.fromEntries(
 		WEEK_DAYS.map((day) => [
 			day.toLowerCase(),
 			weeklyHours
 				.filter((slot) => slot.weekday === day.slice(0, 3))
-				.map((slot) => ({ gp: { startTime: slot.startTime, endTime: slot.endTime } })),
+				.map((slot) => ({
+					locationId: slot.locationId,
+					gp: { startTime: slot.startTime, endTime: slot.endTime },
+				})),
 		]),
 	);
 	const firstSlot = weeklyHours[0];
 	const hasOneSharedSchedule = weeklyHours.length > 0 && weeklyHours.every(
 		(slot) => slot.startTime === firstSlot?.startTime && slot.endTime === firstSlot?.endTime,
-	);
+	) && WEEK_DAYS.every((day) => weeklyHours.filter((slot) => slot.weekday === day).length <= 1);
 	const availabilityMode: ProviderAvailabilityMode = hasOneSharedSchedule ? "simple" : "weekly";
+	const weekdayLocationDefaults = Object.fromEntries(WEEK_DAYS.map((day) => [
+		day.toLowerCase(),
+		weeklyHours.find((slot) => slot.weekday === day)?.locationId ?? primaryLocation?.id ?? "",
+	]));
+	const locationField = (label = "Practice location") => locationSettings?.mode === "multiple"
+		? {
+			type: "select" as const,
+			label,
+			required: true,
+			items: locationItems,
+			defaultValue: primaryLocation?.id ?? "",
+		}
+		: {
+			type: "hidden" as const,
+			label,
+			defaultValue: primaryLocation?.id ?? "",
+		};
 
 	return {
 		availabilityMode: {
@@ -500,14 +534,14 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 						type: "time",
 						label: "Opens at",
 						required: true,
-						defaultValue: profile.opensAt,
+						defaultValue: hasOneSharedSchedule ? firstSlot?.startTime ?? profile.opensAt : profile.opensAt,
 						slots: { from: "07:00", to: "18:30", interval: 30 },
 					},
 					closesAt: {
 						type: "time",
 						label: "Closes at",
 						required: true,
-						defaultValue: profile.closesAt,
+						defaultValue: hasOneSharedSchedule ? firstSlot?.endTime ?? profile.closesAt : profile.closesAt,
 						slots: { from: "13:00", to: "23:30", interval: 30 },
 					},
 				},
@@ -516,7 +550,19 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 					label: "Working days",
 					required: true,
 					items: WEEK_DAYS.map((day) => ({ label: day, value: day.slice(0, 3) })),
-					defaultValue: profile.workingDays,
+					defaultValue: Array.from(new Set(weeklyHours.flatMap((slot) => slot.weekday ? [slot.weekday] : []))),
+				},
+				weekdayLocations: {
+					type: "fieldset",
+					label: "Practice location by weekday",
+					description: "Only selected working days are saved. Each day can use a different Practice location.",
+					fields: Object.fromEntries(WEEK_DAYS.map((day) => [
+						day.toLowerCase(),
+						{
+							...locationField(`${day} Practice location`),
+							defaultValue: weekdayLocationDefaults[day.toLowerCase()],
+						},
+					])) as FieldRecord,
 				},
 			},
 		},
@@ -555,7 +601,7 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 			label: "Maximum bookings per provider-local day",
 			description: "Choose 0 for unlimited bookings.",
 			required: true,
-			defaultValue: String(policy.maxBookingsPerDay ?? 15),
+			defaultValue: String(policy.maxBookingsPerDay ?? 0),
 			items: BOOKING_LIMIT_ITEMS,
 		},
 		weekly: {
@@ -570,6 +616,7 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 				field: {
 					type: "fieldset",
 					fields: {
+						locationId: locationField(),
 						gp: {
 							startTime: {
 								type: "time",
@@ -587,6 +634,60 @@ export function createAvailabilityFields(profile: ProviderProfileSummary): Field
 					},
 				},
 			}])) as FieldRecord,
+		},
+		dateOverrides: {
+			type: "fieldlist",
+			variant: "enhanced",
+			label: "Date-specific overrides",
+			description: "An override replaces every weekly window for that date. Use Closed all day for a provider-wide closure.",
+			defaultValue: (locationSettings?.dateOverrides ?? [])
+				.filter((window) => locationSettings?.mode !== "single" || !window.locationId || window.locationId === primaryLocation?.id)
+				.map((window) => ({
+				date: availabilityDateDefault(window.date),
+				locationId: window.locationId,
+				disabled: Boolean(window.disabled),
+				startTime: window.startTime ?? "09:00",
+				endTime: window.endTime ?? "17:00",
+			})),
+			field: {
+				type: "fieldset",
+				label: "Date override",
+				fields: {
+					date: {
+						type: "date",
+						label: "Date",
+						required: true,
+						defaultValue: new Date(),
+					},
+					locationId: {
+						...locationField(),
+						required: false,
+						showIf: ["./disabled", "ne", true],
+					},
+					disabled: {
+						type: "checkbox",
+						label: "Closed all day",
+						linked: ({ name, value }) => [
+							{ path: name.replace(/\.disabled$/, ".startTime"), value: value ? "" : "09:00" },
+							{ path: name.replace(/\.disabled$/, ".endTime"), value: value ? "" : "17:00" },
+						],
+					},
+					startTime: {
+						type: "time",
+						label: "Start time",
+						required: true,
+						showIf: ["./disabled", "ne", true],
+						defaultValue: "09:00",
+					},
+					endTime: {
+						type: "time",
+						label: "End time",
+						required: true,
+						showIf: ["./disabled", "ne", true],
+						defaultValue: "17:00",
+					},
+				},
+			},
 		},
 	};
 }

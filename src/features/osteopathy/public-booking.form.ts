@@ -55,6 +55,11 @@ const publicBookingSubmissionFields = {
 	offeringId: {
 		type: "text",
 		label: "Offering",
+		required: true,
+	},
+	locationId: {
+		type: "text",
+		label: "Practice location",
 	},
 	notes: {
 		type: "textarea",
@@ -74,11 +79,28 @@ export function createPublicBookingFields(
 	services: Array<{ id: string; name: string; durationMinutes: number; price: number; currency: string }>,
 	availability: { timezone?: string; dates: Array<{ value: string; label: string; times: string[] }> } = { dates: [] },
 	selectedDate?: string,
+	locations: Array<{ id: string; name: string; address: string }> = [],
+	selectedLocationId?: string,
+	showLocationSelector = false,
 ) {
 	const today = todayInTimezone(availability.timezone);
 	const dates = availability.dates.filter((date) => date.value >= today);
 	const currentDate = dates.find((date) => date.value === selectedDate) ?? dates[0];
 	return defineForm({
+		...(showLocationSelector
+			? {
+				locationId: {
+					type: "select" as const,
+					label: "Practice location",
+					required: true,
+					items: locations.map((location) => ({
+						value: location.id,
+						label: `${location.name} — ${location.address}`,
+					})),
+					defaultValue: selectedLocationId,
+				},
+			}
+			: {}),
 		name: {
 			type: "text",
 			label: "Your name",
@@ -110,22 +132,19 @@ export function createPublicBookingFields(
 			items: (currentDate?.times ?? []).map((time) => ({ value: time, label: time })),
 			defaultValue: currentDate?.times[0],
 		},
-		...(services.length
-			? {
-				serviceId: {
-					type: "select" as const,
-					label: "Service",
-					items: services.map((service) => ({
-						value: service.id,
-						label: `${service.name} - ${service.durationMinutes} min - ${new Intl.NumberFormat(undefined, {
-							style: "currency",
-							currency: service.currency,
-						}).format(service.price)}`,
-					})),
-					defaultValue: services[0]?.id,
-				},
-			}
-			: {}),
+		serviceId: {
+			type: "select" as const,
+			label: "Offering",
+			required: true,
+			items: services.map((service) => ({
+				value: service.id,
+				label: `${service.name} - ${service.durationMinutes} min - ${new Intl.NumberFormat(undefined, {
+					style: "currency",
+					currency: service.currency,
+				}).format(service.price)}`,
+			})),
+			defaultValue: services[0]?.id,
+		},
 		notes: {
 			type: "textarea",
 			label: "Anything we should know? (optional)",

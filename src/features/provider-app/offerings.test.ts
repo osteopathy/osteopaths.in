@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeOfferingInput } from "./offerings/server";
+import { normalizeOfferingInput, planOfferingDeletion } from "./offerings/server";
 
 describe("normalizeOfferingInput", () => {
 	it("trims and normalizes offering values", () => {
@@ -19,6 +19,23 @@ describe("normalizeOfferingInput", () => {
 			price: 3000,
 			currency: "INR",
 			sortOrder: 2,
+		});
+	});
+
+	describe("planOfferingDeletion", () => {
+		it("allows deletion once all appointments are terminal", () => {
+			expect(planOfferingDeletion([], "Initial Consultation")).toEqual({ canDelete: true });
+		});
+
+		it("preserves active appointment references by blocking deletion and disabling future bookings", () => {
+			expect(planOfferingDeletion(["appointment-1", "appointment-2"], "Initial Consultation")).toEqual({
+				canDelete: false,
+				message: 'Offering "Initial Consultation" could not be deleted because 2 active appointments still reference it. It has been disabled for future bookings.',
+				alert: {
+					message: 'Offering "Initial Consultation" was disabled for future bookings because 2 active appointments still reference it.',
+					appointmentIds: ["appointment-1", "appointment-2"],
+				},
+			});
 		});
 	});
 

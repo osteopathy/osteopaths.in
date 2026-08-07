@@ -18,6 +18,8 @@ import { listOfferingsFn } from "./offerings/functions";
 import type { OfferingRecord } from "./offerings/server";
 import { getProviderProfileSummaryFn } from "../osteopathy/provider-profile.functions";
 import type { ProviderProfileSummary } from "../osteopathy/types";
+import { getProviderLocationSettingsFn } from "./locations/functions";
+import type { ProviderLocationSettings } from "./locations/types";
 
 export const INBOX_SUMMARY_QUERY_KEY = ["provider-app", "inbox", "summary"] as const;
 export const inboxConversationQueryKey = (conversationId: string) => ["provider-app", "inbox", "conversation", conversationId] as const;
@@ -32,6 +34,7 @@ export const providerAppQueryKeys = {
 	clientAppointmentsWithFilters: (input: { clientId: string; view: ClientAppointmentView; limit: number; cursor?: string }) =>
 		["provider-app", "client-appointments", input.clientId, input.view, input.limit, input.cursor ?? null] as const,
 	offerings: ["provider-app", "offerings"] as const,
+	locations: ["provider-app", "locations"] as const,
 	events: ["provider-app", "events"] as const,
 	articles: ["provider-app", "articles"] as const,
 	profileSummary: ["provider-app", "profile-summary"] as const,
@@ -118,6 +121,13 @@ export function offeringsQueryOptions() {
 		gcTime: 15 * 60_000,
 		refetchOnMount: true,
 		refetchOnWindowFocus: true,
+	});
+}
+
+export function providerLocationSettingsQueryOptions() {
+	return queryOptions<ProviderLocationSettings>({
+		queryKey: providerAppQueryKeys.locations,
+		queryFn: () => getProviderLocationSettingsFn(),
 	});
 }
 

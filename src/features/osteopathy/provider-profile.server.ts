@@ -1,8 +1,10 @@
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	serviceProviderCredentialTable,
+	serviceProviderDateWiseScheduleTable,
 	serviceProviderOfferingTable,
+	serviceProviderPracticeLocationTable,
 	serviceProviderSocialLinkTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
@@ -22,7 +24,8 @@ import type {
 	UpdateProviderPublicDetailsInput,
 	UpsertProviderCredentialInput,
 } from "./types";
-import { normalizeWeekday } from "./booking-domain";
+import { isValidMinimumBookingNotice, normalizeWeekday } from "./booking-domain";
+import { validateScheduleWindows } from "#/features/provider-app/locations/validation";
 
 function sanitizeUsername(value: string): string {
 	return value
@@ -225,15 +228,58 @@ export async function updateProviderAvailability(
 	input: UpdateProviderAvailabilityInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
-	const weeklyHours = input.availabilityMode === "simple"
-		? input.workingDays.map((weekday) => ({ weekday: normalizeWeekday(weekday), startTime: input.opensAt, endTime: input.closesAt }))
-		: input.weeklyHours.map((slot) => ({ ...slot, weekday: normalizeWeekday(slot.weekday) }));
-	const opensAt = weeklyHours.reduce((value, slot) => slot.startTime < value ? slot.startTime : value, "23:59");
-	const closesAt = weeklyHours.reduce((value, slot) => slot.endTime > value ? slot.endTime : value, "00:00");
-	const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));
+	const weeklyWindows = input.weeklyWindows.map((window) => ({
+		locationId: window.locationId.trim(),
+		weekday: normalizeWeekday(window.weekday ?? ""),
+		startTime: window.startTime?.trim() ?? null,
+		endTime: window.endTime?.trim() ?? null,
+	}));
+	const dateOverrides = input.dateOverrides.map((window) => ({
+		locationId: window.disabled ? "" : window.locationId.trim(),
+		date: window.date?.trim(),
+		disabled: Boolean(window.disabled),
+		startTime: window.disabled ? null : window.startTime?.trim() ?? null,
+		endTime: window.disabled ? null : window.endTime?.trim() ?? null,
+	}));
+	if (!input.timezone.trim()) throw new Error("Timezone is required.");
+	if (weeklyWindows.length === 0) throw new Error("Add at least one weekly Schedule window.");
+	validateScheduleWindows(weeklyWindows, dateOverrides);
+	if (!isValidMinimumBookingNotice(input.bookingPolicy.minimumBookingNoticeMinutes)) {
+		throw new Error("Minimum booking notice must be a multiple of 15 minutes.");
+	}
+	const provider = await getProvider(providerId);
+	const activeLocations = await db.select({
+		id: serviceProviderPracticeLocationTable.id,
+		isPrimary: serviceProviderPracticeLocationTable.isPrimary,
+	}).from(serviceProviderPracticeLocationTable).where(and(
+		eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId),
+		eq(serviceProviderPracticeLocationTable.isActive, true),
+	));
+	const allowedLocationIds = new Set(
+		provider.appointmentLocationMode === "single"
+			? activeLocations.filter((location) => location.isPrimary).map((location) => location.id)
+			: activeLocations.map((location) => location.id),
+	);
+	const primaryLocationId = activeLocations.find((location) => location.isPrimary)?.id;
+	if (provider.appointmentLocationMode === "single" && !primaryLocationId) {
+		throw new Error("Choose an active primary Practice location before saving availability.");
+	}
+	const openWindows = [...weeklyWindows, ...dateOverrides.filter((window) => !window.disabled)];
+	if (!openWindows.every((window) => allowedLocationIds.has(window.locationId))) {
+		throw new Error("Schedule windows must use an active Practice location allowed by the current location mode.");
+	}
+	const opensAt = weeklyWindows.reduce(
+		(value, window) => window.startTime && window.startTime < value ? window.startTime : value,
+		"23:59",
+	);
+	const closesAt = weeklyWindows.reduce(
+		(value, window) => window.endTime && window.endTime > value ? window.endTime : value,
+		"00:00",
+	);
+	const workingDays = Array.from(new Set(weeklyWindows.map((window) => window.weekday)));
 
 	const updated = await db.transaction(async (tx) => {
-		const provider = (
+		const updatedProvider = (
 			await tx
 				.update(serviceProviderTable)
 				.set({
@@ -257,14 +303,50 @@ export async function updateProviderAvailability(
 				.where(eq(serviceProviderTable.id, providerId));
 		}
 
-		await tx.delete(serviceProviderWeeklyHoursTable).where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
-		if (weeklyHours.length > 0) {
+		await tx.delete(serviceProviderWeeklyHoursTable).where(
+			provider.appointmentLocationMode === "single"
+				? and(
+					eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId),
+					eq(serviceProviderWeeklyHoursTable.locationId, primaryLocationId),
+				)
+				: eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId),
+		);
+		await tx.delete(serviceProviderDateWiseScheduleTable).where(
+			provider.appointmentLocationMode === "single"
+				? and(
+					eq(serviceProviderDateWiseScheduleTable.serviceProviderId, providerId),
+					or(
+						eq(serviceProviderDateWiseScheduleTable.locationId, primaryLocationId),
+						isNull(serviceProviderDateWiseScheduleTable.locationId),
+					),
+				)
+				: eq(serviceProviderDateWiseScheduleTable.serviceProviderId, providerId),
+		);
+		if (weeklyWindows.length > 0) {
 			await tx.insert(serviceProviderWeeklyHoursTable).values(
-				weeklyHours.map((slot) => ({ ...slot, serviceProviderId: providerId })),
+				weeklyWindows.map((window) => ({
+					serviceProviderId: providerId,
+					locationId: window.locationId,
+					weekday: normalizeWeekday(window.weekday!),
+					startTime: window.startTime!,
+					endTime: window.endTime!,
+				})),
+			);
+		}
+		if (dateOverrides.length > 0) {
+			await tx.insert(serviceProviderDateWiseScheduleTable).values(
+				dateOverrides.map((window) => ({
+					serviceProviderId: providerId,
+					locationId: window.disabled ? null : window.locationId,
+					date: window.date!,
+					startTime: window.disabled ? null : window.startTime,
+					endTime: window.disabled ? null : window.endTime,
+					disabled: Boolean(window.disabled),
+				})),
 			);
 		}
 
-		return provider;
+		return updatedProvider;
 	});
 
 	return { ok: true, provider: updated };
@@ -425,20 +507,30 @@ export async function updateProviderLocation(
 	input: UpdateProviderLocationInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
-	const updated = (
-		await db
+	const values = {
+		street: input.street.trim(),
+		city: input.city.trim(),
+		state: input.state.trim(),
+		postalCode: input.postalCode?.trim() || null,
+		country: input.country.trim(),
+		googleMapLink: input.googleMapLink?.trim() || null,
+	};
+	const updated = await db.transaction(async (tx) => {
+		const provider = (
+			await tx
 			.update(serviceProviderTable)
-			.set({
-				street: input.street.trim(),
-				city: input.city.trim(),
-				state: input.state.trim(),
-				postalCode: input.postalCode?.trim() || null,
-				country: input.country.trim(),
-				googleMapLink: input.googleMapLink?.trim() || null,
-			})
+			.set(values)
 			.where(eq(serviceProviderTable.id, providerId))
 			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })
-	)[0];
+		)[0];
+		await tx.update(serviceProviderPracticeLocationTable)
+			.set(values)
+			.where(and(
+				eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId),
+				eq(serviceProviderPracticeLocationTable.isPrimary, true),
+			));
+		return provider;
+	});
 
 	return { ok: true, provider: updated };
 }

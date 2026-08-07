@@ -1,23 +1,38 @@
-import { text } from "drizzle-orm/sqlite-core";
+import { check, index, text } from "drizzle-orm/sqlite-core";
 import { createTable, id, timestamps } from "../../../utils";
 import { serviceProviderTable } from ".";
-import { relations, type InferSelectModel } from "drizzle-orm";
+import { serviceProviderPracticeLocationTable } from "./location";
+import { relations, sql, type InferSelectModel } from "drizzle-orm";
 
 /** One recurring open interval on one weekday, in the provider's own timezone
  * (serviceProviderTable.timezone). Multiple rows per weekday support split
  * shifts (e.g. 09:00-13:00 and 16:00-20:00 both on Monday). */
-export const serviceProviderWeeklyHoursTable = createTable("service_provider_weekly_hours", {
-	id,
-	serviceProviderId: text("service_provider_id")
-		.notNull()
-		.references(() => serviceProviderTable.id, { onDelete: "cascade" }),
-	weekday: text("weekday", {
-		enum: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-	}).notNull(),
-	startTime: text("start_time").notNull(),
-	endTime: text("end_time").notNull(),
-	...timestamps
-});
+export const serviceProviderWeeklyHoursTable = createTable(
+	"service_provider_weekly_hours",
+	{
+		id,
+		serviceProviderId: text("service_provider_id")
+			.notNull()
+			.references(() => serviceProviderTable.id, { onDelete: "cascade" }),
+		locationId: text("location_id")
+			.notNull()
+			.references(() => serviceProviderPracticeLocationTable.id, { onDelete: "restrict" }),
+		weekday: text("weekday", {
+			enum: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+		}).notNull(),
+		startTime: text("start_time").notNull(),
+		endTime: text("end_time").notNull(),
+		...timestamps
+	},
+	(table) => [
+		index("service_provider_weekly_hours_provider_day_location_idx").on(
+			table.serviceProviderId,
+			table.weekday,
+			table.locationId,
+		),
+		check("service_provider_weekly_hours_valid_interval", sql`${table.startTime} < ${table.endTime}`),
+	],
+);
 
 export type ServiceProviderWeeklyHours = InferSelectModel<typeof serviceProviderWeeklyHoursTable>;
 
@@ -25,5 +40,9 @@ export const serviceProviderWeeklyHoursRelation = relations(serviceProviderWeekl
 	serviceProvider: one(serviceProviderTable, {
 		fields: [serviceProviderWeeklyHoursTable.serviceProviderId],
 		references: [serviceProviderTable.id]
+	}),
+	location: one(serviceProviderPracticeLocationTable, {
+		fields: [serviceProviderWeeklyHoursTable.locationId],
+		references: [serviceProviderPracticeLocationTable.id]
 	})
 }));

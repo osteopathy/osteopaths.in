@@ -5,7 +5,29 @@ import { serviceProviderOfferingTable } from "../offering";
 import { serviceProviderClientTable } from "../../client";
 import { serviceProviderClientReviewTable } from "../../client/review";
 import { userTable } from "../../../user";
+import { serviceProviderPracticeLocationTable } from "../location";
 import { relations, type InferInsertModel, type InferSelectModel } from "drizzle-orm";
+
+export type AppointmentLocationSnapshot = {
+	id: string;
+	name: string;
+	street: string;
+	city: string;
+	state: string;
+	postalCode: string | null;
+	country: string;
+	supportPhone: string | null;
+	googleMapLink: string | null;
+};
+
+export type AppointmentOfferingSnapshot = {
+	id: string;
+	name: string;
+	description: string | null;
+	durationMinutes: number;
+	price: number;
+	currency: string;
+};
 
 /**
  * A booked appointment. `startAt`/`endAt` are absolute UTC instants (computed
@@ -24,6 +46,13 @@ export const serviceProviderAppointmentTable = createTable("service_provider_app
 	offeringId: text("offering_id").references(() => serviceProviderOfferingTable.id, {
 		onDelete: "set null"
 	}),
+	locationId: text("location_id").references(() => serviceProviderPracticeLocationTable.id, {
+		onDelete: "set null"
+	}),
+	/** Populated when a terminal status freezes the then-current live location. */
+	locationSnapshot: text("location_snapshot", { mode: "json" }).$type<AppointmentLocationSnapshot>(),
+	/** Populated alongside locationSnapshot at the terminal-status boundary. */
+	offeringSnapshot: text("offering_snapshot", { mode: "json" }).$type<AppointmentOfferingSnapshot>(),
 	clientId: text("client_id").references(() => serviceProviderClientTable.id, {
 		onDelete: "set null"
 	}),
@@ -112,6 +141,10 @@ export const serviceProviderAppointmentRelation = relations(
 		offering: one(serviceProviderOfferingTable, {
 			fields: [serviceProviderAppointmentTable.offeringId],
 			references: [serviceProviderOfferingTable.id]
+		}),
+		location: one(serviceProviderPracticeLocationTable, {
+			fields: [serviceProviderAppointmentTable.locationId],
+			references: [serviceProviderPracticeLocationTable.id]
 		}),
 		client: one(serviceProviderClientTable, {
 			fields: [serviceProviderAppointmentTable.clientId],

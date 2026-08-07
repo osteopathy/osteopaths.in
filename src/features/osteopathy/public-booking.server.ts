@@ -6,7 +6,9 @@ import {
 	serviceProviderBookingSubmissionTable,
 	serviceProviderClientTable,
 	serviceProviderDateWiseScheduleTable,
+	serviceProviderLocationOfferingTable,
 	serviceProviderOfferingTable,
+	serviceProviderPracticeLocationTable,
 	serviceProviderTable,
 	serviceProviderWeeklyHoursTable,
 } from "#/db/schema";
@@ -17,12 +19,16 @@ import {
 	isWithinAvailability,
 	normalizeBookingPhone,
 	normalizeWeekday,
+	resolveBookingAvailabilityPage,
 	resolveInitialAppointmentStatus,
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
+import {
+	hasFutureAvailabilityForAnyOffering,
+	resolveAvailabilityLocationId,
+	resolveLocationScheduleIntervals,
+} from "./availability-location";
 import type { ProviderBookingDeliveryMode } from "./types";
-
-const DEFAULT_DURATION_MINUTES = 30;
 
 export type PublicBookingInput = {
 	providerUsername: string;
@@ -32,6 +38,7 @@ export type PublicBookingInput = {
 	appointmentDate: string;
 	startTime: string;
 	offeringId?: string;
+	locationId?: string;
 	notes?: string;
 	idempotencyKey: string;
 };
@@ -47,6 +54,10 @@ export type PublicBookingResult = {
 export type PublicBookingAvailability = {
 	timezone: string;
 	dates: Array<{ value: string; label: string; times: string[] }>;
+	nextStartDate: string | null;
+	locationMode: "single" | "multiple";
+	locations: Array<{ id: string; name: string; address: string }>;
+	offerings: Array<{ id: string; name: string; durationMinutes: number; price: number; currency: string }>;
 };
 
 export class BookingError extends Error {
@@ -86,28 +97,123 @@ function localDateNow(timezone: string, now = new Date()) {
 
 export async function getPublicBookingAvailability(
 	providerUsername: string,
-	durationMinutes: number,
+	locationId?: string,
+	offeringId?: string,
+	startDate?: string,
 	now = new Date(),
 ): Promise<PublicBookingAvailability> {
 	const provider = await db.query.serviceProviderTable.findFirst({
 		where: and(eq(serviceProviderTable.username, providerUsername.trim()), eq(serviceProviderTable.status, "active"), eq(serviceProviderTable.isPublic, true)),
 	});
 	if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
-	const duration = Number.isFinite(durationMinutes) && durationMinutes > 0 ? durationMinutes : DEFAULT_DURATION_MINUTES;
+	const locationMode = provider.appointmentLocationMode;
+	const [locations, primaryLocation] = await Promise.all([
+		locationMode === "multiple"
+			? db
+			.select({
+				id: serviceProviderPracticeLocationTable.id,
+				name: serviceProviderPracticeLocationTable.name,
+				street: serviceProviderPracticeLocationTable.street,
+				city: serviceProviderPracticeLocationTable.city,
+				state: serviceProviderPracticeLocationTable.state,
+				postalCode: serviceProviderPracticeLocationTable.postalCode,
+				country: serviceProviderPracticeLocationTable.country,
+			})
+			.from(serviceProviderPracticeLocationTable)
+			.where(and(eq(serviceProviderPracticeLocationTable.serviceProviderId, provider.id), eq(serviceProviderPracticeLocationTable.isActive, true)))
+			: Promise.resolve([]),
+		locationMode === "single"
+			? db.query.serviceProviderPracticeLocationTable.findFirst({
+				where: and(
+					eq(serviceProviderPracticeLocationTable.serviceProviderId, provider.id),
+					eq(serviceProviderPracticeLocationTable.isPrimary, true),
+					eq(serviceProviderPracticeLocationTable.isActive, true),
+				),
+				columns: { id: true },
+			})
+			: Promise.resolve(undefined),
+	]);
+	const selectedLocation = locationMode === "multiple"
+		? locations.find((location) => location.id === locationId)
+		: undefined;
+	const availabilityLocationId = resolveAvailabilityLocationId(
+		locationMode,
+		primaryLocation?.id,
+		selectedLocation?.id,
+	);
+	if (locationMode === "multiple" && locationId && !selectedLocation) {
+		throw new BookingError("validation", "That Practice location is no longer available. Please choose another location.");
+	}
+	const offerings = selectedLocation || locationMode === "single"
+		? await db
+			.select({
+				id: serviceProviderOfferingTable.id,
+				name: serviceProviderOfferingTable.name,
+				durationMinutes: serviceProviderOfferingTable.durationMinutes,
+				price: serviceProviderOfferingTable.price,
+				currency: serviceProviderOfferingTable.currency,
+			})
+			.from(serviceProviderOfferingTable)
+			.innerJoin(serviceProviderLocationOfferingTable, eq(serviceProviderLocationOfferingTable.offeringId, serviceProviderOfferingTable.id))
+			.innerJoin(serviceProviderPracticeLocationTable, eq(serviceProviderPracticeLocationTable.id, serviceProviderLocationOfferingTable.locationId))
+			.where(and(
+				eq(serviceProviderOfferingTable.serviceProviderId, provider.id),
+				eq(serviceProviderPracticeLocationTable.isActive, true),
+				selectedLocation
+					? eq(serviceProviderLocationOfferingTable.locationId, selectedLocation.id)
+					: eq(serviceProviderPracticeLocationTable.isPrimary, true),
+			))
+		: [];
+	const selectedOffering = offerings.find((offering) => offering.id === offeringId) ?? offerings[0];
+	if (locationMode === "multiple" && !selectedLocation) {
+		const bookableLocations = [];
+		for (const location of locations) {
+			const availability = await getPublicBookingAvailability(providerUsername, location.id, undefined, startDate, now);
+			const isBookable = availability.dates.length > 0 || await hasFutureAvailabilityForAnyOffering(
+				availability.offerings,
+				async (candidateOfferingId) => {
+					const candidate = await getPublicBookingAvailability(
+						providerUsername,
+						location.id,
+						candidateOfferingId,
+						startDate,
+						now,
+					);
+					return candidate.dates.length > 0;
+				},
+			);
+			if (isBookable) {
+				bookableLocations.push({
+					id: location.id,
+					name: location.name,
+					address: [location.street, location.city, location.state, location.postalCode, location.country].filter(Boolean).join(", "),
+				});
+			}
+		}
+		return { timezone: provider.timezone, dates: [], nextStartDate: null, locationMode, locations: bookableLocations, offerings: [] };
+	}
+	if (offeringId && !selectedOffering) {
+		throw new BookingError("validation", "That Offering is no longer available at this Practice location. Please choose another Offering.");
+	}
+	if (!selectedOffering) {
+		return { timezone: provider.timezone, dates: [], nextStartDate: null, locationMode, locations: [], offerings: [] };
+	}
+	if (!availabilityLocationId) {
+		return { timezone: provider.timezone, dates: [], nextStartDate: null, locationMode, locations: [], offerings: [] };
+	}
+	const duration = selectedOffering.durationMinutes;
 	const appointments = await db.query.serviceProviderAppointmentTable.findMany({
 		where: eq(serviceProviderAppointmentTable.serviceProviderId, provider.id),
 		columns: { startAt: true, endAt: true, status: true },
 	});
 	const policy = bookingPolicyFromProvider(provider);
 	const firstDate = localDateNow(provider.timezone, now);
-	const days = policy.maxAdvanceBookingDays != null && policy.maxAdvanceBookingDays >= 0
-		? policy.maxAdvanceBookingDays
-		: 90;
-	const lastDate = addCalendarDays(firstDate, days);
+	const page = resolveBookingAvailabilityPage(firstDate, policy.maxAdvanceBookingDays, startDate);
 	const [weeklyHours, dateWiseSchedules] = await Promise.all([
 		db
 			.select({
 				weekday: serviceProviderWeeklyHoursTable.weekday,
+				locationId: serviceProviderWeeklyHoursTable.locationId,
 				start: serviceProviderWeeklyHoursTable.startTime,
 				end: serviceProviderWeeklyHoursTable.endTime,
 			})
@@ -116,6 +222,7 @@ export async function getPublicBookingAvailability(
 		db
 			.select({
 				date: serviceProviderDateWiseScheduleTable.date,
+				locationId: serviceProviderDateWiseScheduleTable.locationId,
 				start: serviceProviderDateWiseScheduleTable.startTime,
 				end: serviceProviderDateWiseScheduleTable.endTime,
 				disabled: serviceProviderDateWiseScheduleTable.disabled,
@@ -123,8 +230,8 @@ export async function getPublicBookingAvailability(
 			.from(serviceProviderDateWiseScheduleTable)
 			.where(and(
 				eq(serviceProviderDateWiseScheduleTable.serviceProviderId, provider.id),
-				gte(serviceProviderDateWiseScheduleTable.date, firstDate),
-				lte(serviceProviderDateWiseScheduleTable.date, lastDate),
+				gte(serviceProviderDateWiseScheduleTable.date, page.startDate),
+				lte(serviceProviderDateWiseScheduleTable.date, page.endDate),
 			)),
 	]);
 	const overridesByDate = new Map<string, typeof dateWiseSchedules>();
@@ -135,22 +242,19 @@ export async function getPublicBookingAvailability(
 	}
 	const dates: PublicBookingAvailability["dates"] = [];
 
-	for (let day = 0; day <= days; day += 1) {
-		const date = addCalendarDays(firstDate, day);
+	for (let day = 0; day <= page.days; day += 1) {
+		const date = addCalendarDays(page.startDate, day);
 		const overrides = overridesByDate.get(date);
-		const intervals = overrides
-			? overrides
-				.filter((interval) => !interval.disabled && interval.start && interval.end)
-				.map((interval) => ({ start: interval.start as string, end: interval.end as string }))
-			: weeklyHours
-				.filter((interval) => {
-					try {
-						return normalizeWeekday(String(interval.weekday)) === providerWeekday(date, provider.timezone);
-					} catch {
-						return false;
-					}
-				})
-				.map((interval) => ({ start: interval.start as string, end: interval.end as string }));
+		const intervals = resolveLocationScheduleIntervals(
+			providerWeekday(date, provider.timezone),
+			availabilityLocationId,
+			weeklyHours.map((interval) => ({
+				...interval,
+				weekday: normalizeWeekday(String(interval.weekday)),
+			})),
+			overrides ?? [],
+			locationMode,
+		);
 		const times: string[] = [];
 		for (const interval of intervals) {
 			const [startHour, startMinute] = interval.start.split(":").map(Number);
@@ -188,7 +292,20 @@ export async function getPublicBookingAvailability(
 		}
 		if (times.length) dates.push({ value: date, label: formatDateLabel(date, provider.timezone), times: [...new Set(times)] });
 	}
-	return { timezone: provider.timezone, dates };
+	return {
+		timezone: provider.timezone,
+		dates,
+		nextStartDate: page.nextStartDate,
+		locationMode,
+		locations: selectedLocation
+			? [{
+				id: selectedLocation.id,
+				name: selectedLocation.name,
+				address: [selectedLocation.street, selectedLocation.city, selectedLocation.state, selectedLocation.postalCode, selectedLocation.country].filter(Boolean).join(", "),
+			}]
+			: [],
+		offerings,
+	};
 }
 
 export async function availabilityIntervals(
@@ -196,19 +313,27 @@ export async function availabilityIntervals(
 	providerId: string,
 	date: string,
 	timezone: string,
+	locationId: string,
+	locationMode: "single" | "multiple",
 ) {
 	const overrides = await transaction
-		.select({ start: serviceProviderDateWiseScheduleTable.startTime, end: serviceProviderDateWiseScheduleTable.endTime, disabled: serviceProviderDateWiseScheduleTable.disabled })
+		.select({
+			date: serviceProviderDateWiseScheduleTable.date,
+			locationId: serviceProviderDateWiseScheduleTable.locationId,
+			start: serviceProviderDateWiseScheduleTable.startTime,
+			end: serviceProviderDateWiseScheduleTable.endTime,
+			disabled: serviceProviderDateWiseScheduleTable.disabled,
+		})
 		.from(serviceProviderDateWiseScheduleTable)
-		.where(and(eq(serviceProviderDateWiseScheduleTable.serviceProviderId, providerId), eq(serviceProviderDateWiseScheduleTable.date, date)));
-
-	if (overrides.length > 0) {
-		return overrides.filter((interval) => !interval.disabled && interval.start && interval.end).map((interval) => ({ start: interval.start as string, end: interval.end as string }));
-	}
+		.where(and(
+			eq(serviceProviderDateWiseScheduleTable.serviceProviderId, providerId),
+			eq(serviceProviderDateWiseScheduleTable.date, date),
+		));
 
 	const weeklyHours = await transaction
 		.select({
 			weekday: serviceProviderWeeklyHoursTable.weekday,
+			locationId: serviceProviderWeeklyHoursTable.locationId,
 			start: serviceProviderWeeklyHoursTable.startTime,
 			end: serviceProviderWeeklyHoursTable.endTime,
 		})
@@ -216,13 +341,13 @@ export async function availabilityIntervals(
 		.where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
 
 	const weekday = providerWeekday(date, timezone);
-	return weeklyHours.filter((interval) => {
-		try {
-			return normalizeWeekday(String(interval.weekday)) === weekday;
-		} catch {
-			return false;
-		}
-	});
+	return resolveLocationScheduleIntervals(
+		weekday,
+		locationId,
+		weeklyHours.map((interval) => ({ ...interval, weekday: normalizeWeekday(String(interval.weekday)) })),
+		overrides,
+		locationMode,
+	);
 }
 
 function validateInput(input: PublicBookingInput) {
@@ -271,15 +396,43 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			return { mode, whatsappNumber, appointment, deliveryStatus, replayed: true };
 		}
 
-		const offering = input.offeringId?.trim()
-			? await transaction.query.serviceProviderOfferingTable.findFirst({ where: and(eq(serviceProviderOfferingTable.id, input.offeringId.trim()), eq(serviceProviderOfferingTable.serviceProviderId, provider.id)) })
-			: undefined;
-		if (input.offeringId?.trim() && !offering) throw new BookingError("validation", "Offering not found.");
+		if (!input.offeringId?.trim()) throw new BookingError("validation", "Please choose an Offering.");
+		const offering = await transaction.query.serviceProviderOfferingTable.findFirst({
+			where: and(eq(serviceProviderOfferingTable.id, input.offeringId.trim()), eq(serviceProviderOfferingTable.serviceProviderId, provider.id)),
+		});
+		if (!offering) throw new BookingError("validation", "Offering not found.");
+		const location = provider.appointmentLocationMode === "multiple"
+			? input.locationId?.trim()
+				? await transaction.query.serviceProviderPracticeLocationTable.findFirst({
+					where: and(
+						eq(serviceProviderPracticeLocationTable.id, input.locationId.trim()),
+						eq(serviceProviderPracticeLocationTable.serviceProviderId, provider.id),
+						eq(serviceProviderPracticeLocationTable.isActive, true),
+					),
+				})
+				: undefined
+			: await transaction.query.serviceProviderPracticeLocationTable.findFirst({
+				where: and(
+					eq(serviceProviderPracticeLocationTable.serviceProviderId, provider.id),
+					eq(serviceProviderPracticeLocationTable.isPrimary, true),
+					eq(serviceProviderPracticeLocationTable.isActive, true),
+				),
+			});
+		if (!location) throw new BookingError("validation", "That Practice location is no longer available. Please choose another location.");
+		const enabledAtLocation = await transaction
+			.select({ id: serviceProviderLocationOfferingTable.id })
+			.from(serviceProviderLocationOfferingTable)
+			.where(and(
+				eq(serviceProviderLocationOfferingTable.locationId, location.id),
+				eq(serviceProviderLocationOfferingTable.offeringId, offering.id),
+			))
+			.limit(1);
+		if (!enabledAtLocation[0]) throw new BookingError("validation", "That Offering is no longer available at this Practice location. Please choose another Offering.");
 		if (!input.appointmentDate || !input.startTime) throw new BookingError("validation", "Appointment date and start time are required.");
 
 		const startAt = resolveProviderLocalDateTime(input.appointmentDate, input.startTime, provider.timezone);
-		const endAt = new Date(startAt.getTime() + (offering?.durationMinutes ?? DEFAULT_DURATION_MINUTES) * 60_000);
-		const intervals = await availabilityIntervals(transaction, provider.id, input.appointmentDate, provider.timezone);
+		const endAt = new Date(startAt.getTime() + offering.durationMinutes * 60_000);
+		const intervals = await availabilityIntervals(transaction, provider.id, input.appointmentDate, provider.timezone, location.id, provider.appointmentLocationMode);
 		if (!isWithinAvailability(startAt, endAt, intervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
 			throw new BookingError("slot_unavailable", bookingPolicyMessage("outside_availability"), "outside_availability");
 		}
@@ -309,7 +462,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 
 		// Keep this recheck immediately before the appointment write. It is
 		// intentionally in the same serialized transaction as the insert.
-		const finalIntervals = await availabilityIntervals(transaction, provider.id, input.appointmentDate, provider.timezone);
+		const finalIntervals = await availabilityIntervals(transaction, provider.id, input.appointmentDate, provider.timezone, location.id, provider.appointmentLocationMode);
 		if (!isWithinAvailability(startAt, endAt, finalIntervals, provider.timezone, provider.bufferBeforeMinutes, provider.bufferAfterMinutes)) {
 			throw new BookingError("slot_unavailable", bookingPolicyMessage("outside_availability"), "outside_availability");
 		}
@@ -336,7 +489,8 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 
 		const [appointment] = await transaction.insert(serviceProviderAppointmentTable).values({
 			serviceProviderId: provider.id,
-			offeringId: offering?.id ?? null,
+			offeringId: offering.id,
+			locationId: location.id,
 			clientId: client.id,
 			patientName: normalized.name,
 			patientEmail: normalized.email,

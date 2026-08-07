@@ -57,3 +57,33 @@ _Avoid_: username page, account page
 **Social link**:
 A provider-owned online-presence link that a client can follow from the public profile to an external platform.
 _Avoid_: social media account, contact link
+
+## Service locations and availability
+
+**Practice location**:
+A reusable named place where a service provider offers services to Clients, with the client-facing address or location details.
+_Avoid_: branch, office, venue
+
+**Offering**:
+A service that a service provider makes available to Clients, with the details needed to request an Appointment.
+_Avoid_: product, package
+
+**Schedule window**:
+A provider's bookable day-and-time interval assigned to one Practice location, either as part of the recurring weekly schedule or as a date-specific override.
+_Avoid_: time slot when referring to provider configuration
+
+**Availability setup mode**:
+The provider's chosen way to author recurring Schedule windows: Simple uses shared hours with one Practice location per selected weekday; Detailed allows multiple location-specific windows per weekday. Both modes produce the same Schedule windows.
+_Avoid_: separate availability system, legacy hours
+
+**Location-specific offering availability**:
+The relationship that enables an Offering at a Practice location and may define location-specific details such as duration, price, or instructions.
+_Avoid_: location service, branch offering
+
+**Offering snapshot**:
+The Offering details frozen on an Appointment after it reaches a terminal lifecycle status, preserving the final historical record.
+_Avoid_: booking-time offering snapshot
+
+**Appointment location snapshot**:
+The Practice location details frozen on an Appointment after it reaches a terminal lifecycle status, preserving the final historical record.
+_Avoid_: booking-time location snapshot

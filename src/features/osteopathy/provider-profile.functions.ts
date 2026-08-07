@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
 import {
 	getMyOsteopathProfile,
 	getProviderProfileSummary,
@@ -29,7 +30,6 @@ import {
 	profilePhotoSchema,
 	publicDetailsSchema,
 } from "#/features/provider-app/profile-settings/form";
-import { normalizeWeekday } from "./booking-domain";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
 	const validBookingModes = {
@@ -192,53 +192,31 @@ export const updateProviderPublicDetailsFn = createServerFn({ method: "POST" })
 	});
 
 export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateProviderAvailabilityInput) => {
-		if (!data?.timezone?.trim()) throw new Error("Timezone is required.");
-		if (data.availabilityMode !== "simple" && data.availabilityMode !== "weekly") {
-			throw new Error("A valid availability mode is required.");
-		}
-		const weeklyHours = Array.isArray(data.weeklyHours)
-			? data.weeklyHours.filter((slot) => slot?.weekday && slot?.startTime && slot?.endTime).map((slot) => ({
-				weekday: normalizeWeekday(slot.weekday),
-				startTime: String(slot.startTime).trim(),
-				endTime: String(slot.endTime).trim(),
-			}))
-			: [];
-		if (weeklyHours.length === 0) throw new Error("Add at least one availability interval.");
-		const workingDays = Array.from(new Set(weeklyHours.map((slot) => slot.weekday)));
-		const opensAt = data.opensAt?.trim() || weeklyHours.reduce((value, slot) => slot.startTime < value ? slot.startTime : value, "23:59");
-		const closesAt = data.closesAt?.trim() || weeklyHours.reduce((value, slot) => slot.endTime > value ? slot.endTime : value, "00:00");
-		const policy = data.bookingPolicy;
-		if (!policy) throw new Error("Booking policy settings are required.");
-		if (policy.maxAdvanceBookingDays !== undefined && policy.maxAdvanceBookingDays !== null
-			&& (!Number.isInteger(policy.maxAdvanceBookingDays) || policy.maxAdvanceBookingDays < 0)) {
-			throw new Error("Maximum advance booking days must be 0 or greater.");
-		}
-		if (!Number.isInteger(policy.minimumBookingNoticeMinutes) || policy.minimumBookingNoticeMinutes < 0) {
-			throw new Error("Minimum booking notice must be 0 or greater.");
-		}
-		if (policy.maxBookingsPerDay !== undefined && policy.maxBookingsPerDay !== null
-			&& (!Number.isInteger(policy.maxBookingsPerDay) || policy.maxBookingsPerDay < 0)) {
-			throw new Error("Maximum bookings per day must be 0 or greater.");
-		}
-		const normalizedPolicy = {
-			maxAdvanceBookingDays: policy.maxAdvanceBookingDays || null,
-			minimumBookingNoticeMinutes: policy.minimumBookingNoticeMinutes,
-			maxBookingsPerDay: policy.maxBookingsPerDay || null,
-		};
-		return {
-			availabilityMode: data.availabilityMode,
-			timezone: data.timezone.trim(),
-			opensAt,
-			closesAt,
-			workingDays,
-			weeklyHours,
-			bookingPolicy: normalizedPolicy,
-		};
-	})
+	.validator(z.object({
+		availabilityMode: z.enum(["simple", "weekly"]),
+		timezone: z.string(),
+		weeklyWindows: z.array(z.object({
+			locationId: z.string(),
+			weekday: z.enum(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]).optional(),
+			startTime: z.string().nullable(),
+			endTime: z.string().nullable(),
+		})),
+		dateOverrides: z.array(z.object({
+			locationId: z.string(),
+			date: z.string().optional(),
+			startTime: z.string().nullable(),
+			endTime: z.string().nullable(),
+			disabled: z.boolean().optional(),
+		})),
+		bookingPolicy: z.object({
+			maxAdvanceBookingDays: z.number().int().min(0).nullable(),
+			minimumBookingNoticeMinutes: z.number().int().min(0),
+			maxBookingsPerDay: z.number().int().min(0).nullable(),
+		}),
+	}))
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderAvailability(request.headers, data);
+		return updateProviderAvailability(request.headers, data as UpdateProviderAvailabilityInput);
 	});
 
 export const updateProviderLocationFn = createServerFn({ method: "POST" })

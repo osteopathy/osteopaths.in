@@ -28,8 +28,8 @@ export function SettingsPage() {
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the profile details and visibility patients see.</span>
 						</Link>
 						<Link to="/osteopathy/location" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Location
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage the street address patients see.</span>
+							Locations
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage your appointment address or Practice locations.</span>
 						</Link>
 						<Link to="/osteopathy/credentials" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Credentials & certifications
@@ -65,7 +65,7 @@ export function SettingsPage() {
 						</Link>
 						<Link to="/osteopathy/availability" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Availability
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Set weekly hours and exceptions.</span>
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Set weekly hours and date-specific Schedule windows.</span>
 						</Link>
 						<Link to="/osteopathy/appointment-booking" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Appointment booking

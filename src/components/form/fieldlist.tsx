@@ -9,6 +9,7 @@ import {
 	createFieldValidators,
 	type FieldLengthConstraint,
 	type FieldValidator,
+	getErrorsForPath,
 	type ValidationTrigger,
 } from "@/components/form/validator"
 import {
@@ -20,7 +21,7 @@ import {
 	CardContent,
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowDownIcon, ArrowUpIcon, CircleDotIcon, DotIcon, OneCircleIcon, Plus as PlusIcon, Trash as TrashIcon } from "@hugeicons/core-free-icons";
+import { ArrowDownIcon, ArrowUpIcon, DotIcon, Plus as PlusIcon, Trash as TrashIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Field } from "./field";
 import { cn } from "@/lib/utils";
@@ -93,7 +94,7 @@ export const FieldList = withForm({
 						? tanstack_field.state.value
 						: [];
 					const pushValue = tanstack_field.pushValue as (value: unknown) => void;
-					const externalErrors = normalizeErrors(errors?.[name]);
+					const externalErrors = getErrorsForPath(errors, name);
 					const fieldErrors = mergeErrors(
 						tanstack_field.state.meta.errors,
 						externalErrors,
@@ -115,6 +116,8 @@ export const FieldList = withForm({
 										onClick={() => {
 											pushValue(deriveFieldDefaultValue(field));
 										}}
+										aria-label={`Add ${label ?? "item"}`}
+										className="min-h-11"
 										variant={(variant === 'enhanced') ? fieldValue.length === 0 ? 'secondary' : 'default' : 'default'}
 									>
 										{(variant === 'enhanced') ? fieldValue.length === 0 ? <><HugeiconsIcon icon={DotIcon} /> Enable</> : <><HugeiconsIcon icon={PlusIcon} /> Add </> : <><HugeiconsIcon icon={PlusIcon} /> Add </>}
@@ -138,7 +141,8 @@ export const FieldList = withForm({
 																size="icon"
 																variant="ghost"
 																type="button"
-																className={`${field.type === "fieldset" ? "size-9" : "size-6"}`}
+																className="size-11"
+																aria-label={`Move ${label ?? "item"} ${index + 1} up`}
 																onClick={() => {
 																	tanstack_field.moveValue(index, index - 1);
 																}}
@@ -153,7 +157,8 @@ export const FieldList = withForm({
 																size="icon"
 																variant="ghost"
 																type="button"
-																className={`${field.type === "fieldset" ? "size-9" : "size-6"}`}
+																className="size-11"
+																aria-label={`Move ${label ?? "item"} ${index + 1} down`}
 																onClick={() => {
 																	tanstack_field.moveValue(index, index + 1);
 																}}
@@ -166,7 +171,8 @@ export const FieldList = withForm({
 																size="icon"
 																variant="destructive"
 																type="button"
-																className={`bg-rose-600/10 shadow-none ${field.type === "fieldset" ? "size-9" : "size-6"} hover:bg-rose-600/15`}
+																className="size-11 bg-rose-600/10 shadow-none hover:bg-rose-600/15"
+																aria-label={`Remove ${label ?? "item"} ${index + 1}`}
 																onClick={() => {
 																	tanstack_field.removeValue(index);
 																}}
@@ -355,19 +361,25 @@ export const FieldListLegacy = withForm({
 	}
 });
 
-function normalizeErrors(errorValue?: string | string[]) {
-	if (!errorValue) {
-		return [] as string[];
-	}
-
-	return Array.isArray(errorValue) ? errorValue : [errorValue];
-}
-
 function mergeErrors(
 	tanstackErrors: unknown[] | undefined,
 	externalErrors: string[],
 ) {
-	return [...(tanstackErrors ?? []), ...externalErrors] as Array<
-		string | string[] | { message?: string } | undefined
-	>;
+	return [
+		...(tanstackErrors ?? []).map(normalizeError),
+		...externalErrors.map((message) => ({ message })),
+	];
+}
+
+function normalizeError(error: unknown): { message?: string } | undefined {
+	if (typeof error === "string") {
+		return { message: error };
+	}
+	if (Array.isArray(error)) {
+		return { message: error.filter((value) => typeof value === "string").join(", ") };
+	}
+	if (error && typeof error === "object" && "message" in error) {
+		return error as { message?: string };
+	}
+	return undefined;
 }

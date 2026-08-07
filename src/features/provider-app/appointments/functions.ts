@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { createAppointment, findAppointmentClient, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
+import { createAppointment, findAppointmentClient, getAppointmentEditorOptions, listAppointmentImpactAlerts, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
 import { createAppointmentSchema, editAppointmentSchema } from "./form";
 
 const appointmentListFiltersSchema = z.object({
@@ -46,14 +46,19 @@ function formatAppointmentDate(value: Date) {
 function formatAppointmentTimestamps(data: {
 	date: Date;
 	startAt: string;
-	endAt: string;
 }) {
 	const date = formatAppointmentDate(data.date);
 	return {
 		startAt: `${date}T${data.startAt}:00`,
-		endAt: `${date}T${data.endAt}:00`,
 	};
 }
+
+export const appointmentEditorOptionsFn = createServerFn({ method: "GET" })
+	.validator(z.object({ appointmentId: z.string().trim().min(1).optional() }))
+	.handler(async ({ data }) => getAppointmentEditorOptions(getRequest().headers, data.appointmentId));
+
+export const listAppointmentImpactAlertsFn = createServerFn({ method: "GET" })
+	.handler(async () => listAppointmentImpactAlerts(getRequest().headers));
 
 export const createAppointmentFn = createServerFn({ method: "POST" })
 	.validator(createAppointmentSchema)
@@ -65,8 +70,9 @@ export const createAppointmentFn = createServerFn({ method: "POST" })
 			email: data.email,
 			phone: data.phone,
 			startAt: timestamps.startAt,
-			endAt: timestamps.endAt,
+			endAt: timestamps.startAt,
 			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
+			locationId: data.locationId === "none" ? undefined : data.locationId,
 			notes: data.notes,
 		});
 	});
@@ -92,6 +98,8 @@ export const rescheduleAppointmentFn = createServerFn({ method: "POST" })
 		return rescheduleAppointment(request.headers, {
 			appointmentId: data.appointmentId,
 			startAt: timestamps.startAt,
-			endAt: timestamps.endAt,
+			endAt: timestamps.startAt,
+			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
+			locationId: data.locationId === "none" ? undefined : data.locationId,
 		});
 	});

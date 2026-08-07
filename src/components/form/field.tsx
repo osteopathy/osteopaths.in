@@ -17,7 +17,7 @@ import { FieldSet } from "./fieldset"
 import { cn } from "@/lib/utils";
 import { evaluateCondition } from "./conditions";
 import type { FormErrors } from "./validator";
-import { createFieldValidators } from "./validator";
+import { createFieldValidators, getErrorsForPath } from "./validator";
 
 export const Field = withForm({
 	defaultValues: {},
@@ -174,7 +174,7 @@ export const Field = withForm({
 							isArray: field.type === "checkbox-group",
 						})}
 						children={(tanstack_field) => {
-							const externalErrors = normalizeErrors(errors?.[name]);
+							const externalErrors = getErrorsForPath(errors, name);
 							const fieldErrors = mergeErrors(
 								tanstack_field.state.meta.errors,
 								externalErrors,
@@ -216,7 +216,7 @@ export const Field = withForm({
 							skipRequired: field.type === "checkbox" || field.type === "switch",
 						})}
 						children={(tanstack_field) => {
-							const externalErrors = normalizeErrors(errors?.[name]);
+							const externalErrors = getErrorsForPath(errors, name);
 							const fieldErrors = mergeErrors(
 								tanstack_field.state.meta.errors,
 								externalErrors,
@@ -267,7 +267,10 @@ export const Field = withForm({
 				>
 					{(values) => {
 						if (field.showIf) {
-							const isVisible = evaluateCondition(field.showIf!, values);
+							const isVisible = evaluateCondition(
+								resolveRelativeCondition(field.showIf!, name),
+								values,
+							);
 							if (!isVisible) return null;
 						}
 						return renderFieldWithValues(values as Record<string, unknown>);
@@ -278,6 +281,28 @@ export const Field = withForm({
 		return renderFieldWithValues((form.state.values ?? {}) as Record<string, unknown>);
 	}
 })
+
+function resolveRelativeCondition(
+	condition: Parameters<typeof evaluateCondition>[0],
+	name: string,
+): Parameters<typeof evaluateCondition>[0] {
+	if (!Array.isArray(condition)) {
+		return condition;
+	}
+
+	if (typeof condition[0] === "string" && condition.length === 3) {
+		const [path, operator, value] = condition;
+		if (!path.startsWith("./")) {
+			return condition;
+		}
+		const parentPath = name.replace(/(?:\.|\[)[^.\[]+$/, "");
+		return [`${parentPath}.${path.slice(2)}`, operator, value] as Parameters<typeof evaluateCondition>[0];
+	}
+
+	return condition.map((part) =>
+		Array.isArray(part) ? resolveRelativeCondition(part as Parameters<typeof evaluateCondition>[0], name) : part,
+	) as Parameters<typeof evaluateCondition>[0];
+}
 
 function normalizeLinkedEffects(linked?: LinkedFieldEffect | LinkedFieldEffect[]) {
 	if (!linked) {
@@ -328,19 +353,25 @@ function setValueAtPath(values: Record<string, unknown>, path: string, value: un
 	return nextValues;
 }
 
-function normalizeErrors(errorValue?: string | string[]) {
-	if (!errorValue) {
-		return [] as string[];
-	}
-
-	return Array.isArray(errorValue) ? errorValue : [errorValue];
-}
-
 function mergeErrors(
 	tanstackErrors: unknown[] | undefined,
 	externalErrors: string[],
 ) {
-	return [...(tanstackErrors ?? []), ...externalErrors] as Array<
-		string | string[] | { message?: string } | undefined
-	>;
+	return [
+		...(tanstackErrors ?? []).map(normalizeError),
+		...externalErrors.map((message) => ({ message })),
+	];
+}
+
+function normalizeError(error: unknown): { message?: string } | undefined {
+	if (typeof error === "string") {
+		return { message: error };
+	}
+	if (Array.isArray(error)) {
+		return { message: error.filter((value) => typeof value === "string").join(", ") };
+	}
+	if (error && typeof error === "object" && "message" in error) {
+		return error as { message?: string };
+	}
+	return undefined;
 }

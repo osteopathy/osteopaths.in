@@ -14,11 +14,13 @@ export * from "./organization/index";
 export * from "./student";
 
 export * from "./service/provider/appointment/index";
+export * from "./service/provider/appointment/impact-alert";
 export * from "./service/provider/appointment/booking-submission";
 export * from "./service/provider/appointment/delivery-attempt";
 export * from "./service/provider/date_wise_schedule";
 export * from "./service/provider/weekly_hours";
 export * from "./service/provider/offering";
+export * from "./service/provider/location";
 export * from "./service/provider/credential";
 export * from "./service/provider/testimonial";
 export * from "./service/provider/social_link";

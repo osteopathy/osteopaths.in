@@ -69,6 +69,42 @@ export function bookingPolicyFromProvider(provider: unknown): BookingPolicy {
 	};
 }
 
+export function isValidMinimumBookingNotice(minutes: unknown): minutes is number {
+	return Number.isInteger(minutes) && (minutes as number) >= 0 && (minutes as number) % 15 === 0;
+}
+
+function addCalendarDays(date: string, days: number) {
+	const value = new Date(`${date}T12:00:00.000Z`);
+	value.setUTCDate(value.getUTCDate() + days);
+	return value.toISOString().slice(0, 10);
+}
+
+export function resolveBookingAvailabilityPage(
+	firstDate: string,
+	maxAdvanceBookingDays: number | null,
+	startDate?: string,
+) {
+	const pageStart = startDate && startDate > firstDate ? startDate : firstDate;
+	const maximumDate = maxAdvanceBookingDays == null
+		? null
+		: addCalendarDays(firstDate, maxAdvanceBookingDays);
+	if (maximumDate && pageStart > maximumDate) {
+		return { startDate: pageStart, endDate: pageStart, days: -1, nextStartDate: null };
+	}
+	const pageEnd = maximumDate && maximumDate < addCalendarDays(pageStart, 89)
+		? maximumDate
+		: addCalendarDays(pageStart, 89);
+	const days = Math.round((
+		new Date(`${pageEnd}T12:00:00.000Z`).getTime() - new Date(`${pageStart}T12:00:00.000Z`).getTime()
+	) / (24 * 60 * 60_000));
+	return {
+		startDate: pageStart,
+		endDate: pageEnd,
+		days,
+		nextStartDate: maximumDate === pageEnd ? null : addCalendarDays(pageEnd, 1),
+	};
+}
+
 const reservingStatuses = new Set<BookingAppointmentStatus>([
 	"requested",
 	"pending",

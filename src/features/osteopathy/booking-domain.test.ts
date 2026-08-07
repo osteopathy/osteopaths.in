@@ -3,7 +3,9 @@ import {
 	bookingPolicyViolation,
 	hasAppointmentOverlap,
 	isWithinAvailability,
+	isValidMinimumBookingNotice,
 	normalizeBookingPhone,
+	resolveBookingAvailabilityPage,
 	resolveInitialAppointmentStatus,
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
@@ -11,6 +13,31 @@ import {
 describe("booking domain", () => {
 	it("normalizes phone presentation for provider-scoped matching", () => {
 		expect(normalizeBookingPhone("+91 (98765) 43210")).toBe("919876543210");
+	});
+
+	it("only accepts minimum booking notices in 15-minute increments", () => {
+		expect(isValidMinimumBookingNotice(0)).toBe(true);
+		expect(isValidMinimumBookingNotice(15)).toBe(true);
+		expect(isValidMinimumBookingNotice(30)).toBe(true);
+		expect(isValidMinimumBookingNotice(1)).toBe(false);
+		expect(isValidMinimumBookingNotice(20)).toBe(false);
+	});
+
+	it("continues unlimited booking availability beyond the initial page", () => {
+		const firstPage = resolveBookingAvailabilityPage("2026-08-06", null);
+		const nextPage = resolveBookingAvailabilityPage("2026-08-06", null, firstPage.nextStartDate ?? undefined);
+
+		expect(firstPage.endDate).toBe("2026-11-03");
+		expect(firstPage.nextStartDate).toBe("2026-11-04");
+		expect(nextPage.startDate).toBe("2026-11-04");
+		expect(nextPage.nextStartDate).not.toBeNull();
+	});
+
+	it("ends a limited booking range at the configured maximum advance", () => {
+		expect(resolveBookingAvailabilityPage("2026-08-06", 30)).toMatchObject({
+			endDate: "2026-09-05",
+			nextStartDate: null,
+		});
 	});
 
 	it("converts provider-local time to an instant", () => {

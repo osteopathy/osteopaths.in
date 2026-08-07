@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LocationPage } from "#/features/provider-app/profile-settings/location-page";
+import { AppointmentLocationsPage } from "#/features/provider-app/locations";
 
 export const Route = createFileRoute("/osteopathy/location")({
-	component: LocationPage,
+	component: AppointmentLocationsPage,
 });

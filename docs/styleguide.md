@@ -263,6 +263,9 @@ export const clientSchema = defineForm(clientFields);
   a message string, and may be async.
 - Issues carry a path, which is what makes them land on a field. See
   [useFormServerMutation](#useformservermutation).
+- A nested field may reference a sibling in `showIf` with a `./` path, such as
+  `showIf: ["./disabled", "ne", true]`. The renderer resolves it against the
+  field's parent fieldset or fieldlist item.
 - `InferFormShape<typeof fields>` is the submit payload type; derive it, do not hand-write
   it alongside the record.
 - Use `type: "date-range"` for a range picker. It submits a `{ from?: Date; to?: Date }`

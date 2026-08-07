@@ -1,5 +1,29 @@
 export type FormErrors = Record<string, string | string[]>;
 
+function normalizeFieldPath(path: string) {
+	return path.replace(/\[(\d+)\]/g, ".$1");
+}
+
+export function getErrorsForPath(errors: FormErrors | undefined, path: string) {
+	if (!errors) {
+		return [] as string[];
+	}
+
+	const directErrors = errors[path];
+	if (directErrors) {
+		return Array.isArray(directErrors) ? directErrors : [directErrors];
+	}
+
+	const normalizedPath = normalizeFieldPath(path);
+	for (const [errorPath, errorValue] of Object.entries(errors)) {
+		if (normalizeFieldPath(errorPath) === normalizedPath) {
+			return Array.isArray(errorValue) ? errorValue : [errorValue];
+		}
+	}
+
+	return [] as string[];
+}
+
 export type ValidationTrigger = "submit" | "blur" | "change";
 
 export type FieldValidationResult =

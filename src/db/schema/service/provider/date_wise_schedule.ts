@@ -1,6 +1,7 @@
-import { relations, type InferInsertModel, type InferSelectModel } from "drizzle-orm";
-import { integer, text } from "drizzle-orm/sqlite-core";
+import { relations, sql, type InferInsertModel, type InferSelectModel } from "drizzle-orm";
+import { check, index, integer, text } from "drizzle-orm/sqlite-core";
 import { serviceProviderTable } from ".";
+import { serviceProviderPracticeLocationTable } from "./location";
 import { createTable, id, timestamps } from "../../../utils";
 
 /**
@@ -17,12 +18,28 @@ export const serviceProviderDateWiseScheduleTable = createTable(
 		serviceProviderId: text("service_provider_id")
 			.notNull()
 			.references(() => serviceProviderTable.id, { onDelete: "cascade" }),
+		/** Null only for a provider-wide whole-day closure. */
+		locationId: text("location_id").references(() => serviceProviderPracticeLocationTable.id, {
+			onDelete: "restrict"
+		}),
 		date: text("date").notNull(), // ISO "YYYY-MM-DD", provider-local calendar date
 		startTime: text("start_time"),
 		endTime: text("end_time"),
 		disabled: integer("disabled", { mode: "boolean" }).notNull().default(false),
 		...timestamps
-	}
+	},
+	(table) => [
+		index("service_provider_date_schedule_provider_date_location_idx").on(
+			table.serviceProviderId,
+			table.date,
+			table.locationId,
+		),
+		check(
+			"service_provider_date_schedule_valid_window",
+			sql`(${table.disabled} = true AND ${table.locationId} IS NULL AND ${table.startTime} IS NULL AND ${table.endTime} IS NULL)
+				OR (${table.disabled} = false AND ${table.locationId} IS NOT NULL AND ${table.startTime} IS NOT NULL AND ${table.endTime} IS NOT NULL AND ${table.startTime} < ${table.endTime})`,
+		),
+	]
 );
 
 export type ServiceProviderDateWiseSchedule = InferSelectModel<
@@ -39,5 +56,9 @@ export const serviceProviderDateWiseScheduleRelation = relations(
 			fields: [serviceProviderDateWiseScheduleTable.serviceProviderId],
 			references: [serviceProviderTable.id]
 		}),
+		location: one(serviceProviderPracticeLocationTable, {
+			fields: [serviceProviderDateWiseScheduleTable.locationId],
+			references: [serviceProviderPracticeLocationTable.id]
+		})
 	})
 );

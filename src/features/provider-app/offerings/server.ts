@@ -1,5 +1,23 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, inArray } from "drizzle-orm";
 import { requireOsteopathyProvider } from "../provider-access.server";
+
+const activeAppointmentStatuses = ["requested", "pending", "accepted", "confirmed"] as const;
+
+export function planOfferingDeletion(activeAppointmentIds: string[], offeringName: string) {
+	if (!activeAppointmentIds.length) {
+		return { canDelete: true as const };
+	}
+
+	const count = activeAppointmentIds.length;
+	return {
+		canDelete: false as const,
+		message: `Offering "${offeringName}" could not be deleted because ${count} active appointment${count === 1 ? "" : "s"} still reference it. It has been disabled for future bookings.`,
+		alert: {
+			message: `Offering "${offeringName}" was disabled for future bookings because ${count} active appointment${count === 1 ? "" : "s"} still reference it.`,
+			appointmentIds: activeAppointmentIds,
+		},
+	};
+}
 export type OfferingInput = {
 	name: string;
 	description?: string;
@@ -93,44 +111,125 @@ export async function createOffering(headers: Headers, input: OfferingInput): Pr
 export async function updateOffering(headers: Headers, id: string, input: OfferingInput): Promise<OfferingRecord> {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const normalized = normalizeOfferingInput(input);
-	const [{ db }, { serviceProviderOfferingTable }] = await Promise.all([
+	const [{ db }, {
+		serviceProviderAppointmentImpactAlertTable,
+		serviceProviderAppointmentTable,
+		serviceProviderOfferingTable,
+		serviceProviderTable,
+	}] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
 	]);
 
-	const [updated] = await db
-		.update(serviceProviderOfferingTable)
-		.set(normalized)
-		.where(and(eq(serviceProviderOfferingTable.id, id), eq(serviceProviderOfferingTable.serviceProviderId, providerId)))
-		.returning({
-			id: serviceProviderOfferingTable.id,
-			name: serviceProviderOfferingTable.name,
-			description: serviceProviderOfferingTable.description,
-			durationMinutes: serviceProviderOfferingTable.durationMinutes,
-			price: serviceProviderOfferingTable.price,
-			currency: serviceProviderOfferingTable.currency,
-			sortOrder: serviceProviderOfferingTable.sortOrder,
+	return db.transaction(async (transaction) => {
+		const existing = await transaction.query.serviceProviderOfferingTable.findFirst({
+			where: and(eq(serviceProviderOfferingTable.id, id), eq(serviceProviderOfferingTable.serviceProviderId, providerId)),
 		});
-
-	if (!updated) {
-		throw new Error("Offering not found.");
-	}
-
-	return updated;
+		if (!existing) throw new Error("Offering not found.");
+		const [updated] = await transaction
+			.update(serviceProviderOfferingTable)
+			.set(normalized)
+			.where(eq(serviceProviderOfferingTable.id, id))
+			.returning();
+		if (!updated) throw new Error("Unable to update Offering.");
+		if (updated.durationMinutes !== existing.durationMinutes) {
+			const provider = await transaction.query.serviceProviderTable.findFirst({
+				where: eq(serviceProviderTable.id, providerId),
+			});
+			if (!provider) throw new Error("Provider not found.");
+			const { recalculateOfferingAppointmentDurations } = await import("../appointments/server");
+			await recalculateOfferingAppointmentDurations(transaction, provider, updated);
+		} else {
+			const detailsChanged = (
+				updated.name !== existing.name
+				|| updated.description !== existing.description
+				|| updated.price !== existing.price
+				|| updated.currency !== existing.currency
+				|| updated.sortOrder !== existing.sortOrder
+			);
+			if (detailsChanged) {
+				const activeAppointments = await transaction.select({ id: serviceProviderAppointmentTable.id })
+					.from(serviceProviderAppointmentTable)
+					.where(and(
+						eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+						eq(serviceProviderAppointmentTable.offeringId, updated.id),
+						inArray(serviceProviderAppointmentTable.status, activeAppointmentStatuses),
+					));
+				if (activeAppointments.length) {
+					await transaction.insert(serviceProviderAppointmentImpactAlertTable).values({
+						serviceProviderId: providerId,
+						source: "offering",
+						message: `Offering details changed for ${activeAppointments.length} active appointment${activeAppointments.length === 1 ? "" : "s"}.`,
+						appointmentIds: activeAppointments.map((appointment) => appointment.id),
+					});
+				}
+			}
+		}
+		return {
+			id: updated.id,
+			name: updated.name,
+			description: updated.description,
+			durationMinutes: updated.durationMinutes,
+			price: updated.price,
+			currency: updated.currency,
+			sortOrder: updated.sortOrder,
+		};
+	});
 }
 
 export async function deleteOffering(headers: Headers, id: string): Promise<void> {
 	const { providerId } = await requireOsteopathyProvider(headers);
-	const [{ db }, { serviceProviderOfferingTable }] = await Promise.all([
+	const [{ db }, {
+		serviceProviderAppointmentImpactAlertTable,
+		serviceProviderAppointmentTable,
+		serviceProviderLocationOfferingTable,
+		serviceProviderOfferingTable,
+	}] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
 	]);
 
-	const result = await db
-		.delete(serviceProviderOfferingTable)
-		.where(and(eq(serviceProviderOfferingTable.id, id), eq(serviceProviderOfferingTable.serviceProviderId, providerId)));
+	const plan = await db.transaction(async (transaction) => {
+		const offering = await transaction.query.serviceProviderOfferingTable.findFirst({
+			where: and(
+				eq(serviceProviderOfferingTable.id, id),
+				eq(serviceProviderOfferingTable.serviceProviderId, providerId),
+			),
+		});
+		if (!offering) throw new Error("Offering not found.");
 
-	if (result.rowsAffected === 0) {
-		throw new Error("Offering not found.");
+		const activeAppointments = await transaction
+			.select({ id: serviceProviderAppointmentTable.id })
+			.from(serviceProviderAppointmentTable)
+			.where(and(
+				eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+				eq(serviceProviderAppointmentTable.offeringId, offering.id),
+				inArray(serviceProviderAppointmentTable.status, activeAppointmentStatuses),
+			));
+		const deletionPlan = planOfferingDeletion(
+			activeAppointments.map((appointment) => appointment.id),
+			offering.name,
+		);
+		if (!deletionPlan.canDelete) {
+			await transaction
+				.delete(serviceProviderLocationOfferingTable)
+				.where(eq(serviceProviderLocationOfferingTable.offeringId, offering.id));
+			await transaction.insert(serviceProviderAppointmentImpactAlertTable).values({
+				serviceProviderId: providerId,
+				source: "offering",
+				message: deletionPlan.alert.message,
+				appointmentIds: deletionPlan.alert.appointmentIds,
+			});
+			return deletionPlan;
+		}
+
+		await transaction
+			.delete(serviceProviderOfferingTable)
+			.where(eq(serviceProviderOfferingTable.id, offering.id));
+		return deletionPlan;
+	});
+
+	if (!plan.canDelete) {
+		throw new Error(plan.message);
 	}
 }

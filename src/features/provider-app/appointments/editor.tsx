@@ -4,12 +4,13 @@ import { useServerFn } from "@tanstack/react-start";
 import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
-import { createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
+import { appointmentEditorOptionsFn, createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
 import { createAppointmentFields, editAppointmentFields, type CreateAppointmentFormValues, type EditAppointmentFormValues } from "./form";
-import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
+import { providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
-import type { AppointmentRecord } from "./server";
+import type { AppointmentEditorOptions, AppointmentRecord } from "./server";
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
+import { eligibleAppointmentOfferings } from "./offering-selection";
 
 function formatTimeValue(value: Date) {
 	return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
@@ -24,6 +25,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 	const [phone, setPhone] = useState(appointment?.patientPhone ?? "");
 	const [debouncedPhone, setDebouncedPhone] = useState("");
 	const lookupClient = useServerFn(findAppointmentClientFn);
+	const loadEditorOptions = useServerFn(appointmentEditorOptionsFn);
 	const createAppointment = useFormServerMutation(createAppointmentFn, {
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
@@ -47,27 +49,40 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 		queryFn: () => lookupClient({ data: { phone: debouncedPhone } }) as Promise<ClientRecord | null>,
 		enabled: mode === "create" && debouncedPhone.length >= 7,
 	});
-	const { data: offerings = [], isLoading: isLoadingOfferings } = useQuery(offeringsQueryOptions());
+	const { data: options, isLoading: isLoadingOptions } = useQuery({
+		queryKey: ["provider-app", "appointment-editor-options", appointment?.id],
+		queryFn: () => loadEditorOptions({ data: { appointmentId: appointment?.id } }) as Promise<AppointmentEditorOptions>,
+	});
 	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
+	const [selectedLocationId, setSelectedLocationId] = useState(appointment?.locationId ?? "none");
 	const fields = useMemo(() => {
-		if (mode === "edit") {
-			return addDefaultValues(editAppointmentFields, {
-				appointmentId: appointment?.id ?? "",
-				date: initialDate,
-				time: {
-					startAt: appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00",
-					endAt: appointment ? formatTimeValue(new Date(appointment.endAt)) : "09:30",
-				},
-			});
-		}
-
-		return updateFormFields(
-			createAppointmentFields,
+		const locationItems = [{ value: "none", label: "Select a location" }, ...(options?.locations ?? []).map((location) => ({ value: location.id, label: location.name }))];
+		const eligibleOfferings = eligibleAppointmentOfferings(
+			options?.offerings ?? [],
+			options?.locationMode ?? "single",
+			selectedLocationId,
+		);
+		const fieldsWithOptions = updateFormFields(
+			updateFormFields(
+				mode === "edit" ? editAppointmentFields : createAppointmentFields,
+				["locationId"],
+				"items",
+				locationItems,
+			),
 			["offeringId"],
 			"items",
-			[{ value: "none", label: "No offering" }, ...offerings.map((offering) => ({ value: offering.id, label: offering.name }))],
+			[{ value: "none", label: "Select an Offering" }, ...eligibleOfferings.map((offering) => ({ value: offering.id, label: `${offering.name} (${offering.durationMinutes} min)` }))],
 		);
-	}, [appointment, initialDate, mode, offerings]);
+		return mode === "edit"
+			? addDefaultValues(fieldsWithOptions, {
+				appointmentId: appointment?.id ?? "",
+				date: initialDate,
+				startAt: appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00",
+				locationId: appointment?.locationId ?? "none",
+				offeringId: appointment?.offeringId ?? "none",
+			})
+			: fieldsWithOptions;
+	}, [appointment, initialDate, mode, options, selectedLocationId]);
 
 	async function handleSubmit(data: unknown) {
 		if (mode === "edit") {
@@ -92,8 +107,11 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 					<p>{client.email || "No email saved"} · This appointment will attach automatically.</p>
 				</div>
 			) : null}
-			{!isLoadingOfferings ? (
-				<Form fields={fields} errors={mutation.formErrors ?? undefined} onValuesChange={(values) => setPhone(String(values.phone ?? ""))} onSubmit={handleSubmit} className="space-y-4">
+			{!isLoadingOptions ? (
+				<Form fields={fields} errors={mutation.formErrors ?? undefined} onValuesChange={(values) => {
+					setPhone(String(values.phone ?? ""));
+					setSelectedLocationId(String(values.locationId ?? "none"));
+				}} onSubmit={handleSubmit} className="space-y-4">
 					{(Render) => (
 						<>
 							<Render className="grid gap-3 sm:grid-cols-2" />
@@ -102,7 +120,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 						</>
 					)}
 				</Form>
-			) : <p className="text-sm text-muted-foreground">Loading offerings...</p>}
+			) : <p className="text-sm text-muted-foreground">Loading appointment options...</p>}
 		</div>
 	);
 }

@@ -266,12 +266,20 @@ export type UpdateProviderPublicDetailsInput = Omit<
 	"profilePhotoUrl" | "street" | "city" | "state" | "postalCode" | "country" | "timezone" | "opensAt" | "closesAt" | "workingDays" | "approvalMode" | "bookingVerificationMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink" | "whatsappNumber"
 >;
 
-export type UpdateProviderAvailabilityInput = Pick<
-	UpdateMyOsteopathProfileInput,
-	"timezone" | "opensAt" | "closesAt" | "workingDays"
-> & {
+export type ProviderScheduleWindow = {
+	id?: string;
+	locationId: string;
+	weekday?: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
+	date?: string;
+	startTime: string | null;
+	endTime: string | null;
+	disabled?: boolean;
+};
+
+export type UpdateProviderAvailabilityInput = Pick<UpdateMyOsteopathProfileInput, "timezone"> & {
 	availabilityMode: ProviderAvailabilityMode;
-	weeklyHours: ProviderWeeklyHour[];
+	weeklyWindows: ProviderScheduleWindow[];
+	dateOverrides: ProviderScheduleWindow[];
 	bookingPolicy: UpdateProviderBookingPolicyInput;
 };
 

@@ -123,6 +123,14 @@ function formatDateRangeValue(value: DateRange) {
 	return value.from?.toLocaleDateString() ?? value.to?.toLocaleDateString() ?? "Select date range";
 }
 
+function formatDateInputValue(date: Date) {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, "0");
+	const day = String(date.getDate()).padStart(2, "0");
+
+	return `${year}-${month}-${day}`;
+}
+
 function DateRangeFieldInput({
 	value,
 	onValueChange,
@@ -607,7 +615,7 @@ export function FieldType({
 				: null;
 	const dateInputValue =
 		normalizedDateValue && !Number.isNaN(normalizedDateValue.getTime())
-			? normalizedDateValue.toISOString().split("T")[0]
+			? formatDateInputValue(normalizedDateValue)
 			: "";
 
 	switch (field.type) {

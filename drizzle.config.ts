@@ -10,6 +10,7 @@ export default defineConfig({
 		authToken: process.env.DATABASE_AUTH_TOKEN,
 		url: process.env.DATABASE_URL
 	},
+	out: "src/db/migrations",
 	verbose: true,
 	strict: true
 });

@@ -3,10 +3,7 @@ import { defineForm } from "#/components/form/schema";
 
 const appointmentScheduleFields = {
 	date: { type: "date", label: "Date", required: true },
-	time: {
-		startAt: { type: "time", label: "Starts at", required: true, defaultValue: "09:00" },
-		endAt: { type: "time", label: "Ends at", required: true, defaultValue: "09:30" },
-	},
+	startAt: { type: "time", label: "Starts at", required: true, defaultValue: "09:00" },
 } satisfies FieldRecord;
 
 export const createAppointmentFields = {
@@ -22,10 +19,18 @@ export const createAppointmentFields = {
 	name: { type: "text", label: "Patient name", required: true, placeholder: "e.g. Asha Rao" },
 	email: { type: "text", label: "Email", placeholder: "you@example.com" },
 	...appointmentScheduleFields,
+	locationId: {
+		type: "select",
+		label: "Practice location",
+		items: [{ value: "none", label: "Select a location" }],
+		defaultValue: "none",
+	},
 	offeringId: {
 		type: "select",
 		label: "Offering",
-		items: [{ value: "none", label: "No offering" }],
+		required: true,
+		validator: (value) => value !== "none" || "Choose an Offering.",
+		items: [{ value: "none", label: "Select an Offering" }],
 		defaultValue: "none",
 	},
 	notes: { type: "textarea", label: "Notes", placeholder: "Private appointment notes" },
@@ -34,6 +39,8 @@ export const createAppointmentFields = {
 export const editAppointmentFields = {
 	appointmentId: { type: "hidden", required: true },
 	...appointmentScheduleFields,
+	locationId: createAppointmentFields.locationId,
+	offeringId: createAppointmentFields.offeringId,
 } satisfies FieldRecord;
 
 export const createAppointmentSchema = defineForm(createAppointmentFields);

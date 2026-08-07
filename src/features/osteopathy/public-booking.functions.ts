@@ -11,8 +11,10 @@ export const createPublicBookingFn = createServerFn({ method: "POST" })
 	});
 
 export const getPublicBookingAvailabilityFn = createServerFn({ method: "GET" })
-	.validator((data: { providerUsername: string; durationMinutes: number }) => ({
+	.validator((data: { providerUsername: string; locationId?: string; offeringId?: string; startDate?: string }) => ({
 		providerUsername: data.providerUsername.trim(),
-		durationMinutes: data.durationMinutes,
+		locationId: data.locationId?.trim() || undefined,
+		offeringId: data.offeringId?.trim() || undefined,
+		startDate: data.startDate,
 	}))
-	.handler(async ({ data }) => getPublicBookingAvailability(data.providerUsername, data.durationMinutes));
+	.handler(async ({ data }) => getPublicBookingAvailability(data.providerUsername, data.locationId, data.offeringId, data.startDate));

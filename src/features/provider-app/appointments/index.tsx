@@ -1,4 +1,6 @@
 import { useMemo, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { authClient } from "#/lib/auth-client";
 import { Link } from "@tanstack/react-router";
 import Form from "#/components/form";
@@ -8,6 +10,7 @@ import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay
 import { Button, buttonVariants } from "#/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { useAppointments } from "./use-appointments";
+import { listAppointmentImpactAlertsFn } from "./functions";
 import { AppointmentEditor } from "./editor";
 import type { AppointmentRecord, AppointmentStatus } from "./server";
 import { ClientEditor } from "../clients/editor";
@@ -38,6 +41,12 @@ export function AppointmentsPage() {
 	const [editingAppointment, setEditingAppointment] = useState<AppointmentRecord | null>(null);
 	const [addingClientFor, setAddingClientFor] = useState<AppointmentRecord | null>(null);
 	const [clientLinkNotice, setClientLinkNotice] = useState<{ clientId: string; message: string } | null>(null);
+	const loadImpactAlerts = useServerFn(listAppointmentImpactAlertsFn);
+	const { data: impactAlerts = [] } = useQuery({
+		queryKey: ["provider-app", "appointment-impact-alerts"],
+		queryFn: () => loadImpactAlerts(),
+		enabled: Boolean(session?.user),
+	});
 	const formatFilterDate = (value?: Date) => {
 		if (!value) return undefined;
 		const year = value.getFullYear();
@@ -124,6 +133,15 @@ export function AppointmentsPage() {
 			</ResponsiveFormOverlay>
 
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+				{impactAlerts.length > 0 ? (
+					<div className="mb-3 space-y-2" aria-live="polite">
+						{impactAlerts.map((alert) => (
+							<div key={alert.id} className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status">
+								{alert.message}
+							</div>
+						))}
+					</div>
+				) : null}
 				{clientLinkNotice ? (
 					<div className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm" role="status" aria-live="polite">
 						<span>{clientLinkNotice.message}</span>

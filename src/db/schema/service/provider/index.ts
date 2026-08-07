@@ -18,6 +18,11 @@ import { serviceProviderClientReviewTable } from "../client/review";
 import { eventOrganizerTable } from "../../event/organizer";
 import { eventRegistrationTable } from "../../event/registration";
 import { articleProviderTable } from "../../article/provider";
+import { serviceProviderPracticeLocationTable } from "./location";
+
+export const serviceProviderAppointmentLocationModes = ["single", "multiple"] as const;
+export type ServiceProviderAppointmentLocationMode =
+	(typeof serviceProviderAppointmentLocationModes)[number];
 
 /**
  * A provider's public profile within a `service` vertical (today, always the
@@ -89,6 +94,12 @@ export const serviceProviderTable = createTable("service_provider", {
 	rating: real("rating"),
 	bookingLink: text("booking_link"),
 	googleMapLink: text("google_map_link"),
+	/** Single location preserves the legacy address flow; Multiple is explicit opt-in. */
+	appointmentLocationMode: text("appointment_location_mode", {
+		enum: serviceProviderAppointmentLocationModes
+	})
+		.notNull()
+		.default("single"),
 	/**
 	 * Controls how appointment requests become active bookings:
 	 * - auto_approve: all new appointments are approved immediately
@@ -178,6 +189,7 @@ export const serviceProviderRelation = relations(serviceProviderTable, ({ one, m
 	subscriptions: many(serviceSubscriptionTable),
 	dateWiseScheduleList: many(serviceProviderDateWiseScheduleTable),
 	weeklyHours: many(serviceProviderWeeklyHoursTable),
+	practiceLocations: many(serviceProviderPracticeLocationTable),
 	offerings: many(serviceProviderOfferingTable),
 	credentials: many(serviceProviderCredentialTable),
 	testimonials: many(serviceProviderTestimonialTable),

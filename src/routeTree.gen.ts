@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as BrandRouteImport } from './routes/brand'
 import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -59,6 +60,11 @@ const UsernameRoute = UsernameRouteImport.update({
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BrandRoute = BrandRouteImport.update({
+  id: '/brand',
+  path: '/brand',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OsteopathyRoute = OsteopathyRouteImport.update({
@@ -235,6 +241,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
   '/about': typeof AboutRoute
+  '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
@@ -273,6 +280,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
   '/about': typeof AboutRoute
+  '/brand': typeof BrandRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -309,6 +317,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/$username': typeof UsernameRoute
   '/about': typeof AboutRoute
+  '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
@@ -349,6 +358,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/about'
+    | '/brand'
     | '/osteopathy'
     | '/robots.txt'
     | '/sign-in'
@@ -387,6 +397,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/about'
+    | '/brand'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
@@ -422,6 +433,7 @@ export interface FileRouteTypes {
     | '/'
     | '/$username'
     | '/about'
+    | '/brand'
     | '/osteopathy'
     | '/robots.txt'
     | '/sign-in'
@@ -461,6 +473,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   UsernameRoute: typeof UsernameRoute
   AboutRoute: typeof AboutRoute
+  BrandRoute: typeof BrandRoute
   OsteopathyRoute: typeof OsteopathyRouteWithChildren
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
@@ -494,6 +507,13 @@ declare module '@tanstack/react-router' {
       path: '/about'
       fullPath: '/about'
       preLoaderRoute: typeof AboutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/brand': {
+      id: '/brand'
+      path: '/brand'
+      fullPath: '/brand'
+      preLoaderRoute: typeof BrandRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/osteopathy': {
@@ -808,6 +828,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   UsernameRoute: UsernameRoute,
   AboutRoute: AboutRoute,
+  BrandRoute: BrandRoute,
   OsteopathyRoute: OsteopathyRouteWithChildren,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,

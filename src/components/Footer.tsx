@@ -12,7 +12,7 @@ export default function Footer() {
 				</div>
 				<nav aria-label="Footer navigation" className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
 					<Link to="/" className="no-underline hover:text-white">Find an osteopath</Link>
-					<Link to="/about" className="no-underline hover:text-white">For osteopaths</Link>
+					<Link to="/brand" className="no-underline hover:text-white">For osteopaths</Link>
 					<Link to="/osteopathy/about" className="no-underline hover:text-white">About osteopathy</Link>
 					<Link to="/sign-in" className="no-underline hover:text-white">Sign in</Link>
 				</nav>

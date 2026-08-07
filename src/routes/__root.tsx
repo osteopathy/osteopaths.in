@@ -104,7 +104,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 	const isProviderRoute = pathname === '/osteopathy' || pathname.startsWith('/osteopathy/')
 	const isPublicProfileRoute =
-		!['/sign-in', '/about'].includes(pathname) && pathname.split('/').filter(Boolean).length === 1
+		!['/sign-in', '/about', '/brand'].includes(pathname) && pathname.split('/').filter(Boolean).length === 1
 	const showSiteChrome = !isProviderRoute && !isPublicProfileRoute
 
   return (

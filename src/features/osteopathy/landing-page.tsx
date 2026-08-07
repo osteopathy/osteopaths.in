@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
-import { useServerFn } from "@tanstack/react-start"
 import { useEffect, useMemo, useState } from "react"
 import type { SelectItem } from "#/components/form/config"
-import { getOsteopathDirectoryFn } from "#/features/osteopathy/directory.functions"
+import { osteopathDirectoryQueryOptions } from "./directory.query-options"
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo"
 
 const careSteps = [
@@ -36,7 +35,6 @@ export function OsteopathyLandingPage() {
 	const [stateOptions, setStateOptions] = useState<SelectItem[]>([])
 	const [cityOptions, setCityOptions] = useState<SelectItem[]>([])
 	const [isGeoLoading, setIsGeoLoading] = useState(false)
-	const getDirectory = useServerFn(getOsteopathDirectoryFn)
 
 	useEffect(() => {
 		let cancelled = false
@@ -128,10 +126,7 @@ export function OsteopathyLandingPage() {
 		}
 	}, [query, country, state, city])
 
-	const { data, isLoading, error } = useQuery({
-		queryKey: ["osteopathy-directory", filters],
-		queryFn: () => getDirectory({ data: filters }),
-	})
+	const { data, isLoading, error } = useQuery(osteopathDirectoryQueryOptions(filters))
 	const providers = data?.providers ?? []
 
 	return (

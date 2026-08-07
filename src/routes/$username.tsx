@@ -17,6 +17,7 @@ function createProfileJsonLd(
 ) {
 	const { provider, socialLinks } = profile;
 	const displayName = provider.placeName || provider.username;
+	const location = [provider.city, provider.state, provider.country].filter(Boolean).join(", ");
 	const address = Object.fromEntries(
 		[
 			["streetAddress", provider.street],
@@ -29,10 +30,12 @@ function createProfileJsonLd(
 		"@type": "Person",
 		name: displayName,
 		url: canonicalUrl,
+		jobTitle: "Osteopath",
 	};
 
 	if (provider.profilePhotoUrl) person.image = provider.profilePhotoUrl;
 	if (Object.keys(address).length) person.address = { "@type": "PostalAddress", ...address };
+	else if (location) person.address = { "@type": "PostalAddress", addressLocality: location };
 	if (socialLinks.length) person.sameAs = socialLinks.map(({ url }) => url);
 	if (provider.supportPhone) person.telephone = provider.supportPhone;
 	if (provider.supportEmail) person.email = provider.supportEmail;
@@ -42,6 +45,8 @@ function createProfileJsonLd(
 		"@type": "ProfilePage",
 		url: canonicalUrl,
 		mainEntity: person,
+		headline: `${displayName} - Osteopath`,
+		description: provider.description || `Explore ${displayName}'s osteopathic care, services, location, experience, and booking details.`,
 	}).replace(/</g, "\\u003c");
 }
 
@@ -52,11 +57,16 @@ export const Route = createFileRoute("/$username")({
 		const profile = loaderData;
 		const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.username)}`;
 		const displayName = profile?.provider.placeName || profile?.provider.username;
-		const title = displayName ? `${truncate(displayName, 60)} | osteopaths.in` : FALLBACK_TITLE;
+		const location = profile
+			? [profile.provider.city, profile.provider.state].filter(Boolean).join(", ")
+			: "";
+		const title = displayName
+			? `${truncate(displayName, 48)}${location ? ` | Osteopath in ${truncate(location, 32)}` : " | Osteopath"} | osteopaths.in`
+			: FALLBACK_TITLE;
 		const description = truncate(
 			profile?.provider.description ||
 				(displayName
-					? `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.`
+					? `View ${displayName}'s osteopathic care, services, practice location${location ? ` in ${location}` : ""}, experience, and booking details.`
 					: FALLBACK_DESCRIPTION),
 			160,
 		);

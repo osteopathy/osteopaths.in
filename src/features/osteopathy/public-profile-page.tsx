@@ -108,7 +108,7 @@ export function OsteopathPublicProfilePage() {
 				<section className="grid gap-8 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:py-16">
 					<div>
 						<p className="mb-5 inline-flex rounded-full bg-[#d9e879] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#193b35]">A practice for your next step</p>
-						<h1 className="max-w-3xl wrap-break-word font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">Care that starts with <em className="text-[#2f8068]">listening.</em></h1>
+						<h1 className="max-w-3xl wrap-break-word font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">{displayName}<span className="text-[#2f8068]">, osteopath.</span></h1>
 						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">{provider.description || `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.`}</p>
 						<div className="mt-8 flex flex-wrap gap-3">
 							{provider.bookingLink || provider.supportPhone ? <ActionButton bookingLink={provider.bookingLink} onBook={() => setBookingOpen(true)}>Book an appointment</ActionButton> : null}

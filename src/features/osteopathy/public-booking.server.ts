@@ -27,6 +27,7 @@ import {
 	hasFutureAvailabilityForAnyOffering,
 	resolveAvailabilityLocationId,
 	resolveLocationScheduleIntervals,
+	resolveUnambiguousLocationId,
 } from "./availability-location";
 import type { ProviderBookingDeliveryMode } from "./types";
 
@@ -189,6 +190,10 @@ export async function getPublicBookingAvailability(
 					address: [location.street, location.city, location.state, location.postalCode, location.country].filter(Boolean).join(", "),
 				});
 			}
+		}
+		const unambiguousLocationId = resolveUnambiguousLocationId(locationMode, locationId, bookableLocations);
+		if (unambiguousLocationId) {
+			return getPublicBookingAvailability(providerUsername, unambiguousLocationId, offeringId, startDate, now);
 		}
 		return { timezone: provider.timezone, dates: [], nextStartDate: null, locationMode, locations: bookableLocations, offerings: [] };
 	}

@@ -62,8 +62,11 @@ export function PublicBookingDialog({
 	useEffect(() => {
 		if (availability?.locationMode === "multiple" && availability.locations.length) {
 			setBookableLocations((locations) => locations.length ? locations : availability.locations);
+			if (!selectedLocationId && availability.locations.length === 1) {
+				setSelectedLocationId(availability.locations[0].id);
+			}
 		}
-	}, [availability]);
+	}, [availability, selectedLocationId]);
 	useEffect(() => {
 		const availabilityMatchesLocation = availability?.locationMode !== "multiple"
 			|| availability.locations[0]?.id === selectedLocationId;

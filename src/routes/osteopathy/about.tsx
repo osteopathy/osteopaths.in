@@ -163,7 +163,6 @@ function OsteopathyAboutPage() {
 							['03', 'Mobilisation', 'Gentle, repeated joint movement within a range.'],
 							['04', 'Manipulation', 'A faster joint movement that requires individual risk screening.'],
 							['05', 'Exercise advice', 'Movement, posture, lifestyle, and self-management guidance.'],
-							['06', 'Dry needling', 'A technique used by some practitioners within their authorised scope.'],
 						].map(([number, title, description], index) => (
 							<article key={title} className={`min-h-52 rounded-[1.5rem] p-6 text-[#193b35] ${index % 3 === 0 ? 'bg-[#d9e879]' : index % 3 === 1 ? 'bg-[#b9d0c5]' : 'bg-[#8dd2ba]'}`}>
 								<p className="text-sm font-black">{number}</p>

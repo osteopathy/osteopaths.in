@@ -2,10 +2,18 @@ import { describe, expect, it } from "vitest";
 import {
 	hasFutureAvailabilityForAnyOffering,
 	resolveAvailabilityLocationId,
+	resolveUnambiguousLocationId,
 	resolveLocationScheduleIntervals,
 } from "./availability-location";
 
 describe("resolveAvailabilityLocationId", () => {
+	it("auto-selects the only bookable location", () => {
+		expect(resolveUnambiguousLocationId("multiple", undefined, [{ id: "only-location" }])).toBe("only-location");
+		expect(resolveUnambiguousLocationId("multiple", undefined, [{ id: "one" }, { id: "two" }])).toBeUndefined();
+		expect(resolveUnambiguousLocationId("multiple", "selected", [{ id: "only-location" }])).toBe("selected");
+		expect(resolveUnambiguousLocationId("single", undefined, [{ id: "only-location" }])).toBeUndefined();
+	});
+
 	it("uses the active primary Practice location for Single-location availability", () => {
 		expect(resolveAvailabilityLocationId("single", "primary-location", undefined)).toBe("primary-location");
 		expect(resolveAvailabilityLocationId("single", "primary-location", "submitted-location", "stale-appointment-location")).toBe("primary-location");

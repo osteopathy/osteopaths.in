@@ -9,6 +9,16 @@ export function resolveAvailabilityLocationId(
 		: primaryLocationId || fallbackLocationId || undefined;
 }
 
+export function resolveUnambiguousLocationId(
+	locationMode: "single" | "multiple",
+	selectedLocationId: string | undefined,
+	bookableLocations: Array<{ id: string }>,
+) {
+	return locationMode === "multiple" && !selectedLocationId && bookableLocations.length === 1
+		? bookableLocations[0].id
+		: selectedLocationId;
+}
+
 type WeeklyLocationWindow = {
 	weekday: string;
 	locationId: string | null;

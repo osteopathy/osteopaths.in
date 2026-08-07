@@ -24,7 +24,6 @@ import {
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
 import {
-	hasFutureAvailabilityForAnyOffering,
 	resolveAvailabilityLocationId,
 	resolveLocationScheduleIntervals,
 	resolveUnambiguousLocationId,
@@ -168,32 +167,39 @@ export async function getPublicBookingAvailability(
 	const selectedOffering = offerings.find((offering) => offering.id === offeringId) ?? offerings[0];
 	if (locationMode === "multiple" && !selectedLocation) {
 		const bookableLocations = [];
+		let soleBookableAvailability: PublicBookingAvailability | undefined;
 		for (const location of locations) {
-			const availability = await getPublicBookingAvailability(providerUsername, location.id, undefined, startDate, now);
-			const isBookable = availability.dates.length > 0 || await hasFutureAvailabilityForAnyOffering(
-				availability.offerings,
-				async (candidateOfferingId) => {
+			const availability = await getPublicBookingAvailability(providerUsername, location.id, offeringId, startDate, now);
+			let bookableAvailability = availability.dates.length > 0 ? availability : undefined;
+			if (!bookableAvailability && !offeringId) {
+				for (const candidateOffering of availability.offerings) {
+					if (candidateOffering.id === availability.offerings[0]?.id) continue;
 					const candidate = await getPublicBookingAvailability(
 						providerUsername,
 						location.id,
-						candidateOfferingId,
+						candidateOffering.id,
 						startDate,
 						now,
 					);
-					return candidate.dates.length > 0;
-				},
-			);
+					if (candidate.dates.length > 0) {
+						bookableAvailability = candidate;
+						break;
+					}
+				}
+			}
+			const isBookable = Boolean(bookableAvailability);
 			if (isBookable) {
 				bookableLocations.push({
 					id: location.id,
 					name: location.name,
 					address: [location.street, location.city, location.state, location.postalCode, location.country].filter(Boolean).join(", "),
 				});
+				soleBookableAvailability = bookableAvailability;
 			}
 		}
 		const unambiguousLocationId = resolveUnambiguousLocationId(locationMode, locationId, bookableLocations);
-		if (unambiguousLocationId) {
-			return getPublicBookingAvailability(providerUsername, unambiguousLocationId, offeringId, startDate, now);
+		if (unambiguousLocationId && soleBookableAvailability) {
+			return { ...soleBookableAvailability, locations: bookableLocations };
 		}
 		return { timezone: provider.timezone, dates: [], nextStartDate: null, locationMode, locations: bookableLocations, offerings: [] };
 	}

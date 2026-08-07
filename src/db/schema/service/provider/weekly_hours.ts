@@ -30,7 +30,14 @@ export const serviceProviderWeeklyHoursTable = createTable(
 			table.weekday,
 			table.locationId,
 		),
-		check("service_provider_weekly_hours_valid_interval", sql`${table.startTime} < ${table.endTime}`),
+		check(
+			"service_provider_weekly_hours_valid_interval",
+			sql`(CAST(substr(${table.startTime}, 1, instr(${table.startTime}, ':') - 1) AS integer) * 60
+				+ CAST(substr(${table.startTime}, instr(${table.startTime}, ':') + 1) AS integer))
+				<
+				(CAST(substr(${table.endTime}, 1, instr(${table.endTime}, ':') - 1) AS integer) * 60
+				+ CAST(substr(${table.endTime}, instr(${table.endTime}, ':') + 1) AS integer))`,
+		),
 	],
 );
 

@@ -37,7 +37,15 @@ export const serviceProviderDateWiseScheduleTable = createTable(
 		check(
 			"service_provider_date_schedule_valid_window",
 			sql`(${table.disabled} = true AND ${table.locationId} IS NULL AND ${table.startTime} IS NULL AND ${table.endTime} IS NULL)
-				OR (${table.disabled} = false AND ${table.locationId} IS NOT NULL AND ${table.startTime} IS NOT NULL AND ${table.endTime} IS NOT NULL AND ${table.startTime} < ${table.endTime})`,
+				OR (${table.disabled} = false
+					AND ${table.locationId} IS NOT NULL
+					AND ${table.startTime} IS NOT NULL
+					AND ${table.endTime} IS NOT NULL
+					AND (CAST(substr(${table.startTime}, 1, instr(${table.startTime}, ':') - 1) AS integer) * 60
+						+ CAST(substr(${table.startTime}, instr(${table.startTime}, ':') + 1) AS integer))
+						<
+						(CAST(substr(${table.endTime}, 1, instr(${table.endTime}, ':') - 1) AS integer) * 60
+						+ CAST(substr(${table.endTime}, instr(${table.endTime}, ':') + 1) AS integer)))`,
 		),
 	]
 );

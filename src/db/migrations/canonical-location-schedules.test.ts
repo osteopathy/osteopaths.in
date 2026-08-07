@@ -1,0 +1,59 @@
+import { createClient, type InStatement } from "@libsql/client";
+import { readFile } from "node:fs/promises";
+import { describe, expect, it } from "vitest";
+
+describe("canonical location schedule migration", () => {
+	it("accepts chronologically valid legacy times without a leading zero", async () => {
+		const client = createClient({ url: "file::memory:" });
+		try {
+			for (const sql of [
+				`CREATE TABLE service_provider (id text PRIMARY KEY NOT NULL)`,
+				`CREATE TABLE service_provider_practice_location (
+					id text PRIMARY KEY NOT NULL,
+					service_provider_id text NOT NULL,
+					is_primary integer DEFAULT false NOT NULL
+				)`,
+				`CREATE TABLE service_provider_weekly_hours (
+					id text PRIMARY KEY NOT NULL,
+					service_provider_id text NOT NULL,
+					location_id text,
+					weekday text NOT NULL,
+					start_time text NOT NULL,
+					end_time text NOT NULL,
+					created_at integer NOT NULL,
+					updated_at integer NOT NULL
+				)`,
+				`CREATE TABLE service_provider_date_wise_schedule (
+					id text PRIMARY KEY NOT NULL,
+					service_provider_id text NOT NULL,
+					location_id text,
+					date text NOT NULL,
+					start_time text,
+					end_time text,
+					disabled integer DEFAULT false NOT NULL,
+					created_at integer NOT NULL,
+					updated_at integer NOT NULL
+				)`,
+			]) {
+				await client.execute(sql);
+			}
+			await client.execute(`INSERT INTO service_provider VALUES ('provider')`);
+			await client.execute(`INSERT INTO service_provider_practice_location VALUES ('clinic', 'provider', true)`);
+			await client.execute(`INSERT INTO service_provider_weekly_hours VALUES ('weekly', 'provider', 'clinic', 'Mon', '9:00', '18:00', 1, 1)`);
+
+			const source = await readFile(new URL("./0002_canonical_location_schedules.sql", import.meta.url), "utf8");
+			const statements = source
+				.split(/--> statement-breakpoint/)
+				.map((statement) => statement.trim())
+				.filter(Boolean)
+				.map((sql): InStatement => ({ sql, args: [] }));
+
+			await client.batch(statements, "write");
+
+			const result = await client.execute(`SELECT start_time, end_time FROM service_provider_weekly_hours`);
+			expect(result.rows).toEqual([{ start_time: "09:00", end_time: "18:00" }]);
+		} finally {
+			await client.close();
+		}
+	});
+});

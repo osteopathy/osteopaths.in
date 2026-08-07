@@ -59,11 +59,14 @@ export type OsteopathDirectoryFilters = {
 	country?: string;
 	state?: string;
 	city?: string;
+	page?: number;
+	pageSize?: number;
 };
 
 export type OsteopathDirectoryItem = {
 	id: string;
 	username: string;
+	profilePhotoUrl: string | null;
 	description: string | null;
 	placeName: string | null;
 	city: string | null;
@@ -78,6 +81,10 @@ export type OsteopathDirectoryItem = {
 
 export type OsteopathDirectoryResponse = {
 	providers: OsteopathDirectoryItem[];
+	page: number;
+	pageSize: number;
+	total: number;
+	totalPages: number;
 };
 
 export type OsteopathProfileResponse = {

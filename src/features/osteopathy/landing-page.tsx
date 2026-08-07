@@ -31,6 +31,7 @@ export function OsteopathyLandingPage() {
 	const [country, setCountry] = useState("")
 	const [state, setState] = useState("")
 	const [city, setCity] = useState("")
+	const [page, setPage] = useState(1)
 	const [countryOptions, setCountryOptions] = useState<SelectItem[]>([])
 	const [stateOptions, setStateOptions] = useState<SelectItem[]>([])
 	const [cityOptions, setCityOptions] = useState<SelectItem[]>([])
@@ -123,11 +124,17 @@ export function OsteopathyLandingPage() {
 			country: country.trim() || undefined,
 			state: state.trim() || undefined,
 			city: city.trim() || undefined,
+			page,
 		}
-	}, [query, country, state, city])
+	}, [query, country, state, city, page])
 
 	const { data, isLoading, error } = useQuery(osteopathDirectoryQueryOptions(filters))
 	const providers = data?.providers ?? []
+	const totalPages = data?.totalPages ?? 1
+
+	useEffect(() => {
+		setPage(1)
+	}, [query, country, state, city])
 
 	return (
 		<main className="min-h-screen overflow-hidden bg-[#f5f7ef] text-[#193b35] dark:bg-[#10231d] dark:text-[#eef3e8]">
@@ -190,7 +197,11 @@ export function OsteopathyLandingPage() {
 							<article key={provider.id} className="group grid w-full min-w-0 overflow-hidden rounded-[1.5rem] border border-[#193b35]/20 bg-[#f5f7ef] transition-shadow hover:shadow-[8px_8px_0_#d9e879] dark:border-white/15 dark:bg-[#193b35] lg:grid-cols-1">
 								<div className="flex min-w-0 flex-col p-5 sm:p-6 lg:p-7">
 									<div className="flex items-start justify-between gap-4">
-										<div className="grid size-12 shrink-0 place-items-center rounded-full bg-[#d9e879] text-lg font-black text-[#193b35]">{provider.username.slice(0, 1).toUpperCase()}</div>
+										{provider.profilePhotoUrl ? (
+											<img src={provider.profilePhotoUrl} alt={`${provider.placeName || provider.username} profile`} className="size-16 shrink-0 rounded-full object-cover ring-2 ring-[#d9e879]" />
+										) : (
+											<div className="grid size-16 shrink-0 place-items-center rounded-full bg-[#d9e879] text-lg font-black text-[#193b35]">{provider.username.slice(0, 1).toUpperCase()}</div>
+										)}
 										<span className="text-xs font-black uppercase tracking-[0.14em] text-[#2f8068]">Profile</span>
 									</div>
 									<div className="mt-4">
@@ -211,6 +222,14 @@ export function OsteopathyLandingPage() {
 							</article>
 						))}
 					</section>
+
+					{!isLoading && !error && totalPages > 1 ? (
+						<nav aria-label="Directory pagination" className="mt-8 flex items-center justify-center gap-3">
+							<button type="button" onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={page === 1} className="rounded-full border border-[#193b35]/20 px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/20">Previous</button>
+							<span className="text-sm font-semibold text-[#4f6d63] dark:text-[#b9d0c5]">Page {page} of {totalPages}</span>
+							<button type="button" onClick={() => setPage((current) => Math.min(totalPages, current + 1))} disabled={page === totalPages} className="rounded-full border border-[#193b35]/20 px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/20">Next</button>
+						</nav>
+					) : null}
 
 					{!isLoading && !error && providers.length === 0 ? <section className="mt-6 border-l-4 border-[#d9e879] bg-[#edf3c9] p-5 dark:bg-[#2a4037]"><p className="m-0 text-center text-sm text-[#193b35] dark:text-[#eef3e8]">No active providers found with current filters.</p></section> : null}
 				</section>

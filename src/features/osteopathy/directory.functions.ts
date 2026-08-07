@@ -14,7 +14,9 @@ export const getOsteopathDirectoryFn = createServerFn({ method: "GET" })
 		q: data?.q,
 		country: data?.country,
 		state: data?.state,
-		city: data?.city
+		city: data?.city,
+		page: data?.page,
+		pageSize: data?.pageSize
 	}))
 	.handler(async ({ data }): Promise<OsteopathDirectoryResponse> => {
 		return getOsteopathDirectory(data || {});

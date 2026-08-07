@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gt, like, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, like, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	articleProviderTable,
@@ -29,6 +29,7 @@ export async function getOsteopathDirectory(
 	const country = (filters.country || "").trim();
 	const state = (filters.state || "").trim();
 	const city = (filters.city || "").trim();
+	const pageSize = Math.min(Math.max(Math.trunc(filters.pageSize || 9), 1), 24);
 
 	const baseConditions = [
 		eq(serviceProviderTable.status, "active"),
@@ -60,10 +61,19 @@ export async function getOsteopathDirectory(
 		);
 	}
 
+	const total = Number((await db
+		.select({ count: count() })
+		.from(serviceProviderTable)
+		.innerJoin(serviceTable, eq(serviceProviderTable.serviceId, serviceTable.id))
+		.where(and(...baseConditions)))[0]?.count || 0);
+	const totalPages = Math.max(1, Math.ceil(total / pageSize));
+	const page = Math.min(Math.max(Math.trunc(filters.page || 1), 1), totalPages);
+
 	const providers = await db
 		.select({
 			id: serviceProviderTable.id,
 			username: serviceProviderTable.username,
+			profilePhotoUrl: serviceProviderTable.profilePhotoUrl,
 			description: serviceProviderTable.description,
 			placeName: serviceProviderTable.placeName,
 			city: serviceProviderTable.city,
@@ -77,9 +87,12 @@ export async function getOsteopathDirectory(
 		})
 		.from(serviceProviderTable)
 		.innerJoin(serviceTable, eq(serviceProviderTable.serviceId, serviceTable.id))
-		.where(and(...baseConditions));
+		.where(and(...baseConditions))
+		.orderBy(asc(serviceProviderTable.username))
+		.limit(pageSize)
+		.offset((page - 1) * pageSize);
 
-	return { providers };
+	return { providers, page, pageSize, total, totalPages };
 }
 
 export async function getPublicOsteopathUsernames(): Promise<string[]> {

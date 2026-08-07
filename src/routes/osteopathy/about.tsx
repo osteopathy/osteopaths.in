@@ -164,13 +164,13 @@ function OsteopathyAboutPage() {
 							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">03 / The toolkit</p>
 							<h2 className="mt-4 max-w-2xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Touch, movement, conversation.</h2>
 						</div>
-						<p className="max-w-sm text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">Techniques vary by practitioner, training, and local scope. They are examples, not a guaranteed treatment menu.</p>
+						<p className="max-w-sm text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">Techniques vary by practitioner, training, and local scope. They are examples, not a guaranteed treatment menu. Some practitioners also describe visceral mobilisation or manipulation, but these approaches are not universal and should not be presented as treatment for internal disease.</p>
 					</div>
 					<div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{[
 							['01', 'Stretching', 'Guided movement intended to support flexibility or comfort.'],
-							['02', 'Mobilisation', 'Gentle, repeated joint movement within a range.'],
-							['03', 'Manipulation', 'A faster joint movement that requires individual risk screening.'],
+							['02', 'Mobilisation', 'Gentle, repeated movement of joints and other tissues within a comfortable range. Some practitioners use the term visceral mobilisation for gentle work around the abdomen.'],
+							['03', 'Manipulation', 'A faster joint movement that requires individual risk screening. Visceral manipulation is a practitioner-specific approach, not a universal technique or a treatment for organ disease.'],
 						].map(([number, title, description], index) => (
 							<article key={title} className={`min-h-52 rounded-[1.5rem] p-6 text-[#193b35] ${index % 3 === 0 ? 'bg-[#d9e879]' : index % 3 === 1 ? 'bg-[#b9d0c5]' : 'bg-[#8dd2ba]'}`}>
 								<p className="text-sm font-black">{number}</p>

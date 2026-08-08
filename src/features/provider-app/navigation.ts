@@ -53,6 +53,7 @@ export const PROVIDER_APP_MODULE_META: Record<
 	availability: { label: "Availability", to: "/osteopathy/availability", icon: Clock01Icon },
 	inbox: { label: "Inbox", to: "/osteopathy/inbox", icon: InboxIcon },
 	notifications: { label: "Notifications", to: "/osteopathy/notifications", icon: Notification02Icon },
+	analytics: { label: "Analytics", to: "/osteopathy/analytics", icon: Notification02Icon },
 	"public-details": { label: "Public Details", to: "/osteopathy/public-details", icon: IdIcon },
 };
 

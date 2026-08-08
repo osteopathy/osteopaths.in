@@ -20,6 +20,8 @@ import { getProviderProfileSummaryFn } from "../osteopathy/provider-profile.func
 import type { ProviderProfileSummary } from "../osteopathy/types";
 import { getProviderLocationSettingsFn } from "./locations/functions";
 import type { ProviderLocationSettings } from "./locations/types";
+import { getProviderAnalyticsFn } from "./analytics/functions";
+import type { ProviderAnalytics } from "./analytics/types";
 
 export const INBOX_SUMMARY_QUERY_KEY = ["provider-app", "inbox", "summary"] as const;
 export const inboxConversationQueryKey = (conversationId: string) => ["provider-app", "inbox", "conversation", conversationId] as const;
@@ -38,6 +40,7 @@ export const providerAppQueryKeys = {
 	events: ["provider-app", "events"] as const,
 	articles: ["provider-app", "articles"] as const,
 	profileSummary: ["provider-app", "profile-summary"] as const,
+	analytics: (range: { from: string; to: string }) => ["provider-app", "analytics", range] as const,
 	inboxSummary: INBOX_SUMMARY_QUERY_KEY,
 	inboxConversation: inboxConversationQueryKey,
 } as const;
@@ -159,6 +162,20 @@ export function profileSummaryQueryOptions() {
 		queryFn: () => getProviderProfileSummaryFn(),
 		staleTime: 10 * 60_000,
 		gcTime: 30 * 60_000,
+		refetchOnMount: false,
+		refetchOnWindowFocus: false,
+	});
+}
+
+export function analyticsQueryOptions(
+	range: { from: string; to: string },
+	loadAnalytics: typeof getProviderAnalyticsFn = getProviderAnalyticsFn,
+) {
+	return queryOptions<ProviderAnalytics>({
+		queryKey: providerAppQueryKeys.analytics(range),
+		queryFn: () => loadAnalytics({ data: range }) as Promise<ProviderAnalytics>,
+		staleTime: 0,
+		gcTime: 5 * 60_000,
 		refetchOnMount: false,
 		refetchOnWindowFocus: false,
 	});

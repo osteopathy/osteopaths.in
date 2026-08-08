@@ -7,6 +7,7 @@ export const PROVIDER_APP_MODULES = [
 	"availability",
 	"inbox",
 	"notifications",
+	"analytics",
 	"public-details",
 ] as const;
 

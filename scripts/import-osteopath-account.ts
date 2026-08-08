@@ -59,6 +59,8 @@ type LegacySchedule = {
 type Args = {
 	sourcePath: string;
 	recordQuery: string;
+	userId: string;
+	email: string;
 	phoneNumber: string;
 	password: string;
 };
@@ -75,6 +77,8 @@ function getFlag(argv: string[], flag: string) {
 function parseArgs(argv: string[]): Args {
 	const sourcePath = resolve(getFlag(argv, "--file") || "scripts/user_application.json");
 	const recordQuery = (getFlag(argv, "--record-id") || getFlag(argv, "--name") || argv.find((arg) => !arg.startsWith("--")) || "").trim().toLowerCase();
+	const userId = getFlag(argv, "--user-id").trim();
+	const email = getFlag(argv, "--email").trim().toLowerCase();
 	const phoneNumber = (getFlag(argv, "--phone-number") || "").trim();
 	const password = getFlag(argv, "--password");
 
@@ -82,7 +86,7 @@ function parseArgs(argv: string[]): Args {
 	if (!phoneNumber) throw new Error("Provide --phone-number.");
 	if (!password || password.length < 8) throw new Error("Provide --password with at least 8 characters.");
 
-	return { sourcePath, recordQuery, phoneNumber, password };
+	return { sourcePath, recordQuery, userId, email, phoneNumber, password };
 }
 
 const databaseUrl = process.env.DATABASE_URL;
@@ -165,14 +169,22 @@ const source = applications.find((application) =>
 if (!source) throw new Error(`No legacy application matched "${nameQuery}".`);
 if (source.type !== "osteopath") throw new Error(`Unsupported application type "${source.type}".`);
 
+const userId = args.userId || source.user_id;
 const user = await client.execute({
 	sql: `SELECT "id", "name", "email" FROM "user" WHERE "id" = ? LIMIT 1`,
-	args: [source.user_id]
+	args: [userId]
 });
-const userEmail = text(source.support_email, String(user.rows[0]?.email ?? ""));
+const userEmail = args.email || text(source.support_email, String(user.rows[0]?.email ?? ""));
 if (user.rows.length === 0 && !userEmail) {
-	throw new Error(`Legacy application ${source.id} has no email for creating user ${source.user_id}.`);
+	throw new Error(`Legacy application ${source.id} has no email for creating user ${userId}.`);
 }
+if (!userEmail || !userEmail.includes("@")) throw new Error("Provide a valid email with --email.");
+
+const emailOwner = await client.execute({
+	sql: `SELECT "id" FROM "user" WHERE lower("email") = lower(?) AND "id" <> ? LIMIT 1`,
+	args: [userEmail, userId]
+});
+if (emailOwner.rows.length > 0) throw new Error(`Email ${userEmail} is already used by user ${emailOwner.rows[0]?.id}.`);
 
 const service = await client.execute({
 	sql: `SELECT "id", "organization_id" FROM "service" WHERE "slug" = 'osteopathy' LIMIT 1`,
@@ -186,7 +198,7 @@ const existing = await client.execute({
 	sql: `SELECT
 		(SELECT "id" FROM "user_application" WHERE "user_id" = ? AND "service_id" = ? LIMIT 1) AS "application_id",
 		(SELECT "id" FROM "service_provider" WHERE "user_id" = ? AND "service_id" = ? LIMIT 1) AS "provider_id"`,
-	args: [source.user_id, serviceId, source.user_id, serviceId]
+	args: [userId, serviceId, userId, serviceId]
 });
 const existingApplicationId = existing.rows[0]?.application_id;
 const existingProviderId = existing.rows[0]?.provider_id;
@@ -198,10 +210,10 @@ if (existingApplicationId || existingProviderId) {
 
 const existingCredential = await client.execute({
 	sql: `SELECT "id" FROM "user_account" WHERE "user_id" = ? AND "provider_id" = 'credential' LIMIT 1`,
-	args: [source.user_id]
+	args: [userId]
 });
 if (existingCredential.rows.length > 0) {
-	throw new Error(`User ${source.user_id} already has a credential account; refusing to overwrite it.`);
+	throw new Error(`User ${userId} already has a credential account; refusing to overwrite it.`);
 }
 
 const existingUsernames = await client.execute({
@@ -243,7 +255,7 @@ const passwordHash = await hashPassword(args.password);
 const displayApplication = {
 	source: {
 		id: source.id,
-		userId: source.user_id,
+	userId,
 		status: source.status,
 		type: source.type
 	},
@@ -296,13 +308,19 @@ if (answer !== "y" && answer !== "yes") {
 }
 
 const statements: Array<{ sql: string; args: InArgs }> = [
+	...(user.rows.length > 0 && args.email && String(user.rows[0]?.email) !== email
+		? [{
+			sql: `UPDATE "user" SET "email" = ?, "updated_at" = ? WHERE "id" = ?`,
+			args: [email, now, userId]
+		}]
+		: []),
 	...(user.rows.length === 0
 		? [{
 			sql: `INSERT INTO "user" (
 				"id", "name", "email", "phone", "email_verified", "status", "role", "created_at", "updated_at"
 			) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 			args: [
-				source.user_id, text(source.clinic_name, text(source.username, "Osteopath")), email, phone,
+				userId, text(source.clinic_name, text(source.username, "Osteopath")), email, phone,
 				true, "verified", "service_provider", now, now
 			]
 		}]
@@ -311,7 +329,7 @@ const statements: Array<{ sql: string; args: InArgs }> = [
 		sql: `INSERT INTO "user_account" (
 			"id", "account_id", "provider_id", "user_id", "password", "created_at", "updated_at"
 		) VALUES (?, ?, 'credential', ?, ?, ?, ?)`,
-		args: [id(), source.user_id, source.user_id, passwordHash, now, now]
+		args: [id(), userId, userId, passwordHash, now, now]
 	},
 	{
 		sql: `INSERT INTO "user_application" (
@@ -324,7 +342,7 @@ const statements: Array<{ sql: string; args: InArgs }> = [
 			"services_offered", "status", "reviewed_at", "review_notes", "consent", "created_at", "updated_at"
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		args: [
-			applicationId, source.user_id, serviceId, null, text(source.clinic_name, text(source.username, "Osteopath")),
+			applicationId, userId, serviceId, null, text(source.clinic_name, text(source.username, "Osteopath")),
 			email, phone, username, source.description, JSON.stringify(json(source.credentials, [])), number(source.years_of_experience, 1),
 			source.clinic_name, street, city, state, source.clinic_postal_code, country, phone, source.whatsapp_number,
 			email, number(source.patients_treated, 500), source.booking_link, source.google_map_link, timezone,
@@ -344,7 +362,7 @@ const statements: Array<{ sql: string; args: InArgs }> = [
 			"status", "created_at", "updated_at"
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
 		args: [
-			providerId, source.user_id, serviceId, username, bool(source.is_public, true), source.description,
+			providerId, userId, serviceId, username, bool(source.is_public, true), source.description,
 			source.clinic_name, "solo_practice", "practicing_osteopath", "solo_private_practice", "solo", JSON.stringify([]),
 			street, city, state, source.clinic_postal_code, country, phone, source.whatsapp_number, email,
 			number(source.years_of_experience, 1), source.booking_link, source.google_map_link, timezone,
@@ -410,7 +428,7 @@ statements.push(
 			WHERE NOT EXISTS (
 				SELECT 1 FROM "organization_member" WHERE "organization_id" = ? AND "user_id" = ?
 			)`,
-		args: [id(), organizationId, source.user_id, now, organizationId, source.user_id]
+		args: [id(), organizationId, userId, now, organizationId, userId]
 	},
 	{
 		sql: `INSERT INTO "organization_team_member" ("id", "team_id", "user_id", "created_at")
@@ -420,7 +438,7 @@ statements.push(
 				SELECT 1 FROM "organization_team_member" AS existing
 				WHERE existing."team_id" = "organization_team"."id" AND existing."user_id" = ?
 			) LIMIT 1`,
-		args: [id(), source.user_id, now, organizationId, source.user_id]
+		args: [id(), userId, now, organizationId, userId]
 	}
 );
 

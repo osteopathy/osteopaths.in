@@ -12,6 +12,7 @@
     "test": "vitest run",
     "db:seed:default": "tsx scripts/seed-default.ts",
     "import-osteopath-account": "tsx scripts/import-osteopath-account.ts",
+    "update-user-email": "tsx scripts/update-user-email.ts",
     "deploy": "npm run build && wrangler deploy",
     "partykit:dev": "partykit dev",
     "partykit:deploy": "partykit deploy",

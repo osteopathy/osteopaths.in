@@ -3,9 +3,9 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "#/lib/tiptap-utils"
 
-import { Input } from "#/components/tiptap-ui-primitive/input"
-import { Button } from "#/components/tiptap-ui-primitive/button"
-import { Textarea } from "#/components/tiptap-ui-primitive/textarea"
+import { Input } from "#/components/ui/input"
+import { Button } from "#/components/ui/button"
+import { Textarea } from "#/components/ui/textarea"
 
 import "./input-group.scss"
 

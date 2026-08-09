@@ -3,7 +3,7 @@ import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { cn } from "#/lib/utils.ts"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { ArrowRight01Icon, Tick02Icon } from "@hugeicons/core-free-icons"
-import "#/components/tiptap-ui-primitive/dropdown-menu/dropdown-menu.scss"
+import "#/components/editor/ui-primitive/dropdown-menu/dropdown-menu.scss"
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
 	return <MenuPrimitive.Root data-slot="tiptap-dropdown-menu" {...props} />

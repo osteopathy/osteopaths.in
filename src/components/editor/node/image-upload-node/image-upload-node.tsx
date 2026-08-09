@@ -6,7 +6,7 @@ import { NodeViewWrapper } from "@tiptap/react"
 import { Button } from "#/components/editor/ui-primitive/button"
 import { CrossIcon as CloseIcon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
-import "#/components/tiptap-node/image-upload-node/image-upload-node.scss"
+import "#/components/editor/node/image-upload-node/image-upload-node.scss"
 import { focusNextNode, isValidPosition } from "#/lib/tiptap-utils"
 
 export interface FileItem {

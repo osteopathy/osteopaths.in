@@ -17,6 +17,7 @@ import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
 import { Route as OsteopathyIndexRouteImport } from './routes/osteopathy/index'
 import { Route as OsteopathyAboutRouteImport } from './routes/osteopathy/about'
 import { Route as OsteopathyAnalyticsRouteImport } from './routes/osteopathy/analytics'
@@ -86,6 +87,11 @@ const SignInRoute = SignInRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
+  id: '/examples/',
+  path: '/examples/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OsteopathyIndexRoute = OsteopathyIndexRouteImport.update({
@@ -271,6 +277,7 @@ export interface FileRoutesByFullPath {
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
+  '/examples/': typeof ExamplesIndexRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
@@ -308,6 +315,7 @@ export interface FileRoutesByTo {
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
+  '/examples': typeof ExamplesIndexRoute
   '/osteopathy': typeof OsteopathyIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
@@ -349,6 +357,7 @@ export interface FileRoutesById {
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
+  '/examples/': typeof ExamplesIndexRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
@@ -391,6 +400,7 @@ export interface FileRouteTypes {
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
     | '/osteopathy/testimonials'
+    | '/examples/'
     | '/osteopathy/'
     | '/api/auth/$'
     | '/api/inbox/authorize'
@@ -428,6 +438,7 @@ export interface FileRouteTypes {
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
     | '/osteopathy/testimonials'
+    | '/examples'
     | '/osteopathy'
     | '/api/auth/$'
     | '/api/inbox/authorize'
@@ -468,6 +479,7 @@ export interface FileRouteTypes {
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
     | '/osteopathy/testimonials'
+    | '/examples/'
     | '/osteopathy/'
     | '/api/auth/$'
     | '/api/inbox/authorize'
@@ -490,6 +502,7 @@ export interface RootRouteChildren {
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  ExamplesIndexRoute: typeof ExamplesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiInboxAuthorizeRoute: typeof ApiInboxAuthorizeRoute
   ApiInboxHistoryRoute: typeof ApiInboxHistoryRoute
@@ -554,6 +567,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/examples/': {
+      id: '/examples/'
+      path: '/examples'
+      fullPath: '/examples/'
+      preLoaderRoute: typeof ExamplesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/osteopathy/': {
@@ -854,6 +874,7 @@ const rootRouteChildren: RootRouteChildren = {
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  ExamplesIndexRoute: ExamplesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiInboxAuthorizeRoute: ApiInboxAuthorizeRoute,
   ApiInboxHistoryRoute: ApiInboxHistoryRoute,

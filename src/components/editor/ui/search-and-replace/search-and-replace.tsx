@@ -49,7 +49,7 @@ import { Separator } from "#/components/editor/ui-primitive/separator"
 import { Switch } from "#/components/editor/ui-primitive/switch"
 
 // --- Styles ---
-import "#/components/tiptap-ui/search-and-replace/search-and-replace.scss"
+import "#/components/editor/ui/search-and-replace/search-and-replace.scss"
 import { HugeiconsIcon } from "@hugeicons/react"
 
 export interface SearchAndReplaceProps

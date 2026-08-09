@@ -1,7 +1,7 @@
 import { forwardRef } from "react"
-import "#/components/tiptap-ui-primitive/badge/badge-colors.scss"
-import "#/components/tiptap-ui-primitive/badge/badge-group.scss"
-import "#/components/tiptap-ui-primitive/badge/badge.scss"
+import "#/components/editor/ui-primitive/badge/badge-colors.scss"
+import "#/components/editor/ui-primitive/badge/badge-group.scss"
+import "#/components/editor/ui-primitive/badge/badge.scss"
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLDivElement> {
   variant?: "ghost" | "white" | "gray" | "green" | "yellow" | "default"

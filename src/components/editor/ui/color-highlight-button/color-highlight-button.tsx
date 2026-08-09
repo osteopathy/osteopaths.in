@@ -19,7 +19,7 @@ import { Button } from "#/components/editor/ui-primitive/button"
 import { Badge } from "#/components/editor/ui-primitive/badge"
 
 // --- Styles ---
-import "#/components/tiptap-ui/color-highlight-button/color-highlight-button.scss"
+import "#/components/editor/ui/color-highlight-button/color-highlight-button.scss"
 
 export interface ColorHighlightButtonProps
 	extends Omit<ButtonProps, "type">, UseColorHighlightConfig {

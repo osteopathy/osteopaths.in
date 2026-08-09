@@ -8,13 +8,14 @@ import {
 } from "#/components/ui/tooltip"
 
 // --- Icons ---
-import { CheckIcon } from "#/components/tiptap/tiptap-icons/check-icon"
+import { CheckIcon } from "@hugeicons/core-free-icons"
 
 // --- Lib ---
 import { cn, parseShortcutKeys } from "#/lib/tiptap-utils"
 
-import "#/components/tiptap-ui-primitive/button/button-colors.scss"
-import "#/components/tiptap-ui-primitive/button/button.scss"
+import "#/components/editor/ui-primitive/button/button-colors.scss"
+import "#/components/editor/ui-primitive/button/button.scss"
+import { HugeiconsIcon } from "@hugeicons/react"
 
 export type ButtonStyle = "ghost" | "primary"
 export type ButtonVariant = ButtonStyle | "check"
@@ -98,7 +99,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
 				{children}
 				{isCheckVariant && (
 					<span className="tiptap-button-check" aria-hidden="true">
-						<CheckIcon />
+						<HugeiconsIcon icon={CheckIcon} />
 					</span>
 				)}
 			</>

@@ -3,8 +3,12 @@ import { createFileRoute } from '@tanstack/react-router'
 export const Route = createFileRoute('/examples/')({
 	component: RouteComponent,
 })
-import { SimpleEditor } from '@/components/editor'
+import { Editor } from '@/components/editor'
+import contentI from '@/components/editor/content.json'
+import { useState } from 'react'
+import type { Content } from '@tiptap/core'
 
 function RouteComponent() {
-	return <SimpleEditor />
+	const [content, setContent] = useState(contentI as Content);
+	return <Editor content={content} setContent={setContent} />
 }

@@ -9,6 +9,7 @@ export type ArticleInput = {
 	content: string;
 	coverImage?: string;
 	status?: "draft" | "published" | "archived";
+	contentType?: "markdown" | "html" | "json";
 };
 
 export type ArticleRecord = {
@@ -17,6 +18,7 @@ export type ArticleRecord = {
 	title: string;
 	excerpt: string;
 	content: string;
+	contentType: "markdown" | "html" | "json";
 	coverImage: string | null;
 	status: "draft" | "published" | "archived";
 	publishedAt: Date | null;
@@ -37,6 +39,7 @@ function normalizeArticleInput(input: ArticleInput) {
 		title,
 		excerpt,
 		content,
+		contentType: input.contentType ?? "markdown",
 		coverImage: input.coverImage?.trim() || null,
 		status: input.status ?? "draft",
 	};
@@ -59,6 +62,7 @@ function selectArticle() {
 		title: articleTable.title,
 		excerpt: articleTable.excerpt,
 		content: articleTable.content,
+		contentType: articleTable.contentType,
 		coverImage: articleTable.coverImage,
 		status: articleTable.status,
 		publishedAt: articleTable.publishedAt,
@@ -72,6 +76,18 @@ export async function listArticles(headers: Headers): Promise<ArticleRecord[]> {
 		.innerJoin(articleProviderTable, eq(articleProviderTable.articleId, articleTable.id))
 		.where(eq(articleProviderTable.providerId, providerId))
 		.orderBy(asc(articleTable.createdAt));
+}
+
+export async function getArticle(headers: Headers, id: string): Promise<ArticleRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	await getOwnedArticle(providerId, id);
+	const [article] = await db
+		.select(selectArticle())
+		.from(articleTable)
+		.innerJoin(articleProviderTable, eq(articleProviderTable.articleId, articleTable.id))
+		.where(and(eq(articleTable.id, id), eq(articleProviderTable.providerId, providerId)));
+	if (!article) throw new Error("Article not found.");
+	return article;
 }
 
 export async function createArticle(headers: Headers, input: ArticleInput): Promise<ArticleRecord> {

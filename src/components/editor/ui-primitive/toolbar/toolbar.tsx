@@ -154,7 +154,8 @@ const useToolbarNavigation = (
       currentIndex >= 0 &&
       toolbar.contains(toolbar.ownerDocument.activeElement)
     ) {
-      items[activeIndex]?.focus()
+			// @ts-ignore causing error currently
+			// items[activeIndex]?.focus()
     }
   }, [selectedIndex, items, toolbarRef])
 }

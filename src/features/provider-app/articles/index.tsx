@@ -1,3 +1,4 @@
+import { Link, useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -14,13 +15,14 @@ import { toast } from "#/components/ui/toast";
 import { articlesQueryOptions, providerAppQueryKeys } from "../query-options";
 
 export function ArticlesPage() {
+	const navigate = useNavigate();
 	const { data: session } = authClient.useSession();
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
 	const queryClient = useQueryClient();
 	const { data: articles = [], isLoading, isFetching, error, refetch } = useQuery(articlesQueryOptions());
 	const { onSubmit: save, error: saveError, formErrors, isPending: isSaving } = useFormServerMutation(editingId ? updateArticleFn : createArticleFn, {
-		onSuccess: async () => { toast.add({ title: editingId ? "Article updated" : "Article created", type: "success" }); setEditingId(null); setEditorOpen(false); await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.articles }); },
+		onSuccess: async (result) => { toast.add({ title: editingId ? "Article updated" : "Article created", type: "success" }); setEditingId(null); setEditorOpen(false); await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.articles }); if (!editingId && result?.id) await navigate({ to: "/osteopathy/articles/$articleId", params: { articleId: result.id } }); },
 	});
 	const remove = useServerFn(deleteArticleFn);
 	const [isRemoving, setIsRemoving] = useState(false);
@@ -55,7 +57,7 @@ export function ArticlesPage() {
 			{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading articles...</p> : null}
 			{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating articles...</p> : null}
 			{articles.length === 0 && !isLoading && !error ? <p className="mt-4 text-sm text-muted-foreground">No articles added yet.</p> : null}
-			<ul className="mt-4 space-y-3">{articles.map((article) => <li key={article.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{article.title}</p><p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{article.status}</p><p className="mt-1 text-sm text-muted-foreground">{article.excerpt}</p></div><div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => { setEditingId(article.id); setEditorOpen(true); }}>Edit</Button><AlertDialog><AlertDialogTrigger render={<Button type="button" variant="outline" size="sm" disabled={isRemoving} />}>Delete</AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this article?</AlertDialogTitle><AlertDialogDescription>This removes the article from your provider workspace.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void handleDelete(article.id)}>Delete article</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></li>)}</ul>
+			<ul className="mt-4 space-y-3">{articles.map((article) => <li key={article.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><Link to="/osteopathy/articles/$articleId" params={{ articleId: article.id }} className="font-semibold hover:underline">{article.title}</Link><p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{article.status}</p><p className="mt-1 text-sm text-muted-foreground">{article.excerpt}</p></div><div className="flex flex-wrap gap-2"><Button type="button" variant="outline" size="sm" onClick={() => { setEditingId(article.id); setEditorOpen(true); }}>Edit</Button><AlertDialog><AlertDialogTrigger render={<Button type="button" variant="outline" size="sm" disabled={isRemoving} />}>Delete</AlertDialogTrigger><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete this article?</AlertDialogTitle><AlertDialogDescription>This removes the article from your provider workspace.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void handleDelete(article.id)}>Delete article</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></li>)}</ul>
 			{saveError || removeError ? <p className="mt-3 text-sm text-destructive">{saveError || removeError}</p> : null}
 		</section>
 		<ResponsiveFormOverlay description={editingId ? "Update this article." : "Add an article for your public content library."} onOpenChange={(open) => { if (!open) { setEditorOpen(false); setEditingId(null); } }} open={editorOpen} title={editingId ? "Edit article" : "Add article"}>

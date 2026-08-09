@@ -55,8 +55,8 @@ body,
 }
 
 .simple-editor-wrapper {
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  min-height: 32rem;
   overflow: auto;
 }
 
@@ -72,7 +72,7 @@ body,
   max-width: 648px;
   width: 100%;
   margin: 0 auto;
-  height: 100%;
+  min-height: 32rem;
   display: flex;
   flex-direction: column;
   flex: 1;

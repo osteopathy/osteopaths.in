@@ -6,7 +6,7 @@ import {
 } from "@tanstack/react-query";
 import { listAppointmentsFn } from "./appointments/functions";
 import type { AppointmentListFilters, AppointmentRecord } from "./appointments/server";
-import { listArticlesFn } from "./articles/functions";
+import { getArticleFn, listArticlesFn } from "./articles/functions";
 import type { ArticleRecord } from "./articles/server";
 import { getClientProfileFn, listClientAppointmentsFn, listClientsFn } from "./clients/functions";
 import type { ClientAppointmentView, ClientAppointmentsPage, ClientListFilters, ClientProfile, ClientRecord } from "./clients/server";
@@ -39,6 +39,7 @@ export const providerAppQueryKeys = {
 	locations: ["provider-app", "locations"] as const,
 	events: ["provider-app", "events"] as const,
 	articles: ["provider-app", "articles"] as const,
+	article: (articleId: string) => ["provider-app", "articles", articleId] as const,
 	profileSummary: ["provider-app", "profile-summary"] as const,
 	analytics: (range: { from: string; to: string }) => ["provider-app", "analytics", range] as const,
 	inboxSummary: INBOX_SUMMARY_QUERY_KEY,
@@ -153,6 +154,13 @@ export function articlesQueryOptions() {
 		gcTime: 30 * 60_000,
 		refetchOnMount: false,
 		refetchOnWindowFocus: false,
+	});
+}
+
+export function articleQueryOptions(articleId: string) {
+	return queryOptions<ArticleRecord>({
+		queryKey: providerAppQueryKeys.article(articleId),
+		queryFn: () => getArticleFn({ data: { id: articleId } }) as Promise<ArticleRecord>,
 	});
 }
 

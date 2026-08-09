@@ -83,7 +83,7 @@ function ListDropdownMenuImpl(
 
 	return (
 		<DropdownMenu modal={modal} open={isOpen} onOpenChange={handleOnOpenChange}>
-			<DropdownMenuTrigger render={<Button
+			<DropdownMenuTrigger nativeButton render={<Button
 				type="button"
 				variant="ghost"
 				data-active-state={isActive ? "on" : "off"}
@@ -103,7 +103,7 @@ function ListDropdownMenuImpl(
 			<DropdownMenuContent align="start">
 				<DropdownMenuGroup>
 					{filteredLists.map((option) => (
-						<DropdownMenuItem key={option.type} render={<ListButton
+						<DropdownMenuItem nativeButton key={option.type} render={<ListButton
 							editor={editor}
 							type={option.type}
 							text={option.label}

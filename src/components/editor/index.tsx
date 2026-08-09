@@ -1,7 +1,7 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
-import { EditorContent, EditorContext, useEditor } from "@tiptap/react"
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react"
+import { EditorContent, EditorContext, useEditor, type Content } from "@tiptap/react"
 
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit"
@@ -80,8 +80,6 @@ import { handleImageUpload, MAX_FILE_SIZE } from "#/lib/tiptap-utils"
 
 // --- Styles ---
 import "#/components/editor/index.scss"
-
-import content from "#/components/editor/content.json"
 
 const SEARCH_AND_REPLACE_SCROLL_OPTIONS: ScrollIntoViewOptions = {
 	block: "center",
@@ -207,7 +205,7 @@ const MobileToolbarContent = ({
 	</>
 )
 
-export function SimpleEditor() {
+export function Editor({ content, setContent }: { content: Content; setContent: Dispatch<SetStateAction<Content>> }) {
 	const isMobile = useIsBreakpoint()
 	const { height } = useWindowSize()
 	const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">(
@@ -259,6 +257,9 @@ export function SimpleEditor() {
 			}),
 		],
 		content,
+		onUpdate(props) {
+			setContent(props.editor.getJSON());
+		},
 	})
 
 	const rect = useCursorVisibility({

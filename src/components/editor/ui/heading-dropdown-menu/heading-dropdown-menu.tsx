@@ -79,7 +79,7 @@ export const HeadingDropdownMenu = forwardRef<
 
 		return (
 			<DropdownMenu modal={modal} open={isOpen} onOpenChange={handleOpenChange}>
-				<DropdownMenuTrigger render={<Button
+				<DropdownMenuTrigger nativeButton={true} render={<Button
 					type="button"
 					variant="ghost"
 					data-active-state={isActive ? "on" : "off"}
@@ -92,7 +92,7 @@ export const HeadingDropdownMenu = forwardRef<
 					tooltip="Heading"
 					{...buttonProps}
 					ref={ref}
-				/>}>
+				/>} >
 
 					{children ? (
 						children
@@ -107,7 +107,7 @@ export const HeadingDropdownMenu = forwardRef<
 				<DropdownMenuContent align="start">
 					<DropdownMenuGroup>
 						{levels.map((level) => (
-							<DropdownMenuItem key={`heading-${level}`} render={<HeadingButton
+							<DropdownMenuItem nativeButton key={`heading-${level}`} render={<HeadingButton
 								editor={editor}
 								level={level}
 								text={`Heading ${level}`}

@@ -484,6 +484,7 @@ async function terminalSnapshotUpdate(
 			description: offering.description,
 			durationMinutes: offering.durationMinutes,
 			price: offering.price,
+			isPriceSharedByProvider: offering.isPriceSharedByProvider,
 			currency: offering.currency,
 		} : appointment.offeringSnapshot,
 	};

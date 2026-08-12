@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, like, ne, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, isNotNull, lte, like, ne, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	articleProviderTable,
@@ -19,6 +19,12 @@ import type {
 	OsteopathProfileResponse
 } from "./types";
 import { selectPublicSocialLinks } from "./public-social-links";
+export {
+	getPublicArticles,
+	getPublicArticleById,
+	getPublicArticleBySlug,
+	getPublicRelatedArticles,
+} from "./public-articles.server";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
@@ -187,6 +193,7 @@ export async function getOsteopathProfileByUsername(
 				description: serviceProviderOfferingTable.description,
 				durationMinutes: serviceProviderOfferingTable.durationMinutes,
 				price: serviceProviderOfferingTable.price,
+				isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 				currency: serviceProviderOfferingTable.currency,
 				sortOrder: serviceProviderOfferingTable.sortOrder
 			})
@@ -248,9 +255,11 @@ export async function getOsteopathProfileByUsername(
 				and(
 					eq(articleProviderTable.providerId, providerId),
 					eq(articleTable.status, "published"),
+					isNotNull(articleTable.publishedAt),
+					lte(articleTable.publishedAt, new Date()),
 				),
 			)
-			.orderBy(desc(articleTable.publishedAt), desc(articleTable.createdAt))
+			.orderBy(desc(articleTable.publishedAt), desc(articleTable.id))
 			.limit(3),
 		db
 			.select({

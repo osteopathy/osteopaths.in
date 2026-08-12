@@ -15,6 +15,7 @@ export const serviceProviderOfferingTable = createTable("service_provider_offeri
 	description: text("description"),
 	durationMinutes: integer("duration_minutes").notNull(),
 	price: real("price").notNull(),
+	isPriceSharedByProvider: integer("is_price_shared_by_provider", { mode: "boolean" }).notNull().default(false),
 	currency: text("currency").notNull(),
 	sortOrder: integer("sort_order").notNull().default(0),
 	...timestamps

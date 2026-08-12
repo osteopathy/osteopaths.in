@@ -6,6 +6,7 @@ import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { createPublicBookingFn, getPublicBookingAvailabilityFn } from "./public-booking.functions";
 import { createPublicBookingFields } from "./public-booking.form";
+import { publicBookingSetupState } from "./public-booking-setup";
 import type { ProviderBookingDeliveryMode } from "./types";
 
 type BookingService = {
@@ -13,6 +14,7 @@ type BookingService = {
 	name: string;
 	durationMinutes: number;
 	price: number;
+	isPriceSharedByProvider: boolean;
 	currency: string;
 };
 
@@ -24,9 +26,12 @@ type PublicBookingDialogProps = {
 	clinicName: string;
 	providerUsername: string;
 	deliveryMode: ProviderBookingDeliveryMode;
+	supportPhone?: string | null;
+	supportEmail?: string | null;
 };
 
-function formatPrice(price: number, currency: string) {
+function formatPrice(price: number, currency: string, isPriceSharedByProvider = false) {
+	if (isPriceSharedByProvider) return "Price shared by provider";
 	return new Intl.NumberFormat(undefined, { style: "currency", currency }).format(price);
 }
 
@@ -38,9 +43,13 @@ export function PublicBookingDialog({
 	clinicName,
 	providerUsername,
 	deliveryMode,
+	supportPhone,
+	supportEmail,
 }: PublicBookingDialogProps) {
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
 	const getAvailability = useServerFn(getPublicBookingAvailabilityFn);
+	const setupState = publicBookingSetupState(services);
+	const hasOfferings = setupState === "ready";
 	const submissionKey = useRef<string | null>(null);
 	const [resultMessage, setResultMessage] = useState<string | null>(null);
 	const [selectedServiceId, setSelectedServiceId] = useState(services[0]?.id ?? "");
@@ -56,7 +65,7 @@ export function PublicBookingDialog({
 			offeringId: selectedServiceId || undefined,
 			startDate: availabilityStartDate,
 		} }),
-		enabled: open,
+		enabled: open && hasOfferings,
 		staleTime: 30_000,
 	});
 	useEffect(() => {
@@ -101,6 +110,26 @@ export function PublicBookingDialog({
 		onOpenChange(nextOpen);
 	};
 
+	if (!hasOfferings) {
+		return (
+			<ResponsiveFormOverlay
+				description={`${clinicName} has not configured an Offering for online booking yet.`}
+				onOpenChange={handleOpenChange}
+				open={open}
+				title="Online booking is being set up"
+			>
+				<div className="space-y-5 px-1 pb-2 text-sm leading-6 text-muted-foreground">
+					<p>Please contact the practice to ask about appointments.</p>
+					<div className="flex flex-wrap gap-3">
+						{supportPhone ? <a href={`tel:${supportPhone}`} className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 py-2 font-semibold text-primary-foreground no-underline transition hover:opacity-90">Call {supportPhone}</a> : null}
+						{supportEmail ? <a href={`mailto:${supportEmail}`} className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-5 py-2 font-semibold text-foreground no-underline transition hover:bg-muted">Email the practice</a> : null}
+					</div>
+					<button type="button" onClick={() => handleOpenChange(false)} className="min-h-11 font-semibold text-primary underline underline-offset-4">Close</button>
+				</div>
+			</ResponsiveFormOverlay>
+		);
+	}
+
 	const submit = async (data: Record<string, unknown>) => {
 		if (!data.appointmentDate || !data.startTime) return;
 		const idempotencyKey = submissionKey.current ?? crypto.randomUUID();
@@ -110,7 +139,7 @@ export function PublicBookingDialog({
 			`Hello ${practitionerName}, I'd like to request an appointment.`,
 			`Name: ${String(data.name ?? "")}`,
 			`Phone: ${String(data.phone ?? "")}`,
-			service ? `Service: ${service.name} (${service.durationMinutes} min, ${formatPrice(service.price, service.currency)})` : null,
+			service ? `Service: ${service.name} (${service.durationMinutes} min, ${formatPrice(service.price, service.currency, service.isPriceSharedByProvider)})` : null,
 			`Date: ${String(data.appointmentDate ?? "")} at ${String(data.startTime ?? "")}`,
 			data.notes ? `Notes: ${String(data.notes)}` : null,
 		].filter((line): line is string => Boolean(line));

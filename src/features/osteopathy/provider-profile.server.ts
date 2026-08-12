@@ -71,6 +71,7 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 				description: serviceProviderOfferingTable.description,
 				durationMinutes: serviceProviderOfferingTable.durationMinutes,
 				price: serviceProviderOfferingTable.price,
+				isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 				currency: serviceProviderOfferingTable.currency,
 			})
 			.from(serviceProviderOfferingTable)

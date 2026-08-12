@@ -7,6 +7,29 @@
 
 @custom-variant dark (&:is(.dark *));
 
+.article-body {
+  color: #4f6d63;
+  font-size: 1.125rem;
+  line-height: 1.9;
+}
+.dark .article-body { color: #b9d0c5; }
+.article-body > * + * { margin-top: 1.5rem; }
+.article-body h2, .article-body h3, .article-body h4 {
+  color: #193b35;
+  font-family: Georgia, serif;
+  line-height: 1.1;
+  margin-top: 3rem;
+}
+.dark .article-body h2, .dark .article-body h3, .dark .article-body h4 { color: #eef3e8; }
+.article-body h2 { font-size: 2.25rem; }
+.article-body h3 { font-size: 1.75rem; }
+.article-body h4 { font-size: 1.35rem; }
+.article-body a { color: #2f8068; text-decoration: underline; text-underline-offset: 0.2em; }
+.article-body blockquote { border-left: 4px solid #d9e879; padding-left: 1.25rem; font-family: Georgia, serif; font-size: 1.5rem; }
+.article-body ul, .article-body ol { padding-left: 1.5rem; }
+.article-body pre { overflow-x: auto; border-radius: 1rem; background: #193b35; color: #f5f7ef; padding: 1rem; font-size: 0.9rem; }
+.article-body img { border-radius: 1rem; max-width: 100%; }
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Inter Variable', sans-serif;

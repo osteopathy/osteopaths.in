@@ -1,6 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import { getOsteopathDirectoryFn, getOsteopathProfileByUsernameFn } from "./directory.functions";
 import type { OsteopathDirectoryFilters, OsteopathDirectoryResponse, OsteopathProfileResponse } from "./types";
+export {
+	publicArticlesQueryOptions,
+	publicProviderArticlesQueryOptions,
+	publicArticleByIdQueryOptions,
+	publicArticleQueryOptions,
+} from "./public-articles";
 
 export const publicProfileQueryKey = (username: string) =>
 	["osteopaths", "profile", username] as const;

@@ -56,4 +56,30 @@ describe("canonical location schedule migration", () => {
 			await client.close();
 		}
 	});
+
+	it("adds the offering price visibility column", async () => {
+		const client = createClient({ url: "file::memory:" });
+		try {
+			await client.execute(`
+				CREATE TABLE service_provider_offering (
+					id text PRIMARY KEY NOT NULL,
+					service_provider_id text NOT NULL,
+					name text NOT NULL,
+					description text,
+					duration_minutes integer NOT NULL,
+					price real NOT NULL,
+					currency text NOT NULL,
+					sort_order integer DEFAULT 0 NOT NULL
+				)
+			`);
+
+			const source = await readFile(new URL("./0007_offering_price_visibility.sql", import.meta.url), "utf8");
+			await client.execute(source);
+
+			const columns = await client.execute(`PRAGMA table_info("service_provider_offering")`);
+			expect(columns.rows.some((row) => row.name === "is_price_shared_by_provider")).toBe(true);
+		} finally {
+			await client.close();
+		}
+	});
 });

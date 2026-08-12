@@ -76,7 +76,7 @@ export const publicBookingSchema = defineForm(publicBookingSubmissionFields);
 export type PublicBookingPayload = (typeof publicBookingSchema)["~standard"]["types"]["output"];
 
 export function createPublicBookingFields(
-	services: Array<{ id: string; name: string; durationMinutes: number; price: number; currency: string }>,
+	services: Array<{ id: string; name: string; durationMinutes: number; price: number; isPriceSharedByProvider: boolean; currency: string }>,
 	availability: { timezone?: string; dates: Array<{ value: string; label: string; times: string[] }> } = { dates: [] },
 	selectedDate?: string,
 	locations: Array<{ id: string; name: string; address: string }> = [],
@@ -138,10 +138,12 @@ export function createPublicBookingFields(
 			required: true,
 			items: services.map((service) => ({
 				value: service.id,
-				label: `${service.name} - ${service.durationMinutes} min - ${new Intl.NumberFormat(undefined, {
-					style: "currency",
-					currency: service.currency,
-				}).format(service.price)}`,
+				label: `${service.name} - ${service.durationMinutes} min - ${service.isPriceSharedByProvider
+					? "Price shared by provider"
+					: new Intl.NumberFormat(undefined, {
+						style: "currency",
+						currency: service.currency,
+					}).format(service.price)}`,
 			})),
 			defaultValue: services[0]?.id,
 		},

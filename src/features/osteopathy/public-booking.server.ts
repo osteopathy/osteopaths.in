@@ -57,7 +57,7 @@ export type PublicBookingAvailability = {
 	nextStartDate: string | null;
 	locationMode: "single" | "multiple";
 	locations: Array<{ id: string; name: string; address: string }>;
-	offerings: Array<{ id: string; name: string; durationMinutes: number; price: number; currency: string }>;
+	offerings: Array<{ id: string; name: string; durationMinutes: number; price: number; isPriceSharedByProvider: boolean; currency: string }>;
 };
 
 export class BookingError extends Error {
@@ -151,6 +151,7 @@ export async function getPublicBookingAvailability(
 				name: serviceProviderOfferingTable.name,
 				durationMinutes: serviceProviderOfferingTable.durationMinutes,
 				price: serviceProviderOfferingTable.price,
+				isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 				currency: serviceProviderOfferingTable.currency,
 			})
 			.from(serviceProviderOfferingTable)

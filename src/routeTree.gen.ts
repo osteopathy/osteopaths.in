@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ArticleIdRouteImport } from './routes/$articleId'
 import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BrandRouteImport } from './routes/brand'
@@ -17,6 +18,7 @@ import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as UsernameArticlesRouteImport } from './routes/$username/articles'
 import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
 import { Route as OsteopathyIndexRouteImport } from './routes/osteopathy/index'
 import { Route as OsteopathyAboutRouteImport } from './routes/osteopathy/about'
@@ -38,6 +40,8 @@ import { Route as OsteopathyOnboardingStatusRouteImport } from './routes/osteopa
 import { Route as OsteopathyPublicDetailsRouteImport } from './routes/osteopathy/public-details'
 import { Route as OsteopathySettingsRouteImport } from './routes/osteopathy/settings'
 import { Route as OsteopathyTestimonialsRouteImport } from './routes/osteopathy/testimonials'
+import { Route as UsernameArticlesIndexRouteImport } from './routes/$username/articles/index'
+import { Route as UsernameArticlesSlugRouteImport } from './routes/$username/articles/$slug'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiInboxAuthorizeRouteImport } from './routes/api/inbox/authorize'
 import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
@@ -54,6 +58,11 @@ import { Route as OsteopathyInboxConversationIdRouteImport } from './routes/oste
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ArticleIdRoute = ArticleIdRouteImport.update({
+  id: '/$articleId',
+  path: '/$articleId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsernameRoute = UsernameRouteImport.update({
@@ -90,6 +99,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
   getParentRoute: () => rootRouteImport,
+} as any)
+const UsernameArticlesRoute = UsernameArticlesRouteImport.update({
+  id: '/articles',
+  path: '/articles',
+  getParentRoute: () => UsernameRoute,
 } as any)
 const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
   id: '/examples/',
@@ -198,6 +212,16 @@ const OsteopathyTestimonialsRoute = OsteopathyTestimonialsRouteImport.update({
   path: '/testimonials',
   getParentRoute: () => OsteopathyRoute,
 } as any)
+const UsernameArticlesIndexRoute = UsernameArticlesIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => UsernameArticlesRoute,
+} as any)
+const UsernameArticlesSlugRoute = UsernameArticlesSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => UsernameArticlesRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -264,7 +288,8 @@ const OsteopathyInboxConversationIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRoute
+  '/$articleId': typeof ArticleIdRoute
+  '/$username': typeof UsernameRouteWithChildren
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
@@ -272,6 +297,7 @@ export interface FileRoutesByFullPath {
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/osteopathy/inbox': typeof OsteopathyInboxRouteRouteWithChildren
+  '/$username/articles': typeof UsernameArticlesRouteWithChildren
   '/osteopathy/about': typeof OsteopathyAboutRoute
   '/osteopathy/analytics': typeof OsteopathyAnalyticsRoute
   '/osteopathy/appearance': typeof OsteopathyAppearanceRoute
@@ -292,6 +318,7 @@ export interface FileRoutesByFullPath {
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples/': typeof ExamplesIndexRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
+  '/$username/articles/$slug': typeof UsernameArticlesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
@@ -300,6 +327,7 @@ export interface FileRoutesByFullPath {
   '/osteopathy/articles/$articleId': typeof OsteopathyArticlesArticleIdRoute
   '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
   '/osteopathy/inbox/$conversationId': typeof OsteopathyInboxConversationIdRoute
+  '/$username/articles/': typeof UsernameArticlesIndexRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
   '/osteopathy/articles/': typeof OsteopathyArticlesIndexRoute
   '/osteopathy/clients/': typeof OsteopathyClientsIndexRoute
@@ -307,7 +335,8 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRoute
+  '/$articleId': typeof ArticleIdRoute
+  '/$username': typeof UsernameRouteWithChildren
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -331,6 +360,7 @@ export interface FileRoutesByTo {
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples': typeof ExamplesIndexRoute
   '/osteopathy': typeof OsteopathyIndexRoute
+  '/$username/articles/$slug': typeof UsernameArticlesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
@@ -339,6 +369,7 @@ export interface FileRoutesByTo {
   '/osteopathy/articles/$articleId': typeof OsteopathyArticlesArticleIdRoute
   '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
   '/osteopathy/inbox/$conversationId': typeof OsteopathyInboxConversationIdRoute
+  '/$username/articles': typeof UsernameArticlesIndexRoute
   '/api/uploadthing': typeof ApiUploadthingIndexRoute
   '/osteopathy/articles': typeof OsteopathyArticlesIndexRoute
   '/osteopathy/clients': typeof OsteopathyClientsIndexRoute
@@ -347,7 +378,8 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRoute
+  '/$articleId': typeof ArticleIdRoute
+  '/$username': typeof UsernameRouteWithChildren
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
@@ -355,6 +387,7 @@ export interface FileRoutesById {
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/osteopathy/inbox': typeof OsteopathyInboxRouteRouteWithChildren
+  '/$username/articles': typeof UsernameArticlesRouteWithChildren
   '/osteopathy/about': typeof OsteopathyAboutRoute
   '/osteopathy/analytics': typeof OsteopathyAnalyticsRoute
   '/osteopathy/appearance': typeof OsteopathyAppearanceRoute
@@ -375,6 +408,7 @@ export interface FileRoutesById {
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples/': typeof ExamplesIndexRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
+  '/$username/articles/$slug': typeof UsernameArticlesSlugRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
@@ -383,6 +417,7 @@ export interface FileRoutesById {
   '/osteopathy/articles/$articleId': typeof OsteopathyArticlesArticleIdRoute
   '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
   '/osteopathy/inbox/$conversationId': typeof OsteopathyInboxConversationIdRoute
+  '/$username/articles/': typeof UsernameArticlesIndexRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
   '/osteopathy/articles/': typeof OsteopathyArticlesIndexRoute
   '/osteopathy/clients/': typeof OsteopathyClientsIndexRoute
@@ -392,6 +427,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$articleId'
     | '/$username'
     | '/about'
     | '/brand'
@@ -400,6 +436,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sitemap.xml'
     | '/osteopathy/inbox'
+    | '/$username/articles'
     | '/osteopathy/about'
     | '/osteopathy/analytics'
     | '/osteopathy/appearance'
@@ -420,6 +457,7 @@ export interface FileRouteTypes {
     | '/osteopathy/testimonials'
     | '/examples/'
     | '/osteopathy/'
+    | '/$username/articles/$slug'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
@@ -428,6 +466,7 @@ export interface FileRouteTypes {
     | '/osteopathy/articles/$articleId'
     | '/osteopathy/clients/$clientId'
     | '/osteopathy/inbox/$conversationId'
+    | '/$username/articles/'
     | '/api/uploadthing/'
     | '/osteopathy/articles/'
     | '/osteopathy/clients/'
@@ -435,6 +474,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$articleId'
     | '/$username'
     | '/about'
     | '/brand'
@@ -459,6 +499,7 @@ export interface FileRouteTypes {
     | '/osteopathy/testimonials'
     | '/examples'
     | '/osteopathy'
+    | '/$username/articles/$slug'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
@@ -467,6 +508,7 @@ export interface FileRouteTypes {
     | '/osteopathy/articles/$articleId'
     | '/osteopathy/clients/$clientId'
     | '/osteopathy/inbox/$conversationId'
+    | '/$username/articles'
     | '/api/uploadthing'
     | '/osteopathy/articles'
     | '/osteopathy/clients'
@@ -474,6 +516,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$articleId'
     | '/$username'
     | '/about'
     | '/brand'
@@ -482,6 +525,7 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sitemap.xml'
     | '/osteopathy/inbox'
+    | '/$username/articles'
     | '/osteopathy/about'
     | '/osteopathy/analytics'
     | '/osteopathy/appearance'
@@ -502,6 +546,7 @@ export interface FileRouteTypes {
     | '/osteopathy/testimonials'
     | '/examples/'
     | '/osteopathy/'
+    | '/$username/articles/$slug'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
@@ -510,6 +555,7 @@ export interface FileRouteTypes {
     | '/osteopathy/articles/$articleId'
     | '/osteopathy/clients/$clientId'
     | '/osteopathy/inbox/$conversationId'
+    | '/$username/articles/'
     | '/api/uploadthing/'
     | '/osteopathy/articles/'
     | '/osteopathy/clients/'
@@ -518,7 +564,8 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  UsernameRoute: typeof UsernameRoute
+  ArticleIdRoute: typeof ArticleIdRoute
+  UsernameRoute: typeof UsernameRouteWithChildren
   AboutRoute: typeof AboutRoute
   BrandRoute: typeof BrandRoute
   OsteopathyRoute: typeof OsteopathyRouteWithChildren
@@ -541,6 +588,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$articleId': {
+      id: '/$articleId'
+      path: '/$articleId'
+      fullPath: '/$articleId'
+      preLoaderRoute: typeof ArticleIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$username': {
@@ -591,6 +645,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/$username/articles': {
+      id: '/$username/articles'
+      path: '/articles'
+      fullPath: '/$username/articles'
+      preLoaderRoute: typeof UsernameArticlesRouteImport
+      parentRoute: typeof UsernameRoute
     }
     '/examples/': {
       id: '/examples/'
@@ -739,6 +800,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OsteopathyTestimonialsRouteImport
       parentRoute: typeof OsteopathyRoute
     }
+    '/$username/articles/': {
+      id: '/$username/articles/'
+      path: '/'
+      fullPath: '/$username/articles/'
+      preLoaderRoute: typeof UsernameArticlesIndexRouteImport
+      parentRoute: typeof UsernameArticlesRoute
+    }
+    '/$username/articles/$slug': {
+      id: '/$username/articles/$slug'
+      path: '/$slug'
+      fullPath: '/$username/articles/$slug'
+      preLoaderRoute: typeof UsernameArticlesSlugRouteImport
+      parentRoute: typeof UsernameArticlesRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -825,6 +900,31 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface UsernameArticlesRouteChildren {
+  UsernameArticlesSlugRoute: typeof UsernameArticlesSlugRoute
+  UsernameArticlesIndexRoute: typeof UsernameArticlesIndexRoute
+}
+
+const UsernameArticlesRouteChildren: UsernameArticlesRouteChildren = {
+  UsernameArticlesSlugRoute: UsernameArticlesSlugRoute,
+  UsernameArticlesIndexRoute: UsernameArticlesIndexRoute,
+}
+
+const UsernameArticlesRouteWithChildren =
+  UsernameArticlesRoute._addFileChildren(UsernameArticlesRouteChildren)
+
+interface UsernameRouteChildren {
+  UsernameArticlesRoute: typeof UsernameArticlesRouteWithChildren
+}
+
+const UsernameRouteChildren: UsernameRouteChildren = {
+  UsernameArticlesRoute: UsernameArticlesRouteWithChildren,
+}
+
+const UsernameRouteWithChildren = UsernameRoute._addFileChildren(
+  UsernameRouteChildren,
+)
 
 interface OsteopathyInboxRouteRouteChildren {
   OsteopathyInboxConversationIdRoute: typeof OsteopathyInboxConversationIdRoute
@@ -917,7 +1017,8 @@ const OsteopathyRouteWithChildren = OsteopathyRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  UsernameRoute: UsernameRoute,
+  ArticleIdRoute: ArticleIdRoute,
+  UsernameRoute: UsernameRouteWithChildren,
   AboutRoute: AboutRoute,
   BrandRoute: BrandRoute,
   OsteopathyRoute: OsteopathyRouteWithChildren,

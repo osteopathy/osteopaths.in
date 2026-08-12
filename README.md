@@ -59,10 +59,16 @@ DATABASE_URL=
 DATABASE_AUTH_TOKEN=
 ```
 
-Then push schema changes directly to the database:
+Then apply the tracked Drizzle migrations:
 
 ```bash
 npm run db:push
+```
+
+To generate a migration after changing the Drizzle schema:
+
+```bash
+npm run db:generate -- --name describe-your-change
 ```
 
 

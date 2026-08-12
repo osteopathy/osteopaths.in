@@ -17,8 +17,8 @@
     "partykit:dev": "partykit dev",
     "partykit:deploy": "partykit deploy",
     "cf-typegen": "wrangler types",
-    "db:push": "tsx scripts/db-migrate.ts",
-    "db:push:drizzle": "drizzle-kit push",
+    "db:push": "drizzle-kit migrate",
+    "db:generate": "drizzle-kit generate",
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
     "auth:schema": "better-auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes"

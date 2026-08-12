@@ -26,6 +26,7 @@ export type AppointmentOfferingSnapshot = {
 	description: string | null;
 	durationMinutes: number;
 	price: number;
+	isPriceSharedByProvider: boolean;
 	currency: string;
 };
 

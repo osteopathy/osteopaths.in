@@ -8,6 +8,11 @@ import type {
 	OsteopathDirectoryResponse,
 	OsteopathProfileResponse
 } from "./types";
+export {
+	getPublicArticlesFn,
+	getPublicArticleByIdFn,
+	getPublicArticleBySlugFn,
+} from "./public-articles.functions";
 
 export const getOsteopathDirectoryFn = createServerFn({ method: "GET" })
 	.validator((data: OsteopathDirectoryFilters) => ({

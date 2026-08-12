@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { normalizeOfferingInput, planOfferingDeletion } from "./offerings/server";
+import { requiresPublicBookingPauseConfirmation } from "./offerings/lifecycle";
 
 describe("normalizeOfferingInput", () => {
 	it("trims and normalizes offering values", () => {
@@ -17,8 +18,18 @@ describe("normalizeOfferingInput", () => {
 			description: "45-minute first visit",
 			durationMinutes: 45,
 			price: 3000,
+			isPriceSharedByProvider: false,
 			currency: "INR",
 			sortOrder: 2,
+		});
+
+	});
+
+	describe("public booking lifecycle", () => {
+		it("requires confirmation only before deleting the last Offering", () => {
+			expect(requiresPublicBookingPauseConfirmation(2)).toBe(false);
+			expect(requiresPublicBookingPauseConfirmation(1)).toBe(true);
+			expect(requiresPublicBookingPauseConfirmation(0)).toBe(false);
 		});
 	});
 

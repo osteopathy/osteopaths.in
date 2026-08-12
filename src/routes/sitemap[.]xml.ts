@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getPublicOsteopathUsernames } from "#/features/osteopathy/directory.server";
+import { getPublicArticleSitemapEntries } from "#/features/osteopathy/public-articles.server";
 
 const SITE_ORIGIN = "https://osteopaths.in";
 
@@ -16,7 +17,11 @@ export const Route = createFileRoute("/sitemap.xml")({
 	server: {
 		handlers: {
 			GET: async () => {
-				const usernames = await getPublicOsteopathUsernames();
+				const [usernames, articles] = await Promise.all([
+					getPublicOsteopathUsernames(),
+					getPublicArticleSitemapEntries(),
+				]);
+				const articleProviders = new Set(articles.map((article) => article.username));
 				const publicRoutes = [
 					"",
 					"/brand",
@@ -25,6 +30,9 @@ export const Route = createFileRoute("/sitemap.xml")({
 				const urls = [
 					...publicRoutes.map((route) => `${SITE_ORIGIN}${route}`),
 					...usernames.map((username) => `${SITE_ORIGIN}/${encodeURIComponent(username)}`),
+					...Array.from(articleProviders).map((username) =>
+						`${SITE_ORIGIN}/${encodeURIComponent(username)}/articles`),
+					...articles.map((article) => `${SITE_ORIGIN}/${encodeURIComponent(article.id)}`),
 				]
 					.sort()
 					.map((url) => `\t<url><loc>${escapeXml(url)}</loc></url>`)

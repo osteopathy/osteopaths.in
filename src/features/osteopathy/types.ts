@@ -132,6 +132,7 @@ export type OsteopathProfileResponse = {
 		description: string | null;
 		durationMinutes: number;
 		price: number;
+		isPriceSharedByProvider: boolean;
 		currency: string;
 		sortOrder: number;
 	}>;
@@ -226,6 +227,7 @@ export type MyOsteopathProfileResponse = {
 		description: string | null;
 		durationMinutes: number;
 		price: number;
+		isPriceSharedByProvider: boolean;
 		currency: string;
 	}>;
 	credentials: Array<{

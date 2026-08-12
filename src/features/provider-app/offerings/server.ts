@@ -23,6 +23,7 @@ export type OfferingInput = {
 	description?: string;
 	durationMinutes?: string | number;
 	price?: string | number;
+	isPriceSharedByProvider?: boolean;
 	currency?: string;
 	sortOrder?: string | number;
 };
@@ -33,6 +34,7 @@ export type OfferingRecord = {
 	description: string | null;
 	durationMinutes: number;
 	price: number;
+	isPriceSharedByProvider: boolean;
 	currency: string;
 	sortOrder: number;
 };
@@ -53,6 +55,7 @@ export function normalizeOfferingInput(input: OfferingInput) {
 		description: input.description?.trim() || null,
 		durationMinutes: Number.isFinite(durationMinutes) ? durationMinutes : 0,
 		price: Number.isFinite(price) ? price : 0,
+		isPriceSharedByProvider: Boolean(input.isPriceSharedByProvider),
 		currency: currency || "INR",
 		sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
 	};
@@ -72,6 +75,7 @@ export async function listOfferings(headers: Headers): Promise<OfferingRecord[]>
 			description: serviceProviderOfferingTable.description,
 			durationMinutes: serviceProviderOfferingTable.durationMinutes,
 			price: serviceProviderOfferingTable.price,
+			isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 			currency: serviceProviderOfferingTable.currency,
 			sortOrder: serviceProviderOfferingTable.sortOrder,
 		})
@@ -97,6 +101,7 @@ export async function createOffering(headers: Headers, input: OfferingInput): Pr
 			description: serviceProviderOfferingTable.description,
 			durationMinutes: serviceProviderOfferingTable.durationMinutes,
 			price: serviceProviderOfferingTable.price,
+			isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 			currency: serviceProviderOfferingTable.currency,
 			sortOrder: serviceProviderOfferingTable.sortOrder,
 		});
@@ -171,6 +176,7 @@ export async function updateOffering(headers: Headers, id: string, input: Offeri
 			description: updated.description,
 			durationMinutes: updated.durationMinutes,
 			price: updated.price,
+			isPriceSharedByProvider: updated.isPriceSharedByProvider,
 			currency: updated.currency,
 			sortOrder: updated.sortOrder,
 		};

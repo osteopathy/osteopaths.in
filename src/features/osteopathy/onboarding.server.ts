@@ -26,6 +26,7 @@ import type {
 	ProviderPracticeModel,
 } from "./types";
 import type { OnboardingFieldsPayload } from "./onboarding.form";
+import { buildOnboardingOfferings } from "./onboarding-offerings";
 
 const OSTEOPATHY_SLUG = "osteopathy";
 
@@ -535,15 +536,7 @@ export async function submitOnboardingApplication(
 		.set({ serviceProviderId: provider.id })
 		.where(eq(userApplicationTable.id, application.id));
 
-	const offerings = (payload.services ?? []).map((service, index) => ({
-		serviceProviderId: provider.id,
-		name: service.name,
-		description: service.description,
-		durationMinutes: +`${service.duration}`,
-		price: +`${service.price}`,
-		currency: service.currency,
-		sortOrder: index,
-	}));
+	const offerings = buildOnboardingOfferings(provider.id, payload.services ?? []);
 
 	const [primaryLocation] = await tx
 		.insert(serviceProviderPracticeLocationTable)
@@ -565,20 +558,18 @@ export async function submitOnboardingApplication(
 		throw new Error("Unable to create the primary Practice location.");
 	}
 
-	if (offerings.length > 0) {
-		const insertedOfferings = await tx
-			.insert(serviceProviderOfferingTable)
-			.values(offerings)
-			.returning({ id: serviceProviderOfferingTable.id });
+	const insertedOfferings = await tx
+		.insert(serviceProviderOfferingTable)
+		.values(offerings)
+		.returning({ id: serviceProviderOfferingTable.id });
 
-		if (insertedOfferings.length > 0) {
-			await tx.insert(serviceProviderLocationOfferingTable).values(
-				insertedOfferings.map(({ id: offeringId }) => ({
-					locationId: primaryLocation.id,
-					offeringId,
-				})),
-			);
-		}
+	if (insertedOfferings.length > 0) {
+		await tx.insert(serviceProviderLocationOfferingTable).values(
+			insertedOfferings.map(({ id: offeringId }) => ({
+				locationId: primaryLocation.id,
+				offeringId,
+			})),
+		);
 	}
 
 	const credentials = (payload.credentials ?? []).map((credential, index) => ({

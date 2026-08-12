@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createPublicBookingFields, publicBookingSchema } from "./public-booking.form";
 
-const offering = { id: "offering-1", name: "Initial consultation", durationMinutes: 45, price: 1200, currency: "INR" };
+const offering = { id: "offering-1", name: "Initial consultation", durationMinutes: 45, price: 1200, isPriceSharedByProvider: false, currency: "INR" };
 
 describe("public booking form", () => {
 	it("requires an Offering in every booking submission", async () => {
@@ -29,5 +29,17 @@ describe("public booking form", () => {
 			required: true,
 			items: [{ value: "location-1", label: "Surat clinic — 1 Main St, Surat" }],
 		});
+	});
+
+	it("shows a provider-shared price without changing ordinary zero-priced offerings", () => {
+		const fields = createPublicBookingFields([
+			{ ...offering, price: 0, isPriceSharedByProvider: true },
+			{ ...offering, id: "offering-2", price: 0 },
+		]);
+
+		expect(fields.fields.serviceId.items).toEqual([
+			{ value: "offering-1", label: "Initial consultation - 45 min - Price shared by provider" },
+			{ value: "offering-2", label: "Initial consultation - 45 min - ₹0.00" },
+		]);
 	});
 });

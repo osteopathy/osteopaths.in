@@ -18,6 +18,7 @@ import { addDefaultValues } from "#/components/form/helpers";
 import type { OfferingRecord } from "./server";
 import { useOfferingsManagement } from "./use-offerings-management";
 import { toast } from "#/components/ui/toast";
+import { requiresPublicBookingPauseConfirmation } from "./lifecycle";
 
 export function OfferingsPage() {
 	const {
@@ -52,12 +53,14 @@ export function OfferingsPage() {
 			description: editingOffering.description ?? "",
 			durationMinutes: editingOffering.durationMinutes,
 			price: editingOffering.price,
+			isPriceSharedByProvider: editingOffering.isPriceSharedByProvider,
 			currency: editingOffering.currency,
 			sortOrder: editingOffering.sortOrder,
 		});
 	}, [editingOffering]);
 	const mutationError = editingId ? updateError : createError;
 	const mutationFormErrors = editingId ? updateFormErrors : createFormErrors;
+	const isDeletingLastOffering = requiresPublicBookingPauseConfirmation(offerings.length);
 
 	async function handleSubmit(data: CreateOfferingFormValues | EditOfferingFormValues) {
 		setErrorMessage(null);
@@ -122,7 +125,11 @@ export function OfferingsPage() {
 				{isLoading ? <p className="mt-2 text-sm text-muted-foreground" role="status" aria-live="polite">Loading offerings...</p> : null}
 				{isRefreshing ? <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">Updating offerings...</p> : null}
 				{offerings.length === 0 && !isLoading && !loadError ? (
-					<p className="mt-2 text-sm text-muted-foreground">No offerings added yet.</p>
+					<div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-950" role="status">
+						<p className="font-semibold">Public booking is paused</p>
+						<p className="mt-1 text-sm">Add an offering to let clients request appointments from your public profile again.</p>
+						<Button type="button" className="mt-3" onClick={startCreate}>Add an offering</Button>
+					</div>
 				) : (
 					<ul className="mt-3 space-y-3">
 						{offerings.map((offering) => (
@@ -131,7 +138,7 @@ export function OfferingsPage() {
 									<div>
 										<p className="font-semibold text-foreground">{offering.name}</p>
 										<p className="text-sm text-muted-foreground">
-											{offering.durationMinutes} min • {offering.currency} {offering.price}
+											{offering.durationMinutes} min • {offering.isPriceSharedByProvider ? "Price shared by provider" : `${offering.currency} ${offering.price}`}
 										</p>
 										{offering.description ? <p className="mt-1 text-sm text-muted-foreground">{offering.description}</p> : null}
 									</div>
@@ -145,12 +152,18 @@ export function OfferingsPage() {
 											</AlertDialogTrigger>
 											<AlertDialogContent>
 												<AlertDialogHeader>
-													<AlertDialogTitle>Delete this offering?</AlertDialogTitle>
-													<AlertDialogDescription>This permanently removes the consultation type from your public profile.</AlertDialogDescription>
+													<AlertDialogTitle>{isDeletingLastOffering ? "Pause public booking?" : "Delete this offering?"}</AlertDialogTitle>
+													<AlertDialogDescription>
+														{isDeletingLastOffering
+															? "This is your last offering. Deleting it will make public booking unavailable until you add another offering."
+															: "This permanently removes the consultation type from your public profile."}
+													</AlertDialogDescription>
 												</AlertDialogHeader>
 												<AlertDialogFooter>
-													<AlertDialogCancel>Cancel</AlertDialogCancel>
-													<AlertDialogAction onClick={() => void handleDelete(offering.id)}>Delete offering</AlertDialogAction>
+													<AlertDialogCancel>{isDeletingLastOffering ? "Keep offering" : "Cancel"}</AlertDialogCancel>
+													<AlertDialogAction onClick={() => void handleDelete(offering.id)}>
+														{isDeletingLastOffering ? "Delete and pause booking" : "Delete offering"}
+													</AlertDialogAction>
 												</AlertDialogFooter>
 											</AlertDialogContent>
 										</AlertDialog>

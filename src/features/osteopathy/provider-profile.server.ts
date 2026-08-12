@@ -116,7 +116,7 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 		provider: {
 			id: provider.id,
 			username: provider.username,
-			isPublic: provider.isPublic ?? true,
+			visibilityType: provider.visibilityType,
 			placeName: provider.placeName,
 			description: provider.description,
 			careerStatus: provider.careerStatus,
@@ -184,7 +184,7 @@ export async function updateMyOsteopathProfile(
 			.update(serviceProviderTable)
 			.set({
 				username,
-				isPublic: input.isPublic,
+				visibilityType: input.visibilityType,
 				placeName: input.placeName?.trim() || null,
 				description: input.description?.trim() || null,
 				profilePhotoUrl: input.profilePhotoUrl?.trim() || null,
@@ -378,7 +378,7 @@ export async function getProviderProfileSummary(
 	return {
 		id: provider.id,
 		username: provider.username,
-		isPublic: provider.isPublic ?? true,
+		visibilityType: provider.visibilityType,
 		placeName: provider.placeName,
 		description: provider.description,
 		careerStatus: provider.careerStatus,
@@ -478,7 +478,7 @@ export async function updateProviderPublicDetails(
 		.update(serviceProviderTable)
 		.set({
 			username,
-			isPublic: input.isPublic,
+			visibilityType: input.visibilityType,
 			placeName: input.placeName?.trim() || null,
 			description: input.description?.trim() || null,
 			careerStatus: input.careerStatus ?? null,

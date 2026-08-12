@@ -9,6 +9,7 @@ export function ProviderAppShell() {
 	const { pathname } = useLocation();
 	const { data: session, isPending } = authClient.useSession();
 	const isPublicEntry = pathname === "/osteopathy/about" || pathname === "/osteopathy/onboarding" || pathname === "/osteopathy/onboarding-status";
+	const isArticleDetail = pathname.startsWith("/osteopathy/articles/");
 	useEffect(() => {
 		instrumentVisibleLoading("provider-app-shell", isPending, { pathname });
 	}, [isPending, pathname]);
@@ -42,10 +43,10 @@ export function ProviderAppShell() {
 
 	return (
 		<div className="min-h-svh bg-background">
-			<main className="mx-auto max-w-md px-4 pt-4 pb-28">
+			<main className={`mx-auto max-w-md px-4 pt-4 ${isArticleDetail ? "pb-4" : "pb-28"}`}>
 				<Outlet />
 			</main>
-			<BottomAppBar />
+			{isArticleDetail ? null : <BottomAppBar />}
 		</div>
 	);
 }

@@ -3,9 +3,9 @@ import { editArticleMetadataSchema } from "./form";
 
 export const editArticleMetadataFields = {
 	id: { type: "hidden", required: true },
+	coverImage: { type: "uploadthing-image", label: "Upload cover image", endpoint: "imageUploader" },
 	title: { type: "text", label: "Title", required: true },
-	excerpt: { type: "textarea", label: "Excerpt", required: true },
-	coverImage: { type: "text", label: "Cover image URL" },
+	excerpt: { type: "textarea", label: "Description", required: true },
 	status: { type: "select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "archived", label: "Archived" }] },
 } satisfies FieldRecord;
 

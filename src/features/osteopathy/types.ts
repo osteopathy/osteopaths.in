@@ -23,6 +23,7 @@ export type ProviderStudentStage = "entry_level" | "midway" | "final_year_intern
 export type ProviderProfessionalRole = "practicing_osteopath" | "clinic_owner" | "multi_location_leader" | "student" | "educator_trainer" | "retired_osteopath" | "other";
 export type ProviderPracticeContext = "solo_private_practice" | "single_location_clinic" | "multi_location_clinic_group" | "shared_health_space" | "hospital_medical_center" | "academic_research" | "other";
 export type ProviderPracticeModel = "solo" | "team" | "both";
+export type ProviderProfileVisibility = "public" | "unlisted" | "private";
 export type ProviderWeeklyHour = {
 	weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun";
 	startTime: string;
@@ -91,6 +92,7 @@ export type OsteopathProfileResponse = {
 	provider: {
 		id: string;
 		username: string;
+		visibilityType: ProviderProfileVisibility;
 		profilePhotoUrl: string | null;
 		description: string | null;
 		placeName: string | null;
@@ -182,7 +184,7 @@ export type MyOsteopathProfileResponse = {
 	provider: {
 		id: string;
 		username: string;
-		isPublic: boolean;
+		visibilityType: ProviderProfileVisibility;
 		placeName: string | null;
 		description: string | null;
 		careerStatus: ProviderCareerStatus | null;
@@ -247,7 +249,7 @@ export type MyOsteopathProfileResponse = {
 
 export type UpdateMyOsteopathProfileInput = {
 	username: string;
-	isPublic: boolean;
+	visibilityType: ProviderProfileVisibility;
 	placeName?: string;
 	description?: string;
 	careerStatus?: ProviderCareerStatus | null;

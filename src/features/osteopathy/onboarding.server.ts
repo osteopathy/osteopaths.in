@@ -6,6 +6,8 @@ import {
 	organizationTeamTable,
 	serviceProviderCredentialTable,
 	serviceProviderOfferingTable,
+	serviceProviderLocationOfferingTable,
+	serviceProviderPracticeLocationTable,
 	serviceProviderSocialLinkTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
@@ -490,7 +492,7 @@ export async function submitOnboardingApplication(
 		userId: user.id,
 		serviceId,
 		username,
-		isPublic: true,
+		visibilityType: "public",
 		description: payload.description,
 		careerStatus: payload.careerStatus as ProviderCareerStatus,
 		studentStage: payload.studentStage as ProviderStudentStage | undefined,
@@ -543,8 +545,40 @@ export async function submitOnboardingApplication(
 		sortOrder: index,
 	}));
 
+	const [primaryLocation] = await tx
+		.insert(serviceProviderPracticeLocationTable)
+		.values({
+			serviceProviderId: provider.id,
+			name: payload.placeName?.trim() || "Primary location",
+			street: payload.address.street,
+			city: payload.address.city,
+			state: payload.address.state,
+			postalCode: payload.address.postalCode || null,
+			country: payload.address.country || "India",
+			supportPhone: payload.supportPhone,
+			googleMapLink: payload.googleMapLink || null,
+			isPrimary: true,
+		})
+		.returning({ id: serviceProviderPracticeLocationTable.id });
+
+	if (!primaryLocation) {
+		throw new Error("Unable to create the primary Practice location.");
+	}
+
 	if (offerings.length > 0) {
-		await tx.insert(serviceProviderOfferingTable).values(offerings);
+		const insertedOfferings = await tx
+			.insert(serviceProviderOfferingTable)
+			.values(offerings)
+			.returning({ id: serviceProviderOfferingTable.id });
+
+		if (insertedOfferings.length > 0) {
+			await tx.insert(serviceProviderLocationOfferingTable).values(
+				insertedOfferings.map(({ id: offeringId }) => ({
+					locationId: primaryLocation.id,
+					offeringId,
+				})),
+			);
+		}
 	}
 
 	const credentials = (payload.credentials ?? []).map((credential, index) => ({
@@ -604,6 +638,7 @@ export async function submitOnboardingApplication(
 		await tx.insert(serviceProviderWeeklyHoursTable).values(
 			weeklyHours.map((slot) => ({
 				serviceProviderId: provider.id,
+				locationId: primaryLocation.id,
 				weekday: slot.weekday,
 				startTime: slot.startTime,
 				endTime: slot.endTime,

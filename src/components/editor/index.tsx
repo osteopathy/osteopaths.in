@@ -5,6 +5,7 @@ import { EditorContent, EditorContext, useEditor, type Content } from "@tiptap/r
 
 // --- Tiptap Core Extensions ---
 import { StarterKit } from "@tiptap/starter-kit"
+import Document from "@tiptap/extension-document"
 import { Image } from "@tiptap/extension-image"
 import { TaskItem, TaskList } from "@tiptap/extension-list"
 import { TextAlign } from "@tiptap/extension-text-align"
@@ -13,7 +14,7 @@ import { Highlight } from "@tiptap/extension-highlight"
 import { Subscript } from "@tiptap/extension-subscript"
 import { Superscript } from "@tiptap/extension-superscript"
 import { FindAndReplace } from "@tiptap/extension-find-and-replace"
-import { Selection } from "@tiptap/extensions"
+import { Placeholder, Selection } from "@tiptap/extensions"
 
 // --- UI Primitives ---
 import { Button } from "#/components/editor/ui-primitive/button"
@@ -84,6 +85,10 @@ import "#/components/editor/index.scss"
 const SEARCH_AND_REPLACE_SCROLL_OPTIONS: ScrollIntoViewOptions = {
 	block: "center",
 }
+
+const ArticleDocument = Document.extend({
+	content: "heading block*",
+})
 
 const MainToolbarContent = ({
 	onHighlighterClick,
@@ -205,7 +210,21 @@ const MobileToolbarContent = ({
 	</>
 )
 
-export function Editor({ content, setContent }: { content: Content; setContent: Dispatch<SetStateAction<Content>> }) {
+type ArticleStructure = {
+	title: string
+	description: string
+	onMetadataChange: (metadata: { title: string; description: string }) => void
+}
+
+export function Editor({
+	content,
+	setContent,
+	articleStructure,
+}: {
+	content: Content
+	setContent: Dispatch<SetStateAction<Content>>
+	articleStructure?: ArticleStructure
+}) {
 	const isMobile = useIsBreakpoint()
 	const { height } = useWindowSize()
 	const [mobileView, setMobileView] = useState<"main" | "highlighter" | "link">(
@@ -227,13 +246,23 @@ export function Editor({ content, setContent }: { content: Content; setContent: 
 			},
 		},
 		extensions: [
+			...(articleStructure ? [ArticleDocument] : []),
 			StarterKit.configure({
+				document: articleStructure ? false : undefined,
 				horizontalRule: false,
 				link: {
 					openOnClick: false,
 					enableClickSelection: true,
 				},
+				...(articleStructure ? { trailingNode: { node: "paragraph" } } : {}),
 			}),
+			...(articleStructure ? [
+				Placeholder.configure({
+					placeholder: ({ node }) => node.type.name === "heading"
+						? "What's the title?"
+						: "Can you add some further context?",
+				}),
+			] : []),
 			HorizontalRule,
 			TextAlign.configure({ types: ["heading", "paragraph"] }),
 			TaskList,
@@ -258,9 +287,25 @@ export function Editor({ content, setContent }: { content: Content; setContent: 
 		],
 		content,
 		onUpdate(props) {
-			setContent(props.editor.getJSON());
+			const nextContent = props.editor.getJSON()
+			setContent(nextContent)
+			if (articleStructure) {
+				const [heading, description] = nextContent.content ?? []
+				articleStructure.onMetadataChange({
+					title: heading?.type === "heading" ? heading.content?.map((node) => node.text ?? "").join("") ?? "" : "",
+					description: description?.type === "paragraph" ? description.content?.map((node) => node.text ?? "").join("") ?? "" : "",
+				})
+			}
 		},
 	})
+
+	useEffect(() => {
+		if (!editor || !articleStructure) return
+		const nextContent = editor.getJSON()
+		if (JSON.stringify(nextContent) !== JSON.stringify(content)) {
+			editor.commands.setContent(content, { emitUpdate: false })
+		}
+	}, [articleStructure, content, editor])
 
 	const rect = useCursorVisibility({
 		editor,

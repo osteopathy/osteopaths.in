@@ -23,6 +23,8 @@ import { serviceProviderPracticeLocationTable } from "./location";
 export const serviceProviderAppointmentLocationModes = ["single", "multiple"] as const;
 export type ServiceProviderAppointmentLocationMode =
 	(typeof serviceProviderAppointmentLocationModes)[number];
+export const serviceProviderProfileVisibilities = ["public", "unlisted", "private"] as const;
+export type ServiceProviderProfileVisibility = (typeof serviceProviderProfileVisibilities)[number];
 
 /**
  * A provider's public profile within a `service` vertical (today, always the
@@ -44,7 +46,11 @@ export const serviceProviderTable = createTable("service_provider", {
 		.notNull()
 		.references(() => serviceTable.id, { onDelete: "no action" }),
 	username: text("username").notNull().unique(),
-	isPublic: integer("is_public", { mode: "boolean" }),
+	visibilityType: text("visibility_type", {
+		enum: serviceProviderProfileVisibilities
+	})
+		.notNull()
+		.default("public"),
 	description: text("description"),
 	/** Named venue/business, if any — e.g. "Acme Osteopathy Clinic", "Sunrise Photography Studio". */
 	placeName: text("place_name"),

@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, like, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, like, ne, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	articleProviderTable,
@@ -33,7 +33,7 @@ export async function getOsteopathDirectory(
 
 	const baseConditions = [
 		eq(serviceProviderTable.status, "active"),
-		eq(serviceProviderTable.isPublic, true),
+		eq(serviceProviderTable.visibilityType, "public"),
 		eq(serviceTable.slug, OSTEOPATHY_SLUG)
 	];
 
@@ -103,7 +103,7 @@ export async function getPublicOsteopathUsernames(): Promise<string[]> {
 		.where(
 			and(
 				eq(serviceProviderTable.status, "active"),
-				eq(serviceProviderTable.isPublic, true),
+				eq(serviceProviderTable.visibilityType, "public"),
 				eq(serviceTable.slug, OSTEOPATHY_SLUG)
 			)
 		);
@@ -118,6 +118,7 @@ export async function getOsteopathProfileByUsername(
 		.select({
 			id: serviceProviderTable.id,
 			username: serviceProviderTable.username,
+			visibilityType: serviceProviderTable.visibilityType,
 			profilePhotoUrl: serviceProviderTable.profilePhotoUrl,
 			description: serviceProviderTable.description,
 			placeName: serviceProviderTable.placeName,
@@ -145,7 +146,7 @@ export async function getOsteopathProfileByUsername(
 			and(
 				eq(serviceProviderTable.username, username),
 				eq(serviceProviderTable.status, "active"),
-				eq(serviceProviderTable.isPublic, true),
+				ne(serviceProviderTable.visibilityType, "private"),
 				eq(serviceTable.slug, OSTEOPATHY_SLUG)
 			)
 		)

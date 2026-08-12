@@ -44,7 +44,7 @@ async function getEligibleProvider(providerId: string, serviceId: string): Promi
 			eq(serviceProviderTable.id, providerId),
 			eq(serviceProviderTable.serviceId, serviceId),
 			eq(serviceProviderTable.status, "active"),
-			eq(serviceProviderTable.isPublic, true),
+			eq(serviceProviderTable.visibilityType, "public"),
 		))
 		.limit(1);
 	if (!provider) throw new Error("Provider not found.");
@@ -60,7 +60,7 @@ export async function listFellowServiceProviders(headers: Headers): Promise<{ pr
 		.where(and(
 			eq(serviceProviderTable.serviceId, service.id),
 			eq(serviceProviderTable.status, "active"),
-			eq(serviceProviderTable.isPublic, true),
+			eq(serviceProviderTable.visibilityType, "public"),
 			ne(serviceProviderTable.userId, userId),
 		))
 		.orderBy(asc(serviceProviderTable.username));
@@ -188,7 +188,7 @@ export async function listConversations(headers: Headers): Promise<{ conversatio
 		inArray(serviceProviderTable.userId, otherIds),
 		eq(serviceProviderTable.serviceId, service.id),
 		eq(serviceProviderTable.status, "active"),
-		eq(serviceProviderTable.isPublic, true),
+		eq(serviceProviderTable.visibilityType, "public"),
 	));
 	const providerByUser = new Map(providers.map((provider) => [provider.userId, provider]));
 	const lastMessages = rows.length === 0 ? [] : await db.select().from(conversationMessageTable)

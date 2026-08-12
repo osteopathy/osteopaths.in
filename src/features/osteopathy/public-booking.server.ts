@@ -1,4 +1,4 @@
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, lte, ne } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	serviceProviderAppointmentDeliveryAttemptTable,
@@ -103,7 +103,7 @@ export async function getPublicBookingAvailability(
 	now = new Date(),
 ): Promise<PublicBookingAvailability> {
 	const provider = await db.query.serviceProviderTable.findFirst({
-		where: and(eq(serviceProviderTable.username, providerUsername.trim()), eq(serviceProviderTable.status, "active"), eq(serviceProviderTable.isPublic, true)),
+		where: and(eq(serviceProviderTable.username, providerUsername.trim()), eq(serviceProviderTable.status, "active"), ne(serviceProviderTable.visibilityType, "private")),
 	});
 	if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
 	const locationMode = provider.appointmentLocationMode;
@@ -381,7 +381,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 	// section against other appointment writers.
 	return db.transaction(async (transaction) => {
 		const provider = await transaction.query.serviceProviderTable.findFirst({
-			where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), eq(serviceProviderTable.isPublic, true)),
+			where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), ne(serviceProviderTable.visibilityType, "private")),
 		});
 		if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
 

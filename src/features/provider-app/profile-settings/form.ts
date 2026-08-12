@@ -131,9 +131,15 @@ export function getFeedbackCategoryLabel(category: FeedbackCategory) {
 }
 
 const publicDetailsFields = {
-		isPublic: {
-			type: "checkbox",
-			label: "Public profile visible",
+		visibilityType: {
+			type: "select",
+			label: "Profile visibility",
+			required: true,
+			items: [
+				{ value: "public", label: "Public — searchable and shown at your username" },
+				{ value: "unlisted", label: "Unlisted — not searchable, but available at your username" },
+				{ value: "private", label: "Private — not found, even by username" },
+			],
 		},
 		identity: {
 			username: {
@@ -255,7 +261,7 @@ export type PublicDetailsFormValues = (typeof publicDetailsSchema)["~standard"][
 
 export function createPublicDetailsFields(profile: ProviderProfileSummary) {
 	return addDefaultValues(publicDetailsFields, {
-		isPublic: profile.isPublic,
+		visibilityType: profile.visibilityType,
 		identity: {
 			username: profile.username,
 			placeName: profile.placeName ?? "",

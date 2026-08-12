@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { createFileRoute } from "@tanstack/react-router";
 import { db } from "#/db";
 import { serviceProviderTable, serviceTable, userTable } from "#/db/schema";
@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/og/$username")({
 						and(
 							eq(serviceProviderTable.username, username),
 							eq(serviceProviderTable.status, "active"),
-							eq(serviceProviderTable.isPublic, true),
+							ne(serviceProviderTable.visibilityType, "private"),
 							eq(serviceTable.slug, "osteopathy")
 						)
 					)

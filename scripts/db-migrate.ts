@@ -86,6 +86,12 @@ async function migrationAlreadyReflected(migrationId: string) {
 			&& Number(nonCanonical.rows[0]?.count ?? 0) === 0
 		);
 	}
+	if (migrationId === "0004_provider_profile_visibility") {
+		return await hasColumn("service_provider", "visibility_type");
+	}
+	if (migrationId === "0006_fix_provider_visibility_column") {
+		return await hasColumn("service_provider", "visibility_type");
+	}
 	return false;
 }
 

@@ -77,7 +77,7 @@ export const Route = createFileRoute("/$username")({
 				{ name: "description", content: description },
 				{
 					name: "robots",
-					content: profile ? "index,follow" : "noindex,nofollow",
+					content: profile?.provider.visibilityType === "public" ? "index,follow" : "noindex,nofollow",
 				},
 				{ property: "og:title", content: title },
 				{ property: "og:description", content: description },

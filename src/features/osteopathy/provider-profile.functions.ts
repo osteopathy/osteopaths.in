@@ -32,6 +32,9 @@ import {
 } from "#/features/provider-app/profile-settings/form";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
+	if (!["public", "unlisted", "private"].includes(data?.visibilityType)) {
+		throw new Error("A valid profile visibility is required.");
+	}
 	const validBookingModes = {
 		approvalMode: ["auto_approve", "manual_approval", "smart_approval"],
 		notifyVia: ["none", "whatsapp", "sms", "email"],
@@ -82,7 +85,7 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 
 	return {
 		...data,
-		isPublic: Boolean(data.isPublic),
+		visibilityType: data.visibilityType,
 		username: data.username.trim(),
 		placeName: data.placeName?.trim() || "",
 		description: data.description?.trim() || "",
@@ -108,6 +111,9 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 }
 
 function normalizePublicDetailsInput(data: UpdateProviderPublicDetailsInput): UpdateProviderPublicDetailsInput {
+	if (!["public", "unlisted", "private"].includes(data?.visibilityType)) {
+		throw new Error("A valid profile visibility is required.");
+	}
 	if (!data?.username?.trim()) throw new Error("Username is required.");
 	if (!data?.supportPhone?.trim()) throw new Error("Support phone is required.");
 	if (!data?.supportEmail?.trim()) throw new Error("Support email is required.");
@@ -117,7 +123,7 @@ function normalizePublicDetailsInput(data: UpdateProviderPublicDetailsInput): Up
 
 	return {
 		...data,
-		isPublic: Boolean(data.isPublic),
+		visibilityType: data.visibilityType,
 		username: data.username.trim(),
 		placeName: data.placeName?.trim() || "",
 		description: data.description?.trim() || "",

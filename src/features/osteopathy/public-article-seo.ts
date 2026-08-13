@@ -34,7 +34,7 @@ export function articleListSeo(page: PublicArticlePage, username: string) {
 						itemListElement: articles.map((article, index) => ({
 							"@type": "ListItem",
 							position: index + 1,
-							url: `${SITE_ORIGIN}/${encodeURIComponent(article.id)}`,
+							url: `${SITE_ORIGIN}/articles/${encodeURIComponent(article.id)}`,
 							name: article.title,
 						})),
 					},
@@ -46,7 +46,7 @@ export function articleListSeo(page: PublicArticlePage, username: string) {
 export function articleDetailSeo(article: PublicArticle) {
 	const title = `${article.title} | ${article.primaryProvider.displayName} | osteopaths.in`;
 	const description = truncate(article.excerpt, 160);
-	const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(article.id)}`;
+	const canonicalUrl = `${SITE_ORIGIN}/articles/${encodeURIComponent(article.id)}`;
 	const image = article.coverImage || `${SITE_ORIGIN}/api/og/${encodeURIComponent(article.primaryProvider.username)}`;
 
 	return {
@@ -79,4 +79,3 @@ export function articleDetailSeo(article: PublicArticle) {
 		}).replace(/</g, "\\u003c"),
 	};
 }
-

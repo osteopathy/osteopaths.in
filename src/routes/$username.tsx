@@ -1,7 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PublicArticleDetailPage } from "#/features/osteopathy/public-article-pages";
-import { articleDetailSeo } from "#/features/osteopathy/public-article-seo";
-import { publicArticleByIdQueryOptions } from "#/features/osteopathy/public-articles";
 import { publicProfileQueryOptions } from "#/features/osteopathy/directory.query-options";
 import { OsteopathPublicProfilePage } from "#/features/osteopathy/public-profile-page";
 import type { OsteopathProfileResponse } from "#/features/osteopathy/types";
@@ -54,38 +51,10 @@ function createProfileJsonLd(
 }
 
 export const Route = createFileRoute("/$username")({
-	loader: async ({ context, params }) => {
-		const [profile, article] = await Promise.all([
-			context.queryClient.ensureQueryData(publicProfileQueryOptions(params.username)),
-			context.queryClient.ensureQueryData(publicArticleByIdQueryOptions(params.username)),
-		]);
-		return { profile, article };
-	},
+	loader: ({ context, params }) => context.queryClient.ensureQueryData(publicProfileQueryOptions(params.username)),
 	head: ({ loaderData, params, location: routerLocation }) => {
 		if (routerLocation.pathname !== `/${params.username}` && routerLocation.pathname !== `/${params.username}/`) {
 			return {};
-		}
-		if (loaderData.article) {
-			const seo = articleDetailSeo(loaderData.article);
-			return {
-				meta: [
-					{ title: seo.title },
-					{ name: "description", content: seo.description },
-					{ name: "robots", content: seo.robots },
-					{ property: "og:title", content: seo.title },
-					{ property: "og:description", content: seo.description },
-					{ property: "og:url", content: seo.canonicalUrl },
-					{ property: "og:type", content: "article" },
-					{ property: "og:site_name", content: "osteopaths.in" },
-					{ property: "og:image", content: seo.image },
-					{ name: "twitter:card", content: "summary_large_image" },
-					{ name: "twitter:title", content: seo.title },
-					{ name: "twitter:description", content: seo.description },
-					{ name: "twitter:image", content: seo.image },
-				],
-				links: [{ rel: "canonical", href: seo.canonicalUrl }],
-				scripts: [{ type: "application/ld+json", children: seo.jsonLd }],
-			};
 		}
 		const profile = loaderData.profile;
 		const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.username)}`;
@@ -135,7 +104,5 @@ export const Route = createFileRoute("/$username")({
 });
 
 function UsernameRoutePage() {
-	const { article } = Route.useLoaderData();
-	if (article) return <PublicArticleDetailPage articleId={article.id} />;
 	return <OsteopathPublicProfilePage />;
 }

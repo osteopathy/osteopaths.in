@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { PublicArticleDetailPage } from "#/features/osteopathy/public-article-pages";
-import { publicArticleQueryOptions } from "#/features/osteopathy/public-articles";
 import { articleDetailSeo } from "#/features/osteopathy/public-article-seo";
+import { publicArticleByIdQueryOptions } from "#/features/osteopathy/public-articles";
 
-export const Route = createFileRoute("/$username/articles/$slug")({
+export const Route = createFileRoute("/articles/$articleId")({
 	component: PublicArticleDetailPage,
-	loader: ({ context, params }) => context.queryClient.ensureQueryData(publicArticleQueryOptions(params.username, params.slug)),
+	loader: ({ context, params }) => context.queryClient.ensureQueryData(publicArticleByIdQueryOptions(params.articleId)),
 	head: ({ loaderData }) => {
 		if (!loaderData) {
 			return { meta: [{ name: "robots", content: "noindex,nofollow" }] };

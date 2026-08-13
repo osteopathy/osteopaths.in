@@ -76,6 +76,7 @@ function OsteopathyAboutPage() {
 						<a href="#techniques" className="transition-colors hover:text-[#2f8068]">Techniques</a>
 						<a href="#people" className="transition-colors hover:text-[#2f8068]">People</a>
 						<a href="#evidence" className="transition-colors hover:text-[#2f8068]">Evidence</a>
+						<a href="#healing-consciousness" className="transition-colors hover:text-[#2f8068]">Consciousness</a>
 					</nav>
 					<div className="flex items-center gap-3">
 						<Link to="/" className="hidden min-h-10 items-center justify-center rounded-full bg-[#193b35] px-4 py-2 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 lg:inline-flex dark:bg-[#d9e879] dark:text-[#193b35]">Find an osteopath</Link>
@@ -116,7 +117,7 @@ function OsteopathyAboutPage() {
 
 				<section id="definition" className="grid gap-8 py-16 lg:grid-cols-[0.7fr_1.3fr] lg:py-24">
 					<div>
-						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">01 / The short version</p>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">The short version</p>
 						<h2 className="mt-4 max-w-sm font-[Georgia,serif] text-4xl leading-tight sm:text-5xl">A practice with more than one meaning.</h2>
 					</div>
 					<div className="space-y-6 text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5] sm:text-lg">
@@ -128,7 +129,7 @@ function OsteopathyAboutPage() {
 
 				<section id="origins" className="grid gap-6 rounded-[2rem] bg-[#193b35] p-6 text-[#f5f7ef] sm:gap-8 sm:p-9 lg:grid-cols-[0.7fr_1.3fr] lg:p-11">
 					<div>
-						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#d9e879]">02 / Origins & ideas</p>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#d9e879]">01 / Origins & ideas</p>
 						<h2 className="mt-4 max-w-md font-[Georgia,serif] text-5xl leading-[0.95] sm:text-6xl">A movement born in the late nineteenth century.</h2>
 						<p className="mt-6 max-w-md text-sm leading-7 text-[#b9d0c5]">Andrew Taylor Still (1828-1917) founded osteopathy in the United States. His books are primary historical sources: valuable records of his ideas, but not modern evidence or clinical guidance.</p>
 					</div>
@@ -161,7 +162,7 @@ function OsteopathyAboutPage() {
 				<section id="techniques" className="py-16 sm:py-24">
 					<div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
 						<div>
-							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">03 / The toolkit</p>
+							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">02 / The toolkit</p>
 							<h2 className="mt-4 max-w-2xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Touch, movement, conversation.</h2>
 						</div>
 						<p className="max-w-sm text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">Techniques vary by practitioner, training, and local scope. They are examples, not a guaranteed treatment menu. Some practitioners also describe visceral mobilisation or manipulation, but these approaches are not universal and should not be presented as treatment for internal disease.</p>
@@ -183,7 +184,7 @@ function OsteopathyAboutPage() {
 
 				<section id="people" className="grid gap-8 border-t border-[#193b35]/15 py-16 dark:border-white/15 sm:py-24 lg:grid-cols-2">
 					<div>
-						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">04 / People & practice</p>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">03 / People & practice</p>
 						<h2 className="mt-4 max-w-lg font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Different bodies. Different contexts.</h2>
 						<p className="mt-6 max-w-lg text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">Adults commonly seek care for back, neck, shoulder, joint, muscle, sports, and movement problems. Pregnancy, children, older adults, and people with complex health conditions need individual clinical screening.</p>
 					</div>
@@ -203,7 +204,7 @@ function OsteopathyAboutPage() {
 
 				<section id="evidence" className="grid gap-8 rounded-[2rem] bg-[#d9e879] p-7 text-[#193b35] sm:p-12 lg:grid-cols-[0.8fr_1.2fr] lg:p-16">
 					<div>
-						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#193b35]/70">05 / Evidence, honestly</p>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#193b35]/70">04 / Evidence, honestly</p>
 						<h2 className="mt-4 max-w-md font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Useful care needs useful boundaries.</h2>
 					</div>
 					<div className="space-y-6 text-base leading-8 text-[#193b35]/80">
@@ -215,7 +216,7 @@ function OsteopathyAboutPage() {
 
 				<section className="grid gap-8 py-16 sm:py-24 lg:grid-cols-[1.2fr_0.8fr]">
 					<div className="rounded-[2rem] bg-[#2f8068] p-7 text-[#f5f7ef] sm:p-12">
-						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#d9e879]">06 / Care boundary</p>
+						<p className="text-sm font-black uppercase tracking-[0.18em] text-[#d9e879]">05 / Care boundary</p>
 						<h2 className="mt-4 max-w-xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Not for emergencies.</h2>
 						<p className="mt-6 max-w-xl text-base leading-8 text-[#f5f7ef]/85">For severe, sudden, or worsening symptoms, major trauma, or symptoms that concern you, seek urgent medical care first. Osteopathy should not delay investigation or treatment for serious conditions.</p>
 					</div>
@@ -229,7 +230,7 @@ function OsteopathyAboutPage() {
 				<section id="global" className="border-t border-[#193b35]/15 py-16 dark:border-white/15 sm:py-24">
 					<div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
 						<div>
-							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">07 / Osteopathy worldwide</p>
+							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">06 / Osteopathy worldwide</p>
 							<h2 className="mt-4 max-w-lg font-[Georgia,serif] text-5xl leading-none sm:text-6xl">A global practice, shaped by local context.</h2>
 						</div>
 						<div>
@@ -250,6 +251,37 @@ function OsteopathyAboutPage() {
 							<span className="text-sm font-black uppercase tracking-[0.12em]">Australia</span>
 							<span className="mt-8 block text-xl font-black">Healthdirect Australia ↗</span>
 						</a>
+					</div>
+				</section>
+
+				<section id="healing-consciousness" className="border-t border-[#193b35]/15 py-16 dark:border-white/15 sm:py-24">
+					<div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+						<div>
+							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">07 / Healing & consciousness</p>
+							<h2 className="mt-4 max-w-lg font-[Georgia,serif] text-5xl leading-none sm:text-6xl">A wider conversation about healing.</h2>
+						</div>
+						<div>
+							<p className="max-w-2xl text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">During the International Osteopathy Convention 2025 at Sri Sri University, held to commemorate ten years of osteopathy education in India, osteopaths and healthcare practitioners from across the world came together for a profound dialogue with Gurudev Sri Sri Ravi Shankar.</p>
+							<p className="mt-5 max-w-2xl text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">In this insightful session, Gurudev explores the deeper dimensions of healing and consciousness, offering perspectives that bridge ancient wisdom with contemporary healthcare practices. The conversation reflects on holistic wellbeing, the role of awareness in healing, and the integration of mind, body, and consciousness in modern medicine.</p>
+						</div>
+					</div>
+					<div className="mt-10 grid gap-8 rounded-[2rem] bg-[#193b35] p-5 text-[#f5f7ef] sm:p-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
+						<div className="aspect-video overflow-hidden rounded-[1.25rem] bg-black">
+							<iframe
+								className="h-full w-full"
+								src="https://www.youtube-nocookie.com/embed/zkNaRyscBNE"
+								title="AGA on Healing and Consciousness | Gurudev Sri Sri Ravi Shankar"
+								loading="lazy"
+								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+								allowFullScreen
+							/>
+						</div>
+						<div>
+							<p className="text-sm font-black uppercase tracking-[0.16em] text-[#d9e879]">International Osteopathy Convention 2025</p>
+							<p className="mt-4 text-sm leading-7 text-[#b9d0c5]">Sri Sri University, Odisha</p>
+							<p className="mt-4 text-sm leading-7 text-[#b9d0c5]">This interaction marks a significant moment in the evolving discourse on integrative healthcare and global healing traditions.</p>
+							<a href="https://youtu.be/zkNaRyscBNE?si=dxtw6pR1q_hcJrm2" target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#d9e879] px-5 py-2 text-sm font-bold text-[#193b35] no-underline transition-transform hover:-translate-y-0.5">Watch on YouTube ↗</a>
+						</div>
 					</div>
 				</section>
 

@@ -32,7 +32,7 @@ export const Route = createFileRoute("/sitemap.xml")({
 					...usernames.map((username) => `${SITE_ORIGIN}/${encodeURIComponent(username)}`),
 					...Array.from(articleProviders).map((username) =>
 						`${SITE_ORIGIN}/${encodeURIComponent(username)}/articles`),
-					...articles.map((article) => `${SITE_ORIGIN}/${encodeURIComponent(article.id)}`),
+					...articles.map((article) => `${SITE_ORIGIN}/articles/${encodeURIComponent(article.id)}`),
 				]
 					.sort()
 					.map((url) => `\t<url><loc>${escapeXml(url)}</loc></url>`)

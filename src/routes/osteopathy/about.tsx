@@ -265,7 +265,7 @@ function OsteopathyAboutPage() {
 							<p className="mt-5 max-w-2xl text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">In this insightful session, Gurudev explores the deeper dimensions of healing and consciousness, offering perspectives that bridge ancient wisdom with contemporary healthcare practices. The conversation reflects on holistic wellbeing, the role of awareness in healing, and the integration of mind, body, and consciousness in modern medicine.</p>
 						</div>
 					</div>
-					<div className="mt-10 grid gap-8 rounded-[2rem] bg-[#193b35] p-5 text-[#f5f7ef] sm:p-8 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
+					<div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
 						<div className="aspect-video overflow-hidden rounded-[1.25rem] bg-black">
 							<iframe
 								className="h-full w-full"
@@ -277,9 +277,9 @@ function OsteopathyAboutPage() {
 							/>
 						</div>
 						<div>
-							<p className="text-sm font-black uppercase tracking-[0.16em] text-[#d9e879]">International Osteopathy Convention 2025</p>
-							<p className="mt-4 text-sm leading-7 text-[#b9d0c5]">Sri Sri University, Odisha</p>
-							<p className="mt-4 text-sm leading-7 text-[#b9d0c5]">This interaction marks a significant moment in the evolving discourse on integrative healthcare and global healing traditions.</p>
+							<p className="text-sm font-black uppercase tracking-[0.16em] text-[#2f8068]">International Osteopathy Convention 2025</p>
+							<p className="mt-4 text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">Sri Sri University, Odisha</p>
+							<p className="mt-4 text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">This interaction marks a significant moment in the evolving discourse on integrative healthcare and global healing traditions.</p>
 							<a href="https://youtu.be/zkNaRyscBNE?si=dxtw6pR1q_hcJrm2" target="_blank" rel="noreferrer" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-[#d9e879] px-5 py-2 text-sm font-bold text-[#193b35] no-underline transition-transform hover:-translate-y-0.5">Watch on YouTube ↗</a>
 						</div>
 					</div>

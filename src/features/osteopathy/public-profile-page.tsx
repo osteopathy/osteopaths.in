@@ -44,9 +44,9 @@ function ActionButton({ bookingLink, onBook, children }: { bookingLink: string |
 	return <button type="button" onClick={onBook} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]">{children}</button>;
 }
 
-export function OsteopathPublicProfilePage() {
+export function OsteopathPublicProfilePage({ username: usernameOverride }: { username?: string } = {}) {
 	const { username: routeUsername } = useParams({ strict: false });
-	const username = routeUsername ?? "";
+	const username = usernameOverride ?? routeUsername ?? "";
 	const [copied, setCopied] = useState(false);
 	const [bookingOpen, setBookingOpen] = useState(false);
 	const { data, isLoading, error } = useQuery(publicProfileQueryOptions(username));

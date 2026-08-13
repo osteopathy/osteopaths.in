@@ -122,7 +122,7 @@ function OsteopathyAboutPage() {
 					<div className="space-y-6 text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5] sm:text-lg">
 						<p>In some countries, osteopathy is a regulated manual-therapy profession focused mainly on movement, pain, function, hands-on care, and exercise guidance.</p>
 						<p>In the United States, <strong className="text-[#193b35] dark:text-white">osteopathic medicine</strong> means physician medicine practised by Doctors of Osteopathic Medicine, or DOs. A DO is a licensed physician who may use osteopathic manipulative treatment as one part of comprehensive medical care.</p>
-						<div className="border-l-4 border-[#d9e879] pl-5 text-sm leading-7">Definitions, protected titles, registration, and scope vary by country. Always check the practitioner’s local credentials.</div>
+						<div className="rounded-xl bg-[#d9e879]/45 px-5 py-4 text-sm leading-7 text-[#193b35]">Definitions, protected titles, registration, and scope vary by country. Always check the practitioner’s local credentials.</div>
 					</div>
 				</section>
 
@@ -168,9 +168,9 @@ function OsteopathyAboutPage() {
 					</div>
 					<div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 						{[
-							['01', 'Stretching', 'Guided movement intended to support flexibility or comfort.'],
-							['02', 'Mobilisation', 'Gentle, repeated movement of joints and other tissues within a comfortable range. Some practitioners use the term visceral mobilisation for gentle work around the abdomen.'],
-							['03', 'Manipulation', 'A faster joint movement that requires individual risk screening. Visceral manipulation is a practitioner-specific approach, not a universal technique or a treatment for organ disease.'],
+							['01', 'Stretching', 'Stretching is a gentle, controlled practice that lengthens muscles and surrounding soft tissues, helping the body move more freely through its available range of motion. Regular stretching can support muscle flexibility, joint mobility, posture, and overall movement quality.'],
+							['02', 'Mobilisation', 'Mobilisation is a gentle, controlled manual technique used to improve the movement of joints and surrounding tissues. It involves specific, rhythmic or sustained movements applied within a joint’s comfortable range of motion to help restore mobility and support optimal movement.'],
+							['03', 'Manipulation', 'Manipulation is a precise, controlled hands-on technique used in osteopathy to influence the movement and function of different structures within the body. Depending on the individual’s needs, it may be applied to joints, muscles, fascia, and visceral structures (organs and their surrounding tissues) to support their natural mobility and functional relationships.'],
 						].map(([number, title, description], index) => (
 							<article key={title} className={`min-h-52 rounded-[1.5rem] p-6 text-[#193b35] ${index % 3 === 0 ? 'bg-[#d9e879]' : index % 3 === 1 ? 'bg-[#b9d0c5]' : 'bg-[#8dd2ba]'}`}>
 								<p className="text-sm font-black">{number}</p>
@@ -226,6 +226,33 @@ function OsteopathyAboutPage() {
 					</div>
 				</section>
 
+				<section id="global" className="border-t border-[#193b35]/15 py-16 dark:border-white/15 sm:py-24">
+					<div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-end">
+						<div>
+							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">07 / Osteopathy worldwide</p>
+							<h2 className="mt-4 max-w-lg font-[Georgia,serif] text-5xl leading-none sm:text-6xl">A global practice, shaped by local context.</h2>
+						</div>
+						<div>
+							<p className="max-w-2xl text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">Osteopathy is practised and recognised in many parts of the world. Training, regulation, protected titles, and scope vary by country, so local organisations are the best place to understand how osteopathy is defined and practised.</p>
+							<p className="mt-5 text-xl font-[Georgia,serif] leading-8 text-[#193b35] dark:text-[#eef3e8]">Let’s see what osteopathic organisations around the world have to say:</p>
+						</div>
+					</div>
+					<div className="mt-10 grid gap-3 sm:grid-cols-3">
+						<a href="https://osteopathic.org/what-is-osteopathic-medicine/what-is-a-do/" target="_blank" rel="noreferrer" className="rounded-[1.5rem] bg-[#d9e879] p-6 text-[#193b35] no-underline transition-transform hover:-translate-y-0.5">
+							<span className="text-sm font-black uppercase tracking-[0.12em]">United States</span>
+							<span className="mt-8 block text-xl font-black">American Osteopathic Association ↗</span>
+						</a>
+						<a href="https://www.osteopathy.org.uk/for-patients/about-osteopathy/what-is-osteopathy/" target="_blank" rel="noreferrer" className="rounded-[1.5rem] bg-[#b9d0c5] p-6 text-[#193b35] no-underline transition-transform hover:-translate-y-0.5">
+							<span className="text-sm font-black uppercase tracking-[0.12em]">United Kingdom</span>
+							<span className="mt-8 block text-xl font-black">General Osteopathic Council ↗</span>
+						</a>
+						<a href="https://www.healthdirect.gov.au/osteopathy" target="_blank" rel="noreferrer" className="rounded-[1.5rem] bg-[#8dd2ba] p-6 text-[#193b35] no-underline transition-transform hover:-translate-y-0.5">
+							<span className="text-sm font-black uppercase tracking-[0.12em]">Australia</span>
+							<span className="mt-8 block text-xl font-black">Healthdirect Australia ↗</span>
+						</a>
+					</div>
+				</section>
+
 				<section id="sources" className="border-t border-[#193b35]/15 py-12 dark:border-white/15 sm:py-16">
 					<div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
 						<div>
@@ -233,9 +260,6 @@ function OsteopathyAboutPage() {
 							<h2 className="mt-4 font-[Georgia,serif] text-4xl sm:text-5xl">Start with the sources.</h2>
 						</div>
 						<div className="flex max-w-xl flex-wrap gap-x-5 gap-y-3 text-sm font-bold text-[#4f6d63] dark:text-[#b9d0c5]">
-							<a href="https://osteopathic.org/what-is-osteopathic-medicine/what-is-a-do/" target="_blank" rel="noreferrer" className="underline decoration-[#d9e879] decoration-2 underline-offset-4">American Osteopathic Association ↗</a>
-							<a href="https://www.osteopathy.org.uk/for-patients/about-osteopathy/what-is-osteopathy/" target="_blank" rel="noreferrer" className="underline decoration-[#8dd2ba] decoration-2 underline-offset-4">General Osteopathic Council ↗</a>
-							<a href="https://www.healthdirect.gov.au/osteopathy" target="_blank" rel="noreferrer" className="underline decoration-[#2f8068] decoration-2 underline-offset-4">Healthdirect Australia ↗</a>
 							<a href="https://archive.org/details/philosophyofoste00stil" target="_blank" rel="noreferrer" className="underline decoration-[#b9d0c5] decoration-2 underline-offset-4">Still, 1899 ↗</a>
 						</div>
 					</div>

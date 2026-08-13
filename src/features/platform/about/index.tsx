@@ -16,6 +16,8 @@ const marqueeWords = [
 	"Public profile",
 	"Inbox",
 	"Events",
+	"Articles",
+	"Analytics",
 ] as const
 
 const liveFeatures = [
@@ -64,6 +66,16 @@ const liveFeatures = [
 		body: "Workshops, seminars, and virtual sessions your community can actually find.",
 		detail: "Title, description, date, time, and format — created and edited from the same workspace.",
 	},
+	{
+		title: "Articles",
+		body: "Write and publish practice insights for patients without leaving your workspace.",
+		detail: "Create drafts, edit published pieces, and share articles from your public profile.",
+	},
+	{
+		title: "Analytics",
+		body: "See how your practice is moving, from booking volume to completed appointments.",
+		detail: "Choose a date range, review key metrics, and scan weekly booking trends in one report.",
+	},
 ] as const
 
 const roadmap = [
@@ -80,24 +92,24 @@ const roadmap = [
 	},
 	{
 		phase: "Next up",
-		title: "Articles pages",
-		body: "Write and publish practice insights straight to your public profile. Draft privately, publish when it is ready, and let clients read the thinking behind your care.",
+		title: "Booking policies",
+		body: "Set the rules around your calendar so online booking fits the way your practice actually works.",
 		bullets: [
-			"Draft and published states with cover images and excerpts",
-			"Public article pages tied to your profile",
-			"Series, tags, likes, and comments",
+			"Minimum notice and advance-booking limits",
+			"Cancellation windows and slot holds",
+			"Daily capacity and overlap protection",
 		],
 		accent: "bg-[#8dd2ba]",
 	},
 	{
 		phase: "Exploring",
-		title: "Beyond that",
-		body: "The pieces we keep hearing about from practitioners who are already onboard.",
+		title: "A calmer practice",
+		body: "The next layer of tools for keeping relationships warm and your diary full without adding more admin.",
 		bullets: [
-			"Booking policies: lead time, cancellation windows, slot holds",
-			"Client profile merge for duplicate records",
-			"Testimonials and credential verification in public view",
-			"Practice insights: bookings, no-shows, repeat clients",
+			"Waitlists for popular appointment slots",
+			"Recurring appointments for ongoing care",
+			"Client follow-ups and return-visit prompts",
+			"Deeper practice insights and retention trends",
 		],
 		accent: "bg-[#b9d0c5]",
 	},
@@ -189,7 +201,7 @@ export function PlatformAboutPage() {
 						<div>
 							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">01 / Live today</p>
 							<h2 className="mt-4 max-w-2xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">
-								Nine things you stop worrying about.
+								Eleven things you stop worrying about.
 							</h2>
 						</div>
 						<p className="max-w-sm text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">
@@ -269,7 +281,7 @@ export function PlatformAboutPage() {
 						))}
 					</div>
 					<p className="mt-6 max-w-3xl text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">
-						Roadmap items are plans, not promises with dates attached. The <strong className="text-[#193b35] dark:text-white">Notifications page</strong> and the <strong className="text-[#193b35] dark:text-white">Articles pages</strong> are the two we are actively working toward — early access goes to practitioners already onboard.
+						Roadmap items are plans, not promises with dates attached. The <strong className="text-[#193b35] dark:text-white">Notifications page</strong> and <strong className="text-[#193b35] dark:text-white">Booking policies</strong> are the two we are actively working toward — early access goes to practitioners already onboard.
 					</p>
 				</section>
 

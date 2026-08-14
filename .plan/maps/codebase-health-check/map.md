@@ -13,7 +13,7 @@ A handoff-ready assessment of the repo's current codebase health: architecture b
 
 ## Decisions so far
 
-<!-- Closed tickets are added here as one-line gists with links to their detail. -->
+- [Architecture and Ownership Boundaries](tickets/01-architecture-and-ownership-boundaries.md) — the repo has a workable layered shell, but route readiness, auth gating, and query ownership are not enforced by one consistent contract, creating drift and health risk as feature scope grows.
 
 ## Not yet specified
 

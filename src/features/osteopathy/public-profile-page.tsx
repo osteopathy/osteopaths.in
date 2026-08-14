@@ -114,10 +114,10 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 					</div>
 				</header>
 
-				<section className="grid gap-8 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:py-16">
-					<div>
+				<section className="grid min-w-0 gap-8 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:py-16">
+					<div className="min-w-0">
 						<p className="mb-5 inline-flex rounded-full bg-[#d9e879] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#193b35]">A practice for your next step</p>
-						<h1 className="max-w-3xl wrap-break-word font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">{displayName}<span className="text-[#2f8068]">, osteopath.</span></h1>
+						<h1 className="max-w-3xl break-words font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">{displayName}<span className="text-[#2f8068]">, osteopath.</span></h1>
 						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">{provider.description || `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.`}</p>
 						<div className="mt-8 flex flex-wrap gap-3">
 							{canBookOnline ? <ActionButton bookingLink={provider.bookingLink} onBook={() => setBookingOpen(true)}>Book an appointment</ActionButton> : null}
@@ -130,7 +130,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 							<Stat value={String(testimonials.filter((testimonial) => testimonial.message).length)} label="Patient voices" />
 						</div>
 					</div>
-					<div className="relative min-h-80 overflow-hidden rounded-[2rem] bg-[#2f8068] p-4 shadow-[18px_18px_0_#d9e879] dark:bg-[#245e50] sm:min-h-112">
+					<div className="relative min-w-0 min-h-80 overflow-hidden rounded-[2rem] bg-[#2f8068] p-4 shadow-[18px_18px_0_#d9e879] dark:bg-[#245e50] sm:min-h-112">
 						{provider.profilePhotoUrl ? <img src={provider.profilePhotoUrl} alt={`${displayName} profile`} className="h-full min-h-72 w-full rounded-[1.4rem] object-cover dark:opacity-90" /> : <div className="grid h-full min-h-72 place-items-center rounded-[1.4rem] bg-[#8dd2ba] font-[Georgia,serif] text-8xl text-[#193b35]">{initials(displayName)}</div>}
 						<div className="absolute bottom-8 left-8 max-w-64 rounded-2xl bg-[#193b35] p-4 text-sm font-semibold leading-6 text-white shadow-xl">{provider.placeName || "Independent osteopathic practice"}<span className="mt-1 block font-normal text-[#b9d0c5]">{[provider.city, provider.state].filter(Boolean).join(", ") || "Location available on request"}</span></div>
 					</div>

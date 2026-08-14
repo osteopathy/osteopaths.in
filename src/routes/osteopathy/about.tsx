@@ -265,8 +265,8 @@ function OsteopathyAboutPage() {
 							<p className="mt-5 max-w-2xl text-base leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">In this insightful session, Gurudev explores the deeper dimensions of healing and consciousness, offering perspectives that bridge ancient wisdom with contemporary healthcare practices. The conversation reflects on holistic wellbeing, the role of awareness in healing, and the integration of mind, body, and consciousness in modern medicine.</p>
 						</div>
 					</div>
-					<div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-[1.35fr_0.65fr] lg:items-center">
-						<div className="aspect-video overflow-hidden rounded-[1.25rem] bg-black">
+					<div className="mt-10 grid gap-8 border-t border-[#193b35]/15 pt-8 dark:border-white/15 lg:mt-16 lg:grid-cols-[1.35fr_0.65fr] lg:items-center lg:gap-16 lg:pt-10">
+						<div className="aspect-video overflow-hidden rounded-[1.5rem] bg-black ring-1 ring-[#193b35]/10 dark:ring-white/10">
 							<iframe
 								className="h-full w-full"
 								src="https://www.youtube-nocookie.com/embed/zkNaRyscBNE"
@@ -276,7 +276,7 @@ function OsteopathyAboutPage() {
 								allowFullScreen
 							/>
 						</div>
-						<div>
+						<div className="lg:pt-3">
 							<p className="text-sm font-black uppercase tracking-[0.16em] text-[#2f8068]">International Osteopathy Convention 2025</p>
 							<p className="mt-4 text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">Sri Sri University, Odisha</p>
 							<p className="mt-4 text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">This interaction marks a significant moment in the evolving discourse on integrative healthcare and global healing traditions.</p>

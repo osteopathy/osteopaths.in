@@ -88,6 +88,15 @@ export type OsteopathDirectoryResponse = {
 	totalPages: number;
 };
 
+export type PublicProviderPageContent = {
+	about: string | null;
+	approach: string | null;
+	faqs: Array<{
+		question: string;
+		answer: string;
+	}>;
+};
+
 export type OsteopathProfileResponse = {
 	provider: {
 		id: string;
@@ -114,6 +123,15 @@ export type OsteopathProfileResponse = {
 		approvalMode: ProviderApprovalMode;
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
 	};
+	stats: Array<{
+		id: string;
+		key: string;
+		label: string;
+		description: string | null;
+		value: string | null;
+	}>;
+	/** The currently live provider-authored page-content revision, when present. */
+	pageContent?: PublicProviderPageContent | null;
 	locations: Array<{
 		id: string;
 		name: string;
@@ -221,6 +239,7 @@ export type MyOsteopathProfileResponse = {
 		notifyVia: ProviderNotifyVia;
 		status: "pending" | "active" | "inactive" | "suspended";
 	};
+	stats: ProviderStatValue[];
 	offerings: Array<{
 		id: string;
 		name: string;
@@ -286,6 +305,7 @@ export type UpdateMyOsteopathProfileInput = {
 	bookingPaymentMode?: ProviderBookingPaymentMode;
 	isPaymentCollectionEnabled: boolean;
 	notifyVia: ProviderNotifyVia;
+	patientsTreated?: string;
 };
 
 export type UpdateMyOsteopathProfileResponse = {
@@ -306,12 +326,21 @@ export type ProviderCredential = MyOsteopathProfileResponse["credentials"][numbe
 
 export type ProviderProfileSummary = MyOsteopathProfileResponse["provider"] & {
 	credentials: ProviderCredential[];
+	stats: ProviderStatValue[];
 };
 
 export type UpdateProviderPublicDetailsInput = Omit<
 	UpdateMyOsteopathProfileInput,
 	"profilePhotoUrl" | "street" | "city" | "state" | "postalCode" | "country" | "timezone" | "opensAt" | "closesAt" | "workingDays" | "approvalMode" | "bookingVerificationMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink" | "whatsappNumber"
 >;
+
+export type ProviderStatValue = {
+	id: string;
+	key: string;
+	label: string;
+	description: string | null;
+	value: string | null;
+};
 
 export type ProviderScheduleWindow = {
 	id?: string;

@@ -50,14 +50,29 @@ function createProfileJsonLd(
 	}).replace(/</g, "\\u003c");
 }
 
+function createFaqJsonLd(profile: OsteopathProfileResponse, canonicalUrl: string) {
+	const faqs = profile.pageContent?.faqs
+		.map((faq) => ({ question: faq.question.trim(), answer: faq.answer.trim() }))
+		.filter((faq) => faq.question && faq.answer);
+	if (!faqs?.length) return null;
+	return JSON.stringify({
+		"@context": "https://schema.org",
+		"@type": "FAQPage",
+		url: canonicalUrl,
+		mainEntity: faqs.map((faq) => ({
+			"@type": "Question",
+			name: faq.question,
+			acceptedAnswer: { "@type": "Answer", text: faq.answer },
+		})),
+	}).replace(/</g, "\\u003c");
+}
+
 export const Route = createFileRoute("/$username")({
 	loader: ({ context, params }) => context.queryClient.ensureQueryData(publicProfileQueryOptions(params.username)),
-	head: ({ loaderData, params, location: routerLocation }) => {
-		if (routerLocation.pathname !== `/${params.username}` && routerLocation.pathname !== `/${params.username}/`) {
-			return {};
-		}
-		const profile = loaderData.profile;
+	head: ({ loaderData, params }) => {
+		const profile = loaderData;
 		const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.username)}`;
+		const faqJsonLd = profile ? createFaqJsonLd(profile, canonicalUrl) : null;
 		const displayName = profile?.provider.placeName || profile?.provider.username;
 		const location = profile
 			? [profile.provider.city, profile.provider.state].filter(Boolean).join(", ")
@@ -96,7 +111,10 @@ export const Route = createFileRoute("/$username")({
 			],
 			links: [{ rel: "canonical", href: canonicalUrl }],
 			scripts: profile
-				? [{ type: "application/ld+json", children: createProfileJsonLd(profile, canonicalUrl) }]
+				? [
+						{ type: "application/ld+json", children: createProfileJsonLd(profile, canonicalUrl) },
+						...(faqJsonLd ? [{ type: "application/ld+json", children: faqJsonLd }] : []),
+					]
 				: [],
 		};
 	},

@@ -7,6 +7,7 @@ import {
 	organizationTeamMemberTable,
 	organizationTeamTable,
 	serviceTable,
+	serviceStatDefinitionTable,
 	userTable,
 } from "../src/db/schema";
 
@@ -70,6 +71,24 @@ async function seedDefault() {
 				.update(serviceTable)
 				.set({ organizationId: organization.id })
 				.where(eq(serviceTable.id, service.id));
+		}
+
+		const patientsTreatedDefinition = await tx.query.serviceStatDefinitionTable.findFirst({
+			where: and(
+				eq(serviceStatDefinitionTable.serviceId, service.id),
+				eq(serviceStatDefinitionTable.key, "patients_treated"),
+			),
+		});
+		if (!patientsTreatedDefinition) {
+			await tx.insert(serviceStatDefinitionTable).values({
+				id: "osteopathy_patients_treated",
+				serviceId: service.id,
+				key: "patients_treated",
+				label: "Patients treated",
+				description: "The total number of patients treated to date.",
+				sortOrder: 0,
+				createdAt: new Date(),
+			});
 		}
 
 		let team = await tx.query.organizationTeamTable.findFirst({

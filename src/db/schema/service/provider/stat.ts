@@ -1,4 +1,4 @@
-import { text } from "drizzle-orm/sqlite-core";
+import { text, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { createTable, id, timestamps } from "../../../utils";
 import { serviceProviderTable } from ".";
 import { serviceStatDefinitionTable } from "../stat_definition";
@@ -20,7 +20,9 @@ export const serviceProviderStatTable = createTable("service_provider_stat", {
 	/** Optional provider elaboration on this value, e.g. "500+ since opening in 2015". */
 	description: text("description"),
 	...timestamps
-});
+}, (table) => [
+	uniqueIndex("service_provider_stat_definition_unique").on(table.serviceProviderId, table.statDefinitionId),
+]);
 
 export type ServiceProviderStat = InferSelectModel<typeof serviceProviderStatTable>;
 

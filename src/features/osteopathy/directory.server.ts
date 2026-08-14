@@ -5,13 +5,18 @@ import {
 	articleTable,
 	eventOrganizerTable,
 	eventTable,
+	serviceProviderAppointmentTable,
 	serviceProviderCredentialTable,
 	serviceProviderOfferingTable,
 	serviceProviderPracticeLocationTable,
 	serviceProviderSocialLinkTable,
+	serviceProviderStatTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
-	serviceTable
+	serviceTable,
+	serviceStatDefinitionTable,
+	providerPageContentRevisionTable,
+	providerPageContentTable
 } from "#/db/schema";
 import type {
 	OsteopathDirectoryFilters,
@@ -27,6 +32,10 @@ export {
 } from "./public-articles.server";
 
 const OSTEOPATHY_SLUG = "osteopathy";
+
+function isMissingPageContentTableError(error: unknown): boolean {
+	return error instanceof Error && error.message.includes("service_provider_page_content");
+}
 
 export async function getOsteopathDirectory(
 	filters: OsteopathDirectoryFilters
@@ -123,6 +132,7 @@ export async function getOsteopathProfileByUsername(
 	const provider = await db
 		.select({
 			id: serviceProviderTable.id,
+			serviceId: serviceProviderTable.serviceId,
 			username: serviceProviderTable.username,
 			visibilityType: serviceProviderTable.visibilityType,
 			profilePhotoUrl: serviceProviderTable.profilePhotoUrl,
@@ -164,7 +174,7 @@ export async function getOsteopathProfileByUsername(
 
 	const providerId = provider[0].id;
 
-	const [locations, offerings, credentials, testimonials, socialLinks, articles, events] = await Promise.all([
+	const [locations, offerings, credentials, testimonials, socialLinks, configuredStats, appointmentCount, articles, events] = await Promise.all([
 		db
 			.select({
 				id: serviceProviderPracticeLocationTable.id,
@@ -241,6 +251,28 @@ export async function getOsteopathProfileByUsername(
 			.orderBy(asc(serviceProviderSocialLinkTable.sortOrder)),
 		db
 			.select({
+				id: serviceStatDefinitionTable.id,
+				key: serviceStatDefinitionTable.key,
+				label: serviceStatDefinitionTable.label,
+				description: serviceStatDefinitionTable.description,
+				value: serviceProviderStatTable.value,
+			})
+			.from(serviceStatDefinitionTable)
+			.leftJoin(
+				serviceProviderStatTable,
+				and(
+					eq(serviceProviderStatTable.statDefinitionId, serviceStatDefinitionTable.id),
+					eq(serviceProviderStatTable.serviceProviderId, providerId),
+				),
+			)
+			.where(eq(serviceStatDefinitionTable.serviceId, provider[0].serviceId))
+			.orderBy(asc(serviceStatDefinitionTable.sortOrder)),
+		db
+			.select({ count: count() })
+			.from(serviceProviderAppointmentTable)
+			.where(eq(serviceProviderAppointmentTable.serviceProviderId, providerId)),
+		db
+			.select({
 				id: articleTable.id,
 				slug: articleTable.slug,
 				title: articleTable.title,
@@ -291,6 +323,60 @@ export async function getOsteopathProfileByUsername(
 			.orderBy(asc(eventTable.startsAt))
 			.limit(3),
 	]);
+	let pageContentRows: Array<{
+			about: string;
+			approach: string;
+			faqs: Array<{ question: string; answer: string }>;
+	}> = [];
+	try {
+			pageContentRows = await db
+				.select({
+					about: providerPageContentRevisionTable.about,
+					approach: providerPageContentRevisionTable.approach,
+					faqs: providerPageContentRevisionTable.faqs,
+				})
+				.from(providerPageContentTable)
+				.innerJoin(
+					providerPageContentRevisionTable,
+					eq(providerPageContentRevisionTable.id, providerPageContentTable.liveRevisionId),
+				)
+				.where(eq(providerPageContentTable.serviceProviderId, providerId))
+				.limit(1);
+	} catch (error) {
+			if (!isMissingPageContentTableError(error)) {
+				throw error;
+			}
+	}
+
+	const precomputedStats = [
+		{
+			id: `${providerId}-years-experience`,
+			key: "years_of_experience",
+			label: "Years experience",
+			description: "Years of professional experience.",
+			value: provider[0].yearsOfExperience === null ? null : `${provider[0].yearsOfExperience}+`,
+		},
+		{
+			id: `${providerId}-total-appointments`,
+			key: "total_appointments",
+			label: "Total appointments",
+			description: "Appointments recorded for this practice.",
+			value: `${Number(appointmentCount[0]?.count ?? 0)}`,
+		},
+		{
+			id: `${providerId}-total-testimonials`,
+			key: "total_testimonials",
+			label: "Total testimonials",
+			description: "Testimonials shared by clients.",
+			value: `${testimonials.length}`,
+		},
+	];
+	const stats = [
+		...precomputedStats,
+		...configuredStats.filter(
+			(stat) => !precomputedStats.some((fallback) => fallback.key === stat.key),
+		),
+	];
 
 	return {
 		provider: provider[0],
@@ -299,6 +385,8 @@ export async function getOsteopathProfileByUsername(
 		credentials,
 		testimonials,
 		socialLinks: selectPublicSocialLinks(socialLinks),
+		stats,
+		pageContent: pageContentRows[0] ?? null,
 		articles,
 		events,
 	};

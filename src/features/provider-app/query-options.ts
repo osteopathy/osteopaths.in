@@ -22,6 +22,8 @@ import { getProviderLocationSettingsFn } from "./locations/functions";
 import type { ProviderLocationSettings } from "./locations/types";
 import { getProviderAnalyticsFn } from "./analytics/functions";
 import type { ProviderAnalytics } from "./analytics/types";
+import { getProviderPageContentEditorFn } from "./page-content/functions";
+import type { ProviderPageContentEditorData } from "./page-content/server";
 
 export const INBOX_SUMMARY_QUERY_KEY = ["provider-app", "inbox", "summary"] as const;
 export const inboxConversationQueryKey = (conversationId: string) => ["provider-app", "inbox", "conversation", conversationId] as const;
@@ -42,6 +44,7 @@ export const providerAppQueryKeys = {
 	article: (articleId: string) => ["provider-app", "articles", articleId] as const,
 	profileSummary: ["provider-app", "profile-summary"] as const,
 	analytics: (range: { from: string; to: string }) => ["provider-app", "analytics", range] as const,
+	pageContent: ["provider-app", "page-content"] as const,
 	inboxSummary: INBOX_SUMMARY_QUERY_KEY,
 	inboxConversation: inboxConversationQueryKey,
 } as const;
@@ -186,6 +189,14 @@ export function analyticsQueryOptions(
 		gcTime: 5 * 60_000,
 		refetchOnMount: false,
 		refetchOnWindowFocus: false,
+	});
+}
+
+export function providerPageContentQueryOptions() {
+	return queryOptions<ProviderPageContentEditorData>({
+		queryKey: providerAppQueryKeys.pageContent,
+		queryFn: () => getProviderPageContentEditorFn() as Promise<ProviderPageContentEditorData>,
+		staleTime: 30_000,
 	});
 }
 

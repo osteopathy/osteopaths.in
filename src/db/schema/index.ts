@@ -26,6 +26,7 @@ export * from "./service/provider/testimonial";
 export * from "./service/provider/social_link";
 export * from "./service/provider/stat";
 export * from "./service/provider/specialization";
+export * from "./service/provider/page-content";
 export * from "./service/provider/index";
 export * from "./service/client";
 export * from "./service/client/field";

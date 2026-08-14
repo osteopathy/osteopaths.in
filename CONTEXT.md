@@ -58,6 +58,14 @@ _Avoid_: username page, account page
 A provider-owned online-presence link that a client can follow from the public profile to an external platform.
 _Avoid_: social media account, contact link
 
+**Provider page content**:
+Provider-authored narrative content displayed on the provider's public profile, including sections such as About, Approach, and FAQs.
+_Avoid_: website content when referring to the provider's public profile narrative.
+
+**Page revision**:
+A saved historical version of a provider's page content that can be previewed or restored as the current public content.
+_Avoid_: draft when the version is already saved and public.
+
 ## Service locations and availability
 
 **Practice location**:

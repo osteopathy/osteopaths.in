@@ -6,9 +6,11 @@ import {
 	serviceProviderOfferingTable,
 	serviceProviderPracticeLocationTable,
 	serviceProviderSocialLinkTable,
+	serviceProviderStatTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
 	serviceProviderWeeklyHoursTable,
+	serviceStatDefinitionTable,
 } from "#/db/schema";
 import { requireOsteopathyProvider } from "#/features/provider-app/provider-access.server";
 import type {
@@ -58,12 +60,33 @@ async function getWeeklyHours(providerId: string): Promise<ProviderWeeklyHour[]>
 		.where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId));
 }
 
+async function getProviderStats(providerId: string, serviceId: string) {
+	return db
+		.select({
+			id: serviceStatDefinitionTable.id,
+			key: serviceStatDefinitionTable.key,
+			label: serviceStatDefinitionTable.label,
+			description: serviceStatDefinitionTable.description,
+			value: serviceProviderStatTable.value,
+		})
+		.from(serviceStatDefinitionTable)
+		.leftJoin(
+			serviceProviderStatTable,
+			and(
+				eq(serviceProviderStatTable.statDefinitionId, serviceStatDefinitionTable.id),
+				eq(serviceProviderStatTable.serviceProviderId, providerId),
+			),
+		)
+		.where(eq(serviceStatDefinitionTable.serviceId, serviceId))
+		.orderBy(asc(serviceStatDefinitionTable.sortOrder));
+}
+
 export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const provider = await getProvider(providerId);
 	const weeklyHours = await getWeeklyHours(provider.id);
 
-	const [offerings, credentials, testimonials, socialLinks] = await Promise.all([
+	const [offerings, credentials, testimonials, socialLinks, stats] = await Promise.all([
 		db
 			.select({
 				id: serviceProviderOfferingTable.id,
@@ -111,6 +134,7 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 			.from(serviceProviderSocialLinkTable)
 			.where(eq(serviceProviderSocialLinkTable.serviceProviderId, provider.id))
 			.orderBy(asc(serviceProviderSocialLinkTable.sortOrder)),
+		getProviderStats(provider.id, provider.serviceId),
 	]);
 
 	return {
@@ -161,6 +185,7 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 		credentials,
 		testimonials,
 		socialLinks,
+		stats,
 	};
 }
 
@@ -375,6 +400,7 @@ export async function getProviderProfileSummary(
 		.from(serviceProviderCredentialTable)
 		.where(eq(serviceProviderCredentialTable.serviceProviderId, provider.id))
 		.orderBy(asc(serviceProviderCredentialTable.sortOrder));
+	const stats = await getProviderStats(provider.id, provider.serviceId);
 
 	return {
 		id: provider.id,
@@ -419,6 +445,7 @@ export async function getProviderProfileSummary(
 		notifyVia: provider.notifyVia,
 		status: provider.status,
 		credentials,
+		stats,
 	};
 }
 
@@ -466,6 +493,7 @@ export async function updateProviderPublicDetails(
 	input: UpdateProviderPublicDetailsInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
+	const provider = await getProvider(providerId);
 	const username = sanitizeUsername(input.username);
 	const usernameOwner = await db.query.serviceProviderTable.findFirst({
 		where: eq(serviceProviderTable.username, username),
@@ -499,6 +527,37 @@ export async function updateProviderPublicDetails(
 			id: serviceProviderTable.id,
 			username: serviceProviderTable.username,
 		});
+
+	const statDefinition = await db.query.serviceStatDefinitionTable.findFirst({
+		where: and(
+			eq(serviceStatDefinitionTable.serviceId, provider.serviceId),
+			eq(serviceStatDefinitionTable.key, "patients_treated"),
+		),
+		columns: { id: true },
+	});
+	if (statDefinition) {
+		const value = input.patientsTreated?.trim() || "";
+		const existingStat = await db.query.serviceProviderStatTable.findFirst({
+			where: and(
+				eq(serviceProviderStatTable.serviceProviderId, providerId),
+				eq(serviceProviderStatTable.statDefinitionId, statDefinition.id),
+			),
+			columns: { id: true },
+		});
+		if (value) {
+			if (existingStat) {
+				await db.update(serviceProviderStatTable).set({ value }).where(eq(serviceProviderStatTable.id, existingStat.id));
+			} else {
+				await db.insert(serviceProviderStatTable).values({
+					serviceProviderId: providerId,
+					statDefinitionId: statDefinition.id,
+					value,
+				});
+			}
+		} else if (existingStat) {
+			await db.delete(serviceProviderStatTable).where(eq(serviceProviderStatTable.id, existingStat.id));
+		}
+	}
 
 	return { ok: true, provider: updated };
 }

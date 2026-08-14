@@ -19,6 +19,7 @@ import { eventOrganizerTable } from "../../event/organizer";
 import { eventRegistrationTable } from "../../event/registration";
 import { articleProviderTable } from "../../article/provider";
 import { serviceProviderPracticeLocationTable } from "./location";
+import { providerPageContentTable, providerPageContentRevisionTable } from "./page-content";
 
 export const serviceProviderAppointmentLocationModes = ["single", "multiple"] as const;
 export type ServiceProviderAppointmentLocationMode =
@@ -204,5 +205,7 @@ export const serviceProviderRelation = relations(serviceProviderTable, ({ one, m
 	specializations: many(serviceProviderSpecializationTable),
 	eventOrganizations: many(eventOrganizerTable),
 	eventRegistrations: many(eventRegistrationTable),
-	articles: many(articleProviderTable)
+	articles: many(articleProviderTable),
+	pageContent: one(providerPageContentTable),
+	pageContentRevisions: many(providerPageContentRevisionTable)
 }));

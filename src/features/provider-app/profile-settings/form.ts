@@ -254,6 +254,12 @@ const publicDetailsFields = {
 			label: "Years of experience",
 			required: true,
 		},
+		patientsTreated: {
+			type: "text",
+			label: "Patients treated",
+			placeholder: "e.g. 500+",
+			description: "A headline figure shown on your public profile.",
+		},
 } satisfies FieldRecord;
 
 export const publicDetailsSchema = defineForm(publicDetailsFields);
@@ -279,6 +285,7 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary) {
 			supportEmail: profile.supportEmail,
 		},
 		yearsOfExperience: profile.yearsOfExperience,
+		patientsTreated: profile.stats.find((stat) => stat.key === "patients_treated")?.value ?? "",
 	});
 }
 

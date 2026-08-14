@@ -41,6 +41,10 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">Contents</p>
 					<div className="mt-3 flex flex-col gap-2">
+						<Link to="/osteopathy/page-content" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Page content
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the About, Approach, and FAQ sections on your public profile.</span>
+						</Link>
 						<Link to="/osteopathy/articles" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Articles
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Share educational content with patients.</span>

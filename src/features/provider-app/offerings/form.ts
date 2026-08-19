@@ -10,6 +10,15 @@ export const createOfferingFields = {
 	price: { type: "number", label: "Price", required: true, defaultValue: 3000 },
 	isPriceSharedByProvider: { type: "checkbox", label: "Show “Price shared by provider” publicly", description: "Keep this offering bookable while you discuss its price directly with clients.", defaultValue: false },
 	currency: { type: "select", label: "Currency", defaultValue: "INR", items: currencyItems },
+	paymentTiming: {
+		type: "select",
+		label: "Payment timing",
+		description: "Use the provider default or ask for payment after the session.",
+		items: [
+			{ value: "before_session", label: "Provider default" },
+			{ value: "after_session", label: "After the session" },
+		],
+	},
 	sortOrder: { type: "number", label: "Sort order", defaultValue: 0 },
 } satisfies FieldRecord;
 

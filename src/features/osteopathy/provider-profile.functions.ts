@@ -6,6 +6,7 @@ import {
 	getProviderProfileSummary,
 	updateProviderAvailability,
 	updateProviderBooking,
+	updateProviderPayment,
 	updateProviderLocation,
 	upsertProviderCredential,
 	deleteProviderCredential,
@@ -29,6 +30,7 @@ import {
 	locationSchema,
 	profilePhotoSchema,
 	publicDetailsSchema,
+	paymentSchema,
 } from "#/features/provider-app/profile-settings/form";
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
@@ -160,8 +162,6 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 	return {
 		approvalMode: data.approvalMode,
 		bookingDeliveryMode: data.bookingDeliveryMode,
-		bookingPaymentMode: "none",
-		isPaymentCollectionEnabled: false,
 		notifyVia: "none",
 		otpVerificationEnabled: false,
 		bookingLink: data.bookingLink?.trim() || "",
@@ -267,6 +267,13 @@ export const updateProviderBookingFn = createServerFn({ method: "POST" })
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
 		return updateProviderBooking(request.headers, normalizeBookingInput(data));
+});
+
+export const updateProviderPaymentFn = createServerFn({ method: "POST" })
+	.validator(paymentSchema)
+	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
+		const request = getRequest();
+		return updateProviderPayment(request.headers, data);
 	});
 
 export const updateProviderProfilePhotoFn = createServerFn({ method: "POST" })

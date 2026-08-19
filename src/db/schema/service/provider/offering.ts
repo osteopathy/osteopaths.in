@@ -17,6 +17,7 @@ export const serviceProviderOfferingTable = createTable("service_provider_offeri
 	price: real("price").notNull(),
 	isPriceSharedByProvider: integer("is_price_shared_by_provider", { mode: "boolean" }).notNull().default(false),
 	currency: text("currency").notNull(),
+	paymentTiming: text("payment_timing", { enum: ["before_session", "after_session"] }),
 	sortOrder: integer("sort_order").notNull().default(0),
 	...timestamps
 });

@@ -325,12 +325,6 @@ const appointmentBookingFields = {
 			description: "The number used for WhatsApp booking handoff.",
 			showIf: [["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
 		},
-		isPaymentCollectionEnabled: {
-			type: "switch",
-			label: "Enable payment collection",
-			description: "Payment collection is coming soon. Booking requests will continue through the platform or optional browser handoff.",
-			disabled: true,
-		},
 		notifyVia: {
 			type: "select",
 			label: "Notification channel",
@@ -361,9 +355,78 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 		otpVerificationEnabled: false,
 		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
 		whatsappNumber: profile.whatsappNumber ?? profile.supportPhone ?? "",
-		isPaymentCollectionEnabled: profile.isPaymentCollectionEnabled,
 		notifyVia: "none",
 		bookingLink: profile.bookingLink ?? "",
+	});
+}
+
+export const paymentFields = {
+	isPaymentCollectionEnabled: {
+		type: "switch",
+		label: "Enable payment handling",
+		description: "Let patients see payment instructions as part of the booking flow.",
+	},
+	bookingPaymentMode: {
+		type: "select",
+		label: "How should payments be handled?",
+		description: "Platform collection will be available once a payment provider is connected.",
+		items: [
+			{ value: "transfer_signal", label: "Payment directly to me" },
+			{ value: "platform_collect", label: "Collect through the platform (coming soon)" },
+		],
+		showIf: ["isPaymentCollectionEnabled", "eq", true],
+	},
+	defaultTiming: {
+		type: "select",
+		label: "Default payment timing",
+		description: "Offerings can override this to after the session individually.",
+		disabled: true,
+		defaultValue: "before_session",
+		items: [
+			{ value: "before_session", label: "Before the session" },
+		],
+	},
+	activeProvider: {
+		type: "select",
+		label: "Active payment provider",
+		description: "Razorpay is selected as the default. Provider connection is not available yet.",
+		disabled: true,
+		items: [
+			{ value: "razorpay", label: "Razorpay (not connected)" },
+		],
+	},
+	payoutSchedule: {
+		type: "select",
+		label: "Payout schedule",
+		items: [
+			{ value: "weekly", label: "Weekly (recommended)" },
+			{ value: "monthly", label: "Monthly" },
+		],
+	},
+	patientCancellationCutoffMinutes: {
+		type: "number",
+		label: "Patient cancellation cutoff (minutes)",
+		defaultValue: 60,
+	},
+	noShowRefund: {
+		type: "switch",
+		label: "Refund no-shows",
+		description: "No-shows are not refunded by default.",
+	},
+} satisfies FieldRecord;
+
+export const paymentSchema = defineForm(paymentFields);
+export type PaymentFormValues = (typeof paymentSchema)["~standard"]["types"]["output"];
+
+export function createPaymentFields(profile: ProviderProfileSummary) {
+	return addDefaultValues(paymentFields, {
+		isPaymentCollectionEnabled: profile.isPaymentCollectionEnabled,
+		bookingPaymentMode: profile.bookingPaymentMode === "platform_collect" ? "platform_collect" : "transfer_signal",
+		defaultTiming: profile.paymentSettings?.defaultTiming ?? "before_session",
+		activeProvider: profile.paymentSettings?.activeProvider ?? "razorpay",
+		payoutSchedule: profile.paymentSettings?.payoutSchedule ?? "weekly",
+		patientCancellationCutoffMinutes: profile.paymentSettings?.patientCancellationCutoffMinutes ?? 60,
+		noShowRefund: profile.paymentSettings?.noShowRefund ?? false,
 	});
 }
 

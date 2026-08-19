@@ -20,6 +20,7 @@ import { resolveAvailabilityLocationId } from "#/features/osteopathy/availabilit
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
 import { findClientByPhone, normalizeClientPhone } from "../clients/server";
+import { isPaymentCollectionAvailable, resolvePaymentTiming, getRefundDecision } from "#/features/osteopathy/payment-domain";
 
 export type AppointmentRecord = typeof import("#/db/schema").serviceProviderAppointmentTable.$inferSelect;
 
@@ -407,6 +408,8 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 			source: "provider_offline",
 			createdByRole: "provider",
 			status: "confirmed",
+			paymentStatus: isPaymentCollectionAvailable(provider.paymentSettings, provider.isPaymentCollectionEnabled) ? "pending" : "not_required",
+			paymentTiming: resolvePaymentTiming(provider.paymentSettings.defaultTiming, selection.offering?.paymentTiming ?? null),
 			startAt,
 			endAt: calculatedEndAt,
 		}).returning();
@@ -447,7 +450,60 @@ export async function transitionAppointment(headers: Headers, input: Appointment
 		.where(and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)))
 		.returning();
 	if (!updated) throw new Error("Unable to update appointment.");
+
+	// Process refund for cancellations and no-shows
+	if (input.status === "cancelled" || input.status === "no-show") {
+		await processRefundForTransition(providerId, appointment, input.status, input.reason);
+	}
+
 	return updated;
+}
+
+async function processRefundForTransition(
+	providerId: string,
+	appointment: AppointmentRecord,
+	targetStatus: AppointmentTransitionInput["status"],
+	reason?: string,
+) {
+	const [{ db: dynDb }, { serviceProviderPaymentTable, serviceProviderPaymentLedgerTable }, { serviceProviderTable }] = await Promise.all([
+		import("#/db"),
+		import("#/db/schema"),
+		import("#/db/schema"),
+	]);
+
+	const provider = await dynDb.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+	if (!provider) return;
+
+	const payment = await dynDb.query.serviceProviderPaymentTable.findFirst({
+		where: eq(serviceProviderPaymentTable.appointmentId, appointment.id),
+	});
+	if (!payment || payment.status !== "completed") return;
+
+	const refundReason = targetStatus === "no-show" ? "no_show" : (reason === "provider" ? "provider_cancelled" : "patient_cancelled");
+	const decision = getRefundDecision({
+		reason: refundReason,
+		appointmentAt: appointment.startAt,
+		now: new Date(),
+		patientCutoffMinutes: provider.paymentSettings.patientCancellationCutoffMinutes,
+		noShowRefund: provider.paymentSettings.noShowRefund,
+	});
+
+	if (decision === "none") return;
+
+	const refundAmount = payment.amount - payment.discountAmount;
+	await dynDb.transaction(async (tx) => {
+		await tx.update(serviceProviderPaymentTable)
+			.set({ status: "refunded" })
+			.where(eq(serviceProviderPaymentTable.id, payment.id));
+		await tx.insert(serviceProviderPaymentLedgerTable).values({
+			serviceProviderId: providerId,
+			paymentId: payment.id,
+			type: "refund",
+			amount: refundAmount,
+			currency: payment.currency,
+			metadata: { reason: refundReason, appointmentId: appointment.id },
+		});
+	});
 }
 
 async function terminalSnapshotUpdate(

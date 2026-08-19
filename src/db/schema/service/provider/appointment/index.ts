@@ -54,6 +54,8 @@ export const serviceProviderAppointmentTable = createTable("service_provider_app
 	locationSnapshot: text("location_snapshot", { mode: "json" }).$type<AppointmentLocationSnapshot>(),
 	/** Populated alongside locationSnapshot at the terminal-status boundary. */
 	offeringSnapshot: text("offering_snapshot", { mode: "json" }).$type<AppointmentOfferingSnapshot>(),
+	/** Payment timing snapshot captured when the Appointment is created. */
+	paymentTiming: text("payment_timing", { enum: ["before_session", "after_session"] }),
 	clientId: text("client_id").references(() => serviceProviderClientTable.id, {
 		onDelete: "set null"
 	}),

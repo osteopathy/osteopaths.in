@@ -18,9 +18,10 @@ describe("normalizeOfferingInput", () => {
 			description: "45-minute first visit",
 			durationMinutes: 45,
 			price: 3000,
-			isPriceSharedByProvider: false,
-			currency: "INR",
-			sortOrder: 2,
+		isPriceSharedByProvider: false,
+		paymentTiming: null,
+		currency: "INR",
+		sortOrder: 2,
 		});
 
 	});

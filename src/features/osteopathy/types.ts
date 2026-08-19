@@ -6,6 +6,7 @@ export type ProviderApprovalMode = "auto_approve" | "manual_approval" | "smart_a
 export type ProviderBookingVerificationMode = "otp_required" | "no_otp";
 export type ProviderBookingDeliveryMode = "platform" | "wa_redirect" | "both";
 export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
+export type { ServiceProviderPaymentSettings as ProviderPaymentSettings } from "#/db/schema";
 export type ProviderNotifyVia = "none" | "whatsapp" | "sms" | "email";
 export type ProviderAvailabilityMode = "simple" | "weekly";
 export type ProviderBookingPolicy = {
@@ -236,6 +237,7 @@ export type MyOsteopathProfileResponse = {
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
 		bookingPaymentMode: ProviderBookingPaymentMode;
 		isPaymentCollectionEnabled: boolean;
+		paymentSettings: ProviderPaymentSettings;
 		notifyVia: ProviderNotifyVia;
 		status: "pending" | "active" | "inactive" | "suspended";
 	};
@@ -379,11 +381,16 @@ export type UpsertProviderCredentialInput = {
 
 export type UpdateProviderBookingInput = Pick<
 	UpdateMyOsteopathProfileInput,
-	"approvalMode" | "bookingDeliveryMode" | "bookingPaymentMode" | "isPaymentCollectionEnabled" | "notifyVia" | "bookingLink"
+	"approvalMode" | "bookingDeliveryMode" | "notifyVia" | "bookingLink"
 > & {
 	otpVerificationEnabled: boolean;
 whatsappNumber?: string;
 };
+
+export type UpdateProviderPaymentInput = Pick<
+	UpdateMyOsteopathProfileInput,
+	"bookingPaymentMode" | "isPaymentCollectionEnabled"
+> & Partial<ProviderPaymentSettings>;
 
 export type UpdateProviderProfilePhotoInput = {
 	profilePhotoUrl?: string;

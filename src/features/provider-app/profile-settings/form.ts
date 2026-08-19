@@ -387,12 +387,10 @@ export const paymentFields = {
 	activeProvider: {
 		type: "select",
 		label: "Active payment provider",
-		description: "Only one verified provider account can be active at a time.",
+		description: "Razorpay is the first supported payment provider. Connect it before enabling collection.",
 		items: [
 			{ value: "", label: "No provider connected" },
 			{ value: "razorpay", label: "Razorpay" },
-			{ value: "paytm", label: "Paytm" },
-			{ value: "google_pay", label: "Google Pay" },
 		],
 	},
 	payoutSchedule: {

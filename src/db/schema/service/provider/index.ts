@@ -28,7 +28,7 @@ export const serviceProviderProfileVisibilities = ["public", "unlisted", "privat
 export type ServiceProviderProfileVisibility = (typeof serviceProviderProfileVisibilities)[number];
 export type ServiceProviderPaymentSettings = {
 	defaultTiming: "before_session" | "after_session";
-	activeProvider: "razorpay" | "paytm" | "google_pay" | null;
+	activeProvider: "razorpay" | null;
 	settlementCurrency: "INR";
 	payoutSchedule: "weekly" | "monthly";
 	patientCancellationCutoffMinutes: number;

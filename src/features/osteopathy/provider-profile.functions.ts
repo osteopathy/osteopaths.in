@@ -39,9 +39,7 @@ function normalizePaymentInput(data: PaymentFormValues): UpdateProviderPaymentIn
 	const bookingPaymentMode = data.bookingPaymentMode === "platform_collect" ? "platform_collect" : "transfer_signal";
 	const defaultTiming = data.defaultTiming === "after_session" ? "after_session" : "before_session";
 	const payoutSchedule = data.payoutSchedule === "monthly" ? "monthly" : "weekly";
-	const activeProvider = data.activeProvider === "razorpay" || data.activeProvider === "paytm" || data.activeProvider === "google_pay"
-		? data.activeProvider
-		: null;
+	const activeProvider = data.activeProvider === "razorpay" ? "razorpay" : null;
 	const cutoff = Number(data.patientCancellationCutoffMinutes);
 	if (!Number.isFinite(cutoff) || cutoff < 0) throw new Error("Cancellation cutoff must be 0 or greater.");
 	return {

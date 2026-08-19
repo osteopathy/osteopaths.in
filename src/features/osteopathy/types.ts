@@ -8,7 +8,7 @@ export type ProviderBookingDeliveryMode = "platform" | "wa_redirect" | "both";
 export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
 export type ProviderPaymentSettings = {
 	defaultTiming: "before_session" | "after_session";
-	activeProvider: "razorpay" | "paytm" | "google_pay" | null;
+	activeProvider: "razorpay" | null;
 	settlementCurrency: "INR";
 	payoutSchedule: "weekly" | "monthly";
 	patientCancellationCutoffMinutes: number;

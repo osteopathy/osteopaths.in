@@ -4,7 +4,7 @@ import { useFormServerMutation } from "#/components/form/use-form-server-mutatio
 import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
-import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { setOnboardingPasswordFn, submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
 import { authClient } from "#/lib/auth-client"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -82,7 +82,8 @@ function OsteopathyOnboardingPage() {
 	const [draftValues] = useState(readOnboardingDraft)
 	const { data: session } = authClient.useSession()
 	const [accountPassword, setAccountPassword] = useState("")
-	const [confirmPassword, setConfirmPassword] = useState("")
+	const [otpSent, setOtpSent] = useState(false)
+	const [accountVerified, setAccountVerified] = useState(false)
 	const [accountError, setAccountError] = useState<string | null>(null)
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
@@ -121,24 +122,58 @@ function OsteopathyOnboardingPage() {
 		setAccountError(null)
 
 		if (!session?.user) {
+			const phoneNumber = String(data.accountPhoneNumber ?? "").trim()
+			const code = String(data.accountOtp ?? "").trim()
+
+			if (!phoneNumber) {
+				setAccountError("Mobile number is required to create your account.")
+				return
+			}
+
 			if (!accountPassword || accountPassword.length < 8) {
 				setAccountError("Password must be at least 8 characters.")
 				return
 			}
 
-			if (accountPassword !== confirmPassword) {
-				setAccountError("Passwords do not match.")
-				return
-			}
+			try {
+				if (!otpSent) {
+					const result = await authClient.phoneNumber.sendOtp({ phoneNumber })
+					if (result.error) {
+						setAccountError(result.error.message || "Unable to send the verification code.")
+						return
+					}
 
-			const signup = await authClient.signUp.email({
-				name: String(data.fullName ?? "").trim(),
-				email: String(data.email ?? "").trim(),
-				password: accountPassword,
-			})
+					setOtpSent(true)
+					setAccountError("Verification code sent. Enter it to continue.")
+					return
+				}
 
-			if (signup?.error) {
-				setAccountError("Unable to create this account. Please use a different email address.")
+				if (!/^\d{6}$/.test(code)) {
+					setAccountError("Enter the 6-digit verification code.")
+					return
+				}
+
+				const verification = await authClient.phoneNumber.verify({
+					phoneNumber,
+					code,
+					disableSession: false,
+				})
+
+				if (verification.error) {
+					setAccountError(verification.error.message || "That verification code is not valid.")
+					return
+				}
+
+				const nameResult = await authClient.updateUser({ name: String(data.fullName ?? "").trim() })
+				if (nameResult.error) {
+					setAccountError("Unable to save your name. Please try again.")
+					return
+				}
+
+				await setOnboardingPasswordFn({ data: { newPassword: accountPassword } })
+				setAccountVerified(true)
+			} catch (err) {
+				setAccountError(err instanceof Error ? err.message : "Something went wrong. Please try again.")
 				return
 			}
 		}
@@ -248,8 +283,10 @@ function OsteopathyOnboardingPage() {
 
 							{!(currentStep < steps.length) && (!session?.user ? (
 								<div className="rounded-none border-0 bg-background/70 p-0 sm:rounded-2xl sm:border sm:border-border/60 sm:p-5">
-									<p className="mb-3 text-sm font-semibold text-foreground">Create your account to finish onboarding</p>
+									<p className="mb-3 text-sm font-semibold text-foreground">Verify your mobile number and create your account</p>
 									<div className="grid gap-3 sm:grid-cols-2">
+										<div className="sm:col-span-2"><Render path="accountPhoneNumber" className="flex gap-y-4" /></div>
+										<div className="sm:col-span-2"><Render path="accountOtp" className="flex gap-y-4" /></div>
 										<div className="space-y-1.5">
 											<Label htmlFor="onboarding-password">Password</Label>
 											<Input
@@ -262,19 +299,8 @@ function OsteopathyOnboardingPage() {
 												disabled={isPending}
 											/>
 										</div>
-										<div className="space-y-1.5">
-											<Label htmlFor="onboarding-confirm-password">Confirm password</Label>
-											<Input
-												id="onboarding-confirm-password"
-												type="password"
-												value={confirmPassword}
-												onChange={(event) => setConfirmPassword(event.currentTarget.value)}
-												placeholder="Repeat password"
-												autoComplete="new-password"
-												disabled={isPending}
-											/>
-										</div>
 									</div>
+									{otpSent ? <p className="mt-3 text-xs text-muted-foreground">For this temporary setup, use verification code 123456.</p> : null}
 									{accountError ? (
 										<p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
 											{accountError}
@@ -312,7 +338,7 @@ function OsteopathyOnboardingPage() {
 										</Button>
 									) : (
 										<Button type="submit" disabled={isPending}>
-											{isPending ? "Submitting..." : session?.user ? "Submit application" : "Create account & submit application"}
+											{isPending ? "Submitting..." : session?.user ? "Submit application" : otpSent && !accountVerified ? "Verify mobile & create account" : "Send verification code"}
 										</Button>
 									)}
 								</div>

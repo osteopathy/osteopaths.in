@@ -2,6 +2,7 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { organization } from 'better-auth/plugins/organization';
+import { phoneNumber } from 'better-auth/plugins/phone-number';
 import {
 	userTable,
 	userSessionTable,
@@ -14,6 +15,7 @@ import {
 	organizationTeamMemberTable,
 } from '#/db/schema';
 import { db } from "#/db"
+import { getTemporaryAuthEmail, isValidAuthPhone, verifyStaticOtp } from "#/lib/phone-auth";
 
 
 /**
@@ -44,6 +46,34 @@ export const auth = betterAuth({
 	user: {
 		modelName: "user"
 	},
+	plugins: [
+		phoneNumber({
+			otpLength: 6,
+			expiresIn: 300,
+			allowedAttempts: 3,
+			requireVerification: true,
+			phoneNumberValidator: isValidAuthPhone,
+			sendOTP: async () => {
+				// Temporary local delivery stub. The real gateway will replace this.
+			},
+			verifyOTP: async ({ code }) => verifyStaticOtp(code),
+			signUpOnVerification: {
+				getTempEmail: getTemporaryAuthEmail,
+				getTempName: (phoneNumber) => phoneNumber,
+			},
+		}),
+		organization({
+			teams: { enabled: true },
+			schema: {
+				organization: { modelName: 'organization' },
+				member: { modelName: 'organization_member' },
+				invitation: { modelName: 'organization_invitation' },
+				team: { modelName: 'organization_team' },
+				teamMember: { modelName: 'organization_team_member' }
+			}
+		}),
+		tanstackStartCookies() // make sure this is the last plugin in the array
+	],
 	session: {
 		modelName: "user_session",
 		fields: {
@@ -59,17 +89,4 @@ export const auth = betterAuth({
 			userId: "userId", // user_id
 		}
 	},
-	plugins: [
-		organization({
-			teams: { enabled: true },
-			schema: {
-				organization: { modelName: 'organization' },
-				member: { modelName: 'organization_member' },
-				invitation: { modelName: 'organization_invitation' },
-				team: { modelName: 'organization_team' },
-				teamMember: { modelName: 'organization_team_member' }
-			}
-		}),
-		tanstackStartCookies() // make sure this is the last plugin in the array
-	]
 });

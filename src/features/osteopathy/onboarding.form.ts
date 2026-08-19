@@ -77,6 +77,29 @@ export const onboardingFields = {
 			"We'll send a magic link to this address if you ever want to edit your listing — it's kept private and won't be shown on your profile.",
 		validator: isValidEmail
 	},
+	accountPhoneNumber: {
+		type: "text",
+		variant: "phone",
+		label: "Mobile number",
+		defaultCountry: "IN",
+		autoComplete: "tel",
+		validator: (value) => {
+			if (!value) return true;
+			return /^\+\d{7,15}$/.test(String(value)) || "Please enter a valid mobile number.";
+		}
+	},
+	accountOtp: {
+		type: "text",
+		variant: "otp",
+		label: "Verification code",
+		minLength: 6,
+		maxLength: 6,
+		inputMode: "numeric",
+		validator: (value) => {
+			if (!value) return true;
+			return /^\d{6}$/.test(String(value)) || "Enter the 6-digit verification code.";
+		}
+	},
 	description: {
 			type: "textarea",
 			label: "Your Bio",
@@ -222,7 +245,9 @@ export const onboardingFields = {
 	grp0: {
 		supportPhone: {
 			type: "text",
+			variant: "phone",
 			label: "Support Phone number",
+			defaultCountry: "IN",
 			description: "This is the number patients will call to reach you out.",
 			required: true,
 			placeholder: "+91 98765 43210"
@@ -239,7 +264,9 @@ export const onboardingFields = {
 	grpWhatsapp: {
 		whatsappNumber: {
 			type: "text",
+			variant: "phone",
 			label: "WhatsApp Number",
+			defaultCountry: "IN",
 			description:
 				"Patients' appointment requests will be sent to this number on WhatsApp. Leave empty to use your support phone number.",
 			placeholder: "+91 98765 43210"

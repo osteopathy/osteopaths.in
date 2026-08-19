@@ -12,3 +12,6 @@ dist-ssr
 __unconfig*
 todos.json
 .worktrees/
+tempo/.tempo/
+tempo/node_modules/
+tempo/dist/

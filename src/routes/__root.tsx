@@ -22,6 +22,7 @@ import type { QueryClient } from '@tanstack/react-query'
 import Header from '#/components/Header'
 import Footer from '#/components/Footer'
 import { RouteErrorBoundary, RoutePendingBoundary } from '#/components/route-boundaries'
+import { isProviderRoutePath, isPublicProfileRoute } from '#/lib/provider-access'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -102,10 +103,9 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-	const isProviderRoute = pathname === '/osteopathy' || pathname.startsWith('/osteopathy/')
-	const isPublicProfileRoute =
-		!['/sign-in', '/about', '/brand'].includes(pathname) && pathname.split('/').filter(Boolean).length === 1
-	const showSiteChrome = !isProviderRoute && !isPublicProfileRoute
+	const isProviderRoute = isProviderRoutePath(pathname)
+	const publicProfileRoute = isPublicProfileRoute(pathname)
+	const showSiteChrome = !isProviderRoute && !publicProfileRoute
 
   return (
     <html lang="en" suppressHydrationWarning>

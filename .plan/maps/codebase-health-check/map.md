@@ -14,6 +14,8 @@ A handoff-ready assessment of the repo's current codebase health: architecture b
 ## Decisions so far
 
 - [Architecture and Ownership Boundaries](tickets/01-architecture-and-ownership-boundaries.md) — the repo has a workable layered shell, but route readiness, auth gating, and query ownership are not enforced by one consistent contract, creating drift and health risk as feature scope grows.
+- [Auth and Data Flow Health](tickets/02-auth-and-data-flow-health.md) — the app’s auth and server-data flow are mostly coherent, but broad invalidation, repeated session gating, and mixed transport/cache ownership create hidden risk and weaken the boundary between data freshness and UI state.
+- [Testability and Operational Guardrails](tickets/03-testability-and-operational-guardrails.md) — the repo already has a respectable migration-test baseline and a passing Vitest suite, but it still lacks explicit contract tests around route auth, mutation boundaries, and live transport-state behavior.
 
 ## Not yet specified
 

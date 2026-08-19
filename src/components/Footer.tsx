@@ -15,6 +15,8 @@ export default function Footer() {
 					<Link to="/brand" className="no-underline hover:text-white">Roadmap</Link>
 					<Link to="/osteopathy/about" className="no-underline hover:text-white">About osteopathy</Link>
 					<Link to="/sign-in" className="no-underline hover:text-white">Sign in</Link>
+					<Link to="/terms-and-conditions" className="no-underline hover:text-white">Terms</Link>
+					<Link to="/privacy-policy" className="no-underline hover:text-white">Privacy</Link>
 				</nav>
         <p className="m-0 text-sm">
 					&copy; {year} osteopaths.in. All rights reserved.

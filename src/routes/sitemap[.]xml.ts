@@ -26,6 +26,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 					"",
 					"/brand",
 					"/osteopathy/about",
+					"/terms-and-conditions",
+					"/privacy-policy",
 				];
 				const urls = [
 					...publicRoutes.map((route) => `${SITE_ORIGIN}${route}`),

@@ -6,6 +6,7 @@ import viteReact, { reactCompilerPreset } from '@vitejs/plugin-react'
 import babel from '@rolldown/plugin-babel'
 import tailwindcss from '@tailwindcss/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
+import { tempoVitePlugin } from 'tempo-sdk'
 
 const config = defineConfig({
 	resolve: {
@@ -13,7 +14,8 @@ const config = defineConfig({
 	},
   plugins: [
     devtools(),
-		cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    tempoVitePlugin(),
     tailwindcss(),
     tanstackStart(),
 		viteReact(),

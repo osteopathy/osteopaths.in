@@ -1,0 +1,12 @@
+
+> dev
+> vite dev --port 3000 --port=50911
+
+Using secrets defined in .env
+Using secrets defined in .env
+
+  VITE v8.1.5  ready in 4901 ms
+
+  ➜  Local:   http://localhost:50911/
+  ➜  Network: use --host to expose
+  ➜  Debug:   http://localhost:50911/__debug

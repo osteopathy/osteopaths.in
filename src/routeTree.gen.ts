@@ -14,9 +14,11 @@ import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as BrandRouteImport } from './routes/brand'
 import { Route as OsteopathyRouteImport } from './routes/osteopathy'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
 import { Route as UsernameArticlesRouteImport } from './routes/$username/articles'
 import { Route as ArticlesArticleIdRouteImport } from './routes/articles/$articleId'
 import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
@@ -80,6 +82,11 @@ const OsteopathyRoute = OsteopathyRouteImport.update({
   path: '/osteopathy',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
   id: '/robots.txt',
   path: '/robots.txt',
@@ -93,6 +100,11 @@ const SignInRoute = SignInRouteImport.update({
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
   path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
+  id: '/terms-and-conditions',
+  path: '/terms-and-conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
 const UsernameArticlesRoute = UsernameArticlesRouteImport.update({
@@ -292,9 +304,11 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/osteopathy/inbox': typeof OsteopathyInboxRouteRouteWithChildren
   '/$username/articles': typeof UsernameArticlesRouteWithChildren
   '/articles/$articleId': typeof ArticlesArticleIdRoute
@@ -338,9 +352,11 @@ export interface FileRoutesByTo {
   '/$username': typeof UsernameRouteWithChildren
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
   '/osteopathy/about': typeof OsteopathyAboutRoute
   '/osteopathy/analytics': typeof OsteopathyAnalyticsRoute
@@ -382,9 +398,11 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
+  '/privacy-policy': typeof PrivacyPolicyRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/terms-and-conditions': typeof TermsAndConditionsRoute
   '/osteopathy/inbox': typeof OsteopathyInboxRouteRouteWithChildren
   '/$username/articles': typeof UsernameArticlesRouteWithChildren
   '/articles/$articleId': typeof ArticlesArticleIdRoute
@@ -431,9 +449,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/brand'
     | '/osteopathy'
+    | '/privacy-policy'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/terms-and-conditions'
     | '/osteopathy/inbox'
     | '/$username/articles'
     | '/articles/$articleId'
@@ -477,9 +497,11 @@ export interface FileRouteTypes {
     | '/$username'
     | '/about'
     | '/brand'
+    | '/privacy-policy'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/terms-and-conditions'
     | '/articles/$articleId'
     | '/osteopathy/about'
     | '/osteopathy/analytics'
@@ -520,9 +542,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/brand'
     | '/osteopathy'
+    | '/privacy-policy'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
+    | '/terms-and-conditions'
     | '/osteopathy/inbox'
     | '/$username/articles'
     | '/articles/$articleId'
@@ -568,9 +592,11 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   BrandRoute: typeof BrandRoute
   OsteopathyRoute: typeof OsteopathyRouteWithChildren
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  TermsAndConditionsRoute: typeof TermsAndConditionsRoute
   ArticlesArticleIdRoute: typeof ArticlesArticleIdRoute
   ExamplesIndexRoute: typeof ExamplesIndexRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
@@ -618,6 +644,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OsteopathyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/robots.txt': {
       id: '/robots.txt'
       path: '/robots.txt'
@@ -637,6 +670,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap.xml'
       fullPath: '/sitemap.xml'
       preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms-and-conditions': {
+      id: '/terms-and-conditions'
+      path: '/terms-and-conditions'
+      fullPath: '/terms-and-conditions'
+      preLoaderRoute: typeof TermsAndConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$username/articles': {
@@ -1021,9 +1061,11 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   BrandRoute: BrandRoute,
   OsteopathyRoute: OsteopathyRouteWithChildren,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  TermsAndConditionsRoute: TermsAndConditionsRoute,
   ArticlesArticleIdRoute: ArticlesArticleIdRoute,
   ExamplesIndexRoute: ExamplesIndexRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,

@@ -3,22 +3,24 @@ import { useEffect } from "react";
 import { BottomAppBar } from "#/components/provider-app/bottom-app-bar";
 import { authClient } from "#/lib/auth-client";
 import { instrumentVisibleLoading } from "#/lib/performance-instrumentation";
+import { isPublicProviderEntryPath, shouldRequireProviderSession } from "#/lib/provider-access";
 
 export function ProviderAppShell() {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const { data: session, isPending } = authClient.useSession();
-	const isPublicEntry = pathname === "/osteopathy/about" || pathname === "/osteopathy/onboarding" || pathname === "/osteopathy/onboarding-status";
+	const isPublicEntry = isPublicProviderEntryPath(pathname);
+	const requiresProviderSession = shouldRequireProviderSession(pathname);
 	const isArticleDetail = pathname.startsWith("/osteopathy/articles/");
 	useEffect(() => {
 		instrumentVisibleLoading("provider-app-shell", isPending, { pathname });
 	}, [isPending, pathname]);
 
 	useEffect(() => {
-		if (!isPublicEntry && !isPending && !session?.user) {
+		if (requiresProviderSession && !isPending && !session?.user) {
 			void navigate({ to: "/" });
 		}
-	}, [isPending, isPublicEntry, navigate, session?.user]);
+	}, [isPending, navigate, requiresProviderSession, session?.user]);
 
 	if (isPublicEntry) {
 		return <Outlet />;

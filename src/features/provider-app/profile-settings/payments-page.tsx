@@ -4,6 +4,7 @@ import { useFormServerMutation } from "#/components/form/use-form-server-mutatio
 import { Button } from "#/components/ui/button";
 import { toast } from "#/components/ui/toast";
 import { updateProviderPaymentFn } from "#/features/osteopathy/provider-profile.functions";
+import { CouponsPage } from "#/features/provider-app/coupons";
 import { createPaymentFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 
@@ -34,6 +35,7 @@ export function PaymentsPage() {
 					</Form>
 				) : null}
 			</section>
+			<CouponsPage />
 		</main>
 	);
 }

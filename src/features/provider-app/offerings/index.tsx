@@ -54,8 +54,8 @@ export function OfferingsPage() {
 			durationMinutes: editingOffering.durationMinutes,
 			price: editingOffering.price,
 			isPriceSharedByProvider: editingOffering.isPriceSharedByProvider,
-					currency: editingOffering.currency,
-					paymentTiming: editingOffering.paymentTiming ?? "before_session",
+			currency: editingOffering.currency,
+			paymentTiming: editingOffering.paymentTiming ?? "before_session",
 			sortOrder: editingOffering.sortOrder,
 		});
 	}, [editingOffering]);

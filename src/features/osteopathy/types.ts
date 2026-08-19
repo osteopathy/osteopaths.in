@@ -6,15 +6,7 @@ export type ProviderApprovalMode = "auto_approve" | "manual_approval" | "smart_a
 export type ProviderBookingVerificationMode = "otp_required" | "no_otp";
 export type ProviderBookingDeliveryMode = "platform" | "wa_redirect" | "both";
 export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_collect";
-export type ProviderPaymentSettings = {
-	defaultTiming: "before_session" | "after_session";
-	activeProvider: "razorpay" | null;
-	providerConnected?: boolean;
-	settlementCurrency: "INR";
-	payoutSchedule: "weekly" | "monthly";
-	patientCancellationCutoffMinutes: number;
-	noShowRefund: boolean;
-};
+export type { ServiceProviderPaymentSettings as ProviderPaymentSettings } from "#/db/schema";
 export type ProviderNotifyVia = "none" | "whatsapp" | "sms" | "email";
 export type ProviderAvailabilityMode = "simple" | "weekly";
 export type ProviderBookingPolicy = {

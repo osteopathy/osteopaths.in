@@ -27,6 +27,25 @@ import type {
 	UpdateProviderPublicDetailsInput,
 	UpsertProviderCredentialInput,
 } from "./types";
+import type { PaymentFormValues } from "#/features/provider-app/profile-settings/form";
+
+function normalizePaymentInput(data: PaymentFormValues): UpdateProviderPaymentInput {
+	const bookingPaymentMode = data.bookingPaymentMode === "platform_collect" ? "platform_collect" : "transfer_signal";
+	const defaultTiming = data.defaultTiming === "after_session" ? "after_session" : "before_session";
+	const payoutSchedule = data.payoutSchedule === "monthly" ? "monthly" : "weekly";
+	const activeProvider = data.activeProvider === "razorpay" ? "razorpay" : null;
+	const cutoff = Number(data.patientCancellationCutoffMinutes);
+	if (!Number.isFinite(cutoff) || cutoff < 0) throw new Error("Cancellation cutoff must be 0 or greater.");
+	return {
+		bookingPaymentMode,
+		isPaymentCollectionEnabled: Boolean(data.isPaymentCollectionEnabled),
+		defaultTiming,
+		activeProvider,
+		payoutSchedule,
+		patientCancellationCutoffMinutes: Math.floor(cutoff),
+		noShowRefund: Boolean(data.noShowRefund),
+	};
+}
 import { isValidMinimumBookingNotice, normalizeWeekday } from "./booking-domain";
 import { validateScheduleWindows } from "#/features/provider-app/locations/validation";
 
@@ -625,18 +644,19 @@ export async function updateProviderBooking(
 
 export async function updateProviderPayment(
 	headers: Headers,
-	input: UpdateProviderPaymentInput,
+	input: PaymentFormValues,
 ): Promise<UpdateMyOsteopathProfileResponse> {
 	const { providerId } = await requireOsteopathyProvider(headers);
 	const current = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 	if (!current) throw new Error("Provider not found.");
+	const normalized = normalizePaymentInput(input);
 	const paymentSettings = {
 		...current.paymentSettings,
-		defaultTiming: input.defaultTiming ?? current.paymentSettings.defaultTiming,
-		activeProvider: input.activeProvider || null,
-		payoutSchedule: input.payoutSchedule ?? current.paymentSettings.payoutSchedule,
-		patientCancellationCutoffMinutes: Math.max(0, Number(input.patientCancellationCutoffMinutes ?? current.paymentSettings.patientCancellationCutoffMinutes)),
-		noShowRefund: Boolean(input.noShowRefund ?? current.paymentSettings.noShowRefund),
+		defaultTiming: normalized.defaultTiming ?? current.paymentSettings.defaultTiming,
+		activeProvider: normalized.activeProvider || null,
+		payoutSchedule: normalized.payoutSchedule ?? current.paymentSettings.payoutSchedule,
+		patientCancellationCutoffMinutes: Math.max(0, Number(normalized.patientCancellationCutoffMinutes ?? current.paymentSettings.patientCancellationCutoffMinutes)),
+		noShowRefund: Boolean(normalized.noShowRefund ?? current.paymentSettings.noShowRefund),
 		providerConnected: current.paymentSettings.providerConnected ?? false,
 		settlementCurrency: "INR" as const,
 	};
@@ -644,8 +664,8 @@ export async function updateProviderPayment(
 		await db
 			.update(serviceProviderTable)
 			.set({
-				bookingPaymentMode: input.isPaymentCollectionEnabled ? input.bookingPaymentMode : "none",
-				isPaymentCollectionEnabled: Boolean(input.isPaymentCollectionEnabled),
+				bookingPaymentMode: normalized.isPaymentCollectionEnabled ? normalized.bookingPaymentMode : "none",
+				isPaymentCollectionEnabled: Boolean(normalized.isPaymentCollectionEnabled),
 				paymentSettings,
 			})
 			.where(eq(serviceProviderTable.id, providerId))

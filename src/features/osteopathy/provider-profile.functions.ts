@@ -22,7 +22,6 @@ import type {
 	UpdateProviderAvailabilityInput,
 	UpdateProviderLocationInput,
 	UpdateProviderBookingInput,
-	UpdateProviderPaymentInput,
 	UpdateProviderPublicDetailsInput,
 } from "./types";
 import {
@@ -33,25 +32,6 @@ import {
 	publicDetailsSchema,
 	paymentSchema,
 } from "#/features/provider-app/profile-settings/form";
-import type { PaymentFormValues } from "#/features/provider-app/profile-settings/form";
-
-function normalizePaymentInput(data: PaymentFormValues): UpdateProviderPaymentInput {
-	const bookingPaymentMode = data.bookingPaymentMode === "platform_collect" ? "platform_collect" : "transfer_signal";
-	const defaultTiming = data.defaultTiming === "after_session" ? "after_session" : "before_session";
-	const payoutSchedule = data.payoutSchedule === "monthly" ? "monthly" : "weekly";
-	const activeProvider = data.activeProvider === "razorpay" ? "razorpay" : null;
-	const cutoff = Number(data.patientCancellationCutoffMinutes);
-	if (!Number.isFinite(cutoff) || cutoff < 0) throw new Error("Cancellation cutoff must be 0 or greater.");
-	return {
-		bookingPaymentMode,
-		isPaymentCollectionEnabled: Boolean(data.isPaymentCollectionEnabled),
-		defaultTiming,
-		activeProvider,
-		payoutSchedule,
-		patientCancellationCutoffMinutes: Math.floor(cutoff),
-		noShowRefund: Boolean(data.noShowRefund),
-	};
-}
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
 	if (!["public", "unlisted", "private"].includes(data?.visibilityType)) {
@@ -293,7 +273,7 @@ export const updateProviderPaymentFn = createServerFn({ method: "POST" })
 	.validator(paymentSchema)
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderPayment(request.headers, normalizePaymentInput(data));
+		return updateProviderPayment(request.headers, data);
 	});
 
 export const updateProviderProfilePhotoFn = createServerFn({ method: "POST" })

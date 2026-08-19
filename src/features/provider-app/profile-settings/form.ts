@@ -379,9 +379,11 @@ export const paymentFields = {
 	defaultTiming: {
 		type: "select",
 		label: "Default payment timing",
+		description: "Offerings can override this to after the session individually.",
+		disabled: true,
+		defaultValue: "before_session",
 		items: [
 			{ value: "before_session", label: "Before the session" },
-			{ value: "after_session", label: "After the session" },
 		],
 	},
 	activeProvider: {

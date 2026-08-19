@@ -20,8 +20,8 @@ describe("normalizeOfferingInput", () => {
 			price: 3000,
 		isPriceSharedByProvider: false,
 		paymentTiming: null,
-			currency: "INR",
-			sortOrder: 2,
+		currency: "INR",
+		sortOrder: 2,
 		});
 
 	});

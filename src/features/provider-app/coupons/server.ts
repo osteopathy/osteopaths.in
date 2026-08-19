@@ -21,6 +21,15 @@ export type CouponRecord = {
 	createdAt: number;
 };
 
+function toTimestamp(value: Date | number | null): number | null {
+	if (value == null) return null;
+	return value instanceof Date ? value.getTime() : value;
+}
+
+function toTimestampRequired(value: Date | number): number {
+	return value instanceof Date ? value.getTime() : value;
+}
+
 function normalizeCouponInput(input: CouponInput) {
 	const code = input.code?.trim().toUpperCase();
 	if (!code) throw new Error("Coupon code is required.");
@@ -46,7 +55,7 @@ export async function listCoupons(headers: Headers): Promise<CouponRecord[]> {
 		import("#/db/schema"),
 	]);
 
-	return db
+	const rows = await db
 		.select({
 			id: serviceProviderCouponTable.id,
 			code: serviceProviderCouponTable.code,
@@ -61,6 +70,12 @@ export async function listCoupons(headers: Headers): Promise<CouponRecord[]> {
 		.from(serviceProviderCouponTable)
 		.where(eq(serviceProviderCouponTable.serviceProviderId, providerId))
 		.orderBy(asc(serviceProviderCouponTable.createdAt));
+
+	return rows.map((row) => ({
+		...row,
+		expiresAt: toTimestamp(row.expiresAt),
+		createdAt: toTimestampRequired(row.createdAt),
+	}));
 }
 
 export async function createCoupon(headers: Headers, input: CouponInput): Promise<CouponRecord> {
@@ -73,7 +88,14 @@ export async function createCoupon(headers: Headers, input: CouponInput): Promis
 
 	const [created] = await db
 		.insert(serviceProviderCouponTable)
-		.values({ serviceProviderId: providerId, ...normalized })
+		.values({
+			serviceProviderId: providerId,
+			code: normalized.code,
+			discountKind: normalized.discountKind,
+			discountAmount: normalized.discountAmount,
+			expiresAt: normalized.expiresAt != null ? new Date(normalized.expiresAt) : null,
+			usageLimit: normalized.usageLimit,
+		})
 		.returning({
 			id: serviceProviderCouponTable.id,
 			code: serviceProviderCouponTable.code,
@@ -87,7 +109,11 @@ export async function createCoupon(headers: Headers, input: CouponInput): Promis
 		});
 
 	if (!created) throw new Error("Unable to create coupon.");
-	return created;
+	return {
+		...created,
+		expiresAt: toTimestamp(created.expiresAt),
+		createdAt: toTimestampRequired(created.createdAt),
+	};
 }
 
 export async function updateCoupon(headers: Headers, id: string, input: CouponInput): Promise<CouponRecord> {
@@ -106,7 +132,13 @@ export async function updateCoupon(headers: Headers, id: string, input: CouponIn
 
 	const [updated] = await db
 		.update(serviceProviderCouponTable)
-		.set(normalized)
+		.set({
+			code: normalized.code,
+			discountKind: normalized.discountKind,
+			discountAmount: normalized.discountAmount,
+			expiresAt: normalized.expiresAt != null ? new Date(normalized.expiresAt) : null,
+			usageLimit: normalized.usageLimit,
+		})
 		.where(eq(serviceProviderCouponTable.id, id))
 		.returning({
 			id: serviceProviderCouponTable.id,
@@ -121,7 +153,11 @@ export async function updateCoupon(headers: Headers, id: string, input: CouponIn
 		});
 
 	if (!updated) throw new Error("Unable to update coupon.");
-	return updated;
+	return {
+		...updated,
+		expiresAt: toTimestamp(updated.expiresAt),
+		createdAt: toTimestampRequired(updated.createdAt),
+	};
 }
 
 export async function toggleCouponActive(headers: Headers, id: string, isActive: boolean): Promise<{ ok: true }> {

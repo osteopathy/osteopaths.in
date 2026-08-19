@@ -9,6 +9,7 @@ export type ProviderBookingPaymentMode = "none" | "transfer_signal" | "platform_
 export type ProviderPaymentSettings = {
 	defaultTiming: "before_session" | "after_session";
 	activeProvider: "razorpay" | null;
+	providerConnected?: boolean;
 	settlementCurrency: "INR";
 	payoutSchedule: "weekly" | "monthly";
 	patientCancellationCutoffMinutes: number;

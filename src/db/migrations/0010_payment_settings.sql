@@ -1,4 +1,4 @@
-ALTER TABLE `service_provider` ADD COLUMN `payment_settings` text DEFAULT '{"defaultTiming":"before_session","activeProvider":null,"settlementCurrency":"INR","payoutSchedule":"weekly","patientCancellationCutoffMinutes":60,"noShowRefund":false}' NOT NULL;
+ALTER TABLE `service_provider` ADD COLUMN `payment_settings` text DEFAULT '{"defaultTiming":"before_session","activeProvider":"razorpay","settlementCurrency":"INR","payoutSchedule":"weekly","patientCancellationCutoffMinutes":60,"noShowRefund":false,"providerConnected":false}' NOT NULL;
 --> statement-breakpoint
 ALTER TABLE `service_provider_offering` ADD COLUMN `payment_timing` text;
 --> statement-breakpoint

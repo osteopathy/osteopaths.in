@@ -26,8 +26,8 @@ export function getRefundDecision(input: {
 	return input.now <= cutoffAt ? "full" : "none";
 }
 
-export function isPaymentCollectionAvailable(settings: { activeProvider: string | null }, enabled: boolean): boolean {
-	return enabled && Boolean(settings.activeProvider);
+export function isPaymentCollectionAvailable(settings: { activeProvider: string | null; providerConnected?: boolean }, enabled: boolean): boolean {
+	return enabled && Boolean(settings.activeProvider) && settings.providerConnected === true;
 }
 
 export function resolveNextPayoutAt(settlementAt: Date, schedule: PayoutSchedule): Date {

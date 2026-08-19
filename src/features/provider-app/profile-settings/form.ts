@@ -387,10 +387,10 @@ export const paymentFields = {
 	activeProvider: {
 		type: "select",
 		label: "Active payment provider",
-		description: "Razorpay is the first supported payment provider. Connect it before enabling collection.",
+		description: "Razorpay is selected as the default. Provider connection is not available yet.",
+		disabled: true,
 		items: [
-			{ value: "", label: "No provider connected" },
-			{ value: "razorpay", label: "Razorpay" },
+			{ value: "razorpay", label: "Razorpay (not connected)" },
 		],
 	},
 	payoutSchedule: {
@@ -421,7 +421,7 @@ export function createPaymentFields(profile: ProviderProfileSummary) {
 		isPaymentCollectionEnabled: profile.isPaymentCollectionEnabled,
 		bookingPaymentMode: profile.bookingPaymentMode === "platform_collect" ? "platform_collect" : "transfer_signal",
 		defaultTiming: profile.paymentSettings?.defaultTiming ?? "before_session",
-		activeProvider: profile.paymentSettings?.activeProvider ?? "",
+		activeProvider: profile.paymentSettings?.activeProvider ?? "razorpay",
 		payoutSchedule: profile.paymentSettings?.payoutSchedule ?? "weekly",
 		patientCancellationCutoffMinutes: profile.paymentSettings?.patientCancellationCutoffMinutes ?? 60,
 		noShowRefund: profile.paymentSettings?.noShowRefund ?? false,

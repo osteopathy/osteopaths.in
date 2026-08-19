@@ -29,6 +29,7 @@ export type ServiceProviderProfileVisibility = (typeof serviceProviderProfileVis
 export type ServiceProviderPaymentSettings = {
 	defaultTiming: "before_session" | "after_session";
 	activeProvider: "razorpay" | null;
+	providerConnected?: boolean;
 	settlementCurrency: "INR";
 	payoutSchedule: "weekly" | "monthly";
 	patientCancellationCutoffMinutes: number;
@@ -159,7 +160,7 @@ export const serviceProviderTable = createTable("service_provider", {
 	isPaymentCollectionEnabled: integer("is_payment_collection_enabled", { mode: "boolean" }).default(false),
 	paymentSettings: text("payment_settings", { mode: "json" }).$type<ServiceProviderPaymentSettings>().notNull().default({
 		defaultTiming: "before_session",
-		activeProvider: null,
+		activeProvider: "razorpay",
 		settlementCurrency: "INR",
 		payoutSchedule: "weekly",
 		patientCancellationCutoffMinutes: 60,

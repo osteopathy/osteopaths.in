@@ -637,6 +637,7 @@ export async function updateProviderPayment(
 		payoutSchedule: input.payoutSchedule ?? current.paymentSettings.payoutSchedule,
 		patientCancellationCutoffMinutes: Math.max(0, Number(input.patientCancellationCutoffMinutes ?? current.paymentSettings.patientCancellationCutoffMinutes)),
 		noShowRefund: Boolean(input.noShowRefund ?? current.paymentSettings.noShowRefund),
+		providerConnected: current.paymentSettings.providerConnected ?? false,
 		settlementCurrency: "INR" as const,
 	};
 	const updated = (

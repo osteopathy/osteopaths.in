@@ -29,7 +29,8 @@ describe("payment domain", () => {
 
 	it("requires an active provider before collection is available", () => {
 		expect(isPaymentCollectionAvailable({ activeProvider: null }, true)).toBe(false);
-		expect(isPaymentCollectionAvailable({ activeProvider: "razorpay" }, true)).toBe(true);
+		expect(isPaymentCollectionAvailable({ activeProvider: "razorpay" }, true)).toBe(false);
+		expect(isPaymentCollectionAvailable({ activeProvider: "razorpay", providerConnected: true }, true)).toBe(true);
 	});
 
 	it("schedules weekly and monthly payouts from the settlement date", () => {

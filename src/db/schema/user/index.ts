@@ -1,6 +1,6 @@
 import { createTable, id, timestamps } from '../../utils';
-import { relations, sql, type InferSelectModel } from 'drizzle-orm';
-import { integer, text } from 'drizzle-orm/sqlite-core';
+import { relations, type InferSelectModel } from 'drizzle-orm';
+import { integer, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 import { userSessionTable } from './session';
 import { studentTable } from '../student';
 import { serviceProviderTable } from '../service/provider';
@@ -19,6 +19,8 @@ export const userTable = createTable('user', {
 	email: text('email').notNull(),
 	phone: text('phone'),
 	emailVerified: integer('email_verified', { mode: 'boolean' }).default(false).notNull(),
+	phoneNumber: text('phone_number'),
+	phoneNumberVerified: integer('phone_number_verified', { mode: 'boolean' }).default(false).notNull(),
 	image: text('image'),
 	isAnonymous: integer('is_anonymous', { mode: 'boolean' }).default(false),
 	status: text('status', { enum: ['verified', 'idle'] }),
@@ -28,7 +30,11 @@ export const userTable = createTable('user', {
 	}>(),
 	role: text('role', { enum: ['user', 'admin', 'service_provider', 'student'] }).default('user'),
 	...timestamps
-});
+	},
+	(table) => [
+		uniqueIndex('user_phone_number_unique').on(table.phoneNumber),
+	],
+);
 
 export type User = InferSelectModel<typeof userTable>;
 

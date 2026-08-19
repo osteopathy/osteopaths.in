@@ -15,15 +15,19 @@ export function calculateCouponDiscount(total: number, coupon: CouponDiscount): 
 
 export function getRefundDecision(input: {
 	reason: RefundReason;
-	paidAt: Date;
+	appointmentAt: Date;
 	now: Date;
 	patientCutoffMinutes: number;
 	noShowRefund: boolean;
 }): "full" | "none" {
 	if (input.reason === "provider_cancelled") return "full";
 	if (input.reason === "no_show") return input.noShowRefund ? "full" : "none";
-	const cutoffAt = new Date(input.paidAt.getTime() + input.patientCutoffMinutes * 60_000);
+	const cutoffAt = new Date(input.appointmentAt.getTime() - input.patientCutoffMinutes * 60_000);
 	return input.now <= cutoffAt ? "full" : "none";
+}
+
+export function isPaymentCollectionAvailable(settings: { activeProvider: string | null }, enabled: boolean): boolean {
+	return enabled && Boolean(settings.activeProvider);
 }
 
 export function resolveNextPayoutAt(settlementAt: Date, schedule: PayoutSchedule): Date {

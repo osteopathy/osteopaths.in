@@ -20,6 +20,7 @@ import { resolveAvailabilityLocationId } from "#/features/osteopathy/availabilit
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
 import { findClientByPhone, normalizeClientPhone } from "../clients/server";
+import { isPaymentCollectionAvailable, resolvePaymentTiming } from "#/features/osteopathy/payment-domain";
 
 export type AppointmentRecord = typeof import("#/db/schema").serviceProviderAppointmentTable.$inferSelect;
 
@@ -407,8 +408,8 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 			source: "provider_offline",
 			createdByRole: "provider",
 			status: "confirmed",
-			paymentStatus: provider.isPaymentCollectionEnabled ? "pending" : "not_required",
-			paymentTiming: selection.offering?.paymentTiming ?? provider.paymentSettings.defaultTiming,
+			paymentStatus: isPaymentCollectionAvailable(provider.paymentSettings, provider.isPaymentCollectionEnabled) ? "pending" : "not_required",
+			paymentTiming: resolvePaymentTiming(provider.paymentSettings.defaultTiming, selection.offering?.paymentTiming ?? null),
 			startAt,
 			endAt: calculatedEndAt,
 		}).returning();

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	calculateCouponDiscount,
 	getRefundDecision,
+	isPaymentCollectionAvailable,
 	resolvePaymentTiming,
 	resolveNextPayoutAt,
 } from "./payment-domain";
@@ -19,11 +20,16 @@ describe("payment domain", () => {
 	});
 
 	it("applies provider-configured refund rules", () => {
-		const paidAt = new Date("2026-08-10T10:00:00Z");
-		expect(getRefundDecision({ reason: "provider_cancelled", paidAt, now: paidAt, patientCutoffMinutes: 60, noShowRefund: false })).toBe("full");
-		expect(getRefundDecision({ reason: "patient_cancelled", paidAt, now: new Date("2026-08-10T10:30:00Z"), patientCutoffMinutes: 60, noShowRefund: false })).toBe("full");
-		expect(getRefundDecision({ reason: "patient_cancelled", paidAt, now: new Date("2026-08-10T12:00:00Z"), patientCutoffMinutes: 60, noShowRefund: false })).toBe("none");
-		expect(getRefundDecision({ reason: "no_show", paidAt, now: paidAt, patientCutoffMinutes: 60, noShowRefund: true })).toBe("full");
+		const appointmentAt = new Date("2026-08-10T12:00:00Z");
+		expect(getRefundDecision({ reason: "provider_cancelled", appointmentAt, now: appointmentAt, patientCutoffMinutes: 60, noShowRefund: false })).toBe("full");
+		expect(getRefundDecision({ reason: "patient_cancelled", appointmentAt, now: new Date("2026-08-10T10:30:00Z"), patientCutoffMinutes: 60, noShowRefund: false })).toBe("full");
+		expect(getRefundDecision({ reason: "patient_cancelled", appointmentAt, now: new Date("2026-08-10T11:30:01Z"), patientCutoffMinutes: 60, noShowRefund: false })).toBe("none");
+		expect(getRefundDecision({ reason: "no_show", appointmentAt, now: appointmentAt, patientCutoffMinutes: 60, noShowRefund: true })).toBe("full");
+	});
+
+	it("requires an active provider before collection is available", () => {
+		expect(isPaymentCollectionAvailable({ activeProvider: null }, true)).toBe(false);
+		expect(isPaymentCollectionAvailable({ activeProvider: "razorpay" }, true)).toBe(true);
 	});
 
 	it("schedules weekly and monthly payouts from the settlement date", () => {

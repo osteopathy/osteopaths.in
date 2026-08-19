@@ -38,6 +38,7 @@ import { Route as OsteopathyOfferingsRouteImport } from './routes/osteopathy/off
 import { Route as OsteopathyOnboardingRouteImport } from './routes/osteopathy/onboarding'
 import { Route as OsteopathyOnboardingStatusRouteImport } from './routes/osteopathy/onboarding-status'
 import { Route as OsteopathyPageContentRouteImport } from './routes/osteopathy/page-content'
+import { Route as OsteopathyPaymentsRouteImport } from './routes/osteopathy/payments'
 import { Route as OsteopathyPublicDetailsRouteImport } from './routes/osteopathy/public-details'
 import { Route as OsteopathySettingsRouteImport } from './routes/osteopathy/settings'
 import { Route as OsteopathyTestimonialsRouteImport } from './routes/osteopathy/testimonials'
@@ -202,6 +203,11 @@ const OsteopathyPageContentRoute = OsteopathyPageContentRouteImport.update({
   path: '/page-content',
   getParentRoute: () => OsteopathyRoute,
 } as any)
+const OsteopathyPaymentsRoute = OsteopathyPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => OsteopathyRoute,
+} as any)
 const OsteopathyPublicDetailsRoute = OsteopathyPublicDetailsRouteImport.update({
   id: '/public-details',
   path: '/public-details',
@@ -314,6 +320,7 @@ export interface FileRoutesByFullPath {
   '/osteopathy/onboarding': typeof OsteopathyOnboardingRoute
   '/osteopathy/onboarding-status': typeof OsteopathyOnboardingStatusRoute
   '/osteopathy/page-content': typeof OsteopathyPageContentRoute
+  '/osteopathy/payments': typeof OsteopathyPaymentsRoute
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
@@ -356,6 +363,7 @@ export interface FileRoutesByTo {
   '/osteopathy/onboarding': typeof OsteopathyOnboardingRoute
   '/osteopathy/onboarding-status': typeof OsteopathyOnboardingStatusRoute
   '/osteopathy/page-content': typeof OsteopathyPageContentRoute
+  '/osteopathy/payments': typeof OsteopathyPaymentsRoute
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
@@ -404,6 +412,7 @@ export interface FileRoutesById {
   '/osteopathy/onboarding': typeof OsteopathyOnboardingRoute
   '/osteopathy/onboarding-status': typeof OsteopathyOnboardingStatusRoute
   '/osteopathy/page-content': typeof OsteopathyPageContentRoute
+  '/osteopathy/payments': typeof OsteopathyPaymentsRoute
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
@@ -453,6 +462,7 @@ export interface FileRouteTypes {
     | '/osteopathy/onboarding'
     | '/osteopathy/onboarding-status'
     | '/osteopathy/page-content'
+    | '/osteopathy/payments'
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
     | '/osteopathy/testimonials'
@@ -495,6 +505,7 @@ export interface FileRouteTypes {
     | '/osteopathy/onboarding'
     | '/osteopathy/onboarding-status'
     | '/osteopathy/page-content'
+    | '/osteopathy/payments'
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
     | '/osteopathy/testimonials'
@@ -542,6 +553,7 @@ export interface FileRouteTypes {
     | '/osteopathy/onboarding'
     | '/osteopathy/onboarding-status'
     | '/osteopathy/page-content'
+    | '/osteopathy/payments'
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
     | '/osteopathy/testimonials'
@@ -786,6 +798,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OsteopathyPageContentRouteImport
       parentRoute: typeof OsteopathyRoute
     }
+    '/osteopathy/payments': {
+      id: '/osteopathy/payments'
+      path: '/payments'
+      fullPath: '/osteopathy/payments'
+      preLoaderRoute: typeof OsteopathyPaymentsRouteImport
+      parentRoute: typeof OsteopathyRoute
+    }
     '/osteopathy/public-details': {
       id: '/osteopathy/public-details'
       path: '/public-details'
@@ -981,6 +1000,7 @@ interface OsteopathyRouteChildren {
   OsteopathyOnboardingRoute: typeof OsteopathyOnboardingRoute
   OsteopathyOnboardingStatusRoute: typeof OsteopathyOnboardingStatusRoute
   OsteopathyPageContentRoute: typeof OsteopathyPageContentRoute
+  OsteopathyPaymentsRoute: typeof OsteopathyPaymentsRoute
   OsteopathyPublicDetailsRoute: typeof OsteopathyPublicDetailsRoute
   OsteopathySettingsRoute: typeof OsteopathySettingsRoute
   OsteopathyTestimonialsRoute: typeof OsteopathyTestimonialsRoute
@@ -1005,6 +1025,7 @@ const OsteopathyRouteChildren: OsteopathyRouteChildren = {
   OsteopathyOnboardingRoute: OsteopathyOnboardingRoute,
   OsteopathyOnboardingStatusRoute: OsteopathyOnboardingStatusRoute,
   OsteopathyPageContentRoute: OsteopathyPageContentRoute,
+  OsteopathyPaymentsRoute: OsteopathyPaymentsRoute,
   OsteopathyPublicDetailsRoute: OsteopathyPublicDetailsRoute,
   OsteopathySettingsRoute: OsteopathySettingsRoute,
   OsteopathyTestimonialsRoute: OsteopathyTestimonialsRoute,

@@ -18,7 +18,8 @@ describe("normalizeOfferingInput", () => {
 			description: "45-minute first visit",
 			durationMinutes: 45,
 			price: 3000,
-			isPriceSharedByProvider: false,
+		isPriceSharedByProvider: false,
+		paymentTiming: null,
 			currency: "INR",
 			sortOrder: 2,
 		});

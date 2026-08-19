@@ -26,6 +26,7 @@ export type OfferingInput = {
 	isPriceSharedByProvider?: boolean;
 	currency?: string;
 	sortOrder?: string | number;
+	paymentTiming?: string;
 };
 
 export type OfferingRecord = {
@@ -37,6 +38,7 @@ export type OfferingRecord = {
 	isPriceSharedByProvider: boolean;
 	currency: string;
 	sortOrder: number;
+	paymentTiming: "before_session" | "after_session" | null;
 };
 
 export function normalizeOfferingInput(input: OfferingInput) {
@@ -49,6 +51,7 @@ export function normalizeOfferingInput(input: OfferingInput) {
 	const price = Number(input.price ?? 0);
 	const currency = (input.currency ?? "INR").trim().toUpperCase();
 	const sortOrder = Number(input.sortOrder ?? 0);
+	const paymentTiming: "after_session" | null = input.paymentTiming === "after_session" ? "after_session" : null;
 
 	return {
 		name,
@@ -58,6 +61,7 @@ export function normalizeOfferingInput(input: OfferingInput) {
 		isPriceSharedByProvider: Boolean(input.isPriceSharedByProvider),
 		currency: currency || "INR",
 		sortOrder: Number.isFinite(sortOrder) ? sortOrder : 0,
+		paymentTiming,
 	};
 }
 
@@ -78,6 +82,7 @@ export async function listOfferings(headers: Headers): Promise<OfferingRecord[]>
 			isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 			currency: serviceProviderOfferingTable.currency,
 			sortOrder: serviceProviderOfferingTable.sortOrder,
+			paymentTiming: serviceProviderOfferingTable.paymentTiming,
 		})
 		.from(serviceProviderOfferingTable)
 		.where(eq(serviceProviderOfferingTable.serviceProviderId, providerId))
@@ -104,6 +109,7 @@ export async function createOffering(headers: Headers, input: OfferingInput): Pr
 			isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 			currency: serviceProviderOfferingTable.currency,
 			sortOrder: serviceProviderOfferingTable.sortOrder,
+			paymentTiming: serviceProviderOfferingTable.paymentTiming,
 		});
 
 	if (!created) {
@@ -179,6 +185,7 @@ export async function updateOffering(headers: Headers, id: string, input: Offeri
 			isPriceSharedByProvider: updated.isPriceSharedByProvider,
 			currency: updated.currency,
 			sortOrder: updated.sortOrder,
+			paymentTiming: updated.paymentTiming,
 		};
 	});
 }

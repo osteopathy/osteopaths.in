@@ -407,6 +407,8 @@ export async function createAppointment(headers: Headers, input: CreateAppointme
 			source: "provider_offline",
 			createdByRole: "provider",
 			status: "confirmed",
+			paymentStatus: provider.isPaymentCollectionEnabled ? "pending" : "not_required",
+			paymentTiming: selection.offering?.paymentTiming ?? provider.paymentSettings.defaultTiming,
 			startAt,
 			endAt: calculatedEndAt,
 		}).returning();

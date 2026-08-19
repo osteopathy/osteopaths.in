@@ -153,6 +153,7 @@ export async function getPublicBookingAvailability(
 				price: serviceProviderOfferingTable.price,
 				isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 				currency: serviceProviderOfferingTable.currency,
+				paymentTiming: serviceProviderOfferingTable.paymentTiming,
 			})
 			.from(serviceProviderOfferingTable)
 			.innerJoin(serviceProviderLocationOfferingTable, eq(serviceProviderLocationOfferingTable.offeringId, serviceProviderOfferingTable.id))
@@ -512,6 +513,8 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			createdByRole: "client",
 			status: resolveInitialAppointmentStatus(provider.approvalMode, Boolean(existingClient)),
 			notificationStatus: "not_applicable",
+			paymentStatus: provider.isPaymentCollectionEnabled ? "pending" : "not_required",
+			paymentTiming: offering.paymentTiming ?? provider.paymentSettings.defaultTiming,
 			startAt,
 			endAt,
 		}).returning();

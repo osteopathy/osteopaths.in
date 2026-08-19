@@ -26,6 +26,14 @@ export type ServiceProviderAppointmentLocationMode =
 	(typeof serviceProviderAppointmentLocationModes)[number];
 export const serviceProviderProfileVisibilities = ["public", "unlisted", "private"] as const;
 export type ServiceProviderProfileVisibility = (typeof serviceProviderProfileVisibilities)[number];
+export type ServiceProviderPaymentSettings = {
+	defaultTiming: "before_session" | "after_session";
+	activeProvider: "razorpay" | "paytm" | "google_pay" | null;
+	settlementCurrency: "INR";
+	payoutSchedule: "weekly" | "monthly";
+	patientCancellationCutoffMinutes: number;
+	noShowRefund: boolean;
+};
 
 /**
  * A provider's public profile within a `service` vertical (today, always the
@@ -149,6 +157,14 @@ export const serviceProviderTable = createTable("service_provider", {
 	notifyDestination: text("notify_destination"),
 	/** Feature flag for payment capture rollout at provider level. */
 	isPaymentCollectionEnabled: integer("is_payment_collection_enabled", { mode: "boolean" }).default(false),
+	paymentSettings: text("payment_settings", { mode: "json" }).$type<ServiceProviderPaymentSettings>().notNull().default({
+		defaultTiming: "before_session",
+		activeProvider: null,
+		settlementCurrency: "INR",
+		payoutSchedule: "weekly",
+		patientCancellationCutoffMinutes: 60,
+		noShowRefund: false,
+	}),
 	/** Whether provider allows offline/on-demand booking creation. */
 	allowOfflineAppointments: integer("allow_offline_appointments", { mode: "boolean" })
 		.default(true),

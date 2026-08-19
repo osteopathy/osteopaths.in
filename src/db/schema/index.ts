@@ -20,6 +20,7 @@ export * from "./service/provider/appointment/delivery-attempt";
 export * from "./service/provider/date_wise_schedule";
 export * from "./service/provider/weekly_hours";
 export * from "./service/provider/offering";
+export * from "./service/provider/payment";
 export * from "./service/provider/location";
 export * from "./service/provider/credential";
 export * from "./service/provider/testimonial";

@@ -22,6 +22,7 @@ import type {
 	UpdateProviderAvailabilityInput,
 	UpdateProviderLocationInput,
 	UpdateProviderBookingInput,
+	UpdateProviderPaymentInput,
 	ProviderWeeklyHour,
 	UpdateProviderPublicDetailsInput,
 	UpsertProviderCredentialInput,
@@ -96,6 +97,7 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 				price: serviceProviderOfferingTable.price,
 				isPriceSharedByProvider: serviceProviderOfferingTable.isPriceSharedByProvider,
 				currency: serviceProviderOfferingTable.currency,
+				paymentTiming: serviceProviderOfferingTable.paymentTiming,
 			})
 			.from(serviceProviderOfferingTable)
 			.where(eq(serviceProviderOfferingTable.serviceProviderId, provider.id))
@@ -178,6 +180,7 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 			bookingDeliveryMode: provider.bookingDeliveryMode,
 			bookingPaymentMode: provider.bookingPaymentMode,
 			isPaymentCollectionEnabled: provider.isPaymentCollectionEnabled ?? false,
+			paymentSettings: provider.paymentSettings,
 			notifyVia: provider.notifyVia,
 			status: provider.status,
 		},
@@ -607,13 +610,42 @@ export async function updateProviderBooking(
 				approvalMode: input.approvalMode,
 				bookingVerificationMode: "no_otp",
 				bookingDeliveryMode: input.bookingDeliveryMode,
-				bookingPaymentMode: "none",
-				isPaymentCollectionEnabled: false,
 				notifyVia: input.notifyVia,
 				bookingLink: input.bookingLink?.trim() || null,
 				...(input.bookingDeliveryMode === "wa_redirect" || input.bookingDeliveryMode === "both"
 					? { whatsappNumber: input.whatsappNumber?.trim() || null }
 					: {}),
+			})
+			.where(eq(serviceProviderTable.id, providerId))
+			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })
+	)[0];
+
+	return { ok: true, provider: updated };
+}
+
+export async function updateProviderPayment(
+	headers: Headers,
+	input: UpdateProviderPaymentInput,
+): Promise<UpdateMyOsteopathProfileResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers);
+	const current = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+	if (!current) throw new Error("Provider not found.");
+	const paymentSettings = {
+		...current.paymentSettings,
+		defaultTiming: input.defaultTiming ?? current.paymentSettings.defaultTiming,
+		activeProvider: input.activeProvider || null,
+		payoutSchedule: input.payoutSchedule ?? current.paymentSettings.payoutSchedule,
+		patientCancellationCutoffMinutes: Math.max(0, Number(input.patientCancellationCutoffMinutes ?? current.paymentSettings.patientCancellationCutoffMinutes)),
+		noShowRefund: Boolean(input.noShowRefund ?? current.paymentSettings.noShowRefund),
+		settlementCurrency: "INR" as const,
+	};
+	const updated = (
+		await db
+			.update(serviceProviderTable)
+			.set({
+				bookingPaymentMode: input.isPaymentCollectionEnabled ? input.bookingPaymentMode : "none",
+				isPaymentCollectionEnabled: Boolean(input.isPaymentCollectionEnabled),
+				paymentSettings,
 			})
 			.where(eq(serviceProviderTable.id, providerId))
 			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })

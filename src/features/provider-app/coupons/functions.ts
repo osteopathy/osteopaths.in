@@ -1,7 +1,7 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
 import { listCoupons, createCoupon, updateCoupon, toggleCouponActive, deleteCoupon } from "./server";
-import { normalizeCouponInput } from "./form";
+import { createCouponSchema, editCouponSchema } from "./form";
 
 export const listCouponsFn = createServerFn({ method: "GET" })
 	.handler(async () => {
@@ -10,17 +10,29 @@ export const listCouponsFn = createServerFn({ method: "GET" })
 	});
 
 export const createCouponFn = createServerFn({ method: "POST" })
-	.validator((input: Record<string, string>) => normalizeCouponInput(input))
+	.validator(createCouponSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return createCoupon(request.headers, data);
+		return createCoupon(request.headers, {
+			code: data.code,
+			discountKind: data.discountKind as "fixed" | "percentage",
+			discountAmount: data.discountAmount,
+			expiresAt: data.expiresAt ? new Date(data.expiresAt).getTime() : null,
+			usageLimit: data.usageLimit,
+		});
 	});
 
 export const updateCouponFn = createServerFn({ method: "POST" })
-	.validator((input: { id: string; raw: Record<string, string> }) => ({ id: input.id, normalized: normalizeCouponInput(input.raw) }))
+	.validator(editCouponSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return updateCoupon(request.headers, data.id, data.normalized);
+		return updateCoupon(request.headers, data.id, {
+			code: data.code,
+			discountKind: data.discountKind as "fixed" | "percentage",
+			discountAmount: data.discountAmount,
+			expiresAt: data.expiresAt ? new Date(data.expiresAt).getTime() : null,
+			usageLimit: data.usageLimit,
+		});
 	});
 
 export const toggleCouponActiveFn = createServerFn({ method: "POST" })

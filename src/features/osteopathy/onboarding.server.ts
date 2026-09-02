@@ -515,6 +515,9 @@ export async function submitOnboardingApplication(
 		yearsOfExperience: +`${payload.yearsOfExperience}`,
 		bookingLink: payload.bookingLink,
 		googleMapLink: payload.googleMapLink,
+		// Payment opt-in is deliberately a post-onboarding provider decision.
+		bookingPaymentMode: "none",
+		isPaymentCollectionEnabled: false,
 		timezone: payload.timezone || "Asia/Kolkata",
 		bufferBeforeMinutes: +`${payload.bufferBefore}`,
 		bufferAfterMinutes: +`${payload.bufferAfter}`,

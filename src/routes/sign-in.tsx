@@ -14,22 +14,20 @@ export const Route = createFileRoute("/sign-in")({
 });
 
 const signInFields = {
-	phoneNumber: {
+	email: {
 		type: "text",
-		variant: "phone",
-		label: "Mobile number",
+		label: "Email",
 		required: true,
-		defaultCountry: "IN",
-		autoComplete: "tel",
+		placeholder: "you@example.com",
 		validator: (value) => {
 			const normalized = String(value ?? "").trim();
 			if (!normalized) {
-				return "Mobile number is required.";
+				return "Email is required.";
 			}
 
-			return /^\+\d{7,15}$/.test(normalized)
+			return /.+@.+\..+/.test(normalized)
 				? true
-				: "Please enter a valid mobile number.";
+				: "Please enter a valid email address.";
 		},
 		validateOn: ["blur", "submit"]
 	},
@@ -63,8 +61,8 @@ function SignInPage() {
 		setErrorMessage(null);
 
 		try {
-			const result = await authClient.signIn.phoneNumber({
-				phoneNumber: data.phoneNumber.trim(),
+			const result = await authClient.signIn.email({
+				email: data.email.trim(),
 				password: data.password,
 			});
 
@@ -87,7 +85,7 @@ function SignInPage() {
 				<Card className="w-full border-border/70 shadow-xl shadow-black/5">
 					<CardHeader className="gap-3 pb-5">
 						<CardTitle className="text-2xl">Sign in</CardTitle>
-						<CardDescription>Use your mobile number and password to continue.</CardDescription>
+						<CardDescription>Use your account to continue.</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-6">
 						<Form fields={signInFields} onSubmit={handleSubmit} className="space-y-4">

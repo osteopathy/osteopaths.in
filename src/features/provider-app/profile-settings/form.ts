@@ -364,12 +364,12 @@ export const paymentFields = {
 	isPaymentCollectionEnabled: {
 		type: "switch",
 		label: "Enable payment handling",
-		description: "Let patients see payment instructions as part of the booking flow.",
+		description: "Optional. Enable payment handling after your provider account is created.",
 	},
 	bookingPaymentMode: {
 		type: "select",
 		label: "How should payments be handled?",
-		description: "Platform collection will be available once a payment provider is connected.",
+		description: "Choose how to handle payments after enabling them in your provider account.",
 		items: [
 			{ value: "transfer_signal", label: "Payment directly to me" },
 			{ value: "platform_collect", label: "Collect through the platform (coming soon)" },

@@ -24,6 +24,7 @@ import {
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
 import { isPaymentCollectionAvailable, resolvePaymentTiming } from "./payment-domain";
+import { createPublicPaymentCapability } from "../payments/razorpay-route.server";
 import {
 	resolveAvailabilityLocationId,
 	resolveLocationScheduleIntervals,
@@ -49,6 +50,7 @@ export type PublicBookingResult = {
 	whatsappNumber: string | null;
 	appointment: typeof serviceProviderAppointmentTable.$inferSelect | null;
 	deliveryStatus: "not_applicable" | "pending" | "sent" | "failed";
+	paymentCapability: string | null;
 	replayed: boolean;
 };
 
@@ -393,7 +395,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			: provider.bookingDeliveryMode === "both" ? "both" : "platform";
 		const whatsappNumber = provider.whatsappNumber?.trim() || provider.supportPhone?.trim() || null;
 		if (mode === "wa_redirect") {
-			return { mode, whatsappNumber, appointment: null, deliveryStatus: whatsappNumber ? "pending" : "failed", replayed: false };
+			return { mode, whatsappNumber, appointment: null, deliveryStatus: whatsappNumber ? "pending" : "failed", paymentCapability: null, replayed: false };
 		}
 
 		const existingSubmission = await transaction
@@ -407,7 +409,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			const deliveryStatus = mode === "both" && !whatsappNumber
 				? "failed"
 				: appointment.notificationStatus as PublicBookingResult["deliveryStatus"];
-			return { mode, whatsappNumber, appointment, deliveryStatus, replayed: true };
+			return { mode, whatsappNumber, appointment, deliveryStatus, paymentCapability: appointment.paymentStatus === "pending" && appointment.paymentTiming === "before_session" ? await createPublicPaymentCapability(appointment.id) : null, replayed: true };
 		}
 
 		if (!input.offeringId?.trim()) throw new BookingError("validation", "Please choose an Offering.");
@@ -505,6 +507,15 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			serviceProviderId: provider.id,
 			offeringId: offering.id,
 			locationId: location.id,
+			offeringSnapshot: {
+				id: offering.id,
+				name: offering.name,
+				description: offering.description,
+				durationMinutes: offering.durationMinutes,
+				price: offering.price,
+				isPriceSharedByProvider: offering.isPriceSharedByProvider,
+				currency: offering.currency,
+			},
 			clientId: client.id,
 			patientName: normalized.name,
 			patientEmail: normalized.email,
@@ -514,7 +525,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			createdByRole: "client",
 			status: resolveInitialAppointmentStatus(provider.approvalMode, Boolean(existingClient)),
 			notificationStatus: "not_applicable",
-			paymentStatus: isPaymentCollectionAvailable(provider.paymentSettings, provider.isPaymentCollectionEnabled) ? "pending" : "not_required",
+			paymentStatus: isPaymentCollectionAvailable(provider.paymentSettings, Boolean(provider.isPaymentCollectionEnabled)) ? "pending" : "not_required",
 			paymentTiming: resolvePaymentTiming(provider.paymentSettings.defaultTiming, offering.paymentTiming),
 			startAt,
 			endAt,
@@ -529,6 +540,9 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		const deliveryStatus = mode === "both" && !whatsappNumber
 			? "failed"
 			: appointment.notificationStatus as PublicBookingResult["deliveryStatus"];
-		return { mode, whatsappNumber, appointment, deliveryStatus, replayed: false };
+		const paymentCapability = appointment.paymentStatus === "pending" && appointment.paymentTiming === "before_session"
+			? await createPublicPaymentCapability(appointment.id)
+			: null;
+		return { mode, whatsappNumber, appointment, deliveryStatus, paymentCapability, replayed: false };
 	});
 }

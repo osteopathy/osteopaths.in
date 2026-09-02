@@ -46,8 +46,8 @@ const timingField = {
 export const onboardingFields = {
 	photo: {
 		type: "uploadthing-image",
-		label: "Your Profile Photo",
-		description: "This is the photo patients will see when they view your profile.",
+		label: "Profile photo",
+		description: "The photo patients will see on your profile.",
 		required: true,
 		endpoint: "photo",
 		accept: "image/*",
@@ -56,61 +56,38 @@ export const onboardingFields = {
 	gp1: {
 		fullName: {
 			type: "text",
-			label: "Your Name",
+			label: "Full name",
 			required: true,
 			minLength: 2,
 			placeholder: "e.g. Dr. Priya Sharma"
 		},
 		placeName: {
 			type: "text",
-			label: "Clinic Name (Optional)",
+			label: "Practice or clinic name (Optional)",
 			placeholder: "e.g. Holistic Osteopathy Clinic",
 			defaultValue: "",
 		}
 	},
 	email: {
 		type: "text",
-		label: "Your email address",
+		label: "Email address",
 		required: true,
 		placeholder: "you@example.com",
 		description:
 			"We'll send a magic link to this address if you ever want to edit your listing — it's kept private and won't be shown on your profile.",
 		validator: isValidEmail
 	},
-	accountPhoneNumber: {
-		type: "text",
-		variant: "phone",
-		label: "Mobile number",
-		defaultCountry: "IN",
-		autoComplete: "tel",
-		validator: (value) => {
-			if (!value) return true;
-			return /^\+\d{7,15}$/.test(String(value)) || "Please enter a valid mobile number.";
-		}
-	},
-	accountOtp: {
-		type: "text",
-		variant: "otp",
-		label: "Verification code",
-		minLength: 6,
-		maxLength: 6,
-		inputMode: "numeric",
-		validator: (value) => {
-			if (!value) return true;
-			return /^\d{6}$/.test(String(value)) || "Enter the 6-digit verification code.";
-		}
-	},
 	description: {
 			type: "textarea",
-			label: "Your Bio",
+			label: "Professional introduction",
 			placeholder:
 				"A short professional bio — your background, approach and experience as an osteopath",
-			description: "This is the bio patients will see when they view your profile.",
+			description: "A short introduction patients will see on your profile.",
 		maxLength: 2000
 	},
 	careerStatus: {
 		type: "select",
-		label: "Current status in osteopathy",
+		label: "Current professional status",
 		required: true,
 		items: [
 			{ value: "student", label: "I am currently studying osteopathy" },
@@ -121,7 +98,7 @@ export const onboardingFields = {
 	},
 	studentStage: {
 		type: "select",
-		label: "Stage of osteopathy program",
+		label: "Stage of your osteopathy training",
 		showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 		items: [
 			{ value: "entry_level", label: "Entry level" },
@@ -133,7 +110,7 @@ export const onboardingFields = {
 	},
 	professionalRole: {
 		type: "select",
-		label: "Role in the osteopathy field",
+		label: "Professional role",
 		required: true,
 		items: [
 			{ value: "practicing_osteopath", label: "Practicing osteopath" },
@@ -147,7 +124,7 @@ export const onboardingFields = {
 	},
 	practiceContext: {
 		type: "select",
-		label: "Practice context",
+		label: "Practice setting",
 		showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 		items: [
 			{ value: "solo_private_practice", label: "Solo private practice" },
@@ -161,7 +138,7 @@ export const onboardingFields = {
 	},
 	practiceModel: {
 		type: "radio-group",
-		label: "How do you practice?",
+		label: "Practice model",
 		showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 		items: [
 			{ value: "solo", label: "Solo" },
@@ -171,12 +148,12 @@ export const onboardingFields = {
 	},
 	primarySpecialization: {
 		type: "text",
-		label: "Primary specialization or treatment focus",
+		label: "Areas of practice",
 		placeholder: "e.g. Sports injury, chronic pain, or women's health"
 	},
 	patientGroups: {
 		type: "checkbox-group",
-		label: "Patient groups you serve most frequently",
+		label: "Patients you work with",
 		items: [
 			{ value: "infants_children", label: "Infants and children" },
 			{ value: "teens", label: "Teens" },
@@ -193,8 +170,8 @@ export const onboardingFields = {
 	},
 	address: {
 		type: "fieldset",
-		label: "Address",
-		description: "This is the address patients will see when they view your profile.",
+		label: "Practice address",
+		description: "The practice address patients will see on your profile.",
 		fields: {
 			street: {
 				type: "text",
@@ -245,17 +222,15 @@ export const onboardingFields = {
 	grp0: {
 		supportPhone: {
 			type: "text",
-			variant: "phone",
-			label: "Support Phone number",
-			defaultCountry: "IN",
-			description: "This is the number patients will call to reach you out.",
+			label: "Public contact phone",
+			description: "The phone number patients can use to contact you.",
 			required: true,
 			placeholder: "+91 98765 43210"
 		},
 		supportEmail: {
 			type: "text",
-			label: "Support Email Address",
-			description: "This is the email address patients will use to contact you.",
+			label: "Public contact email",
+			description: "The email address patients can use to contact you.",
 			required: true,
 			placeholder: "contact@yourosteopathy.com",
 			validator: isValidEmail
@@ -264,18 +239,16 @@ export const onboardingFields = {
 	grpWhatsapp: {
 		whatsappNumber: {
 			type: "text",
-			variant: "phone",
-			label: "WhatsApp Number",
-			defaultCountry: "IN",
+			label: "WhatsApp number",
 			description:
-				"Patients' appointment requests will be sent to this number on WhatsApp. Leave empty to use your support phone number.",
+				"Receive patient appointment requests on WhatsApp. Leave empty to use your public contact phone.",
 			placeholder: "+91 98765 43210"
 		}
 	},
 	grp1: {
 		yearsOfExperience: {
 			type: "select",
-			label: "Years of experience",
+			label: "Years in practice",
 			required: true,
 			defaultValue: "1",
 			items: [
@@ -290,7 +263,7 @@ export const onboardingFields = {
 		},
 		patientsTreated: {
 			type: "select",
-			label: "Number of patients treated till date",
+			label: "Approximate number of patients seen",
 			required: true,
 			defaultValue: "500",
 			items: [
@@ -306,18 +279,18 @@ export const onboardingFields = {
 	grp5: {
 		bookingLink: {
 			type: "text",
-			label: "Booking link (optional)",
+			label: "Appointment booking link (optional)",
 			placeholder: "https://calendly.com/yourname",
 			description:
-				"Already use a scheduling tool? Paste the link here and we'll send patients straight there instead of showing our built-in booking form.",
+				"Send patients to your existing appointment booking service.",
 			validator: isValidUrl
 		},
 		googleMapLink: {
 			type: "text",
-			label: "Google Maps link (optional)",
+			label: "Practice location on Google Maps (optional)",
 			placeholder: "https://maps.google.com/?q=...",
 			description:
-				"Paste your clinic's Google Maps link and we'll use it instead of guessing directions from your address.",
+				"Help patients find your practice easily.",
 			validator: isValidUrl
 		}
 	},
@@ -361,7 +334,7 @@ export const onboardingFields = {
 	},
 	timezone: {
 		type: 'select',
-		label: 'TimeZone',
+		label: "Time zone",
 		items: () => {
 			try {
 				return Intl.supportedValuesOf('timeZone').map(timeZone => ({ value: timeZone, label: timeZone }))
@@ -408,7 +381,8 @@ export const onboardingFields = {
 	},
 	services: {
 		type: "fieldlist",
-		label: "Services offered",
+		label: "Services you provide",
+		description: "Tell patients what they can book with you.",
 		variant: 'enhanced',
 		field: {
 			type: "fieldset",
@@ -467,29 +441,29 @@ export const onboardingFields = {
 	},
 	testimonials: {
 		type: "fieldlist",
-		label: "Written testimonials",
+		label: "Patient testimonials",
 		variant: 'enhanced',
-		description: "Share a few written words from patients you have treated.",
+		description: "Share what patients say about their experience.",
 		field: {
 			type: "fieldset",
 			label: "Testimonial",
 			fields: {
 				patientPhoto: {
 					type: "uploadthing-image",
-					label: "Patient photo",
+					label: "Patient's photo",
 					endpoint: "photo",
 					accept: "image/*",
 					maxFiles: 1,
 				},
 				patientName: {
 					type: "text",
-					label: "Patient name",
+					label: "Patient's name",
 					required: true,
 					placeholder: "e.g. Anjali Mehta"
 				},
 				message: {
 					type: "textarea",
-					label: "Testimonial",
+					label: "Patient's testimonial",
 					required: true,
 					placeholder: "What did the patient say about their experience?"
 				}
@@ -498,22 +472,22 @@ export const onboardingFields = {
 	},
 	videoTestimonials: {
 		type: "fieldlist",
-		label: "Video testimonials",
+		label: "Video patient testimonials",
 		variant: 'enhanced',
-		description: "Optionally upload short video testimonials from patients.",
+		description: "Optionally share short patient testimonial videos.",
 		field: {
 			type: "fieldset",
 			label: "Video testimonial",
 			fields: {
 				patientName: {
 					type: "text",
-					label: "Patient name",
+					label: "Patient's name",
 					required: true,
 					placeholder: "e.g. Anjali Mehta"
 				},
 				video: {
 					type: "uploadthing-video",
-					label: "Testimonial video",
+					label: "Patient testimonial video",
 					required: true,
 					endpoint: "testimonialVideo",
 					accept: "video/*",
@@ -524,15 +498,15 @@ export const onboardingFields = {
 	},
 	credentials: {
 		type: "fieldlist",
-		label: "Certifications & Achievements",
-		description: "Add your licenses, certifications or achievements.",
+		label: "Qualifications & professional credentials",
+		description: "Add your licenses, qualifications, and certifications.",
 		field: {
 			type: "fieldset",
 			label: "Credential",
 			fields: {
 				title: {
 					type: "text",
-					label: "Achievement / certificate name",
+					label: "Qualification or credential name",
 					required: true,
 					placeholder: "e.g. Advanced Osteopathy Certification"
 				},
@@ -561,7 +535,7 @@ export const onboardingFields = {
 				},
 				evidence: {
 					type: "uploadthing-files",
-					label: "Upload Files (png, jpg, or pdf)",
+					label: "Upload supporting documents (PNG, JPG, or PDF)",
 					required: true,
 					endpoint: "licenseDocuments",
 					accept: "image/*,application/pdf",
@@ -578,9 +552,9 @@ export const onboardingFields = {
 	},
 	socialLinks: {
 		type: "fieldlist",
-		label: "Your Social & Online presence",
+		label: "Online presence",
 		description:
-			"Add a link for each place patients can find you — a website, Instagram, whatever you actually keep up to date.",
+			"Help patients find you online.",
 		variant: 'enhanced',
 		field: {
 			type: "fieldset",

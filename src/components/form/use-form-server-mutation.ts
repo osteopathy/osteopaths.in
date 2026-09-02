@@ -21,6 +21,7 @@ type UseFormServerMutationOptions<TServerFn extends FormServerFn<any, any>> = {
 	onSuccess?: (result: InferFormServerResult<TServerFn>) => Promise<void> | void;
 	getErrorMessage?: (error: unknown) => string;
 	mapErrorToFormErrors?: (error: unknown) => FormErrors | null;
+	onFormErrors?: (errors: FormErrors) => void;
 };
 
 function isValidationIssue(value: unknown): value is ValidationIssue {
@@ -144,6 +145,7 @@ export function useFormServerMutation<TServerFn extends FormServerFn<any, any>>(
 				mapIssuesToFormErrors(getIssuesFromUnknown(err));
 			if (mappedFormErrors) {
 				setFormErrors(mappedFormErrors);
+				options?.onFormErrors?.(mappedFormErrors);
 			}
 
 			setError(

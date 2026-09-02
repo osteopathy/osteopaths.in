@@ -5,7 +5,9 @@ import {
 	type QueryKey,
 } from "@tanstack/react-query";
 import { listAppointmentsFn } from "./appointments/functions";
+import { listPaymentsFn } from "./payments/functions";
 import type { AppointmentListFilters, AppointmentRecord } from "./appointments/server";
+import type { PaymentListFilters, PaymentRecord } from "./payments/server";
 import { getArticleFn, listArticlesFn } from "./articles/functions";
 import type { ArticleRecord } from "./articles/server";
 import { getClientProfileFn, listClientAppointmentsFn, listClientsFn } from "./clients/functions";
@@ -31,6 +33,8 @@ export const inboxConversationQueryKey = (conversationId: string) => ["provider-
 export const providerAppQueryKeys = {
 	appointments: ["provider-app", "appointments"] as const,
 	appointmentsWithFilters: (filters: AppointmentListFilters) => ["provider-app", "appointments", filters] as const,
+	payments: ["provider-app", "payments"] as const,
+	paymentsWithFilters: (filters: PaymentListFilters) => ["provider-app", "payments", filters] as const,
 	clients: ["provider-app", "clients"] as const,
 	clientsWithFilters: (filters: ClientListFilters) => ["provider-app", "clients", filters] as const,
 	client: (clientId: string) => ["provider-app", "clients", clientId] as const,
@@ -75,6 +79,18 @@ export function appointmentsQueryOptions(filters: AppointmentListFilters) {
 	return queryOptions<AppointmentRecord[]>({
 		queryKey: providerAppQueryKeys.appointmentsWithFilters(filters),
 		queryFn: () => listAppointmentsFn({ data: filters }) as Promise<AppointmentRecord[]>,
+		staleTime: 15_000,
+		gcTime: 5 * 60_000,
+		refetchOnMount: true,
+		refetchOnWindowFocus: true,
+		placeholderData: (previous) => previous,
+	});
+}
+
+export function paymentsQueryOptions(filters: PaymentListFilters) {
+	return queryOptions<PaymentRecord[]>({
+		queryKey: providerAppQueryKeys.paymentsWithFilters(filters),
+		queryFn: () => listPaymentsFn({ data: filters }) as Promise<PaymentRecord[]>,
 		staleTime: 15_000,
 		gcTime: 5 * 60_000,
 		refetchOnMount: true,

@@ -1,1 +1,13 @@
-{"version":"7","dialect":"turso","entries":[]}
+{
+  "version": "7",
+  "dialect": "turso",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1787208934686,
+      "tag": "0000_exotic_giant_man",
+      "breakpoints": true
+    }
+  ]
+}

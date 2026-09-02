@@ -2,7 +2,6 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { organization } from 'better-auth/plugins/organization';
-import { phoneNumber } from 'better-auth/plugins/phone-number';
 import {
 	userTable,
 	userSessionTable,
@@ -15,7 +14,6 @@ import {
 	organizationTeamMemberTable,
 } from '#/db/schema';
 import { db } from "#/db"
-import { getTemporaryAuthEmail, isValidAuthPhone, verifyStaticOtp } from "#/lib/phone-auth";
 
 
 /**
@@ -47,21 +45,6 @@ export const auth = betterAuth({
 		modelName: "user"
 	},
 	plugins: [
-		phoneNumber({
-			otpLength: 6,
-			expiresIn: 300,
-			allowedAttempts: 3,
-			requireVerification: true,
-			phoneNumberValidator: isValidAuthPhone,
-			sendOTP: async () => {
-				// Temporary local delivery stub. The real gateway will replace this.
-			},
-			verifyOTP: async ({ code }) => verifyStaticOtp(code),
-			signUpOnVerification: {
-				getTempEmail: getTemporaryAuthEmail,
-				getTempName: (phoneNumber) => phoneNumber,
-			},
-		}),
 		organization({
 			teams: { enabled: true },
 			schema: {

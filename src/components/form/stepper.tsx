@@ -306,7 +306,10 @@ function StepperTrigger({
 				"gap-2.5 rounded-full",
 				className
 			)}
-			onClick={() => setActiveStep(step)}
+			onClick={(event) => {
+				event.preventDefault()
+				setActiveStep(step)
+			}}
 			onKeyDown={handleKeyDown}
 			disabled={isDisabled}
 			{...props}

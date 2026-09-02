@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as BrandRouteImport } from './routes/brand'
 import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as ProvidersRouteImport } from './routes/providers'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
@@ -57,6 +58,8 @@ import { Route as OsteopathyClientsIndexRouteImport } from './routes/osteopathy/
 import { Route as OsteopathyClientsClientIdRouteImport } from './routes/osteopathy/clients/$clientId'
 import { Route as OsteopathyInboxIndexRouteImport } from './routes/osteopathy/inbox/index'
 import { Route as OsteopathyInboxConversationIdRouteImport } from './routes/osteopathy/inbox/$conversationId'
+import { Route as ApiPaymentsRazorpayWebhookRouteImport } from './routes/api/payments/razorpay/webhook'
+import { Route as ApiPaymentsReceiptsPaymentIdRouteImport } from './routes/api/payments/receipts/$paymentId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -86,6 +89,11 @@ const OsteopathyRoute = OsteopathyRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProvidersRoute = ProvidersRouteImport.update({
+  id: '/providers',
+  path: '/providers',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
@@ -303,6 +311,18 @@ const OsteopathyInboxConversationIdRoute =
     path: '/$conversationId',
     getParentRoute: () => OsteopathyInboxRouteRoute,
   } as any)
+const ApiPaymentsRazorpayWebhookRoute =
+  ApiPaymentsRazorpayWebhookRouteImport.update({
+    id: '/api/payments/razorpay/webhook',
+    path: '/api/payments/razorpay/webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPaymentsReceiptsPaymentIdRoute =
+  ApiPaymentsReceiptsPaymentIdRouteImport.update({
+    id: '/api/payments/receipts/$paymentId',
+    path: '/api/payments/receipts/$paymentId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -311,6 +331,7 @@ export interface FileRoutesByFullPath {
   '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -353,6 +374,8 @@ export interface FileRoutesByFullPath {
   '/osteopathy/articles/': typeof OsteopathyArticlesIndexRoute
   '/osteopathy/clients/': typeof OsteopathyClientsIndexRoute
   '/osteopathy/inbox/': typeof OsteopathyInboxIndexRoute
+  '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
+  '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -360,6 +383,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/brand': typeof BrandRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -398,6 +422,8 @@ export interface FileRoutesByTo {
   '/osteopathy/articles': typeof OsteopathyArticlesIndexRoute
   '/osteopathy/clients': typeof OsteopathyClientsIndexRoute
   '/osteopathy/inbox': typeof OsteopathyInboxIndexRoute
+  '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
+  '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -407,6 +433,7 @@ export interface FileRoutesById {
   '/brand': typeof BrandRoute
   '/osteopathy': typeof OsteopathyRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
@@ -449,6 +476,8 @@ export interface FileRoutesById {
   '/osteopathy/articles/': typeof OsteopathyArticlesIndexRoute
   '/osteopathy/clients/': typeof OsteopathyClientsIndexRoute
   '/osteopathy/inbox/': typeof OsteopathyInboxIndexRoute
+  '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
+  '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -459,6 +488,7 @@ export interface FileRouteTypes {
     | '/brand'
     | '/osteopathy'
     | '/privacy-policy'
+    | '/providers'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
@@ -501,6 +531,8 @@ export interface FileRouteTypes {
     | '/osteopathy/articles/'
     | '/osteopathy/clients/'
     | '/osteopathy/inbox/'
+    | '/api/payments/razorpay/webhook'
+    | '/api/payments/receipts/$paymentId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -508,6 +540,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/brand'
     | '/privacy-policy'
+    | '/providers'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
@@ -546,6 +579,8 @@ export interface FileRouteTypes {
     | '/osteopathy/articles'
     | '/osteopathy/clients'
     | '/osteopathy/inbox'
+    | '/api/payments/razorpay/webhook'
+    | '/api/payments/receipts/$paymentId'
   id:
     | '__root__'
     | '/'
@@ -554,6 +589,7 @@ export interface FileRouteTypes {
     | '/brand'
     | '/osteopathy'
     | '/privacy-policy'
+    | '/providers'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
@@ -596,6 +632,8 @@ export interface FileRouteTypes {
     | '/osteopathy/articles/'
     | '/osteopathy/clients/'
     | '/osteopathy/inbox/'
+    | '/api/payments/razorpay/webhook'
+    | '/api/payments/receipts/$paymentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -605,6 +643,7 @@ export interface RootRouteChildren {
   BrandRoute: typeof BrandRoute
   OsteopathyRoute: typeof OsteopathyRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  ProvidersRoute: typeof ProvidersRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
@@ -617,6 +656,8 @@ export interface RootRouteChildren {
   ApiInboxMessagesRoute: typeof ApiInboxMessagesRoute
   ApiOgUsernameRoute: typeof ApiOgUsernameRoute
   ApiUploadthingIndexRoute: typeof ApiUploadthingIndexRoute
+  ApiPaymentsRazorpayWebhookRoute: typeof ApiPaymentsRazorpayWebhookRoute
+  ApiPaymentsReceiptsPaymentIdRoute: typeof ApiPaymentsReceiptsPaymentIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -661,6 +702,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/providers': {
+      id: '/providers'
+      path: '/providers'
+      fullPath: '/providers'
+      preLoaderRoute: typeof ProvidersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robots.txt': {
@@ -957,6 +1005,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OsteopathyInboxConversationIdRouteImport
       parentRoute: typeof OsteopathyInboxRouteRoute
     }
+    '/api/payments/razorpay/webhook': {
+      id: '/api/payments/razorpay/webhook'
+      path: '/api/payments/razorpay/webhook'
+      fullPath: '/api/payments/razorpay/webhook'
+      preLoaderRoute: typeof ApiPaymentsRazorpayWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/payments/receipts/$paymentId': {
+      id: '/api/payments/receipts/$paymentId'
+      path: '/api/payments/receipts/$paymentId'
+      fullPath: '/api/payments/receipts/$paymentId'
+      preLoaderRoute: typeof ApiPaymentsReceiptsPaymentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -1083,6 +1145,7 @@ const rootRouteChildren: RootRouteChildren = {
   BrandRoute: BrandRoute,
   OsteopathyRoute: OsteopathyRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  ProvidersRoute: ProvidersRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
@@ -1095,6 +1158,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInboxMessagesRoute: ApiInboxMessagesRoute,
   ApiOgUsernameRoute: ApiOgUsernameRoute,
   ApiUploadthingIndexRoute: ApiUploadthingIndexRoute,
+  ApiPaymentsRazorpayWebhookRoute: ApiPaymentsRazorpayWebhookRoute,
+  ApiPaymentsReceiptsPaymentIdRoute: ApiPaymentsReceiptsPaymentIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -75,7 +75,7 @@ export function SettingsPage() {
 							Appointment booking
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage approval, booking links, and patient handoff.</span>
 						</Link>
-						<Link to="/osteopathy/payments" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link id="payment-settings" to="/osteopathy/payments" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Payments
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Configure how payment handling works for your bookings.</span>
 						</Link>

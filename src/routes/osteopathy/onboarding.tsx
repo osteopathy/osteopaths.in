@@ -4,7 +4,8 @@ import { useFormServerMutation } from "#/components/form/use-form-server-mutatio
 import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
-import { setOnboardingPasswordFn, submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { getOnboardingStepIndex } from "#/features/osteopathy/onboarding-navigation"
 import { authClient } from "#/lib/auth-client"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -21,7 +22,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ArrowLeft, CheckIcon, Loading01Icon } from "@hugeicons/core-free-icons"
+import { ArrowLeft, ArrowLeft01Icon, ArrowRight01Icon, CheckIcon, Loading01Icon } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react"
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
@@ -32,33 +33,33 @@ export const Route = createFileRoute("/osteopathy/onboarding")({
 
 const steps = [
 	{
-		title: "Profile basics",
-		description: "Start with your identity, profile photo, and short professional bio.",
+		title: "About you",
+		description: "Help patients get to know you.",
 		paths: ["photo", "gp1", "email", "description"],
 	},
 	{
-		title: "Professional background",
-		description: "Tell patients and the directory how you study, practice, and serve people.",
+		title: "Practice & experience",
+		description: "Share your training and professional experience.",
 		paths: ["careerStatus", "studentStage", "professionalRole", "practiceContext", "practiceModel", "primarySpecialization", "patientGroups"],
 	},
 	{
-		title: "Location & contact",
-		description: "Share your clinic location, core experience, and patient contact details.",
+		title: "Practice location & contact",
+		description: "Make it easy for patients to reach you.",
 		paths: ["address", "grp1", "grp0", "grpWhatsapp"],
 	},
 	{
-		title: "Availability & bookings",
-		description: "Define your timezone, weekly slots, buffers, and booking/map links.",
+		title: "Availability & appointments",
+		description: "Set when patients can book with you.",
 		paths: ["availabilityMode", "simpleAvailability", "timezone", "weekly", "bufGr", "grp5"],
 	},
 	{
-		title: "Services & presence",
-		description: "List what you offer and where patients can find you online.",
+		title: "Services & online presence",
+		description: "Show patients what you offer and where to find you.",
 		paths: ["services", "testimonials", "videoTestimonials", "socialLinks"],
 	},
 	{
-		title: "Credentials",
-		description: "Your certificates and achievements",
+		title: "Qualifications & credentials",
+		description: "Build trust with your professional credentials.",
 		paths: ["credentials"],
 	},
 ] as const
@@ -82,9 +83,11 @@ function OsteopathyOnboardingPage() {
 	const [draftValues] = useState(readOnboardingDraft)
 	const { data: session } = authClient.useSession()
 	const [accountPassword, setAccountPassword] = useState("")
-	const [otpSent, setOtpSent] = useState(false)
-	const [accountVerified, setAccountVerified] = useState(false)
+	const [confirmPassword, setConfirmPassword] = useState("")
 	const [accountError, setAccountError] = useState<string | null>(null)
+	const [accountErrorField, setAccountErrorField] = useState<"password" | "confirmPassword" | "email" | null>(null)
+	const accountPasswordRef = useRef<HTMLInputElement>(null)
+	const confirmPasswordRef = useRef<HTMLInputElement>(null)
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
@@ -92,6 +95,7 @@ function OsteopathyOnboardingPage() {
 				window.localStorage.removeItem(ONBOARDING_DRAFT_STORAGE_KEY)
 				await navigate({ to: "/osteopathy" })
 			},
+			onFormErrors: handleSubmitInvalid,
 		}
 	)
 
@@ -101,10 +105,7 @@ function OsteopathyOnboardingPage() {
 	}, [currentStep])
 
 	function setActiveStepNumber(errorPath: string) {
-		const rootPath = errorPath.replace(/\[(\d+)\]/g, ".$1").split(".")[0]
-		const stepIndex = steps.findIndex((step) =>
-			step.paths.some((path) => path === rootPath),
-		)
+		const stepIndex = getOnboardingStepIndex(errorPath, steps, onboardingFields)
 
 		if (stepIndex >= 0) {
 			setCurrentStep(stepIndex + 1)
@@ -115,65 +116,69 @@ function OsteopathyOnboardingPage() {
 		const firstErrorPath = Object.keys(errors)[0]
 		if (firstErrorPath) {
 			setActiveStepNumber(firstErrorPath)
+
+			if (typeof window !== "undefined") {
+				window.requestAnimationFrame(() => {
+					const normalizedPath = firstErrorPath.replace(/\[(\d+)\]/g, ".$1")
+					const field = document.getElementById(firstErrorPath)
+						?? document.getElementById(normalizedPath)
+						?? Array.from(document.querySelectorAll<HTMLElement>("[name]"))
+							.find((element) => {
+								const name = element.getAttribute("name")
+								return name === firstErrorPath || name === normalizedPath
+							})
+
+					if (field) {
+						field.scrollIntoView({ behavior: "smooth", block: "center" })
+						field.focus({ preventScroll: true })
+					}
+				})
+			}
 		}
 	}
 
 	async function submitWithOptionalSignup(data: InferFormShape<typeof onboardingFields>) {
 		setAccountError(null)
+		setAccountErrorField(null)
+
+		function focusAccountField(field: "password" | "confirmPassword" | "email") {
+			setAccountErrorField(field)
+			if (field === "email") {
+				setActiveStepNumber("email")
+			}
+			window.requestAnimationFrame(() => {
+				const element = field === "password"
+					? accountPasswordRef.current
+					: field === "confirmPassword"
+						? confirmPasswordRef.current
+						: document.getElementById("email")
+
+				element?.focus()
+			})
+		}
 
 		if (!session?.user) {
-			const phoneNumber = String(data.accountPhoneNumber ?? "").trim()
-			const code = String(data.accountOtp ?? "").trim()
-
-			if (!phoneNumber) {
-				setAccountError("Mobile number is required to create your account.")
-				return
-			}
-
 			if (!accountPassword || accountPassword.length < 8) {
 				setAccountError("Password must be at least 8 characters.")
+				focusAccountField("password")
 				return
 			}
 
-			try {
-				if (!otpSent) {
-					const result = await authClient.phoneNumber.sendOtp({ phoneNumber })
-					if (result.error) {
-						setAccountError(result.error.message || "Unable to send the verification code.")
-						return
-					}
+			if (accountPassword !== confirmPassword) {
+				setAccountError("Passwords do not match.")
+				focusAccountField("confirmPassword")
+				return
+			}
 
-					setOtpSent(true)
-					setAccountError("Verification code sent. Enter it to continue.")
-					return
-				}
+			const signup = await authClient.signUp.email({
+				name: String(data.fullName ?? "").trim(),
+				email: String(data.email ?? "").trim(),
+				password: accountPassword,
+			})
 
-				if (!/^\d{6}$/.test(code)) {
-					setAccountError("Enter the 6-digit verification code.")
-					return
-				}
-
-				const verification = await authClient.phoneNumber.verify({
-					phoneNumber,
-					code,
-					disableSession: false,
-				})
-
-				if (verification.error) {
-					setAccountError(verification.error.message || "That verification code is not valid.")
-					return
-				}
-
-				const nameResult = await authClient.updateUser({ name: String(data.fullName ?? "").trim() })
-				if (nameResult.error) {
-					setAccountError("Unable to save your name. Please try again.")
-					return
-				}
-
-				await setOnboardingPasswordFn({ data: { newPassword: accountPassword } })
-				setAccountVerified(true)
-			} catch (err) {
-				setAccountError(err instanceof Error ? err.message : "Something went wrong. Please try again.")
+			if (signup?.error) {
+				setAccountError("Unable to create this account. Please use a different email address.")
+				focusAccountField("email")
 				return
 			}
 		}
@@ -182,7 +187,7 @@ function OsteopathyOnboardingPage() {
 	}
 
 	return (
-		<main className="page-wrap px-3 pb-8 pt-6 sm:px-4 sm:pb-12 sm:pt-10">
+		<main className="page-wrap px-3 pb-28 pt-6 sm:px-4 sm:pb-12 sm:pt-10">
 			<section className="island-shell mx-auto max-w-6xl rounded-none p-0 sm:rounded-2xl sm:p-8">
 				<Button nativeButton={false} render={<Link to="/" />} type="button">
 					<HugeiconsIcon icon={ArrowLeft} />
@@ -195,6 +200,7 @@ function OsteopathyOnboardingPage() {
 
 				<Form
 					className="space-y-6 sm:space-y-8"
+					noValidate
 					fields={onboardingFields}
 					defaultValues={draftValues}
 					onValuesChange={(values) => {
@@ -204,7 +210,9 @@ function OsteopathyOnboardingPage() {
 							// Draft persistence is best effort when storage is unavailable.
 						}
 					}}
-					errors={formErrors || undefined}
+					errors={accountErrorField === "email"
+					? { ...formErrors, email: accountError ?? "This email could not be used." }
+					: formErrors || undefined}
 					onSubmit={submitWithOptionalSignup}
 					onSubmitInvalid={handleSubmitInvalid}
 				>
@@ -283,24 +291,37 @@ function OsteopathyOnboardingPage() {
 
 							{!(currentStep < steps.length) && (!session?.user ? (
 								<div className="rounded-none border-0 bg-background/70 p-0 sm:rounded-2xl sm:border sm:border-border/60 sm:p-5">
-									<p className="mb-3 text-sm font-semibold text-foreground">Verify your mobile number and create your account</p>
+									<p className="mb-3 text-sm font-semibold text-foreground">Create your account to finish onboarding</p>
 									<div className="grid gap-3 sm:grid-cols-2">
-										<div className="sm:col-span-2"><Render path="accountPhoneNumber" className="flex gap-y-4" /></div>
-										<div className="sm:col-span-2"><Render path="accountOtp" className="flex gap-y-4" /></div>
 										<div className="space-y-1.5">
 											<Label htmlFor="onboarding-password">Password</Label>
-											<Input
-												id="onboarding-password"
-												type="password"
-												value={accountPassword}
-												onChange={(event) => setAccountPassword(event.currentTarget.value)}
-												placeholder="Minimum 8 characters"
-												autoComplete="new-password"
-												disabled={isPending}
+														<Input
+															id="onboarding-password"
+															ref={accountPasswordRef}
+															type="password"
+															value={accountPassword}
+															onChange={(event) => setAccountPassword(event.currentTarget.value)}
+															placeholder="Minimum 8 characters"
+															autoComplete="new-password"
+															aria-invalid={accountErrorField === "password" || accountErrorField === "confirmPassword"}
+															disabled={isPending}
+											/>
+											</div>
+										<div className="space-y-1.5">
+											<Label htmlFor="onboarding-confirm-password">Confirm password</Label>
+															<Input
+																id="onboarding-confirm-password"
+																ref={confirmPasswordRef}
+																type="password"
+																value={confirmPassword}
+																onChange={(event) => setConfirmPassword(event.currentTarget.value)}
+																placeholder="Repeat password"
+																autoComplete="new-password"
+																aria-invalid={accountErrorField === "confirmPassword" || accountErrorField === "password"}
+																disabled={isPending}
 											/>
 										</div>
 									</div>
-									{otpSent ? <p className="mt-3 text-xs text-muted-foreground">For this temporary setup, use verification code 123456.</p> : null}
 									{accountError ? (
 										<p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">
 											{accountError}
@@ -318,31 +339,50 @@ function OsteopathyOnboardingPage() {
 									{error}
 								</p>
 							) : null}
-							<div className="flex flex-wrap items-center justify-between gap-3">
-								<div className="flex flex-wrap items-center gap-3">
-									<Button
-										type="button"
+			<div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-center gap-3 border-t border-border/70 bg-background/95 px-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pt-3 shadow-[0_-8px_24px_rgba(15,23,42,0.08)] backdrop-blur sm:static sm:justify-between sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+				<div className="mx-auto flex w-full max-w-md items-center justify-center gap-3 sm:mx-0 sm:w-auto sm:max-w-none">
+					<Button
+						type="button"
+						className="min-w-0 flex-1 sm:flex-none"
 										variant="outline"
 										onClick={() => setCurrentStep((prev) => prev - 1)}
 										disabled={currentStep === 1 || isPending}
 									>
-										Previous
+										<span className="inline-flex items-center gap-1 sm:hidden">
+											<HugeiconsIcon icon={ArrowLeft01Icon} className="size-4" aria-hidden="true" />
+											Prev
+										</span>
+										<span className="hidden sm:inline">Previous</span>
 									</Button>
 									{currentStep < steps.length ? (
-										<Button
-											type="button"
-											onClick={() => setCurrentStep((prev) => Math.min(prev + 1, steps.length))}
+						<Button
+							type="button"
+							className="min-w-0 flex-1 sm:flex-none"
+											onClick={(event) => {
+												event.preventDefault()
+												setCurrentStep((prev) => Math.min(prev + 1, steps.length))
+											}}
 											disabled={isPending}
 										>
-											Next
+											<span className="inline-flex items-center gap-1 sm:hidden">
+												Next
+												<HugeiconsIcon icon={ArrowRight01Icon} className="size-4" aria-hidden="true" />
+											</span>
+											<span className="hidden sm:inline">Next</span>
 										</Button>
 									) : (
-										<Button type="submit" disabled={isPending}>
-											{isPending ? "Submitting..." : session?.user ? "Submit application" : otpSent && !accountVerified ? "Verify mobile & create account" : "Send verification code"}
+						<Button type="submit" className="min-w-0 flex-1 sm:flex-none" disabled={isPending}>
+											<span className="inline-flex items-center gap-1 sm:hidden">
+												{isPending ? "Submitting..." : "Submit"}
+												{!isPending && <HugeiconsIcon icon={ArrowRight01Icon} className="size-4" aria-hidden="true" />}
+											</span>
+											<span className="hidden sm:inline">
+												{isPending ? "Submitting..." : session?.user ? "Submit application" : "Create account & submit application"}
+											</span>
 										</Button>
 									)}
 								</div>
-								<Link to="/" className="text-sm font-medium text-foreground underline">
+								<Link to="/" className="hidden text-sm font-medium text-foreground underline sm:inline">
 									Browse osteopaths
 								</Link>
 							</div>

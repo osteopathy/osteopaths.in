@@ -5,8 +5,11 @@ import Form from "#/components/form";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { createPublicBookingFn, getPublicBookingAvailabilityFn } from "./public-booking.functions";
+import { createRazorpayRouteOrderFn, verifyRazorpayCheckoutFn } from "../payments/razorpay-route.functions";
 import { createPublicBookingFields } from "./public-booking.form";
+import { loadRazorpayCheckout, resolvePublicBookingPaymentState } from "./public-booking-payment";
 import { publicBookingSetupState } from "./public-booking-setup";
+import type { PublicBookingResult } from "./public-booking.server";
 import type { ProviderBookingDeliveryMode } from "./types";
 
 type BookingService = {
@@ -48,10 +51,18 @@ export function PublicBookingDialog({
 }: PublicBookingDialogProps) {
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
 	const getAvailability = useServerFn(getPublicBookingAvailabilityFn);
+	const createPaymentOrder = useServerFn(createRazorpayRouteOrderFn);
+	const verifyPayment = useServerFn(verifyRazorpayCheckoutFn);
 	const setupState = publicBookingSetupState(services);
 	const hasOfferings = setupState === "ready";
 	const submissionKey = useRef<string | null>(null);
 	const [resultMessage, setResultMessage] = useState<string | null>(null);
+	const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+	const [bookingResult, setBookingResult] = useState<PublicBookingResult | null>(null);
+	const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
+	const [receiptCapability, setReceiptCapability] = useState<string | null>(null);
+	const [receiptPaymentId, setReceiptPaymentId] = useState<string | null>(null);
+	const [isPaymentPending, setIsPaymentPending] = useState(false);
 	const [selectedServiceId, setSelectedServiceId] = useState(services[0]?.id ?? "");
 	const [selectedLocationId, setSelectedLocationId] = useState<string | undefined>();
 	const [bookableLocations, setBookableLocations] = useState<Array<{ id: string; name: string; address: string }>>([]);
@@ -85,22 +96,30 @@ export function PublicBookingDialog({
 	}, [availability, selectedLocationId, selectedServiceId]);
 	const activeServices = availability?.offerings ?? services;
 	const selectedService = activeServices.find((service) => service.id === selectedServiceId) ?? activeServices[0];
-	const availableDate = availability?.dates.find((date) => date.value === selectedDate) ?? availability?.dates[0];
+	const fieldsAvailability: { timezone?: string; dates: Array<{ value: string; label: string; times: string[] }> } = availabilityLoading
+		? { timezone: availability?.timezone, dates: [] }
+		: (availability ?? { dates: [] });
+	const availableDate = fieldsAvailability.dates.find((date) => date.value === selectedDate) ?? fieldsAvailability.dates[0];
 	const fields = useMemo(
 		() => createPublicBookingFields(
 			activeServices,
-			availability ?? { dates: [] },
+			fieldsAvailability,
 			availableDate?.value,
 			bookableLocations,
 			selectedLocationId,
 			availability?.locationMode === "multiple",
+			availabilityLoading,
 		),
-		[activeServices, availability, availableDate?.value, bookableLocations, selectedLocationId],
+		[activeServices, availability, availabilityLoading, fieldsAvailability, availableDate?.value, bookableLocations, selectedLocationId],
 	);
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen) {
 			submissionKey.current = null;
 			setResultMessage(null);
+			setWhatsappUrl(null);
+			setPaymentMessage(null);
+			setIsPaymentPending(false);
+			setBookingResult(null);
 			setSelectedLocationId(undefined);
 			setBookableLocations([]);
 			setSelectedServiceId(services[0]?.id ?? "");
@@ -129,6 +148,51 @@ export function PublicBookingDialog({
 			</ResponsiveFormOverlay>
 		);
 	}
+
+	const paymentState = resolvePublicBookingPaymentState(bookingResult);
+
+	const pay = async () => {
+		if (paymentState.kind !== "enabled" || !paymentState.capability || !bookingResult?.appointment?.id) return;
+		const appointmentId = bookingResult.appointment.id;
+		const capability = paymentState.capability;
+		setIsPaymentPending(true);
+		setPaymentMessage(null);
+		try {
+			const order = await createPaymentOrder({ data: { appointmentId, capability } });
+			const Razorpay = await loadRazorpayCheckout();
+			const checkout = new Razorpay({
+				key: order.publicKey,
+				order_id: order.orderId,
+				amount: order.amount,
+				currency: order.currency,
+				handler: async (response) => {
+					try {
+						const verification = await verifyPayment({
+							data: {
+								appointmentId,
+								capability,
+								orderId: response.razorpay_order_id,
+								paymentId: response.razorpay_payment_id,
+								signature: response.razorpay_signature,
+							},
+						});
+						setReceiptCapability(verification.receiptCapability);
+						setReceiptPaymentId(verification.paymentId);
+						setPaymentMessage("Payment confirmed. Thank you.");
+					} catch (paymentError) {
+						setPaymentMessage(paymentError instanceof Error ? paymentError.message : "Unable to verify the payment.");
+					} finally {
+						setIsPaymentPending(false);
+					}
+				},
+				modal: { ondismiss: () => setIsPaymentPending(false) },
+			});
+			checkout.open();
+		} catch (paymentError) {
+			setIsPaymentPending(false);
+			setPaymentMessage(paymentError instanceof Error ? paymentError.message : "Unable to start online payment.");
+		}
+	};
 
 	const submit = async (data: Record<string, unknown>) => {
 		if (!data.appointmentDate || !data.startTime) return;
@@ -159,26 +223,45 @@ export function PublicBookingDialog({
 			void refetch();
 			return;
 		}
+		setBookingResult(result);
 		if (result.deliveryStatus === "failed") {
 			setResultMessage(`Your appointment was saved${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}, but the optional message handoff could not be completed. Please use the provider's contact details below.`);
 			return;
 		}
 		if ((result.mode === "wa_redirect" || result.mode === "both") && result.whatsappNumber) {
 			if (result.appointment?.id) lines.splice(1, 0, `Appointment reference: ${result.appointment.id}`);
-			window.location.href = `https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
-			return;
+			setWhatsappUrl(`https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`);
 		}
 		setResultMessage(`${result.replayed ? "Your original appointment was recovered" : "Your appointment was saved"}${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}.`);
 	};
 
 	return (
-		<ResponsiveFormOverlay
-			description={deliveryMode === "wa_redirect" ? `Your request will open a message to ${clinicName} on WhatsApp.` : `Your appointment request will be recorded for ${clinicName}${deliveryMode === "both" ? " and then opened in WhatsApp" : ""}.`}
+			<ResponsiveFormOverlay
+			description={bookingResult ? "Your appointment request has been received." : deliveryMode === "wa_redirect" ? `Your request will open a message to ${clinicName} on WhatsApp.` : `Your appointment request will be recorded for ${clinicName}${deliveryMode === "both" ? " and then opened in WhatsApp" : ""}.`}
 			onOpenChange={handleOpenChange}
 			open={open}
-			title="Request an appointment"
+			title={bookingResult ? "Appointment request received" : "Request an appointment"}
 		>
-			<Form key={`${selectedLocationId ?? ""}:${selectedService?.id ?? ""}:${availableDate?.value ?? ""}:${availability ? "ready" : "loading"}`} fields={fields.fields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
+			{bookingResult ? <div className="space-y-5 px-1 pb-2">
+				<div className={`rounded-2xl border p-4 ${bookingResult.deliveryStatus === "failed" ? "border-amber-200 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-950"}`}>
+					<p className="text-base font-semibold">{bookingResult.deliveryStatus === "failed" ? "Your appointment was saved." : "Your appointment is booked."}</p>
+					<p className="mt-1 text-sm">{resultMessage ?? "The practice has received your appointment request."}</p>
+					{bookingResult.appointment?.id ? <p className="mt-3 text-sm font-medium">Reference: {bookingResult.appointment.id}</p> : null}
+				</div>
+				{whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-3 text-center text-sm font-semibold text-primary-foreground transition hover:opacity-90">Continue to WhatsApp</a> : null}
+				{bookingResult.appointment ? <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
+					<p className="font-semibold text-foreground">Appointment details</p>
+					<p className="mt-1 text-muted-foreground">{new Date(bookingResult.appointment.startAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</p>
+				</div> : null}
+				<section className="rounded-lg border border-border bg-muted/30 p-3" aria-labelledby="public-booking-payment-heading">
+					<p id="public-booking-payment-heading" className="text-sm font-semibold text-foreground">Payment</p>
+					<p className="mt-1 text-sm text-muted-foreground">{paymentState.message}</p>
+					{paymentMessage ? <p className="mt-2 text-amber-800">{paymentMessage}</p> : null}
+					{receiptCapability && receiptPaymentId ? <a className="mt-2 inline-block text-sm font-semibold text-primary underline underline-offset-4" href={`/api/payments/receipts/${encodeURIComponent(receiptPaymentId)}?capability=${encodeURIComponent(receiptCapability)}`} target="_blank" rel="noreferrer">Open payment receipt</a> : null}
+					<button type="button" onClick={() => void pay()} disabled={paymentState.kind !== "enabled" || isPaymentPending} className="mt-3 min-h-11 rounded-full border border-border px-5 py-2 text-sm font-semibold text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60" aria-disabled={paymentState.kind !== "enabled" || isPaymentPending}>{isPaymentPending ? "Opening checkout..." : "Pay now"}</button>
+				</section>
+				<button type="button" onClick={() => handleOpenChange(false)} className="min-h-11 w-full rounded-full border border-border px-6 py-3 text-sm font-semibold transition hover:bg-muted">Close</button>
+			</div> : <Form key={`${selectedLocationId ?? ""}:${selectedService?.id ?? ""}:${availableDate?.value ?? ""}:${availability ? "ready" : "loading"}`} fields={fields.fields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
 				if (values.locationId && values.locationId !== selectedLocationId) {
 					setSelectedLocationId(String(values.locationId));
 					setSelectedServiceId("");
@@ -198,7 +281,6 @@ export function PublicBookingDialog({
 						{availabilityError ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">Unable to load available times right now. Please try again.</p> : null}
 						{!availabilityLoading && !availabilityError && !availability?.dates.length ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">There are no available times to book right now.</p> : null}
 						{error ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
-						{resultMessage ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">{resultMessage}</p> : null}
 						<Render className="grid gap-x-6 gap-y-6 sm:grid-cols-2" />
 						{availability?.nextStartDate ? <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline" onClick={() => {
 							setAvailabilityStartDate(availability.nextStartDate ?? undefined);
@@ -207,7 +289,7 @@ export function PublicBookingDialog({
 						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || Boolean(availabilityError) || !availability?.dates.length} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
 					</>
 				)}
-			</Form>
+			</Form>}
 		</ResponsiveFormOverlay>
 	);
 }

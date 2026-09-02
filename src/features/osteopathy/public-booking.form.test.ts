@@ -42,4 +42,11 @@ describe("public booking form", () => {
 			{ value: "offering-2", label: "Initial consultation - 45 min - ₹0.00" },
 		]);
 	});
+
+	it("keeps date and time controls stable but unavailable while availability loads", () => {
+		const fields = createPublicBookingFields([offering], { dates: [] }, undefined, [], undefined, false, true);
+
+		expect(fields.fields.appointmentDate).toMatchObject({ disabled: true, loading: true });
+		expect(fields.fields.startTime).toMatchObject({ disabled: true, loading: true });
+	});
 });

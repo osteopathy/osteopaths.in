@@ -35,12 +35,12 @@ export function ResponsiveFormOverlay({
 	if (isMobile) {
 		return (
 			<Drawer open={open} onOpenChange={onOpenChange} showSwipeHandle>
-				<DrawerContent>
+				<DrawerContent className="max-h-[calc(100dvh-1rem)]">
 					<DrawerHeader>
 						<DrawerTitle>{title}</DrawerTitle>
 						<DrawerDescription>{description}</DrawerDescription>
 					</DrawerHeader>
-					<div className="min-h-0 overflow-y-auto px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
+					<div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-4">
 						{children}
 					</div>
 				</DrawerContent>

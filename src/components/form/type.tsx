@@ -55,6 +55,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { Calendar } from "#/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "#/components/ui/popover";
 import { Button } from "#/components/ui/button";
+import { Skeleton } from "#/components/ui/skeleton";
 
 function parseTimeToMinutes(value: string): number {
 	const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value);
@@ -219,11 +220,15 @@ function ResolvableSelect({ field, value, onValueChange, formValues }: any) {
 	}, [field.multiple, isLoadingItems, itemsError, items, value, onValueChange]);
 
 	if (isLoadingItems) {
-		return <div className="text-sm text-muted-foreground flex items-center gap-2">Loading items...</div>;
+		return <Skeleton className="h-12 w-full" aria-label="Loading options" />;
 	}
 
 	if (itemsError) {
 		return <div className="text-sm text-destructive">Failed to load items.</div>;
+	}
+
+	if (field.loading) {
+		return <Skeleton className="h-12 w-full" aria-label="Loading options" />;
 	}
 
 	if (field.multiple)

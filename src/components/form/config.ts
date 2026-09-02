@@ -261,6 +261,7 @@ type BaseFieldType = {
   label?: string;
   description?: string;
 	disabled?: boolean;
+	loading?: boolean;
   required?: boolean | string;
 	placeholder?: string;
 	className?: string;

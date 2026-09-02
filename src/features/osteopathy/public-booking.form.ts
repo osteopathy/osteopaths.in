@@ -82,6 +82,7 @@ export function createPublicBookingFields(
 	locations: Array<{ id: string; name: string; address: string }> = [],
 	selectedLocationId?: string,
 	showLocationSelector = false,
+	availabilityLoading = false,
 ) {
 	const today = todayInTimezone(availability.timezone);
 	const dates = availability.dates.filter((date) => date.value >= today);
@@ -124,6 +125,8 @@ export function createPublicBookingFields(
 			required: true,
 			items: dates.map((date) => ({ value: date.value, label: date.label })),
 			defaultValue: currentDate?.value,
+			disabled: availabilityLoading,
+			loading: availabilityLoading,
 		},
 		startTime: {
 			type: "select",
@@ -131,6 +134,8 @@ export function createPublicBookingFields(
 			required: true,
 			items: (currentDate?.times ?? []).map((time) => ({ value: time, label: time })),
 			defaultValue: currentDate?.times[0],
+			disabled: availabilityLoading,
+			loading: availabilityLoading,
 		},
 		serviceId: {
 			type: "select" as const,

@@ -28,6 +28,7 @@ type PublicBookingDialogProps = {
 	practitionerName: string;
 	clinicName: string;
 	providerUsername: string;
+	providerTimezone: string;
 	deliveryMode: ProviderBookingDeliveryMode;
 	supportPhone?: string | null;
 	supportEmail?: string | null;
@@ -45,6 +46,7 @@ export function PublicBookingDialog({
 	practitionerName,
 	clinicName,
 	providerUsername,
+	providerTimezone,
 	deliveryMode,
 	supportPhone,
 	supportEmail,
@@ -58,6 +60,7 @@ export function PublicBookingDialog({
 	const submissionKey = useRef<string | null>(null);
 	const [resultMessage, setResultMessage] = useState<string | null>(null);
 	const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
+	const [whatsappHandoffComplete, setWhatsappHandoffComplete] = useState(false);
 	const [bookingResult, setBookingResult] = useState<PublicBookingResult | null>(null);
 	const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
 	const [receiptCapability, setReceiptCapability] = useState<string | null>(null);
@@ -68,6 +71,7 @@ export function PublicBookingDialog({
 	const [bookableLocations, setBookableLocations] = useState<Array<{ id: string; name: string; address: string }>>([]);
 	const [selectedDate, setSelectedDate] = useState<string | undefined>();
 	const [availabilityStartDate, setAvailabilityStartDate] = useState<string | undefined>();
+	const whatsappHandoffStorageKey = `public-booking-whatsapp-handoff:${providerUsername}`;
 	const { data: availability, error: availabilityError, isLoading: availabilityLoading, refetch } = useQuery({
 		queryKey: ["public-booking-availability", providerUsername, selectedLocationId, selectedServiceId, availabilityStartDate],
 		queryFn: () => getAvailability({ data: {
@@ -79,6 +83,22 @@ export function PublicBookingDialog({
 		enabled: open && hasOfferings,
 		staleTime: 30_000,
 	});
+	useEffect(() => {
+		if (typeof window === "undefined") return;
+		const stored = window.sessionStorage.getItem(whatsappHandoffStorageKey);
+		if (!stored) return;
+		window.sessionStorage.removeItem(whatsappHandoffStorageKey);
+		try {
+			const handoff = JSON.parse(stored) as { createdAt?: number };
+			if (!handoff.createdAt || Date.now() - handoff.createdAt > 24 * 60 * 60_000) return;
+			setBookingResult({ mode: "wa_redirect", whatsappNumber: null, appointment: null, deliveryStatus: "sent", paymentCapability: null, replayed: false });
+			setWhatsappHandoffComplete(true);
+			setResultMessage("Your request was sent to WhatsApp. The practice can now follow up with you there.");
+			onOpenChange(true);
+		} catch {
+			// Ignore malformed session state and leave the booking form available.
+		}
+	}, [onOpenChange, whatsappHandoffStorageKey]);
 	useEffect(() => {
 		if (availability?.locationMode === "multiple" && availability.locations.length) {
 			setBookableLocations((locations) => locations.length ? locations : availability.locations);
@@ -117,6 +137,7 @@ export function PublicBookingDialog({
 			submissionKey.current = null;
 			setResultMessage(null);
 			setWhatsappUrl(null);
+			setWhatsappHandoffComplete(false);
 			setPaymentMessage(null);
 			setIsPaymentPending(false);
 			setBookingResult(null);
@@ -230,28 +251,45 @@ export function PublicBookingDialog({
 		}
 		if ((result.mode === "wa_redirect" || result.mode === "both") && result.whatsappNumber) {
 			if (result.appointment?.id) lines.splice(1, 0, `Appointment reference: ${result.appointment.id}`);
-			setWhatsappUrl(`https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`);
+			const whatsappRedirectUrl = `https://wa.me/${result.whatsappNumber.replace(/\D/g, "")}?text=${encodeURIComponent(lines.join("\n"))}`;
+			if (result.mode === "wa_redirect") {
+				setWhatsappHandoffComplete(true);
+				setResultMessage("Your request was sent to WhatsApp. The practice can now follow up with you there.");
+				window.sessionStorage.setItem(whatsappHandoffStorageKey, JSON.stringify({ createdAt: Date.now() }));
+				window.location.assign(whatsappRedirectUrl);
+				return;
+			}
+			setWhatsappUrl(whatsappRedirectUrl);
 		}
-		setResultMessage(`${result.replayed ? "Your original appointment was recovered" : "Your appointment was saved"}${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}.`);
+		setResultMessage(result.mode === "wa_redirect"
+			? "Your request is ready. Continue to WhatsApp to send it to the practice."
+			: `${result.replayed ? "Your original appointment was recovered" : "Your appointment was saved"}${result.appointment?.id ? ` (reference ${result.appointment.id})` : ""}.`);
 	};
 
 	return (
 			<ResponsiveFormOverlay
-			description={bookingResult ? "Your appointment request has been received." : deliveryMode === "wa_redirect" ? `Your request will open a message to ${clinicName} on WhatsApp.` : `Your appointment request will be recorded for ${clinicName}${deliveryMode === "both" ? " and then opened in WhatsApp" : ""}.`}
+			description={bookingResult ? bookingResult.mode === "wa_redirect" ? `Continue to WhatsApp to send your request to ${clinicName}.` : "Your appointment request has been received." : deliveryMode === "wa_redirect" ? `Your request will open a message to ${clinicName} on WhatsApp.` : `Your appointment request will be recorded for ${clinicName}${deliveryMode === "both" ? " and then opened in WhatsApp" : ""}.`}
 			onOpenChange={handleOpenChange}
 			open={open}
-			title={bookingResult ? "Appointment request received" : "Request an appointment"}
+			title={bookingResult?.mode === "wa_redirect" ? "Continue to WhatsApp" : bookingResult ? "Appointment request received" : "Request an appointment"}
 		>
 			{bookingResult ? <div className="space-y-5 px-1 pb-2">
-				<div className={`rounded-2xl border p-4 ${bookingResult.deliveryStatus === "failed" ? "border-amber-200 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-950"}`}>
-					<p className="text-base font-semibold">{bookingResult.deliveryStatus === "failed" ? "Your appointment was saved." : "Your appointment is booked."}</p>
+				<div className={`rounded-2xl border p-4 ${bookingResult.mode === "wa_redirect" || bookingResult.deliveryStatus === "failed" ? "border-amber-200 bg-amber-50 text-amber-950" : "border-emerald-200 bg-emerald-50 text-emerald-950"}`}>
+					<p className="text-base font-semibold">{bookingResult.mode === "wa_redirect" ? whatsappHandoffComplete ? "Your request was sent to WhatsApp." : "Your request is ready to send." : bookingResult.deliveryStatus === "failed" ? "Your appointment was saved." : "Your appointment is booked."}</p>
 					<p className="mt-1 text-sm">{resultMessage ?? "The practice has received your appointment request."}</p>
 					{bookingResult.appointment?.id ? <p className="mt-3 text-sm font-medium">Reference: {bookingResult.appointment.id}</p> : null}
 				</div>
 				{whatsappUrl ? <a href={whatsappUrl} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-center rounded-full bg-primary px-6 py-3 text-center text-sm font-semibold text-primary-foreground transition hover:opacity-90">Continue to WhatsApp</a> : null}
+				{bookingResult.deliveryStatus === "failed" ? <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+					<p className="font-semibold">Contact the practice directly</p>
+					<div className="mt-2 flex flex-wrap gap-4">
+						{supportPhone ? <a href={`tel:${supportPhone}`} className="font-semibold underline underline-offset-4">Call {supportPhone}</a> : null}
+						{supportEmail ? <a href={`mailto:${supportEmail}`} className="font-semibold underline underline-offset-4">Email the practice</a> : null}
+					</div>
+				</div> : null}
 				{bookingResult.appointment ? <div className="rounded-lg border border-border bg-muted/30 p-3 text-sm">
 					<p className="font-semibold text-foreground">Appointment details</p>
-					<p className="mt-1 text-muted-foreground">{new Date(bookingResult.appointment.startAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}</p>
+					<p className="mt-1 text-muted-foreground">{new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short", timeZone: providerTimezone }).format(bookingResult.appointment.startAt)}</p>
 				</div> : null}
 				<section className="rounded-lg border border-border bg-muted/30 p-3" aria-labelledby="public-booking-payment-heading">
 					<p id="public-booking-payment-heading" className="text-sm font-semibold text-foreground">Payment</p>

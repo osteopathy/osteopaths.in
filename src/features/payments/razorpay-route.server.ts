@@ -3,7 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 const RAZORPAY_API = "https://api.razorpay.com/v1";
 
 type RazorpayFetch = typeof fetch;
-const PUBLIC_PAYMENT_CAPABILITY_TTL_MS = 15 * 60_000;
+const PUBLIC_PAYMENT_CAPABILITY_TTL_MS = 24 * 60 * 60_000;
 const PUBLIC_RECEIPT_CAPABILITY_TTL_MS = 30 * 24 * 60 * 60_000;
 
 function capabilitySecret() {
@@ -270,19 +270,33 @@ export async function createRazorpayRouteOrder(headers: Headers, appointmentId: 
 	const [{ db }, schema] = await Promise.all([import("#/db"), import("#/db/schema")]);
 	const local = await db.transaction(async (tx) => {
 		const existing = await tx.query.serviceProviderPaymentTable.findFirst({ where: and(eq(schema.serviceProviderPaymentTable.appointmentId, context.appointment.id), eq(schema.serviceProviderPaymentTable.status, "pending")) });
-		if (existing?.providerReference) return { payment: existing, orderId: existing.providerReference };
+		if (existing?.providerReference) {
+			const creatingAt = /^creating:(\d+):/.exec(existing.providerReference)?.[1];
+			if (creatingAt && Date.now() - Number(creatingAt) < 120_000) {
+				throw new Error("A payment order is already being created. Please retry shortly.");
+			}
+			if (!creatingAt) return { payment: existing, orderId: existing.providerReference, creationMarker: null };
+			await tx.update(schema.serviceProviderPaymentTable).set({ providerReference: null }).where(eq(schema.serviceProviderPaymentTable.id, existing.id));
+		}
 		const [payment] = existing ? [existing] : await tx.insert(schema.serviceProviderPaymentTable).values({ serviceProviderId: context.provider.id, appointmentId: context.appointment.id, offeringId: context.offering.id, amount: context.offering.price, currency: "INR", provider: "razorpay", status: "pending" }).returning();
 		if (!payment) throw new Error("Unable to create local Payment.");
 		const [transfer] = await tx.select().from(schema.serviceProviderPaymentTransferTable).where(eq(schema.serviceProviderPaymentTransferTable.paymentId, payment.id)).limit(1);
 		if (!transfer) await tx.insert(schema.serviceProviderPaymentTransferTable).values({ serviceProviderId: context.provider.id, paymentId: payment.id, appointmentId: context.appointment.id, amount: context.offering.price, currency: "INR", status: "pending" });
+		const creationMarker = `creating:${Date.now()}:${payment.id}`;
+		await tx.update(schema.serviceProviderPaymentTable).set({ providerReference: creationMarker }).where(eq(schema.serviceProviderPaymentTable.id, payment.id));
 		await tx.update(schema.serviceProviderAppointmentTable).set({ paymentStatus: "pending" }).where(eq(schema.serviceProviderAppointmentTable.id, context.appointment.id));
-		return { payment, orderId: null };
+		return { payment, orderId: null, creationMarker };
 	});
 	if (local.orderId) return { orderId: local.orderId, amount: amountToPaise(local.payment.amount), currency: "INR" as const };
-	const order = await razorpayRequest<RazorpayOrder>("/orders", { method: "POST", body: JSON.stringify(buildRazorpayOrderPayload(context.appointment.id, context.connection.accountId, context.offering.price)) }, fetcher);
-	if (!order.id || order.amount !== amountToPaise(context.offering.price) || order.currency !== "INR") throw new Error("Razorpay returned an invalid Order.");
-	await db.update(schema.serviceProviderPaymentTable).set({ providerReference: order.id }).where(eq(schema.serviceProviderPaymentTable.id, local.payment.id));
-	return { orderId: order.id, amount: order.amount, currency: "INR" as const };
+	try {
+		const order = await razorpayRequest<RazorpayOrder>("/orders", { method: "POST", body: JSON.stringify(buildRazorpayOrderPayload(context.appointment.id, context.connection.accountId, context.offering.price)) }, fetcher);
+		if (!order.id || order.amount !== amountToPaise(context.offering.price) || order.currency !== "INR") throw new Error("Razorpay returned an invalid Order.");
+		await db.update(schema.serviceProviderPaymentTable).set({ providerReference: order.id }).where(and(eq(schema.serviceProviderPaymentTable.id, local.payment.id), eq(schema.serviceProviderPaymentTable.providerReference, local.creationMarker!)));
+		return { orderId: order.id, amount: order.amount, currency: "INR" as const };
+	} catch (error) {
+		if (local.creationMarker) await db.update(schema.serviceProviderPaymentTable).set({ providerReference: null }).where(and(eq(schema.serviceProviderPaymentTable.id, local.payment.id), eq(schema.serviceProviderPaymentTable.providerReference, local.creationMarker)));
+		throw error;
+	}
 }
 
 export async function verifyRazorpayCheckout(headers: Headers, appointmentId: string, orderId: string, paymentId: string, signature: string, capability?: string, fetcher: RazorpayFetch = fetch) {
@@ -291,6 +305,9 @@ export async function verifyRazorpayCheckout(headers: Headers, appointmentId: st
 	const [{ db }, schema] = await Promise.all([import("#/db"), import("#/db/schema")]);
 	const local = await db.query.serviceProviderPaymentTable.findFirst({ where: and(eq(schema.serviceProviderPaymentTable.appointmentId, appointmentId), eq(schema.serviceProviderPaymentTable.providerReference, orderId)) });
 	if (!local) throw new Error("Payment Order is not recognised.");
+	if (local.status === "captured") {
+		return { ok: true as const, paymentId, receiptCapability: await createPublicReceiptCapability(local.id) };
+	}
 	const remote = await razorpayRequest<RazorpayPayment>(`/payments/${encodeURIComponent(paymentId)}`, { method: "GET" }, fetcher);
 	if (remote.order_id !== orderId || remote.amount !== amountToPaise(local.amount) || remote.currency !== "INR" || remote.status !== "captured") throw new Error("Razorpay payment is not captured for the expected amount.");
 	const context = await findPaymentContext(appointmentId);

@@ -10,11 +10,12 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { ArrowRight01Icon as ChevronRightIcon, ArrowLeft01Icon as ChevronLeftIcon } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
-import type { RowData, Table } from "@tanstack/react-table";
+import type { RowData } from "@tanstack/react-table";
+import type { DataTableInstance } from "@/components/data-table/features";
 import { HugeiconsIcon } from "@hugeicons/react";
 
 type DataTablePaginationProps<TData extends RowData> = {
-	table: Table<TData>;
+	table: DataTableInstance<TData>;
 	recordCount?: number;
 	isLoading?: boolean;
 	sizes?: number[];
@@ -60,8 +61,8 @@ function DataTablePagination<TData extends RowData>(
 
 	const btnBaseClasses = "size-7 p-0 text-sm";
 	const btnArrowClasses = btnBaseClasses + " rtl:transform rtl:rotate-180";
-	const pageIndex = table.getState().pagination.pageIndex;
-	const pageSize = table.getState().pagination.pageSize;
+	const pageIndex = table.state.pagination.pageIndex;
+	const pageSize = table.state.pagination.pageSize;
 	const pageCount = table.getPageCount();
 	const paginationInfo = useMemo(() => {
 		if (!recordCount) return;

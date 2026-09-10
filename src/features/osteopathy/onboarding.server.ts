@@ -14,6 +14,7 @@ import {
 	serviceProviderWeeklyHoursTable,
 	serviceTable,
 	userApplicationTable,
+	userTable,
 } from "#/db/schema";
 import { auth } from "#/lib/auth";
 import type {
@@ -641,6 +642,11 @@ export async function submitOnboardingApplication(
 	}
 
 	await assignUserToOsteopathyTeam(tx, user.id, serviceId);
+
+	await tx
+		.update(userTable)
+		.set({ role: "service_provider" })
+		.where(eq(userTable.id, user.id));
 
 	return {
 		ok: true,

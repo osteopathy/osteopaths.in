@@ -5,13 +5,13 @@ import {
 	DropdownMenuContent,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { type Table } from "@tanstack/react-table";
+import type { DataTableInstance } from "@/components/data-table/features";
 
-function DataTableColumnVisibility<TData>({
+function DataTableColumnVisibility<TData extends object>({
 	table,
 	trigger,
 }: {
-	table: Table<TData>;
+	table: DataTableInstance<TData>;
 	trigger: React.ReactElement<
 		Record<string, unknown>,
 		string | React.JSXElementConstructor<any>

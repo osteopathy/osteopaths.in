@@ -1,6 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { Column, ColumnDef, Table } from "@tanstack/react-table";
+import type { Column, ColumnDef } from "@tanstack/react-table";
+import type { DataTableFeatures, DataTableInstance } from "@/components/data-table/features";
+import type { DataTableColumnMeta } from "@/components/data-table/types";
 import { Settings2, X } from "@hugeicons/core-free-icons";
 import * as React from "react";
 import { cn } from "@/lib/utils";
@@ -8,19 +10,19 @@ import { DataTableColumnVisibility } from "@/components/data-table/components/da
 import { DateFilter, FacetedFilter, SliderFilter } from "./data-table-filters";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-interface DataTableToolbarProps<TData> extends React.ComponentProps<"div"> {
-	table: Table<TData>;
-	columns: ColumnDef<TData>[];
+interface DataTableToolbarProps<TData extends object> extends React.ComponentProps<"div"> {
+	table: DataTableInstance<TData>;
+	columns: ColumnDef<DataTableFeatures, TData>[];
 }
 
-export function DataTableToolbar<TData>({
+export function DataTableToolbar<TData extends object>({
 	table,
 	children,
 	className,
 	columns: cols,
 	...props
 }: DataTableToolbarProps<TData>) {
-	const isFiltered = table.getState().columnFilters.length > 0;
+	const isFiltered = table.state.columnFilters.length > 0;
 
 	const columns = React.useMemo(
 		() => table.getAllColumns().filter((column) => column.getCanFilter()),
@@ -70,15 +72,15 @@ export function DataTableToolbar<TData>({
 		</div>
 	);
 }
-interface DataTableToolbarFilterProps<TData> {
-	column: Column<TData>;
+interface DataTableToolbarFilterProps<TData extends object> {
+	column: Column<DataTableFeatures, TData, unknown>;
 }
 
-function DataTableToolbarFilter<TData>({
+function DataTableToolbarFilter<TData extends object>({
 	column,
 }: DataTableToolbarFilterProps<TData>) {
 	{
-		const columnMeta = column.columnDef.meta;
+		const columnMeta = column.columnDef.meta as DataTableColumnMeta | undefined;
 
 		const onFilterRender = React.useCallback(() => {
 			if (!columnMeta?.variant) return null;

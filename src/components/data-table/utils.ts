@@ -4,21 +4,22 @@ import type {
   FilterVariant,
 } from "@/components/data-table/types";
 import type { Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/data-table/features";
 
 import { dataTableConfig } from "@/components/data-table/config";
 
-export function getCommonPinningStyles<TData>({
+export function getCommonPinningStyles<TData extends object>({
   column,
   withBorder = false,
 }: {
-  column: Column<TData>;
+	column: Column<DataTableFeatures, TData, unknown>;
   withBorder?: boolean;
 }): React.CSSProperties {
   const isPinned = column.getIsPinned();
   const isLastLeftPinnedColumn =
-    isPinned === "left" && column.getIsLastColumn("left");
+		isPinned === "start" && column.getIsLastColumn("start");
   const isFirstRightPinnedColumn =
-    isPinned === "right" && column.getIsFirstColumn("right");
+		isPinned === "end" && column.getIsFirstColumn("end");
 
   return {
     boxShadow: withBorder
@@ -28,8 +29,8 @@ export function getCommonPinningStyles<TData>({
         ? "4px 0 4px -4px var(--border) inset"
         : undefined
       : undefined,
-    left: isPinned === "left" ? `${column.getStart("left")}px` : undefined,
-    right: isPinned === "right" ? `${column.getAfter("right")}px` : undefined,
+		insetInlineStart: isPinned === "start" ? `${column.getStart("start")}px` : undefined,
+		insetInlineEnd: isPinned === "end" ? `${column.getAfter("end")}px` : undefined,
     opacity: isPinned ? 0.97 : 1,
     position: isPinned ? "sticky" : "relative",
     background: isPinned ? "var(--background)" : "var(--background)",
@@ -62,7 +63,7 @@ export function getDefaultFilterOperator(filterVariant: FilterVariant) {
   return operators[0]?.value ?? (filterVariant === "text" ? "iLike" : "eq");
 }
 
-export function getValidFilters<TData>(
+export function getValidFilters<TData extends object>(
   filters: ExtendedColumnFilter<TData>[]
 ): ExtendedColumnFilter<TData>[] {
   return filters.filter(

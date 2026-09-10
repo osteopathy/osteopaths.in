@@ -16,6 +16,7 @@ import {
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { type Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/data-table/features";
 import {
 	ArrowDown,
 	ArrowLeft,
@@ -30,9 +31,9 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-interface DataTableColumnHeaderProps<TData, TValue>
+interface DataTableColumnHeaderProps<TData extends object, TValue>
 	extends HTMLAttributes<HTMLDivElement> {
-	column: Column<TData, TValue>;
+	column: Column<DataTableFeatures, TData, TValue>;
 	title?: string;
 	icon?: ReactNode;
 	pinnable?: boolean;
@@ -40,7 +41,7 @@ interface DataTableColumnHeaderProps<TData, TValue>
 	visibility?: boolean;
 }
 
-function DataTableColumnHeader<TData, TValue>({
+function DataTableColumnHeader<TData extends object, TValue>({
 	column,
 	title = "",
 	icon,
@@ -51,7 +52,7 @@ function DataTableColumnHeader<TData, TValue>({
 	const { isLoading, table, props, recordCount } = useDataTable();
 
 	const moveColumn = (direction: "left" | "right") => {
-		const currentOrder = [...table.getState().columnOrder]; // Get current column order
+		const currentOrder = [...table.state.columnOrder]; // Get current column order
 		const currentIndex = currentOrder.indexOf(column.id); // Get current index of the column
 
 		if (direction === "left" && currentIndex > 0) {
@@ -72,7 +73,7 @@ function DataTableColumnHeader<TData, TValue>({
 	};
 
 	const canMove = (direction: "left" | "right"): boolean => {
-		const currentOrder = table.getState().columnOrder;
+		const currentOrder = table.state.columnOrder;
 		const currentIndex = currentOrder.indexOf(column.id);
 		if (direction === "left") {
 			return currentIndex > 0;
@@ -160,25 +161,25 @@ function DataTableColumnHeader<TData, TValue>({
 							<>
 								<DropdownMenuItem
 									onClick={() =>
-										column.pin(column.getIsPinned() === "left" ? false : "left")
+									column.pin(column.getIsPinned() === "start" ? false : "start")
 									}
 								>
 									<HugeiconsIcon icon={ArrowLeftToLine} className="size-3.5!" aria-hidden="true" />
-									<span className="grow">Pin to left</span>
-									{column.getIsPinned() === "left" && (
+									<span className="grow">Pin to start</span>
+									{column.getIsPinned() === "start" && (
 										<HugeiconsIcon icon={Check} className="size-4 text-primary opacity-100!" />
 									)}
 								</DropdownMenuItem>
 								<DropdownMenuItem
 									onClick={() =>
 										column.pin(
-											column.getIsPinned() === "right" ? false : "right"
+											column.getIsPinned() === "end" ? false : "end"
 										)
 									}
 								>
 									<HugeiconsIcon icon={ArrowRightToLine} className="size-3.5!" aria-hidden="true" />
-									<span className="grow">Pin to right</span>
-									{column.getIsPinned() === "right" && (
+									<span className="grow">Pin to end</span>
+									{column.getIsPinned() === "end" && (
 										<HugeiconsIcon icon={Check} className="size-4 text-primary opacity-100!" />
 									)}
 								</DropdownMenuItem>

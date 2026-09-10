@@ -10,6 +10,7 @@ import {
 	type HeaderGroup,
 	type Row,
 } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/data-table/features";
 import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { DataTableColumnHeader } from "./data-table-column-header";
@@ -38,12 +39,12 @@ const bodyCellSpacingVariants = cva("", {
 	},
 });
 
-function getPinningStyles<TData>(column: Column<TData>): CSSProperties {
+function getPinningStyles<TData extends object>(column: Column<DataTableFeatures, TData, unknown>): CSSProperties {
 	const isPinned = column.getIsPinned();
 
 	return {
-		left: isPinned === "left" ? `${column.getStart("left")}px` : undefined,
-		right: isPinned === "right" ? `${column.getAfter("right")}px` : undefined,
+		insetInlineStart: isPinned === "start" ? `${column.getStart("start")}px` : undefined,
+		insetInlineEnd: isPinned === "end" ? `${column.getAfter("end")}px` : undefined,
 		position: isPinned ? "sticky" : "relative",
 		width: column.getSize(),
 		zIndex: isPinned ? 1 : 0,
@@ -84,12 +85,12 @@ function DataTableGridHead({ children }: { children: ReactNode }) {
 	);
 }
 
-function DataTableGridHeadRow<TData>({
+function DataTableGridHeadRow<TData extends object>({
 	children,
 	headerGroup,
 }: {
 	children: ReactNode;
-	headerGroup: HeaderGroup<TData>;
+	headerGroup: HeaderGroup<DataTableFeatures, TData>;
 }) {
 	const { props } = useDataTable();
 
@@ -110,14 +111,14 @@ function DataTableGridHeadRow<TData>({
 	);
 }
 
-function DataTableGridHeadRowCell<TData>({
+function DataTableGridHeadRowCell<TData extends object>({
 	children,
 	header,
 	dndRef,
 	dndStyle,
 }: {
 	children: ReactNode;
-	header: Header<TData, unknown>;
+	header: Header<DataTableFeatures, TData, unknown>;
 	dndRef?: React.Ref<HTMLTableCellElement>;
 	dndStyle?: CSSProperties;
 }) {
@@ -126,9 +127,9 @@ function DataTableGridHeadRowCell<TData>({
 	const { column } = header;
 	const isPinned = column.getIsPinned();
 	const isLastLeftPinned =
-		isPinned === "left" && column.getIsLastColumn("left");
+		isPinned === "start" && column.getIsLastColumn("start");
 	const isFirstRightPinned =
-		isPinned === "right" && column.getIsFirstColumn("right");
+		isPinned === "end" && column.getIsFirstColumn("end");
 	const headerCellSpacing = headerCellSpacingVariants({
 		size: props.tableLayout?.dense ? "dense" : "default",
 	});
@@ -148,7 +149,7 @@ function DataTableGridHeadRowCell<TData>({
 			}}
 			data-pinned={isPinned || undefined}
 			data-last-col={
-				isLastLeftPinned ? "left" : isFirstRightPinned ? "right" : undefined
+				isLastLeftPinned ? "start" : isFirstRightPinned ? "end" : undefined
 			}
 			className={cn(
 				"relative h-10 text-left align-middle font-normal text-secondary-foreground/80 rtl:text-right [&:has([role=checkbox])]:pe-0",
@@ -159,10 +160,10 @@ function DataTableGridHeadRowCell<TData>({
 				"truncate",
 				props.tableLayout?.columnsPinnable &&
 				column.getCanPin() &&
-				"data-pinned:bg-muted/90 data-pinned:backdrop-blur-xs [&:not([data-pinned]):has(+[data-pinned])_div.cursor-col-resize:last-child]:opacity-0 [&[data-last-col=left]_div.cursor-col-resize:last-child]:opacity-0 [&[data-pinned=left][data-last-col=left]]:border-e! [&[data-pinned=right]:last-child_div.cursor-col-resize:last-child]:opacity-0 [&[data-pinned=right][data-last-col=right]]:border-s! [&[data-pinned][data-last-col]]:border-border",
+				"data-pinned:bg-muted/90 data-pinned:backdrop-blur-xs [&:not([data-pinned]):has(+[data-pinned])_div.cursor-col-resize:last-child]:opacity-0 [&[data-last-col=start]_div.cursor-col-resize:last-child]:opacity-0 [&[data-pinned=start][data-last-col=start]]:border-e! [&[data-pinned=end]:last-child_div.cursor-col-resize:last-child]:opacity-0 [&[data-pinned=end][data-last-col=end]]:border-s! [&[data-pinned][data-last-col]]:border-border",
 				header.column.columnDef.meta?.headerClassName,
 				column.getIndex() === 0 ||
-					column.getIndex() === header.headerGroup.headers.length - 1
+					column.getIndex() === (header.headerGroup?.headers.length ?? 0) - 1
 					? props.tableClassNames?.edgeCell
 					: ""
 			)}
@@ -172,10 +173,10 @@ function DataTableGridHeadRowCell<TData>({
 	);
 }
 
-function DataTableGridHeadRowCellResize<TData>({
+function DataTableGridHeadRowCellResize<TData extends object>({
 	header,
 }: {
-	header: Header<TData, unknown>;
+	header: Header<DataTableFeatures, TData, unknown>;
 }) {
 	const { column } = header;
 
@@ -236,12 +237,12 @@ function DataTableGridBodyRowSkeleton({ children }: { children: ReactNode }) {
 	);
 }
 
-function DataTableGridBodyRowSkeletonCell<TData>({
+function DataTableGridBodyRowSkeletonCell<TData extends object>({
 	children,
 	column,
 }: {
 	children: ReactNode;
-	column: Column<TData>;
+	column: Column<DataTableFeatures, TData, unknown>;
 }) {
 	const { props, table } = useDataTable();
 	const bodyCellSpacing = bodyCellSpacingVariants({
@@ -260,7 +261,7 @@ function DataTableGridBodyRowSkeletonCell<TData>({
 				column.columnDef.meta?.cellClassName,
 				props.tableLayout?.columnsPinnable &&
 				column.getCanPin() &&
-				'data-pinned:backdrop-blur-xs" data-pinned:bg-background/90 [&[data-pinned=left][data-last-col=left]]:border-e! [&[data-pinned=right][data-last-col=right]]:border-s! [&[data-pinned][data-last-col]]:border-border',
+				'data-pinned:backdrop-blur-xs" data-pinned:bg-background/90 [&[data-pinned=start][data-last-col=start]]:border-e! [&[data-pinned=end][data-last-col=end]]:border-s! [&[data-pinned][data-last-col]]:border-border',
 				column.getIndex() === 0 ||
 					column.getIndex() === table.getVisibleFlatColumns().length - 1
 					? props.tableClassNames?.edgeCell
@@ -272,14 +273,14 @@ function DataTableGridBodyRowSkeletonCell<TData>({
 	);
 }
 
-function DataTableGridBodyRow<TData>({
+function DataTableGridBodyRow<TData extends object>({
 	children,
 	row,
 	dndRef,
 	dndStyle,
 }: {
 	children: ReactNode;
-	row: Row<TData>;
+	row: Row<DataTableFeatures, TData>;
 	dndRef?: React.Ref<HTMLTableRowElement>;
 	dndStyle?: CSSProperties;
 }) {
@@ -294,10 +295,23 @@ function DataTableGridBodyRow<TData>({
 					? "selected"
 					: undefined
 			}
-			onClick={() => props.onRowClick && props.onRowClick(row.original)}
+			onClick={(event) => {
+				if (props.onRowClick) {
+					props.onRowClick(row.original);
+					return;
+				}
+				if (table.options.enableRowSelection) {
+					const target = event.target as HTMLElement;
+					if (target.closest('button, a, input, select, textarea, [contenteditable="true"], [role="button"]')) {
+						return;
+					}
+					row.toggleSelected();
+				}
+			}}
 			className={cn(
 				"hover:bg-muted/40 data-[state=selected]:bg-muted/50",
-				props.onRowClick && "cursor-pointer",
+				(props.onRowClick || table.options.enableRowSelection) &&
+					"cursor-pointer",
 				!props.tableLayout?.stripped &&
 				props.tableLayout?.rowBorder &&
 				"border-b border-border [&:not(:last-child)>td]:border-b",
@@ -313,7 +327,7 @@ function DataTableGridBodyRow<TData>({
 	);
 }
 
-function DataTableGridBodyRowExpandded<TData>({ row }: { row: Row<TData> }) {
+function DataTableGridBodyRowExpandded<TData extends object>({ row }: { row: Row<DataTableFeatures, TData> }) {
 	const { props, table } = useDataTable();
 
 	return (
@@ -332,14 +346,14 @@ function DataTableGridBodyRowExpandded<TData>({ row }: { row: Row<TData> }) {
 	);
 }
 
-function DataTableGridBodyRowCell<TData>({
+function DataTableGridBodyRowCell<TData extends object>({
 	children,
 	cell,
 	dndRef,
 	dndStyle,
 }: {
 	children: ReactNode;
-	cell: Cell<TData, unknown>;
+	cell: Cell<DataTableFeatures, TData, unknown>;
 	dndRef?: React.Ref<HTMLTableCellElement>;
 	dndStyle?: CSSProperties;
 }) {
@@ -348,9 +362,9 @@ function DataTableGridBodyRowCell<TData>({
 	const { column, row } = cell;
 	const isPinned = column.getIsPinned();
 	const isLastLeftPinned =
-		isPinned === "left" && column.getIsLastColumn("left");
+		isPinned === "start" && column.getIsLastColumn("start");
 	const isFirstRightPinned =
-		isPinned === "right" && column.getIsFirstColumn("right");
+		isPinned === "end" && column.getIsFirstColumn("end");
 	const bodyCellSpacing = bodyCellSpacingVariants({
 		size: props.tableLayout?.dense ? "dense" : "default",
 	});
@@ -368,7 +382,7 @@ function DataTableGridBodyRowCell<TData>({
 			}}
 			data-pinned={isPinned || undefined}
 			data-last-col={
-				isLastLeftPinned ? "left" : isFirstRightPinned ? "right" : undefined
+				isLastLeftPinned ? "start" : isFirstRightPinned ? "end" : undefined
 			}
 			className={cn(
 				"align-middle",
@@ -380,7 +394,7 @@ function DataTableGridBodyRowCell<TData>({
 				cell.column.columnDef.meta?.cellClassName,
 				props.tableLayout?.columnsPinnable &&
 				column.getCanPin() &&
-				'data-pinned:backdrop-blur-xs" data-pinned:bg-background/90 [&[data-pinned=left][data-last-col=left]]:border-e! [&[data-pinned=right][data-last-col=right]]:border-s! [&[data-pinned][data-last-col]]:border-border',
+				'data-pinned:backdrop-blur-xs" data-pinned:bg-background/90 [&[data-pinned=start][data-last-col=start]]:border-e! [&[data-pinned=end][data-last-col=end]]:border-s! [&[data-pinned][data-last-col]]:border-border',
 				column.getIndex() === 0 ||
 					column.getIndex() === row.getVisibleCells().length - 1
 					? props.tableClassNames?.edgeCell
@@ -440,11 +454,10 @@ function DataTableGridLoader() {
 	);
 }
 
-function DataTableGridRowSelect<TData>({
+function DataTableGridRowSelect<TData extends object>({
 	row,
-	size,
 }: {
-	row: Row<TData>;
+	row: Row<DataTableFeatures, TData>;
 	size?: "sm" | "md" | "lg";
 }) {
 	return (
@@ -465,7 +478,7 @@ function DataTableGridRowSelect<TData>({
 	);
 }
 
-function DataTableGridRowSelectAll({ size }: { size?: "sm" | "md" | "lg" }) {
+function DataTableGridRowSelectAll() {
 	const { table, recordCount, isLoading } = useDataTable();
 
 	return (
@@ -480,16 +493,16 @@ function DataTableGridRowSelectAll({ size }: { size?: "sm" | "md" | "lg" }) {
 	);
 }
 
-function DataTableGrid<TData>() {
+function DataTableGrid() {
 	const { table, isLoading, props } = useDataTable();
-	const pagination = table.getState().pagination;
+	const pagination = table.state.pagination;
 
 	return (
 		<DataTableGridBase>
 			<DataTableGridHead>
 				{table
 					.getHeaderGroups()
-					.map((headerGroup: HeaderGroup<TData>, index) => {
+					.map((headerGroup, index) => {
 						return (
 							<DataTableGridHeadRow headerGroup={headerGroup} key={index}>
 								{headerGroup.headers.map((header, index) => {
@@ -575,13 +588,13 @@ function DataTableGrid<TData>() {
 					</tr>
 				) : table.getRowModel().rows.length ? (
 					// Show actual data when not loading
-					table.getRowModel().rows.map((row: Row<TData>, index) => {
+						table.getRowModel().rows.map((row, index) => {
 						return (
 							<Fragment key={row.id}>
 								<DataTableGridBodyRow row={row} key={index}>
 									{row
 										.getVisibleCells()
-										.map((cell: Cell<TData, unknown>, colIndex) => {
+										.map((cell, colIndex) => {
 											return (
 												<DataTableGridBodyRowCell cell={cell} key={colIndex}>
 													{flexRender(

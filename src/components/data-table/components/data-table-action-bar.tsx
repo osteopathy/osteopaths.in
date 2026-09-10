@@ -1,4 +1,4 @@
-import type { Table } from "@tanstack/react-table";
+import type { DataTableInstance } from "@/components/data-table/features";
 import { Loader, X } from "@hugeicons/core-free-icons";
 import { AnimatePresence, motion } from "motion/react";
 import * as React from "react";
@@ -13,14 +13,14 @@ import {
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 
-interface DataTableActionBarProps<TData>
+interface DataTableActionBarProps<TData extends object>
 	extends React.ComponentProps<typeof motion.div> {
-	table: Table<TData>;
+	table: DataTableInstance<TData>;
 	visible?: boolean;
 	container?: Element | DocumentFragment | null;
 }
 
-function DataTableActionBar<TData>({
+function DataTableActionBar<TData extends object>({
 	table,
 	visible: visibleProp,
 	container: containerProp,
@@ -122,11 +122,11 @@ function DataTableActionBarAction({
 	);
 }
 
-interface DataTableActionBarSelectionProps<TData> {
-	table: Table<TData>;
+interface DataTableActionBarSelectionProps<TData extends object> {
+	table: DataTableInstance<TData>;
 }
 
-function DataTableActionBarSelection<TData>({
+function DataTableActionBarSelection<TData extends object>({
 	table,
 }: DataTableActionBarSelectionProps<TData>) {
 	const onClearSelection = React.useCallback(() => {

@@ -1,5 +1,5 @@
 "use client";
-import { type Table as TanstackTable } from "@tanstack/react-table";
+import type { DataTableInstance } from "@/components/data-table/features";
 import type * as React from "react";
 import { cn } from "@/lib/utils";
 import { DataTableProvider, DataTableContainer } from "./components/data-table-provider";
@@ -7,8 +7,8 @@ import { DataTableGrid } from "./components/data-table-grid";
 import { DataTablePagination } from "./components/data-table-pagination";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
-interface DataTableProps<TData> extends React.ComponentProps<"div"> {
-	table: TanstackTable<TData>;
+interface DataTableProps<TData extends object> extends React.ComponentProps<"div"> {
+	table: DataTableInstance<TData>;
 	actionBar?: React.ReactNode;
 	emptyMessage?: React.ReactNode;
 	showPagination?: boolean;
@@ -19,7 +19,7 @@ interface DataTableProps<TData> extends React.ComponentProps<"div"> {
 export { DataTableToolbar } from "./components/data-table-toolbar";
 export { useDataTable } from "./hook";
 
-export function DataTable<TData>({
+export function DataTable<TData extends object>({
 	table,
 	actionBar,
 	emptyMessage,

@@ -4,19 +4,8 @@ import {
 	type ColumnFiltersState,
 	type RowData,
 	type SortingState,
-	type Table,
 } from "@tanstack/react-table";
-
-declare module "@tanstack/react-table" {
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	interface ColumnMeta<TData extends RowData, TValue> {
-		headerTitle?: string;
-		headerClassName?: string;
-		cellClassName?: string;
-		skeleton?: ReactNode;
-		expandedContent?: (row: TData) => ReactNode;
-	}
-}
+import type { DataTableInstance } from "@/components/data-table/features";
 
 export type DataTableApiFetchParams = {
 	pageIndex: number;
@@ -37,7 +26,7 @@ export type DataTableApiResponse<T> = {
 
 export interface DataTableContextProps<TData extends object> {
 	props: DataTableProps<TData>;
-	table: Table<TData>;
+	table: DataTableInstance<TData>;
 	recordCount: number;
 	isLoading: boolean;
 }
@@ -51,7 +40,7 @@ export type DataTableRequestParams = {
 
 export interface DataTableProps<TData extends RowData> {
 	className?: string;
-	table?: Table<TData>;
+	table?: DataTableInstance<TData>;
 	recordCount: number;
 	children?: ReactNode;
 	onRowClick?: (row: TData) => void;
@@ -105,7 +94,7 @@ function DataTableProvider<TData extends RowData>({
 	children,
 	table,
 	...props
-}: DataTableProps<TData> & { table: Table<TData> }) {
+}: DataTableProps<TData> & { table: DataTableInstance<TData> }) {
 	const defaultProps: Partial<DataTableProps<TData>> = {
 		loadingMode: "skeleton",
 		tableLayout: {
@@ -159,7 +148,7 @@ function DataTableProvider<TData extends RowData>({
 		<DataTableContext.Provider
 			value={{
 				props: mergedProps,
-				table,
+				table: table as DataTableInstance<any>,
 				recordCount: mergedProps.recordCount,
 				isLoading: mergedProps.isLoading || false,
 			}}

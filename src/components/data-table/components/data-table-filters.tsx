@@ -1,4 +1,6 @@
 import type { Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/data-table/features";
+import type { DataTableColumnMeta } from "@/components/data-table/types";
 import { CalendarIcon, Check, AddCircleIcon as PlusCircle, XCircle } from "@hugeicons/core-free-icons";
 import * as React from "react";
 import type { DateRange } from "react-day-picker";
@@ -63,13 +65,13 @@ function parseColumnFilterValue(value: unknown) {
 	return [];
 }
 
-interface DataTableDateFilterProps<TData> {
-	column: Column<TData, unknown>;
+interface DataTableDateFilterProps<TData extends object> {
+	column: Column<DataTableFeatures, TData, unknown>;
 	title?: string;
 	multiple?: boolean;
 }
 
-export function DateFilter<TData>({
+export function DateFilter<TData extends object>({
 	column,
 	title,
 	multiple,
@@ -230,14 +232,14 @@ export function DateFilter<TData>({
 	);
 }
 
-interface DataTableFacetedFilterProps<TData, TValue> {
-	column?: Column<TData, TValue>;
+interface DataTableFacetedFilterProps<TData extends object, TValue> {
+	column?: Column<DataTableFeatures, TData, TValue>;
 	title?: string;
 	options: Option[] | (() => Option[]);
 	multiple?: boolean;
 }
 
-export function FacetedFilter<TData, TValue>({
+export function FacetedFilter<TData extends object, TValue>({
 	column,
 	title,
 	options,
@@ -412,12 +414,12 @@ function getIsValidRange(value: unknown): value is RangeValue {
 	);
 }
 
-interface DataTableSliderFilterProps<TData> {
-	column: Column<TData, unknown>;
+interface DataTableSliderFilterProps<TData extends object> {
+	column: Column<DataTableFeatures, TData, unknown>;
 	title?: string;
 }
 
-export function SliderFilter<TData>({
+export function SliderFilter<TData extends object>({
 	column,
 	title,
 }: DataTableSliderFilterProps<TData>) {
@@ -427,8 +429,9 @@ export function SliderFilter<TData>({
 		? (column.getFilterValue() as RangeValue)
 		: undefined;
 
-	const defaultRange = column.columnDef.meta?.range;
-	const unit = column.columnDef.meta?.unit;
+	const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
+	const defaultRange = meta?.range;
+	const unit = meta?.unit;
 
 	const { min, max, step } = React.useMemo<Range & { step: number }>(() => {
 		let minValue = 0;

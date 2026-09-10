@@ -18,11 +18,12 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { type Column } from "@tanstack/react-table";
+import type { DataTableFeatures } from "@/components/data-table/features";
 import { Check, CirclePlus } from "@hugeicons/core-free-icons"
 import { HugeiconsIcon } from "@hugeicons/react";
 
-interface DataTableColumnFilterProps<TData, TValue> {
-	column?: Column<TData, TValue>;
+interface DataTableColumnFilterProps<TData extends object, TValue> {
+	column?: Column<DataTableFeatures, TData, TValue>;
 	title?: string;
 	options: {
 		label: string;
@@ -31,7 +32,7 @@ interface DataTableColumnFilterProps<TData, TValue> {
 	}[];
 }
 
-function DataTableColumnFilter<TData, TValue>({
+function DataTableColumnFilter<TData extends object, TValue>({
 	column,
 	title,
 	options,

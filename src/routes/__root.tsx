@@ -114,9 +114,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
 			<body className="flex min-h-screen flex-col font-sans antialiased wrap-anywhere selection:bg-[rgba(79,184,178,0.24)]">
-				{showSiteChrome && <Header />}
-				<div className="flex min-h-0 flex-1 flex-col">
-        <TanStackQueryProvider>
+<TanStackQueryProvider>
+			{showSiteChrome && <Header />}
+			<div className="flex min-h-0 flex-1 flex-col">
 					<NuqsAdapter>
 				<TooltipProvider>
           {children}
@@ -132,10 +132,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
               TanStackQueryDevtools,
             ]}
           />
-					</TooltipProvider>
-					</NuqsAdapter>
+				</TooltipProvider>
+				</NuqsAdapter>
+			</div>
         </TanStackQueryProvider>
-				</div>
 				{showSiteChrome && <Footer />}
         <Scripts />
 				<Toaster />

@@ -86,7 +86,7 @@ export const onboardingFields = {
 		maxLength: 2000
 	},
 	careerStatus: {
-		type: "select",
+		type: "native-select",
 		label: "Current professional status",
 		required: true,
 		items: [
@@ -97,7 +97,7 @@ export const onboardingFields = {
 		]
 	},
 	studentStage: {
-		type: "select",
+		type: "native-select",
 		label: "Stage of your osteopathy training",
 		showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 		items: [
@@ -109,7 +109,7 @@ export const onboardingFields = {
 		]
 	},
 	professionalRole: {
-		type: "select",
+		type: "native-select",
 		label: "Professional role",
 		required: true,
 		items: [
@@ -123,7 +123,7 @@ export const onboardingFields = {
 		]
 	},
 	practiceContext: {
-		type: "select",
+		type: "native-select",
 		label: "Practice setting",
 		showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 		items: [
@@ -181,7 +181,7 @@ export const onboardingFields = {
 			},
 			grp: {
 				country: {
-					type: "select",
+					type: "native-select",
 					label: "Country",
 					required: true,
 					defaultValue: "India",
@@ -192,7 +192,7 @@ export const onboardingFields = {
 					]
 				},
 				state: {
-					type: "select",
+					type: "native-select",
 					label: "State",
 					required: true,
 					dependsOn: ["address.country"],
@@ -202,7 +202,7 @@ export const onboardingFields = {
 			},
 			grp2: {
 				city: {
-					type: "select",
+					type: "native-select",
 					label: "City",
 					required: true,
 					dependsOn: ["address.country", "address.state"],
@@ -247,7 +247,7 @@ export const onboardingFields = {
 	},
 	grp1: {
 		yearsOfExperience: {
-			type: "select",
+			type: "native-select",
 			label: "Years in practice",
 			required: true,
 			defaultValue: "1",
@@ -262,7 +262,7 @@ export const onboardingFields = {
 			]
 		},
 		patientsTreated: {
-			type: "select",
+			type: "native-select",
 			label: "Approximate number of patients seen",
 			required: true,
 			defaultValue: "500",
@@ -333,7 +333,7 @@ export const onboardingFields = {
 		}
 	},
 	timezone: {
-		type: 'select',
+		type: 'native-select',
 		label: "Time zone",
 		items: () => {
 			try {
@@ -410,7 +410,7 @@ export const onboardingFields = {
 						interval: 15,
 					},
 					currency: {
-						type: "select",
+						type: "native-select",
 						label: "Currency",
 						required: true,
 						items: () => {
@@ -429,7 +429,7 @@ export const onboardingFields = {
 						},
 					},
 					price: {
-						type: "select",
+						type: "native-select",
 						label: "Price",
 						required: true,
 						defaultValue: "3000",
@@ -562,7 +562,7 @@ export const onboardingFields = {
 			fields: {
 				g: {
 					platform: {
-						type: "select",
+						type: "native-select",
 						label: "Platform",
 						required: true,
 						defaultValue: 'website',

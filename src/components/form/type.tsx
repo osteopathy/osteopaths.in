@@ -22,6 +22,8 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "#/components/ui/native-select";
+import { cn } from "#/lib/utils";
 import {
 	Combobox,
 	ComboboxChip,
@@ -269,6 +271,57 @@ function ResolvableSelect({ field, value, onValueChange, formValues }: any) {
 				))}
 			</SelectPopup>
 		</Select>
+	);
+}
+
+function ResolvableNativeSelect({ field, value, onValueChange, onBlur, formValues }: any) {
+	const resolverContext = getResolverContext(field, formValues);
+	const reloadKey = getItemsReloadKey(field.dependsOn, formValues);
+	const { items, isLoadingItems, itemsError } = useLazyItems(field.items, resolverContext, reloadKey);
+
+	useEffect(() => {
+		if (isLoadingItems || itemsError) {
+			return;
+		}
+
+		const nextValue = findClosestSelectableValue(items as Array<{ label?: string; value?: string }> | undefined, value);
+		if (nextValue && nextValue !== value) {
+			onValueChange(nextValue);
+		}
+	}, [isLoadingItems, itemsError, items, value, onValueChange]);
+
+	if (isLoadingItems || field.loading) {
+		return <Skeleton className="h-12 w-full" aria-label="Loading options" />;
+	}
+
+	if (itemsError) {
+		return <div className="text-sm text-destructive">Failed to load items.</div>;
+	}
+
+	const selectedValue = value == null ? "" : String(value);
+
+	return (
+		<NativeSelect
+			id={field.id}
+			name={field.name}
+			className={cn("w-full", field.className)}
+			value={selectedValue}
+			disabled={field.disabled}
+			onChange={(event) => onValueChange(event.currentTarget.value || undefined)}
+			onBlur={onBlur}
+			aria-describedby={field["aria-describedby"]}
+		>
+			{!selectedValue || !field.required ? (
+				<NativeSelectOption value="" disabled={Boolean(field.required)}>
+					{field.placeholder ?? "Select an option"}
+				</NativeSelectOption>
+			) : null}
+			{items?.map(({ label, value, disabled }: FormSelectItem) => (
+				<NativeSelectOption key={value} value={value} disabled={disabled}>
+					{label}
+				</NativeSelectOption>
+			))}
+		</NativeSelect>
 	);
 }
 
@@ -838,6 +891,8 @@ export function FieldType({
 			);
 		case "select":
 			return <ResolvableSelect field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
+		case "native-select":
+			return <ResolvableNativeSelect field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
 		case "checkbox-group":
 			return <ResolvableCheckboxGroup field={field} value={value} onValueChange={onValueChange} onBlur={onBlur} formValues={formValues} />;
 		case "radio-group":

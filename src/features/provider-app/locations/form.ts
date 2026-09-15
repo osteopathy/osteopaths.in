@@ -18,7 +18,7 @@ export const practiceLocationFields = {
 	name: { type: "text", label: "Location name", placeholder: "e.g. Central clinic", required: true, minLength: 2 },
 	street: { type: "text", label: "Street address", autoComplete: "street-address", required: true, minLength: 2 },
 	country: {
-		type: "select",
+		type: "native-select",
 		label: "Country",
 		required: true,
 		defaultValue: "India",
@@ -29,7 +29,7 @@ export const practiceLocationFields = {
 		],
 	},
 	state: {
-		type: "select",
+		type: "native-select",
 		label: "State",
 		required: true,
 		dependsOn: ["country"],
@@ -37,7 +37,7 @@ export const practiceLocationFields = {
 		linked: () => [{ path: "city", value: "" }],
 	},
 	city: {
-		type: "select",
+		type: "native-select",
 		label: "City",
 		required: true,
 		dependsOn: ["country", "state"],

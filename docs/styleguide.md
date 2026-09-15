@@ -236,7 +236,7 @@ export const clientFields = {
     },
   },
   status: {
-    type: "select" as const,
+    type: "native-select" as const,
     label: "Status",
     defaultValue: "active",
     items: [
@@ -393,7 +393,7 @@ startAt: {
   label: "Starts at",
   fields: {
     date: { type: "date", label: "Date", required: true },
-    time: { type: "select", label: "Time", required: true, items: startTimeItems, defaultValue: "09:00" },
+    time: { type: "native-select", label: "Time", required: true, items: startTimeItems, defaultValue: "09:00" },
   },
 },
 ```

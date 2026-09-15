@@ -24,7 +24,7 @@ const clientBaseFields = {
 		placeholder: "+91 90000 00000",
 	},
 	status: {
-		type: "select",
+		type: "native-select",
 		label: "Status",
 		defaultValue: "active",
 		items: [

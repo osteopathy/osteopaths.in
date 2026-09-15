@@ -66,7 +66,7 @@ function feedbackScreenshotUrl(value: unknown) {
 
 export const feedbackFields = {
 	category: {
-		type: "select",
+		type: "native-select",
 		label: "Category",
 		required: true,
 		defaultValue: "",
@@ -132,7 +132,7 @@ export function getFeedbackCategoryLabel(category: FeedbackCategory) {
 
 const publicDetailsFields = {
 		visibilityType: {
-			type: "select",
+			type: "native-select",
 			label: "Profile visibility",
 			required: true,
 			items: [
@@ -153,7 +153,7 @@ const publicDetailsFields = {
 			},
 		},
 		careerStatus: {
-				type: "select",
+				type: "native-select",
 				label: "Current status in osteopathy",
 				required: true,
 				items: [
@@ -164,7 +164,7 @@ const publicDetailsFields = {
 				],
 			},
 			studentStage: {
-				type: "select",
+				type: "native-select",
 				label: "Stage of osteopathy program",
 				showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 				items: [
@@ -176,7 +176,7 @@ const publicDetailsFields = {
 				],
 			},
 			professionalRole: {
-				type: "select",
+				type: "native-select",
 				label: "Role in the osteopathy field",
 				required: true,
 				items: [
@@ -190,7 +190,7 @@ const publicDetailsFields = {
 				],
 			},
 			practiceContext: {
-				type: "select",
+				type: "native-select",
 				label: "Practice context",
 				showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 				items: [
@@ -291,7 +291,7 @@ export function createPublicDetailsFields(profile: ProviderProfileSummary) {
 
 const appointmentBookingFields = {
 		approvalMode: {
-			type: "select",
+			type: "native-select",
 			label: "Appointment approval",
 			description: "Appointments are approved automatically for now. Other approval modes are coming soon.",
 			defaultValue: "auto_approve",
@@ -310,7 +310,7 @@ const appointmentBookingFields = {
 			disabled: true,
 		},
 		bookingDeliveryMode: {
-			type: "select",
+			type: "native-select",
 			label: "Where should booking requests be recorded?",
 			description: "Platform saves the appointment. WhatsApp options open a browser handoff after a successful booking; they do not send provider notifications.",
 			items: [
@@ -326,7 +326,7 @@ const appointmentBookingFields = {
 			showIf: [["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
 		},
 		notifyVia: {
-			type: "select",
+			type: "native-select",
 			label: "Notification channel",
 			description: "SMS, email, and provider WhatsApp notifications are planned for a later phase. Phase one keeps appointments in the platform.",
 			showIf: ["bookingDeliveryMode", "eq", "platform"],
@@ -367,7 +367,7 @@ export const paymentFields = {
 		description: "Optional. Enable payment handling after your provider account is created.",
 	},
 	bookingPaymentMode: {
-		type: "select",
+		type: "native-select",
 		label: "How should payments be handled?",
 		description: "Choose how to handle payments after enabling them in your provider account.",
 		items: [
@@ -377,7 +377,7 @@ export const paymentFields = {
 		showIf: ["isPaymentCollectionEnabled", "eq", true],
 	},
 	defaultTiming: {
-		type: "select",
+		type: "native-select",
 		label: "Default payment timing",
 		description: "Offerings can override this to after the session individually.",
 		disabled: true,
@@ -387,7 +387,7 @@ export const paymentFields = {
 		],
 	},
 	activeProvider: {
-		type: "select",
+		type: "native-select",
 		label: "Active payment provider",
 		description: "Razorpay is selected as the default. Provider connection is not available yet.",
 		disabled: true,
@@ -396,7 +396,7 @@ export const paymentFields = {
 		],
 	},
 	payoutSchedule: {
-		type: "select",
+		type: "native-select",
 		label: "Payout schedule",
 		items: [
 			{ value: "weekly", label: "Weekly (recommended)" },
@@ -438,7 +438,7 @@ const locationFields = {
 				street: { type: "text", label: "Street", required: true },
 				grp: {
 					country: {
-						type: "select",
+						type: "native-select",
 						label: "Country",
 						required: true,
 						items: async () => fetchCountries(),
@@ -448,7 +448,7 @@ const locationFields = {
 						],
 					},
 					state: {
-						type: "select",
+						type: "native-select",
 						label: "State",
 						required: true,
 						dependsOn: ["address.country"],
@@ -458,7 +458,7 @@ const locationFields = {
 				},
 				grp2: {
 					city: {
-						type: "select",
+						type: "native-select",
 						label: "City",
 						required: true,
 						dependsOn: ["address.country", "address.state"],
@@ -578,7 +578,7 @@ export function createAvailabilityFields(
 	]));
 	const locationField = (label = "Practice location") => locationSettings?.mode === "multiple"
 		? {
-			type: "select" as const,
+			type: "native-select" as const,
 			label,
 			required: true,
 			items: locationItems,
@@ -643,7 +643,7 @@ export function createAvailabilityFields(
 			},
 		},
 		timezone: {
-			type: "select",
+			type: "native-select",
 			label: "Timezone",
 			required: true,
 			defaultValue: profile.timezone,
@@ -673,7 +673,7 @@ export function createAvailabilityFields(
 			defaultValue: policy.minimumBookingNoticeMinutes ?? 60,
 		},
 		maxBookingsPerDay: {
-			type: "select",
+			type: "native-select",
 			label: "Maximum bookings per provider-local day",
 			description: "Choose 0 for unlimited bookings.",
 			required: true,
@@ -792,8 +792,8 @@ export function createNavigationPreferenceFields(tabs: ProviderAppPreference): F
 	const items = PROVIDER_APP_MODULE_CATALOGUE.map(({ id, label }) => ({ value: id, label }));
 
 	return {
-		tab1: { type: "select", label: "Tab 1", items, defaultValue: tabs[0] },
-		tab2: { type: "select", label: "Tab 2", items, defaultValue: tabs[1] },
-		tab3: { type: "select", label: "Tab 3", items, defaultValue: tabs[2] },
+		tab1: { type: "native-select", label: "Tab 1", items, defaultValue: tabs[0] },
+		tab2: { type: "native-select", label: "Tab 2", items, defaultValue: tabs[1] },
+		tab3: { type: "native-select", label: "Tab 3", items, defaultValue: tabs[2] },
 	};
 }

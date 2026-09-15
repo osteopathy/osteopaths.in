@@ -7,8 +7,8 @@ const eventTypeItems = eventTypes.map((value) => ({ value, label: value.replaceA
 const eventBaseFields = {
 	title: { type: "text", label: "Event title", required: true },
 	description: { type: "textarea", label: "Description", required: true },
-	eventType: { type: "select", label: "Event type", defaultValue: "workshop", items: eventTypeItems },
-	format: { type: "select", label: "Format", defaultValue: "in-person", items: [{ value: "in-person", label: "In person" }, { value: "virtual", label: "Virtual" }, { value: "hybrid", label: "Hybrid" }] },
+	eventType: { type: "native-select", label: "Event type", defaultValue: "workshop", items: eventTypeItems },
+	format: { type: "native-select", label: "Format", defaultValue: "in-person", items: [{ value: "in-person", label: "In person" }, { value: "virtual", label: "Virtual" }, { value: "hybrid", label: "Hybrid" }] },
 	schedule: {
 		type: "fieldset",
 		label: "Schedule",
@@ -24,7 +24,7 @@ const eventBaseFields = {
 	isFree: { type: "checkbox", label: "Free event", defaultValue: true },
 	price: { type: "number", label: "Price", defaultValue: 0 },
 	currency: { type: "text", label: "Currency", defaultValue: "INR" },
-	status: { type: "select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "cancelled", label: "Cancelled" }] },
+	status: { type: "native-select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "cancelled", label: "Cancelled" }] },
 	isPublic: { type: "checkbox", label: "Show on public profile", defaultValue: true },
 } satisfies FieldRecord;
 

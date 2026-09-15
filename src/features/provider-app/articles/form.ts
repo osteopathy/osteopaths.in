@@ -22,12 +22,12 @@ export const editArticleFields = {
 	id: { type: "hidden", required: true },
 	contentType: { type: "hidden", defaultValue: "markdown" },
 	...articleBaseFields,
-	status: { type: "select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "archived", label: "Archived" }] },
+	status: { type: "native-select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "archived", label: "Archived" }] },
 } satisfies FieldRecord;
 export const editArticleMetadataFields = {
 	id: { type: "hidden", required: true },
 	...sharedArticleMetadataFields,
-	status: { type: "select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "archived", label: "Archived" }] },
+	status: { type: "native-select", label: "Status", defaultValue: "draft", items: [{ value: "draft", label: "Draft" }, { value: "published", label: "Published" }, { value: "archived", label: "Archived" }] },
 } satisfies FieldRecord;
 export const createArticleSchema = defineForm(createArticleFields);
 export const editArticleSchema = defineForm(editArticleFields);

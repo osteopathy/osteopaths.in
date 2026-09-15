@@ -141,6 +141,7 @@ export function getAvailableOperators(fieldType: string): ComparisonOperator[] {
       return ['eq', 'ne'];
 
     case 'select':
+    case 'native-select':
     case 'radio-group':
       return ['eq', 'ne', 'isEmpty', 'isNotEmpty'];
 

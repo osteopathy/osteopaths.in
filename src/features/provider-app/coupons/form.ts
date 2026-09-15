@@ -10,7 +10,7 @@ const couponBaseFields = {
 		placeholder: "e.g. WELCOME20",
 	},
 	discountKind: {
-		type: "select",
+		type: "native-select",
 		label: "Discount type",
 		required: true,
 		defaultValue: "fixed",

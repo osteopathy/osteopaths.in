@@ -20,13 +20,13 @@ export const createAppointmentFields = {
 	email: { type: "text", label: "Email", placeholder: "you@example.com" },
 	...appointmentScheduleFields,
 	locationId: {
-		type: "select",
+		type: "native-select",
 		label: "Practice location",
 		items: [{ value: "none", label: "Select a location" }],
 		defaultValue: "none",
 	},
 	offeringId: {
-		type: "select",
+		type: "native-select",
 		label: "Offering",
 		required: true,
 		validator: (value) => value !== "none" || "Choose an Offering.",

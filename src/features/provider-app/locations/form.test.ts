@@ -48,15 +48,15 @@ describe("practiceLocationSchema", () => {
 
 	it("uses dependent geo selects for country, state, and city", () => {
 		expect(practiceLocationFields.country).toMatchObject({
-			type: "select",
+			type: "native-select",
 			defaultValue: "India",
 		});
 		expect(practiceLocationFields.state).toMatchObject({
-			type: "select",
+			type: "native-select",
 			dependsOn: ["country"],
 		});
 		expect(practiceLocationFields.city).toMatchObject({
-			type: "select",
+			type: "native-select",
 			dependsOn: ["country", "state"],
 		});
 	});

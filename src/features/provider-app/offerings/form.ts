@@ -9,9 +9,9 @@ export const createOfferingFields = {
 	durationMinutes: { type: "duration", label: "Duration (minutes)", required: true, defaultValue: 45 },
 	price: { type: "number", label: "Price", required: true, defaultValue: 3000 },
 	isPriceSharedByProvider: { type: "checkbox", label: "Show “Price shared by provider” publicly", description: "Keep this offering bookable while you discuss its price directly with clients.", defaultValue: false },
-	currency: { type: "select", label: "Currency", defaultValue: "INR", items: currencyItems },
+	currency: { type: "native-select", label: "Currency", defaultValue: "INR", items: currencyItems },
 	paymentTiming: {
-		type: "select",
+		type: "native-select",
 		label: "Payment timing",
 		description: "Use the provider default or ask for payment after the session.",
 		items: [

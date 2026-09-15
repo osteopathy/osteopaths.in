@@ -91,7 +91,7 @@ export function createPublicBookingFields(
 		...(showLocationSelector
 			? {
 				locationId: {
-					type: "select" as const,
+					type: "native-select" as const,
 					label: "Practice location",
 					required: true,
 					items: locations.map((location) => ({
@@ -120,7 +120,7 @@ export function createPublicBookingFields(
 			validator: isValidEmail,
 		},
 		appointmentDate: {
-			type: "select",
+			type: "native-select",
 			label: "Appointment date",
 			required: true,
 			items: dates.map((date) => ({ value: date.value, label: date.label })),
@@ -129,7 +129,7 @@ export function createPublicBookingFields(
 			loading: availabilityLoading,
 		},
 		startTime: {
-			type: "select",
+			type: "native-select",
 			label: "Start time",
 			required: true,
 			items: (currentDate?.times ?? []).map((time) => ({ value: time, label: time })),
@@ -138,7 +138,7 @@ export function createPublicBookingFields(
 			loading: availabilityLoading,
 		},
 		serviceId: {
-			type: "select" as const,
+			type: "native-select" as const,
 			label: "Offering",
 			required: true,
 			items: services.map((service) => ({

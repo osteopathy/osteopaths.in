@@ -56,6 +56,12 @@ export const fieldTypesRecord = {
     description: "A dropdown select.",
     dataType: "string" as const,
   },
+  "native-select": {
+    label: "Native Select",
+    icon: MousePointerClick,
+    description: "A single-value select rendered with the platform's native picker.",
+    dataType: "string" as const,
+  },
   combobox: {
     label: "Combobox",
     icon: TextSearchIcon,
@@ -333,6 +339,12 @@ type SelectableField = {
     }
 );
 
+type NativeSelectField = {
+  type: "native-select";
+	items: Resolvable<SelectItem[], ResolverContext>;
+  defaultValue?: Resolvable<string>;
+};
+
 type CheckboxGroupField = {
   type: "checkbox-group";
 	items: Resolvable<SelectItem[], ResolverContext>;
@@ -366,6 +378,8 @@ export type FieldType =
   | {
       [K in FieldTypeId as K]: (K extends "select" | "combobox"
         ? SelectableField
+        : K extends "native-select"
+          ? NativeSelectField
         : K extends "checkbox-group"
           ? CheckboxGroupField
 		: K extends "uploadthing-image"
@@ -436,6 +450,7 @@ export type FieldType =
           type: K;
         } & (K extends
           | "select"
+          | "native-select"
           | "combobox"
           | "checkbox-group"
           | "radio-group"

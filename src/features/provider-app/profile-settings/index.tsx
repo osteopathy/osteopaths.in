@@ -106,6 +106,16 @@ export function SettingsPage() {
 					</div>
 				</section>
 
+				<section className="mt-6 border-t border-border pt-4">
+					<p className="text-sm font-semibold">Support</p>
+					<div className="mt-3 flex flex-col gap-2">
+						<Link to="/osteopathy/sponsorship" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Sponsor the platform
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Make a one-time contribution of any amount.</span>
+						</Link>
+					</div>
+				</section>
+
 				<div className="border-t mt-6 border-border pt-4 gap-y-4">
 					<FeedbackFormAction />
 				</div>

@@ -46,6 +46,7 @@ import { Route as OsteopathyPageContentRouteImport } from './routes/osteopathy/p
 import { Route as OsteopathyPaymentsRouteImport } from './routes/osteopathy/payments'
 import { Route as OsteopathyPublicDetailsRouteImport } from './routes/osteopathy/public-details'
 import { Route as OsteopathySettingsRouteImport } from './routes/osteopathy/settings'
+import { Route as OsteopathySponsorshipRouteImport } from './routes/osteopathy/sponsorship'
 import { Route as OsteopathyTestimonialsRouteImport } from './routes/osteopathy/testimonials'
 import { Route as UsernameArticlesIndexRouteImport } from './routes/$username/articles/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
@@ -250,6 +251,11 @@ const OsteopathySettingsRoute = OsteopathySettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => OsteopathyRoute,
 } as any)
+const OsteopathySponsorshipRoute = OsteopathySponsorshipRouteImport.update({
+  id: '/sponsorship',
+  path: '/sponsorship',
+  getParentRoute: () => OsteopathyRoute,
+} as any)
 const OsteopathyTestimonialsRoute = OsteopathyTestimonialsRouteImport.update({
   id: '/testimonials',
   path: '/testimonials',
@@ -372,6 +378,7 @@ export interface FileRoutesByFullPath {
   '/osteopathy/payments': typeof OsteopathyPaymentsRoute
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
+  '/osteopathy/sponsorship': typeof OsteopathySponsorshipRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples/': typeof ExamplesIndexRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
@@ -422,6 +429,7 @@ export interface FileRoutesByTo {
   '/osteopathy/payments': typeof OsteopathyPaymentsRoute
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
+  '/osteopathy/sponsorship': typeof OsteopathySponsorshipRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples': typeof ExamplesIndexRoute
   '/osteopathy': typeof OsteopathyIndexRoute
@@ -478,6 +486,7 @@ export interface FileRoutesById {
   '/osteopathy/payments': typeof OsteopathyPaymentsRoute
   '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
   '/osteopathy/settings': typeof OsteopathySettingsRoute
+  '/osteopathy/sponsorship': typeof OsteopathySponsorshipRoute
   '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples/': typeof ExamplesIndexRoute
   '/osteopathy/': typeof OsteopathyIndexRoute
@@ -535,6 +544,7 @@ export interface FileRouteTypes {
     | '/osteopathy/payments'
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
+    | '/osteopathy/sponsorship'
     | '/osteopathy/testimonials'
     | '/examples/'
     | '/osteopathy/'
@@ -585,6 +595,7 @@ export interface FileRouteTypes {
     | '/osteopathy/payments'
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
+    | '/osteopathy/sponsorship'
     | '/osteopathy/testimonials'
     | '/examples'
     | '/osteopathy'
@@ -640,6 +651,7 @@ export interface FileRouteTypes {
     | '/osteopathy/payments'
     | '/osteopathy/public-details'
     | '/osteopathy/settings'
+    | '/osteopathy/sponsorship'
     | '/osteopathy/testimonials'
     | '/examples/'
     | '/osteopathy/'
@@ -946,6 +958,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OsteopathySettingsRouteImport
       parentRoute: typeof OsteopathyRoute
     }
+    '/osteopathy/sponsorship': {
+      id: '/osteopathy/sponsorship'
+      path: '/sponsorship'
+      fullPath: '/osteopathy/sponsorship'
+      preLoaderRoute: typeof OsteopathySponsorshipRouteImport
+      parentRoute: typeof OsteopathyRoute
+    }
     '/osteopathy/testimonials': {
       id: '/osteopathy/testimonials'
       path: '/testimonials'
@@ -1154,6 +1173,7 @@ interface OsteopathyRouteChildren {
   OsteopathyPaymentsRoute: typeof OsteopathyPaymentsRoute
   OsteopathyPublicDetailsRoute: typeof OsteopathyPublicDetailsRoute
   OsteopathySettingsRoute: typeof OsteopathySettingsRoute
+  OsteopathySponsorshipRoute: typeof OsteopathySponsorshipRoute
   OsteopathyTestimonialsRoute: typeof OsteopathyTestimonialsRoute
   OsteopathyIndexRoute: typeof OsteopathyIndexRoute
 }
@@ -1179,6 +1199,7 @@ const OsteopathyRouteChildren: OsteopathyRouteChildren = {
   OsteopathyPaymentsRoute: OsteopathyPaymentsRoute,
   OsteopathyPublicDetailsRoute: OsteopathyPublicDetailsRoute,
   OsteopathySettingsRoute: OsteopathySettingsRoute,
+  OsteopathySponsorshipRoute: OsteopathySponsorshipRoute,
   OsteopathyTestimonialsRoute: OsteopathyTestimonialsRoute,
   OsteopathyIndexRoute: OsteopathyIndexRoute,
 }

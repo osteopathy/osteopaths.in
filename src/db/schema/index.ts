@@ -39,6 +39,7 @@ export * from "./service/index";
 export * from "./service/stat_definition";
 export * from "./service/specialization";
 export * from "./service/subscription";
+export * from "./service/audit_log";
 
 export * from "./article/index";
 export * from "./article/series";

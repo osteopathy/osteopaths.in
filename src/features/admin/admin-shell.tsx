@@ -48,13 +48,20 @@ export function AdminShell() {
 						>
 							Users
 						</Link>
+						<Link
+							to="/admin/services"
+							className="block rounded-lg px-3 py-2 text-sm text-muted-foreground transition hover:bg-muted hover:text-foreground"
+							activeProps={{ className: "block rounded-lg bg-primary/10 px-3 py-2 text-sm font-medium text-primary" }}
+						>
+							Services
+						</Link>
 					</nav>
 				</aside>
 				<div className="min-w-0">
 					<div className="mb-4 flex flex-wrap items-center justify-between gap-3">
 						<div>
 							<p className="text-sm text-muted-foreground">Signed in as {session.user.email}</p>
-							<p className="text-xs text-muted-foreground">{pathname === "/admin/users" ? "User directory" : "Operations overview"}</p>
+							<p className="text-xs text-muted-foreground">{pathname === "/admin/users" ? "User directory" : pathname.startsWith("/admin/services") ? "Service directory" : "Operations overview"}</p>
 						</div>
 						<Link to="/" className={buttonVariants({ variant: "ghost", size: "sm" })}>View public site</Link>
 					</div>

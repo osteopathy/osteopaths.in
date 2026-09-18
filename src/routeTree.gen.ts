@@ -52,6 +52,8 @@ import { Route as ServiceClientsIndexRouteImport } from './routes/$service/clien
 import { Route as ServiceClientsClientIdRouteImport } from './routes/$service/clients/$clientId'
 import { Route as ServiceInboxIndexRouteImport } from './routes/$service/inbox/index'
 import { Route as ServiceInboxConversationIdRouteImport } from './routes/$service/inbox/$conversationId'
+import { Route as AdminServicesIndexRouteImport } from './routes/admin/services/index'
+import { Route as AdminServicesServiceIdRouteImport } from './routes/admin/services/$serviceId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiInboxAuthorizeRouteImport } from './routes/api/inbox/authorize'
 import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
@@ -279,6 +281,16 @@ const ServiceInboxConversationIdRoute =
     path: '/$conversationId',
     getParentRoute: () => ServiceInboxRouteRoute,
   } as any)
+const AdminServicesIndexRoute = AdminServicesIndexRouteImport.update({
+  id: '/services/',
+  path: '/services/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminServicesServiceIdRoute = AdminServicesServiceIdRouteImport.update({
+  id: '/services/$serviceId',
+  path: '/services/$serviceId',
+  getParentRoute: () => AdminRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -363,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/$service/articles/$articleId': typeof ServiceArticlesArticleIdRoute
   '/$service/clients/$clientId': typeof ServiceClientsClientIdRoute
   '/$service/inbox/$conversationId': typeof ServiceInboxConversationIdRoute
+  '/admin/services/$serviceId': typeof AdminServicesServiceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
@@ -371,6 +384,7 @@ export interface FileRoutesByFullPath {
   '/$service/articles/': typeof ServiceArticlesIndexRoute
   '/$service/clients/': typeof ServiceClientsIndexRoute
   '/$service/inbox/': typeof ServiceInboxIndexRoute
+  '/admin/services/': typeof AdminServicesIndexRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
   '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
   '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
@@ -413,6 +427,7 @@ export interface FileRoutesByTo {
   '/$service/articles/$articleId': typeof ServiceArticlesArticleIdRoute
   '/$service/clients/$clientId': typeof ServiceClientsClientIdRoute
   '/$service/inbox/$conversationId': typeof ServiceInboxConversationIdRoute
+  '/admin/services/$serviceId': typeof AdminServicesServiceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
@@ -421,6 +436,7 @@ export interface FileRoutesByTo {
   '/$service/articles': typeof ServiceArticlesIndexRoute
   '/$service/clients': typeof ServiceClientsIndexRoute
   '/$service/inbox': typeof ServiceInboxIndexRoute
+  '/admin/services': typeof AdminServicesIndexRoute
   '/api/uploadthing': typeof ApiUploadthingIndexRoute
   '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
   '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
@@ -467,6 +483,7 @@ export interface FileRoutesById {
   '/$service/articles/$articleId': typeof ServiceArticlesArticleIdRoute
   '/$service/clients/$clientId': typeof ServiceClientsClientIdRoute
   '/$service/inbox/$conversationId': typeof ServiceInboxConversationIdRoute
+  '/admin/services/$serviceId': typeof AdminServicesServiceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
@@ -475,6 +492,7 @@ export interface FileRoutesById {
   '/$service/articles/': typeof ServiceArticlesIndexRoute
   '/$service/clients/': typeof ServiceClientsIndexRoute
   '/$service/inbox/': typeof ServiceInboxIndexRoute
+  '/admin/services/': typeof AdminServicesIndexRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
   '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
   '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
@@ -522,6 +540,7 @@ export interface FileRouteTypes {
     | '/$service/articles/$articleId'
     | '/$service/clients/$clientId'
     | '/$service/inbox/$conversationId'
+    | '/admin/services/$serviceId'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
@@ -530,6 +549,7 @@ export interface FileRouteTypes {
     | '/$service/articles/'
     | '/$service/clients/'
     | '/$service/inbox/'
+    | '/admin/services/'
     | '/api/uploadthing/'
     | '/api/payments/razorpay/webhook'
     | '/api/payments/receipts/$paymentId'
@@ -572,6 +592,7 @@ export interface FileRouteTypes {
     | '/$service/articles/$articleId'
     | '/$service/clients/$clientId'
     | '/$service/inbox/$conversationId'
+    | '/admin/services/$serviceId'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
@@ -580,6 +601,7 @@ export interface FileRouteTypes {
     | '/$service/articles'
     | '/$service/clients'
     | '/$service/inbox'
+    | '/admin/services'
     | '/api/uploadthing'
     | '/api/payments/razorpay/webhook'
     | '/api/payments/receipts/$paymentId'
@@ -625,6 +647,7 @@ export interface FileRouteTypes {
     | '/$service/articles/$articleId'
     | '/$service/clients/$clientId'
     | '/$service/inbox/$conversationId'
+    | '/admin/services/$serviceId'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
@@ -633,6 +656,7 @@ export interface FileRouteTypes {
     | '/$service/articles/'
     | '/$service/clients/'
     | '/$service/inbox/'
+    | '/admin/services/'
     | '/api/uploadthing/'
     | '/api/payments/razorpay/webhook'
     | '/api/payments/receipts/$paymentId'
@@ -965,6 +989,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServiceInboxConversationIdRouteImport
       parentRoute: typeof ServiceInboxRouteRoute
     }
+    '/admin/services/': {
+      id: '/admin/services/'
+      path: '/services'
+      fullPath: '/admin/services/'
+      preLoaderRoute: typeof AdminServicesIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/services/$serviceId': {
+      id: '/admin/services/$serviceId'
+      path: '/services/$serviceId'
+      fullPath: '/admin/services/$serviceId'
+      preLoaderRoute: typeof AdminServicesServiceIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -1122,10 +1160,14 @@ const ServiceRouteWithChildren =
 
 interface AdminRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
+  AdminServicesServiceIdRoute: typeof AdminServicesServiceIdRoute
+  AdminServicesIndexRoute: typeof AdminServicesIndexRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminUsersRoute: AdminUsersRoute,
+  AdminServicesServiceIdRoute: AdminServicesServiceIdRoute,
+  AdminServicesIndexRoute: AdminServicesIndexRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

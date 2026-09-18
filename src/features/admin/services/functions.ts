@@ -1,6 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
+import { applicationReviewModes } from "#/db/schema";
+import { approveApplication, listServiceApplications, rejectApplication } from "./applications.server";
 import { lifecycleActions } from "./lifecycle";
 import {
 	addServiceSpecialization,
@@ -37,10 +39,13 @@ export const createServiceFn = createServerFn({ method: "POST" })
 	.validator(createServiceSchema)
 	.handler(async ({ data }) => createService(getRequest().headers, data));
 
+export const applicationReviewModeSchema = z.enum(applicationReviewModes);
+
 export const updateServiceSchema = z.object({
 	serviceId: z.string().trim().min(1),
 	name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
 	description: z.string().trim().min(1, "Description is required.").max(2000),
+	applicationReviewMode: applicationReviewModeSchema,
 	reason: z.string().trim().max(2000).optional(),
 });
 
@@ -119,3 +124,34 @@ export const updateServiceStatDefinitionSchema = z.object({
 export const updateServiceStatDefinitionFn = createServerFn({ method: "POST" })
 	.validator(updateServiceStatDefinitionSchema)
 	.handler(async ({ data }) => updateServiceStatDefinition(getRequest().headers, data));
+
+const applicationStatusSchema = z.enum(["pending", "under-review", "approved", "rejected"]);
+
+export const listServiceApplicationsSchema = z.object({
+	serviceId: z.string().trim().min(1),
+	statuses: z.array(applicationStatusSchema).min(1).optional(),
+});
+
+export const listServiceApplicationsFn = createServerFn({ method: "GET" })
+	.validator(listServiceApplicationsSchema)
+	.handler(async ({ data }) =>
+		listServiceApplications(getRequest().headers, data.serviceId, data.statuses ?? ["pending"]),
+	);
+
+export const approveApplicationSchema = z.object({
+	applicationId: z.string().trim().min(1),
+	reviewNotes: z.string().trim().max(2000).optional(),
+});
+
+export const approveApplicationFn = createServerFn({ method: "POST" })
+	.validator(approveApplicationSchema)
+	.handler(async ({ data }) => approveApplication(getRequest().headers, data));
+
+export const rejectApplicationSchema = z.object({
+	applicationId: z.string().trim().min(1),
+	reviewNotes: z.string().trim().min(1, "A reason is required to reject an application.").max(2000),
+});
+
+export const rejectApplicationFn = createServerFn({ method: "POST" })
+	.validator(rejectApplicationSchema)
+	.handler(async ({ data }) => rejectApplication(getRequest().headers, data));

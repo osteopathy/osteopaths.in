@@ -118,6 +118,25 @@ export const userApplicationTable = createTable(
 			.notNull()
 			.default([]),
 
+		/**
+		 * Provider-profile fields collected during onboarding that have no
+		 * dedicated column on this table (everything else needed to build a
+		 * `service_provider` row already lives on the columns above). Kept so
+		 * a `manual` review-mode approval can build the full provider row
+		 * later without re-asking the applicant or duplicating the whole
+		 * onboarding payload onto this table.
+		 */
+		providerProfileDraft: text("provider_profile_draft", { mode: "json" }).$type<{
+			careerStatus?: string;
+			studentStage?: string;
+			professionalRole?: string;
+			practiceContext?: string;
+			practiceModel?: string;
+			primarySpecialization?: string;
+			patientGroups?: string[];
+			profilePhotoUrl?: string;
+		}>(),
+
 		// Application status
 		status: text("status", {
 			enum: ["pending", "under-review", "approved", "rejected"]

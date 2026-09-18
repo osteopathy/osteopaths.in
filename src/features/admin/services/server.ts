@@ -14,7 +14,7 @@ import {
 	userApplicationTable,
 	userTable,
 } from "#/db/schema";
-import type { ServiceAuditAction, ServiceStatus } from "#/db/schema";
+import type { ApplicationReviewMode, ServiceAuditAction, ServiceStatus } from "#/db/schema";
 import { requireAdmin } from "../access.server";
 import { canHardDelete, resolveTransition, requiresReason, slugify, type LifecycleAction } from "./lifecycle";
 
@@ -26,6 +26,7 @@ export type AdminServiceRow = {
 	slug: string;
 	description: string;
 	status: ServiceStatus;
+	applicationReviewMode: ApplicationReviewMode;
 	organizationId: string | null;
 	providerCount: number;
 	applicationCount: number;
@@ -218,7 +219,7 @@ export async function createService(
 
 export async function updateService(
 	headers: Headers,
-	data: { serviceId: string; name: string; description: string; reason?: string },
+	data: { serviceId: string; name: string; description: string; applicationReviewMode: ApplicationReviewMode; reason?: string },
 ) {
 	const admin = await requireAdmin(headers);
 	const name = data.name.trim();
@@ -232,7 +233,7 @@ export async function updateService(
 
 		const [updated] = await tx
 			.update(serviceTable)
-			.set({ name, description })
+			.set({ name, description, applicationReviewMode: data.applicationReviewMode })
 			.where(eq(serviceTable.id, data.serviceId))
 			.returning();
 

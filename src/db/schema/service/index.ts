@@ -21,6 +21,22 @@ import { articleServiceTable } from "../article/service";
 export const serviceStatuses = ["draft", "active", "retired", "deactivated"] as const;
 export type ServiceStatus = (typeof serviceStatuses)[number];
 
+/**
+ * Governs whether a new onboarding application (`userApplicationTable`) for
+ * this Service must go through the platform-admin review queue before a
+ * `service_provider` row is created:
+ * - manual: every application lands as `pending` and needs an admin to
+ *   approve it (creating the provider row) or reject it.
+ * - auto_approve: the provider row is created immediately on submission,
+ *   with the application recorded as already `approved`.
+ *
+ * This is a DISTINCT concept from `serviceProviderTable.approvalMode`, which
+ * governs whether an already-onboarded provider's *booking requests* need
+ * approval — the two must never be conflated.
+ */
+export const applicationReviewModes = ["manual", "auto_approve"] as const;
+export type ApplicationReviewMode = (typeof applicationReviewModes)[number];
+
 export const serviceTable = createTable("service", {
 	id,
 	name: text("name").notNull(),
@@ -29,6 +45,12 @@ export const serviceTable = createTable("service", {
 	slug: text("slug").notNull().unique(),
 	description: text("description").notNull(),
 	status: text("status", { enum: serviceStatuses }).notNull().default("draft"),
+	/** Defaults to "manual" for newly created Services — an admin opts a
+	 * Service into "auto_approve" once they judge it low-risk enough not to
+	 * need per-application verification. See `applicationReviewModes` above. */
+	applicationReviewMode: text("application_review_mode", { enum: applicationReviewModes })
+		.notNull()
+		.default("manual"),
 	/** This vertical's own (hidden, never user-facing) organization — used
 	 * purely to scope admin/verification permissions per vertical via the
 	 * better-auth `organization` plugin's member roles. A real, visible

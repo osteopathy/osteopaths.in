@@ -11,6 +11,7 @@ const baseService = {
 	slug: "osteopathy",
 	description: "Osteopathy practitioners and clinics.",
 	status: "active" as const,
+	applicationReviewMode: "auto_approve" as const,
 	organizationId: "org1",
 	providerCount: 0,
 	applicationCount: 0,
@@ -32,6 +33,9 @@ const navigateMock = vi.fn();
 
 const serverFn = vi.fn(async ({ data }: { data?: Record<string, unknown> } = {}) => {
 	if (data?.action) return { ...baseService, status: "retired" };
+	if (data?.applicationId) return { id: data.applicationId, status: data.reviewNotes ? "approved" : "approved" };
+	// listServiceApplicationsFn always sends `statuses`; getAdminServiceDetailsFn / updateServiceFn don't.
+	if (data?.statuses) return [];
 	return detailsResponse;
 });
 
@@ -106,5 +110,23 @@ describe("AdminServiceDetailPage", () => {
 		renderPage();
 		await screen.findByText("Osteopathy");
 		expect(screen.getByRole("button", { name: "Delete Service" })).toHaveProperty("disabled", false);
+	});
+
+	it("exposes an editable application review mode, defaulting to the Service's current mode", async () => {
+		renderPage();
+		await screen.findByText("Osteopathy");
+
+		const select = screen.getByLabelText("Application review mode") as HTMLSelectElement;
+		expect(select.value).toBe("auto_approve");
+
+		fireEvent.change(select, { target: { value: "manual" } });
+		expect(select.value).toBe("manual");
+		expect(screen.getByRole("button", { name: "Save changes" })).toHaveProperty("disabled", false);
+	});
+
+	it("shows the onboarding applications review queue, empty when there's nothing pending", async () => {
+		renderPage();
+		await screen.findByText("Osteopathy");
+		await screen.findByText("No pending applications.");
 	});
 });

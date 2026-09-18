@@ -56,6 +56,22 @@ export type SubmitOnboardingResponse = {
 	};
 };
 
+export type OnboardingPrefillResponse = {
+	fullName: string | null;
+	email: string | null;
+	supportPhone: string | null;
+	whatsappNumber: string | null;
+	supportEmail: string | null;
+	placeName: string | null;
+	address: {
+		street: string;
+		city: string;
+		state: string;
+		postalCode: string | null;
+		country: string;
+	} | null;
+};
+
 export type OsteopathDirectoryFilters = {
 	q?: string;
 	country?: string;

@@ -19,6 +19,7 @@ import {
 import { auth } from "#/lib/auth";
 import { serviceSlugExists } from "#/lib/service-registry.server";
 import type {
+	OnboardingPrefillResponse,
 	OnboardingStatusResponse,
 	SubmitOnboardingResponse,
 	ProviderCareerStatus,
@@ -273,7 +274,7 @@ async function requireUser(headers: Headers) {
 	};
 }
 
-async function resolveServiceId(serviceSlug: string) {
+async function resolveService(serviceSlug: string) {
 	const service = await db.query.serviceTable.findFirst({
 		where: eq(serviceTable.slug, serviceSlug)
 	});
@@ -282,7 +283,339 @@ async function resolveServiceId(serviceSlug: string) {
 		throw new Error("This service is not configured.");
 	}
 
-	return service.id;
+	return service;
+}
+
+/**
+ * The User's most recent approved Service provider profile in a Service
+ * OTHER than `excludeServiceId` — used to prefill a new application's
+ * contact/location fields when applying to a second (or further) Service.
+ * Form-UX convenience only; it never shortcuts review.
+ */
+export async function findOtherApprovedProviderProfile(userId: string, excludeServiceId: string) {
+	const providers = await db.query.serviceProviderTable.findMany({
+		where: eq(serviceProviderTable.userId, userId),
+		orderBy: desc(serviceProviderTable.createdAt),
+		columns: {
+			id: true,
+			serviceId: true,
+			supportEmail: true,
+			supportPhone: true,
+			whatsappNumber: true,
+			street: true,
+			city: true,
+			state: true,
+			postalCode: true,
+			country: true,
+			placeName: true,
+		},
+	});
+
+	return providers.find((provider) => provider.serviceId !== excludeServiceId) ?? null;
+}
+
+/**
+ * Prefill for a new onboarding application's contact/location fields, from
+ * the signed-in User's approved Service provider profile in a DIFFERENT
+ * Service (if any). Form-UX convenience only — every field stays fully
+ * editable and this never shortcuts review. Returns all-null when the User
+ * isn't signed in yet (the onboarding form supports signing up inline while
+ * submitting) or has no other approved profile.
+ */
+export async function getOnboardingPrefill(headers: Headers, serviceSlug: string): Promise<OnboardingPrefillResponse> {
+	const empty: OnboardingPrefillResponse = {
+		fullName: null,
+		email: null,
+		supportPhone: null,
+		whatsappNumber: null,
+		supportEmail: null,
+		placeName: null,
+		address: null,
+	};
+
+	const session = await auth.api.getSession({ headers });
+	if (!session?.user?.id) {
+		return empty;
+	}
+
+	const service = await resolveService(serviceSlug);
+	const otherProvider = await findOtherApprovedProviderProfile(session.user.id, service.id);
+
+	if (!otherProvider) {
+		return { ...empty, fullName: session.user.name ?? null, email: session.user.email ?? null };
+	}
+
+	return {
+		fullName: session.user.name ?? null,
+		email: session.user.email ?? null,
+		supportPhone: otherProvider.supportPhone,
+		whatsappNumber: otherProvider.whatsappNumber,
+		supportEmail: otherProvider.supportEmail,
+		placeName: otherProvider.placeName,
+		address: {
+			street: otherProvider.street,
+			city: otherProvider.city,
+			state: otherProvider.state,
+			postalCode: otherProvider.postalCode,
+			country: otherProvider.country,
+		},
+	};
+}
+
+/** Builds a per-weekday list of hour ranges from an already-resolved
+ * `weeklyAvailability` map (the shape stored on both `userApplicationTable`
+ * and used to derive `serviceProviderTable`'s working-hours summary).
+ * Unlike `resolveWeeklyHours` below, this never throws — the data it reads
+ * was already validated once, at submission time. */
+function weeklyHoursFromAvailability(
+	weekly: Record<string, Array<{ startTime: string; endTime: string }>> | null | undefined,
+) {
+	const weeklyHours: Array<{ weekday: "Mon" | "Tue" | "Wed" | "Thu" | "Fri" | "Sat" | "Sun"; startTime: string; endTime: string }> = [];
+
+	for (const [day, ranges] of Object.entries(weekly ?? {})) {
+		const weekday = normalizeWeekday(day);
+		if (!weekday || !Array.isArray(ranges)) {
+			continue;
+		}
+
+		for (const range of ranges) {
+			const startTime = String(range?.startTime ?? "").trim();
+			const endTime = String(range?.endTime ?? "").trim();
+			if (!startTime || !endTime) {
+				continue;
+			}
+			weeklyHours.push({ weekday, startTime, endTime });
+		}
+	}
+
+	return weeklyHours;
+}
+
+type ProviderProfileInput = {
+	userId: string;
+	serviceId: string;
+	username: string;
+	description?: string | null;
+	careerStatus?: string | null;
+	studentStage?: string | null;
+	professionalRole?: string | null;
+	practiceContext?: string | null;
+	practiceModel?: string | null;
+	primarySpecialization?: string | null;
+	patientGroups?: string[] | null;
+	profilePhotoUrl?: string | null;
+	placeName?: string | null;
+	street: string;
+	city: string;
+	state: string;
+	postalCode?: string | null;
+	country?: string | null;
+	supportPhone: string;
+	whatsappNumber?: string | null;
+	supportEmail: string;
+	yearsOfExperience: number;
+	bookingLink?: string | null;
+	googleMapLink?: string | null;
+	timezone?: string | null;
+	bufferBeforeMinutes: number;
+	bufferAfterMinutes: number;
+	weeklyAvailability: Record<string, Array<{ startTime: string; endTime: string }>>;
+	socialLinks: Array<{ platform: string; url: string }>;
+	testimonials: Array<{ patientName: string; message?: string | null; patientPhotoUrl?: string | null }>;
+	videoTestimonials: Array<{ patientName: string; videoUrl?: string | null }>;
+	credentials: Array<{
+		title: string;
+		description?: string | null;
+		issuerName: string;
+		issuerUrl?: string | null;
+		validFrom?: string | null;
+		validUntil?: string | null;
+		evidenceUrl?: string | null;
+		isPublic: boolean;
+	}>;
+	servicesOffered: Array<{
+		name: string;
+		description?: string | null;
+		currency: string;
+		price: number | string;
+		duration: number | string;
+	}>;
+};
+
+/**
+ * Creates the `service_provider` row (and every related row — offerings,
+ * primary location, credentials, testimonials, weekly hours, social links)
+ * for an already-decided application, plus the Osteopathy-team membership
+ * and `service_provider` role bump every provider needs.
+ *
+ * Shared by both onboarding paths: called immediately on submission for an
+ * `auto_approve` Service, and called by the platform-admin approval flow
+ * (`src/features/admin/services/applications.server.ts`) once a `manual`
+ * Service's pending application is approved.
+ */
+export async function createServiceProviderProfile(
+	tx: DatabaseExecutor,
+	input: ProviderProfileInput,
+): Promise<string> {
+	const weeklyHours = weeklyHoursFromAvailability(input.weeklyAvailability);
+	const { workingDays, opensAt, closesAt } = deriveWorkingHoursSummary(weeklyHours);
+
+	const providerValues: typeof serviceProviderTable.$inferInsert = {
+		userId: input.userId,
+		serviceId: input.serviceId,
+		username: input.username,
+		visibilityType: "public",
+		description: input.description ?? undefined,
+		careerStatus: input.careerStatus as ProviderCareerStatus | undefined,
+		studentStage: input.studentStage as ProviderStudentStage | undefined,
+		professionalRole: input.professionalRole as ProviderProfessionalRole | undefined,
+		practiceContext: input.practiceContext as ProviderPracticeContext | undefined,
+		practiceModel: input.practiceModel as ProviderPracticeModel | undefined,
+		primarySpecialization: input.primarySpecialization ?? undefined,
+		patientGroups: input.patientGroups ?? [],
+		placeName: input.placeName ?? undefined,
+		street: input.street,
+		city: input.city,
+		state: input.state,
+		postalCode: input.postalCode ?? undefined,
+		country: input.country || "India",
+		supportPhone: input.supportPhone,
+		whatsappNumber: input.whatsappNumber?.trim() || null,
+		supportEmail: input.supportEmail,
+		profilePhotoUrl: input.profilePhotoUrl ?? undefined,
+		yearsOfExperience: input.yearsOfExperience,
+		bookingLink: input.bookingLink ?? undefined,
+		googleMapLink: input.googleMapLink ?? undefined,
+		// Payment opt-in is deliberately a post-onboarding provider decision.
+		bookingPaymentMode: "none",
+		isPaymentCollectionEnabled: false,
+		timezone: input.timezone || "Asia/Kolkata",
+		bufferBeforeMinutes: input.bufferBeforeMinutes,
+		bufferAfterMinutes: input.bufferAfterMinutes,
+		opensAt,
+		closesAt,
+		workingDays: workingDays.length > 0 ? workingDays : ["Mon", "Tue", "Wed", "Thu", "Fri"],
+		status: "active" as const,
+	};
+
+	const [provider] = await tx
+		.insert(serviceProviderTable)
+		.values(providerValues)
+		.returning({ id: serviceProviderTable.id });
+
+	if (!provider) {
+		throw new Error("Unable to create the service provider profile.");
+	}
+
+	const offerings = buildOnboardingOfferings(
+		provider.id,
+		input.servicesOffered.map((offering) => ({ ...offering, description: offering.description ?? undefined })),
+	);
+
+	const [primaryLocation] = await tx
+		.insert(serviceProviderPracticeLocationTable)
+		.values({
+			serviceProviderId: provider.id,
+			name: input.placeName?.trim() || "Primary location",
+			street: input.street,
+			city: input.city,
+			state: input.state,
+			postalCode: input.postalCode || null,
+			country: input.country || "India",
+			supportPhone: input.supportPhone,
+			googleMapLink: input.googleMapLink || null,
+			isPrimary: true,
+		})
+		.returning({ id: serviceProviderPracticeLocationTable.id });
+
+	if (!primaryLocation) {
+		throw new Error("Unable to create the primary Practice location.");
+	}
+
+	const insertedOfferings = await tx
+		.insert(serviceProviderOfferingTable)
+		.values(offerings)
+		.returning({ id: serviceProviderOfferingTable.id });
+
+	if (insertedOfferings.length > 0) {
+		await tx.insert(serviceProviderLocationOfferingTable).values(
+			insertedOfferings.map(({ id: offeringId }) => ({
+				locationId: primaryLocation.id,
+				offeringId,
+			})),
+		);
+	}
+
+	const credentials = input.credentials.map((credential, index) => ({
+		serviceProviderId: provider.id,
+		title: credential.title,
+		description: credential.description ?? null,
+		issuerName: credential.issuerName,
+		issuerUrl: credential.issuerUrl ?? null,
+		validFrom: toTimestampDate(credential.validFrom),
+		validUntil: toTimestampDate(credential.validUntil),
+		evidenceUrl: credential.evidenceUrl ?? "",
+		isPublic: Boolean(credential.isPublic),
+		sortOrder: index,
+	}));
+
+	if (credentials.length > 0) {
+		await tx.insert(serviceProviderCredentialTable).values(credentials);
+	}
+
+	const textTestimonials = input.testimonials.map((testimonial, index) => ({
+		serviceProviderId: provider.id,
+		kind: "text" as const,
+		patientName: testimonial.patientName,
+		patientPhoto: testimonial.patientPhotoUrl || null,
+		message: testimonial.message || null,
+		videoUrl: null,
+		sortOrder: index,
+	}));
+
+	const videoTestimonials = input.videoTestimonials.map((testimonial, index) => ({
+		serviceProviderId: provider.id,
+		kind: "video" as const,
+		patientName: testimonial.patientName,
+		patientPhoto: null,
+		message: null,
+		videoUrl: testimonial.videoUrl || null,
+		sortOrder: textTestimonials.length + index,
+	}));
+
+	const testimonials = [...textTestimonials, ...videoTestimonials];
+	if (testimonials.length > 0) {
+		await tx.insert(serviceProviderTestimonialTable).values(testimonials);
+	}
+
+	const socialLinks = input.socialLinks.map((link, index) => ({
+		serviceProviderId: provider.id,
+		platform: link.platform,
+		url: link.url,
+		sortOrder: index,
+	}));
+
+	if (socialLinks.length > 0) {
+		await tx.insert(serviceProviderSocialLinkTable).values(socialLinks);
+	}
+
+	if (weeklyHours.length > 0) {
+		await tx.insert(serviceProviderWeeklyHoursTable).values(
+			weeklyHours.map((slot) => ({
+				serviceProviderId: provider.id,
+				locationId: primaryLocation.id,
+				weekday: slot.weekday,
+				startTime: slot.startTime,
+				endTime: slot.endTime,
+			})),
+		);
+	}
+
+	await assignUserToOsteopathyTeam(tx, input.userId, input.serviceId);
+
+	await tx.update(userTable).set({ role: "service_provider" }).where(eq(userTable.id, input.userId));
+
+	return provider.id;
 }
 
 async function assignUserToOsteopathyTeam(
@@ -344,20 +677,20 @@ async function assignUserToOsteopathyTeam(
 
 export async function getOnboardingStatus(headers: Headers, serviceSlug: string): Promise<OnboardingStatusResponse> {
 	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId(serviceSlug);
+	const service = await resolveService(serviceSlug);
 
 	const [application, serviceProvider] = await Promise.all([
 		db.query.userApplicationTable.findFirst({
 			where: and(
 				eq(userApplicationTable.userId, user.id),
-				eq(userApplicationTable.serviceId, serviceId)
+				eq(userApplicationTable.serviceId, service.id)
 			),
 			orderBy: desc(userApplicationTable.createdAt)
 		}),
 		db.query.serviceProviderTable.findFirst({
 			where: and(
 				eq(serviceProviderTable.userId, user.id),
-				eq(serviceProviderTable.serviceId, serviceId)
+				eq(serviceProviderTable.serviceId, service.id)
 			),
 		}),
 	]);
@@ -391,42 +724,86 @@ export async function submitOnboardingApplication(
 	payload: OnboardingFieldsPayload,
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId(payload.service);
+	const service = await resolveService(payload.service);
 	const weeklyAvailability = resolveWeeklyAvailability(payload);
-	const weeklyHours = resolveWeeklyHours(payload);
-	const { workingDays, opensAt, closesAt } = deriveWorkingHoursSummary(weeklyHours);
+	// Validates availability ranges up front (throws on a bad range) — the
+	// resulting list is recomputed from the stored `weeklyAvailability` by
+	// `createServiceProviderProfile` below rather than threaded through here.
+	void resolveWeeklyHours(payload);
 
 	return db.transaction(async (tx) => {
 
 	const existing = await tx.query.userApplicationTable.findFirst({
 		where: and(
 			eq(userApplicationTable.userId, user.id),
-			eq(userApplicationTable.serviceId, serviceId)
+			eq(userApplicationTable.serviceId, service.id)
 		),
 		orderBy: desc(userApplicationTable.createdAt),
 	});
 
 	if (existing) {
-		throw new Error("You have already completed osteopathy onboarding.");
+		throw new Error(`You have already completed onboarding for ${service.name}.`);
 	}
 
 	const existingProvider = await tx.query.serviceProviderTable.findFirst({
 		where: and(
 			eq(serviceProviderTable.userId, user.id),
-			eq(serviceProviderTable.serviceId, serviceId)
+			eq(serviceProviderTable.serviceId, service.id)
 		),
 	});
 
-	const usernameSeed = String(payload.fullName || payload.email || user.email || "osteopath");
 	if (existingProvider) {
-		throw new Error("You already have an osteopathy provider profile.");
+		throw new Error(`You already have a ${service.name} provider profile.`);
 	}
 
+	const usernameSeed = String(payload.fullName || payload.email || user.email || "provider");
 	const username = await resolveUniqueUsername(tx, usernameSeed);
+	const isAutoApprove = service.applicationReviewMode === "auto_approve";
+
+	const socialLinks = (payload.socialLinks ?? []).map((link) => ({
+		platform: link.platform,
+		url: link.url
+	}));
+	const testimonials = (payload.testimonials ?? []).map((testimonial) => ({
+		patientName: testimonial.patientName,
+		message: testimonial.message,
+		patientPhotoUrl: getFirstUploadUrl(testimonial.patientPhoto)
+	}));
+	const videoTestimonials = (payload.videoTestimonials ?? []).map((testimonial) => ({
+		patientName: testimonial.patientName,
+		videoUrl: getFirstUploadUrl(testimonial.video)
+	}));
+	const credentials = (payload.credentials ?? []).map((credential) => ({
+		title: credential.title,
+		description: credential.description,
+		issuerName: credential.issuerName,
+		issuerUrl: credential.issuerUrl,
+		validFrom: toIsoDate(credential.validFrom),
+		validUntil: toIsoDate(credential.validUntil),
+		evidenceUrl: getFirstUploadUrl(credential.evidence),
+		isPublic: Boolean(credential.isPublic)
+	}));
+	const servicesOffered = (payload.services ?? []).map((offering) => ({
+		name: offering.name,
+		description: offering.description,
+		currency: offering.currency,
+		price: +`${offering.price}`,
+		duration: +`${offering.duration}`
+	}));
+	const providerProfileDraft = {
+		careerStatus: payload.careerStatus,
+		studentStage: payload.studentStage,
+		professionalRole: payload.professionalRole,
+		practiceContext: payload.practiceContext,
+		practiceModel: payload.practiceModel,
+		primarySpecialization: payload.primarySpecialization,
+		patientGroups: payload.patientGroups ?? [],
+		profilePhotoUrl: getFirstUploadUrl(payload.photo),
+	};
 
 	const applicationValues = {
 		userId: user.id,
-		serviceId,
+		serviceId: service.id,
 		fullName: payload.fullName,
 		email: payload.email || user.email || "",
 		phone: payload.supportPhone,
@@ -449,206 +826,73 @@ export async function submitOnboardingApplication(
 		bufferBeforeMinutes: +`${payload.bufferBefore}`,
 		bufferAfterMinutes: +`${payload.bufferAfter}`,
 		weeklyAvailability,
-		socialLinks: (payload.socialLinks ?? []).map((link) => ({
-			platform: link.platform,
-			url: link.url
-		})),
-		testimonials: (payload.testimonials ?? []).map((testimonial) => ({
-			patientName: testimonial.patientName,
-			message: testimonial.message,
-			patientPhotoUrl: getFirstUploadUrl(testimonial.patientPhoto)
-		})),
-		videoTestimonials: (payload.videoTestimonials ?? []).map((testimonial) => ({
-			patientName: testimonial.patientName,
-			videoUrl: getFirstUploadUrl(testimonial.video)
-		})),
+		socialLinks,
+		testimonials,
+		videoTestimonials,
 		consent: true,
-		credentials: (payload.credentials ?? []).map((credential) => ({
-			title: credential.title,
-			description: credential.description,
-			issuerName: credential.issuerName,
-			issuerUrl: credential.issuerUrl,
-			validFrom: toIsoDate(credential.validFrom),
-			validUntil: toIsoDate(credential.validUntil),
-			evidenceUrl: getFirstUploadUrl(credential.evidence),
-			isPublic: Boolean(credential.isPublic)
-		})),
-		servicesOffered: (payload.services ?? []).map((service) => ({
-			name: service.name,
-			description: service.description,
-			currency: service.currency,
-			price: +`${service.price}`,
-			duration: +`${service.duration}`
-		})),
-		status: "approved" as const,
-		reviewedAt: new Date(),
-		reviewNotes: "Auto-approved by system.",
+		credentials,
+		servicesOffered,
+		providerProfileDraft,
+		// auto_approve: mirror the platform's pre-ticket-02 behavior exactly —
+		// approve on submission and create the provider row immediately below.
+		// manual: land in the review queue; an admin approval later creates
+		// the provider row (see `applications.server.ts`).
+		...(isAutoApprove
+			? { status: "approved" as const, reviewedAt: new Date(), reviewNotes: "Auto-approved by system." }
+			: { status: "pending" as const }),
 	};
 
-	const application = (
-		await tx
-			.insert(userApplicationTable)
-			.values(applicationValues)
-			.returning({ id: userApplicationTable.id, status: userApplicationTable.status })
-	)[0];
+	const [application] = await tx
+		.insert(userApplicationTable)
+		.values(applicationValues)
+		.returning({ id: userApplicationTable.id, status: userApplicationTable.status });
 
-	const providerValues: typeof serviceProviderTable.$inferInsert = {
-		userId: user.id,
-		serviceId,
-		username,
-		visibilityType: "public",
-		description: payload.description,
-		careerStatus: payload.careerStatus as ProviderCareerStatus,
-		studentStage: payload.studentStage as ProviderStudentStage | undefined,
-		professionalRole: payload.professionalRole as ProviderProfessionalRole,
-		practiceContext: payload.practiceContext as ProviderPracticeContext | undefined,
-		practiceModel: payload.practiceModel as ProviderPracticeModel | undefined,
-		primarySpecialization: payload.primarySpecialization,
-		patientGroups: payload.patientGroups ?? [],
-		placeName: payload.placeName,
-		street: payload.address.street,
-		city: payload.address.city,
-		state: payload.address.state,
-		postalCode: payload.address.postalCode,
-		country: payload.address.country || "India",
-		supportPhone: payload.supportPhone,
-		whatsappNumber: payload.whatsappNumber?.trim() || null,
-		supportEmail: payload.supportEmail,
-		profilePhotoUrl: getFirstUploadUrl(payload.photo),
-		yearsOfExperience: +`${payload.yearsOfExperience}`,
-		bookingLink: payload.bookingLink,
-		googleMapLink: payload.googleMapLink,
-		// Payment opt-in is deliberately a post-onboarding provider decision.
-		bookingPaymentMode: "none",
-		isPaymentCollectionEnabled: false,
-		timezone: payload.timezone || "Asia/Kolkata",
-		bufferBeforeMinutes: +`${payload.bufferBefore}`,
-		bufferAfterMinutes: +`${payload.bufferAfter}`,
-		opensAt,
-		closesAt,
-		workingDays: workingDays.length > 0 ? workingDays : ["Mon", "Tue", "Wed", "Thu", "Fri"],
-		status: "active" as const,
-	};
+	if (!application) {
+		throw new Error("Unable to create the onboarding application.");
+	}
 
-	const provider = (
-		await tx
-			.insert(serviceProviderTable)
-			.values(providerValues)
-			.returning({ id: serviceProviderTable.id })
-	)[0];
-
-	await tx
-		.update(userApplicationTable)
-		.set({ serviceProviderId: provider.id })
-		.where(eq(userApplicationTable.id, application.id));
-
-	const offerings = buildOnboardingOfferings(provider.id, payload.services ?? []);
-
-	const [primaryLocation] = await tx
-		.insert(serviceProviderPracticeLocationTable)
-		.values({
-			serviceProviderId: provider.id,
-			name: payload.placeName?.trim() || "Primary location",
+	if (isAutoApprove) {
+		const providerId = await createServiceProviderProfile(tx, {
+			userId: user.id,
+			serviceId: service.id,
+			username,
+			description: payload.description,
+			careerStatus: providerProfileDraft.careerStatus,
+			studentStage: providerProfileDraft.studentStage,
+			professionalRole: providerProfileDraft.professionalRole,
+			practiceContext: providerProfileDraft.practiceContext,
+			practiceModel: providerProfileDraft.practiceModel,
+			primarySpecialization: providerProfileDraft.primarySpecialization,
+			patientGroups: providerProfileDraft.patientGroups,
+			profilePhotoUrl: providerProfileDraft.profilePhotoUrl,
+			placeName: payload.placeName,
 			street: payload.address.street,
 			city: payload.address.city,
 			state: payload.address.state,
-			postalCode: payload.address.postalCode || null,
+			postalCode: payload.address.postalCode,
 			country: payload.address.country || "India",
 			supportPhone: payload.supportPhone,
-			googleMapLink: payload.googleMapLink || null,
-			isPrimary: true,
-		})
-		.returning({ id: serviceProviderPracticeLocationTable.id });
+			whatsappNumber: payload.whatsappNumber,
+			supportEmail: payload.supportEmail,
+			yearsOfExperience: +`${payload.yearsOfExperience}`,
+			bookingLink: payload.bookingLink,
+			googleMapLink: payload.googleMapLink,
+			timezone: payload.timezone,
+			bufferBeforeMinutes: +`${payload.bufferBefore}`,
+			bufferAfterMinutes: +`${payload.bufferAfter}`,
+			weeklyAvailability,
+			socialLinks,
+			testimonials,
+			videoTestimonials,
+			credentials,
+			servicesOffered,
+		});
 
-	if (!primaryLocation) {
-		throw new Error("Unable to create the primary Practice location.");
+		await tx
+			.update(userApplicationTable)
+			.set({ serviceProviderId: providerId })
+			.where(eq(userApplicationTable.id, application.id));
 	}
-
-	const insertedOfferings = await tx
-		.insert(serviceProviderOfferingTable)
-		.values(offerings)
-		.returning({ id: serviceProviderOfferingTable.id });
-
-	if (insertedOfferings.length > 0) {
-		await tx.insert(serviceProviderLocationOfferingTable).values(
-			insertedOfferings.map(({ id: offeringId }) => ({
-				locationId: primaryLocation.id,
-				offeringId,
-			})),
-		);
-	}
-
-	const credentials = (payload.credentials ?? []).map((credential, index) => ({
-		serviceProviderId: provider.id,
-		title: credential.title,
-		description: credential.description,
-		issuerName: credential.issuerName,
-		issuerUrl: credential.issuerUrl,
-		validFrom: toTimestampDate(credential.validFrom),
-		validUntil: toTimestampDate(credential.validUntil),
-		evidenceUrl: getFirstUploadUrl(credential.evidence),
-		isPublic: Boolean(credential.isPublic),
-		sortOrder: index,
-	}));
-
-	if (credentials.length > 0) {
-		await tx.insert(serviceProviderCredentialTable).values(credentials);
-	}
-
-	const textTestimonials = (payload.testimonials ?? []).map((testimonial, index) => ({
-		serviceProviderId: provider.id,
-		kind: "text" as const,
-		patientName: testimonial.patientName,
-		patientPhoto: getFirstUploadUrl(testimonial.patientPhoto) || null,
-		message: testimonial.message || null,
-		videoUrl: null,
-		sortOrder: index,
-	}));
-
-	const videoTestimonials = (payload.videoTestimonials ?? []).map((testimonial, index) => ({
-		serviceProviderId: provider.id,
-		kind: "video" as const,
-		patientName: testimonial.patientName,
-		patientPhoto: null,
-		message: null,
-		videoUrl: getFirstUploadUrl(testimonial.video) || null,
-		sortOrder: textTestimonials.length + index,
-	}));
-
-	const testimonials = [...textTestimonials, ...videoTestimonials];
-	if (testimonials.length > 0) {
-		await tx.insert(serviceProviderTestimonialTable).values(testimonials);
-	}
-
-	const socialLinks = (payload.socialLinks ?? []).map((link, index) => ({
-		serviceProviderId: provider.id,
-		platform: link.platform,
-		url: link.url,
-		sortOrder: index,
-	}));
-
-	if (socialLinks.length > 0) {
-		await tx.insert(serviceProviderSocialLinkTable).values(socialLinks);
-	}
-
-	if (weeklyHours.length > 0) {
-		await tx.insert(serviceProviderWeeklyHoursTable).values(
-			weeklyHours.map((slot) => ({
-				serviceProviderId: provider.id,
-				locationId: primaryLocation.id,
-				weekday: slot.weekday,
-				startTime: slot.startTime,
-				endTime: slot.endTime,
-			})),
-		);
-	}
-
-	await assignUserToOsteopathyTeam(tx, user.id, serviceId);
-
-	await tx
-		.update(userTable)
-		.set({ role: "service_provider" })
-		.where(eq(userTable.id, user.id));
 
 	return {
 		ok: true,

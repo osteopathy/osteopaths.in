@@ -53,6 +53,11 @@ async function seedDefault() {
 					slug: OSTEOPATHY_SERVICE_SLUG,
 					description: OSTEOPATHY_SERVICE_DESCRIPTION,
 					organizationId: organization.id,
+					// Osteopathy's real-world onboarding behavior today is "every
+					// application auto-approves" (there is no manual review step
+					// live yet) — seed it explicitly so a fresh database never
+					// regresses to the new "manual" default and gets stuck.
+					applicationReviewMode: "auto_approve",
 					createdAt: new Date(),
 				})
 				.returning({ id: serviceTable.id, organizationId: serviceTable.organizationId }))[0];

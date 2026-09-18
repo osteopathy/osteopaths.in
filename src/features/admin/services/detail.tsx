@@ -11,6 +11,7 @@ import { Input } from "#/components/ui/input";
 import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { toast } from "#/components/ui/toast";
+import { ApplicationsCard } from "./applications";
 import {
 	addServiceSpecializationFn,
 	addServiceStatDefinitionFn,
@@ -50,17 +51,31 @@ function availableActions(status: AdminServiceDetails["service"]["status"]): Lif
 	return ["activate"]; // deactivated
 }
 
+const APPLICATION_REVIEW_MODE_LABELS: Record<AdminServiceDetails["service"]["applicationReviewMode"], string> = {
+	manual: "Manual review",
+	auto_approve: "Auto-approve",
+};
+const APPLICATION_REVIEW_MODE_DESCRIPTIONS: Record<AdminServiceDetails["service"]["applicationReviewMode"], string> = {
+	manual: "Every onboarding application waits in the review queue below until an admin approves or rejects it.",
+	auto_approve: "Onboarding applications skip review — the provider profile is created the instant someone submits.",
+};
+
 function EditServiceCard({ service }: { service: AdminServiceDetails["service"] }) {
 	const [name, setName] = useState(service.name);
 	const [description, setDescription] = useState(service.description);
+	const [applicationReviewMode, setApplicationReviewMode] = useState(service.applicationReviewMode);
 	const [reason, setReason] = useState("");
 	const updateService = useServerFn(updateServiceFn);
 	const queryClient = useQueryClient();
 
-	const dirty = name.trim() !== service.name || description.trim() !== service.description;
+	const dirty =
+		name.trim() !== service.name ||
+		description.trim() !== service.description ||
+		applicationReviewMode !== service.applicationReviewMode;
 
 	const mutation = useMutation({
-		mutationFn: () => updateService({ data: { serviceId: service.id, name, description, reason: reason || undefined } }),
+		mutationFn: () =>
+			updateService({ data: { serviceId: service.id, name, description, applicationReviewMode, reason: reason || undefined } }),
 		onSuccess: () => {
 			setReason("");
 			void queryClient.invalidateQueries({ queryKey: ["admin", "service", service.id] });
@@ -92,6 +107,21 @@ function EditServiceCard({ service }: { service: AdminServiceDetails["service"] 
 			<div className="space-y-1.5">
 				<Label htmlFor="edit-description">Description</Label>
 				<Textarea id="edit-description" value={description} onChange={(event) => setDescription(event.target.value)} />
+			</div>
+			<div className="space-y-1.5">
+				<Label htmlFor="edit-application-review-mode">Application review mode</Label>
+				<select
+					id="edit-application-review-mode"
+					className="h-9 w-full rounded-md border border-input bg-transparent px-3 text-sm shadow-sm"
+					value={applicationReviewMode}
+					onChange={(event) =>
+						setApplicationReviewMode(event.target.value as AdminServiceDetails["service"]["applicationReviewMode"])
+					}
+				>
+					<option value="manual">{APPLICATION_REVIEW_MODE_LABELS.manual}</option>
+					<option value="auto_approve">{APPLICATION_REVIEW_MODE_LABELS.auto_approve}</option>
+				</select>
+				<p className="text-xs text-muted-foreground">{APPLICATION_REVIEW_MODE_DESCRIPTIONS[applicationReviewMode]}</p>
 			</div>
 			{dirty ? (
 				<div className="space-y-1.5">
@@ -471,6 +501,16 @@ export function AdminServiceDetailPage({ serviceId }: { serviceId: string }) {
 					<h2 className="mb-3 font-semibold">Stat definitions</h2>
 					<StatDefinitionsCard serviceId={service.id} statDefinitions={statDefinitions} />
 				</div>
+			</section>
+
+			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+				<h2 className="mb-3 font-semibold">Onboarding applications</h2>
+				<p className="mb-3 text-sm text-muted-foreground">
+					{service.applicationReviewMode === "manual"
+						? "This Service is in manual review — approve or reject applications below."
+						: "This Service auto-approves applications on submission. Past applications still show up here."}
+				</p>
+				<ApplicationsCard serviceId={service.id} />
 			</section>
 
 			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">

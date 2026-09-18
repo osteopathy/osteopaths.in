@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react"
+import { useQuery } from "@tanstack/react-query"
+import { useServerFn } from "@tanstack/react-start"
 import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
-import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { getOnboardingPrefillFn, submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
 import { getOnboardingStepIndex } from "#/features/osteopathy/onboarding-navigation"
 import { authClient } from "#/lib/auth-client"
 import { Badge } from "@/components/ui/badge"
@@ -83,6 +85,37 @@ function OsteopathyOnboardingPage() {
 	const stepperNavViewport = useRef<HTMLDivElement>(null)
 	const [draftValues] = useState(readOnboardingDraft)
 	const { data: session } = authClient.useSession()
+	const loadOnboardingPrefill = useServerFn(getOnboardingPrefillFn)
+	// Prefills a second (or further) application's contact/location fields
+	// from the User's existing approved provider profile in another Service —
+	// form-UX convenience only, every field stays fully editable and this
+	// never shortcuts review. Only meaningful once signed in, since an
+	// anonymous applicant has no existing profile to prefill from yet.
+	const { data: prefillData } = useQuery({
+		queryKey: ["onboarding-prefill", service, session?.user?.id ?? null],
+		queryFn: () => loadOnboardingPrefill({ data: { service } }),
+		enabled: Boolean(session?.user?.id),
+	})
+	const prefillValues = prefillData
+		? {
+			...(prefillData.fullName ? { fullName: prefillData.fullName } : {}),
+			...(prefillData.supportPhone ? { supportPhone: prefillData.supportPhone } : {}),
+			...(prefillData.whatsappNumber ? { whatsappNumber: prefillData.whatsappNumber } : {}),
+			...(prefillData.supportEmail ? { supportEmail: prefillData.supportEmail } : {}),
+			...(prefillData.placeName ? { placeName: prefillData.placeName } : {}),
+			...(prefillData.address
+				? {
+					address: {
+						street: prefillData.address.street,
+						city: prefillData.address.city,
+						state: prefillData.address.state,
+						postalCode: prefillData.address.postalCode ?? undefined,
+						country: prefillData.address.country,
+					},
+				}
+				: {}),
+		}
+		: {}
 	const [accountPassword, setAccountPassword] = useState("")
 	const [confirmPassword, setConfirmPassword] = useState("")
 	const [accountError, setAccountError] = useState<string | null>(null)
@@ -200,10 +233,17 @@ function OsteopathyOnboardingPage() {
 				</h1>
 
 				<Form
+					// Remounts once the prefill query resolves so tanstack-form
+					// picks up the new defaultValues (its own defaultValues aren't
+					// reactive after the initial mount). `draftValues` always wins
+					// over prefill below, so an in-progress local draft is safe —
+					// the only edge case is edits made in the brief window before
+					// prefill resolves, which this remount would lose.
+					key={prefillData ? "with-prefill" : "initial"}
 					className="space-y-6 sm:space-y-8"
 					noValidate
 					fields={onboardingFields}
-					defaultValues={{ ...draftValues, service }}
+					defaultValues={{ ...prefillValues, ...draftValues, service }}
 					onValuesChange={(values) => {
 						try {
 							window.localStorage.setItem(ONBOARDING_DRAFT_STORAGE_KEY, JSON.stringify(values))

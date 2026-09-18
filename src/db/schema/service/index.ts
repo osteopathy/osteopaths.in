@@ -8,12 +8,27 @@ import { userApplicationTable } from "../user/application";
 import { organizationTable } from "../organization";
 import { articleServiceTable } from "../article/service";
 
+/**
+ * Lifecycle of a Service vertical, managed from the admin console:
+ * - draft: created but not yet open — no onboarding, no public listing.
+ * - active: open for new provider onboarding and publicly listed.
+ * - retired: blocks new onboarding only; existing providers untouched and
+ *   stay publicly listed. Reversible back to active.
+ * - deactivated: blocks new onboarding and unlists every provider under the
+ *   Service from public/directory view, without deleting any data.
+ *   Reversible back to active.
+ */
+export const serviceStatuses = ["draft", "active", "retired", "deactivated"] as const;
+export type ServiceStatus = (typeof serviceStatuses)[number];
+
 export const serviceTable = createTable("service", {
 	id,
 	name: text("name").notNull(),
-	/** URL segment identifying this vertical, e.g. "osteopathy". */
+	/** URL segment identifying this vertical, e.g. "osteopathy". Immutable
+	 * after creation — never exposed for edit once the row is saved. */
 	slug: text("slug").notNull().unique(),
 	description: text("description").notNull(),
+	status: text("status", { enum: serviceStatuses }).notNull().default("draft"),
 	/** This vertical's own (hidden, never user-facing) organization — used
 	 * purely to scope admin/verification permissions per vertical via the
 	 * better-auth `organization` plugin's member roles. A real, visible

@@ -12,6 +12,7 @@ import { Label } from "#/components/ui/label";
 import { Textarea } from "#/components/ui/textarea";
 import { toast } from "#/components/ui/toast";
 import { ApplicationsCard } from "./applications";
+import { CommunityModerationCard } from "./community";
 import {
 	addServiceSpecializationFn,
 	addServiceStatDefinitionFn,
@@ -425,7 +426,7 @@ function AuditLogTable({ entries }: { entries: AdminServiceAuditEntry[] }) {
 			{entries.map((entry) => (
 				<li key={entry.id} className="rounded-lg border border-border bg-background p-3 text-sm">
 					<div className="flex flex-wrap items-center justify-between gap-2">
-						<span className="font-medium capitalize">{entry.action}</span>
+						<span className="font-medium capitalize">{entry.action.replace(/_/g, " ")}</span>
 						<span className="text-xs text-muted-foreground">{formatDateTime(entry.createdAt)}</span>
 					</div>
 					<p className="mt-1 text-xs text-muted-foreground">
@@ -511,6 +512,14 @@ export function AdminServiceDetailPage({ serviceId }: { serviceId: string }) {
 						: "This Service auto-approves applications on submission. Past applications still show up here."}
 				</p>
 				<ApplicationsCard serviceId={service.id} />
+			</section>
+
+			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+				<h2 className="mb-3 font-semibold">Community room</h2>
+				<p className="mb-3 text-sm text-muted-foreground">
+					Every approved provider auto-joins this Service's community room. Mute or remove a provider, or remove a message — every action is recorded in the audit log below.
+				</p>
+				<CommunityModerationCard serviceId={service.id} />
 			</section>
 
 			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">

@@ -12,6 +12,13 @@ export const serviceAuditActions = [
 	"deactivate",
 	"reactivate",
 	"delete",
+	// Service community room moderation (ticket 04) — `targetUserId` carries
+	// the affected provider's userId and, for message removal,
+	// `targetMessageId` carries the removed `service_community_message` id.
+	"community_message_removed",
+	"community_member_muted",
+	"community_member_removed",
+	"community_member_reinstated",
 ] as const;
 export type ServiceAuditAction = (typeof serviceAuditActions)[number];
 
@@ -38,6 +45,13 @@ export const serviceAuditLogTable = createTable(
 		reason: text("reason"),
 		beforeStatus: text("before_status"),
 		afterStatus: text("after_status"),
+		/** Community moderation only: the affected provider's userId. Not
+		 * foreign-keyed, for the same reason as the rest of this table — the
+		 * audit trail must survive the target User's account being removed. */
+		targetUserId: text("target_user_id"),
+		/** Community moderation only: the `service_community_message.id`
+		 * removed by this action, when the action is a message removal. */
+		targetMessageId: text("target_message_id"),
 		createdAt: integer("created_at", { mode: "timestamp_ms" })
 			.default(sql`(cast(unixepoch('subsecond') * 1000 as integer))`)
 			.notNull()

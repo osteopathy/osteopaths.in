@@ -16,6 +16,8 @@ import { listEventsFn } from "./events/functions";
 import type { EventRecord } from "./events/server";
 import { inboxClient } from "./inbox/client";
 import type { InboxData, InboxMessage } from "./inbox/types";
+import { communityClient } from "./community/client";
+import type { CommunityMembership, CommunityMessage } from "./community/types";
 import { listOfferingsFn } from "./offerings/functions";
 import type { OfferingRecord } from "./offerings/server";
 import { getProviderProfileSummaryFn } from "../osteopathy/provider-profile.functions";
@@ -29,6 +31,9 @@ import type { ProviderPageContentEditorData } from "./page-content/server";
 
 export const INBOX_SUMMARY_QUERY_KEY = ["provider-app", "inbox", "summary"] as const;
 export const inboxConversationQueryKey = (conversationId: string) => ["provider-app", "inbox", "conversation", conversationId] as const;
+
+export const communityMembershipQueryKey = (service: string) => ["provider-app", "community", "membership", service] as const;
+export const communityMessagesQueryKey = (service: string) => ["provider-app", "community", "messages", service] as const;
 
 export const providerAppQueryKeys = {
 	appointments: ["provider-app", "appointments"] as const,
@@ -51,6 +56,8 @@ export const providerAppQueryKeys = {
 	pageContent: ["provider-app", "page-content"] as const,
 	inboxSummary: INBOX_SUMMARY_QUERY_KEY,
 	inboxConversation: inboxConversationQueryKey,
+	communityMembership: communityMembershipQueryKey,
+	communityMessages: communityMessagesQueryKey,
 } as const;
 
 const AUTH_PRELOAD_ERRORS = new Set([
@@ -229,5 +236,19 @@ export function inboxConversationQueryOptions(service: string, conversationId: s
 	return queryOptions<InboxMessage[]>({
 		queryKey: providerAppQueryKeys.inboxConversation(conversationId),
 		queryFn: () => inboxClient.listConversationHistory(service, conversationId),
+	});
+}
+
+export function communityMembershipQueryOptions(service: string) {
+	return queryOptions<CommunityMembership>({
+		queryKey: providerAppQueryKeys.communityMembership(service),
+		queryFn: () => communityClient.getMembership(service),
+	});
+}
+
+export function communityMessagesQueryOptions(service: string) {
+	return queryOptions<CommunityMessage[]>({
+		queryKey: providerAppQueryKeys.communityMessages(service),
+		queryFn: () => communityClient.listMessages(service),
 	});
 }

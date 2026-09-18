@@ -28,6 +28,7 @@ import { Route as ServiceAppointmentsRouteImport } from './routes/$service/appoi
 import { Route as ServiceArticlesRouteImport } from './routes/$service/articles'
 import { Route as ServiceAvailabilityRouteImport } from './routes/$service/availability'
 import { Route as ServiceClientsRouteImport } from './routes/$service/clients'
+import { Route as ServiceCommunityRouteImport } from './routes/$service/community'
 import { Route as ServiceCredentialsRouteImport } from './routes/$service/credentials'
 import { Route as ServiceDashboardRouteImport } from './routes/$service/dashboard'
 import { Route as ServiceEventsRouteImport } from './routes/$service/events'
@@ -59,6 +60,9 @@ import { Route as ApiInboxAuthorizeRouteImport } from './routes/api/inbox/author
 import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
 import { Route as ApiInboxMessagesRouteImport } from './routes/api/inbox/messages'
 import { Route as ApiOgUsernameRouteImport } from './routes/api/og/$username'
+import { Route as ApiServiceCommunityAuthorizeRouteImport } from './routes/api/service-community/authorize'
+import { Route as ApiServiceCommunityHistoryRouteImport } from './routes/api/service-community/history'
+import { Route as ApiServiceCommunityMessagesRouteImport } from './routes/api/service-community/messages'
 import { Route as ApiUploadthingIndexRouteImport } from './routes/api/uploadthing/index'
 import { Route as ApiPaymentsRazorpayWebhookRouteImport } from './routes/api/payments/razorpay/webhook'
 import { Route as ApiPaymentsReceiptsPaymentIdRouteImport } from './routes/api/payments/receipts/$paymentId'
@@ -157,6 +161,11 @@ const ServiceAvailabilityRoute = ServiceAvailabilityRouteImport.update({
 const ServiceClientsRoute = ServiceClientsRouteImport.update({
   id: '/clients',
   path: '/clients',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceCommunityRoute = ServiceCommunityRouteImport.update({
+  id: '/community',
+  path: '/community',
   getParentRoute: () => ServiceRoute,
 } as any)
 const ServiceCredentialsRoute = ServiceCredentialsRouteImport.update({
@@ -316,6 +325,24 @@ const ApiOgUsernameRoute = ApiOgUsernameRouteImport.update({
   path: '/api/og/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiServiceCommunityAuthorizeRoute =
+  ApiServiceCommunityAuthorizeRouteImport.update({
+    id: '/api/service-community/authorize',
+    path: '/api/service-community/authorize',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServiceCommunityHistoryRoute =
+  ApiServiceCommunityHistoryRouteImport.update({
+    id: '/api/service-community/history',
+    path: '/api/service-community/history',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiServiceCommunityMessagesRoute =
+  ApiServiceCommunityMessagesRouteImport.update({
+    id: '/api/service-community/messages',
+    path: '/api/service-community/messages',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiUploadthingIndexRoute = ApiUploadthingIndexRouteImport.update({
   id: '/api/uploadthing/',
   path: '/api/uploadthing/',
@@ -355,6 +382,7 @@ export interface FileRoutesByFullPath {
   '/$service/articles': typeof ServiceArticlesRouteWithChildren
   '/$service/availability': typeof ServiceAvailabilityRoute
   '/$service/clients': typeof ServiceClientsRouteWithChildren
+  '/$service/community': typeof ServiceCommunityRoute
   '/$service/credentials': typeof ServiceCredentialsRoute
   '/$service/dashboard': typeof ServiceDashboardRoute
   '/$service/events': typeof ServiceEventsRoute
@@ -381,6 +409,9 @@ export interface FileRoutesByFullPath {
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
+  '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
+  '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
+  '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
   '/$service/articles/': typeof ServiceArticlesIndexRoute
   '/$service/clients/': typeof ServiceClientsIndexRoute
   '/$service/inbox/': typeof ServiceInboxIndexRoute
@@ -407,6 +438,7 @@ export interface FileRoutesByTo {
   '/$service/appointment-booking': typeof ServiceAppointmentBookingRoute
   '/$service/appointments': typeof ServiceAppointmentsRoute
   '/$service/availability': typeof ServiceAvailabilityRoute
+  '/$service/community': typeof ServiceCommunityRoute
   '/$service/credentials': typeof ServiceCredentialsRoute
   '/$service/dashboard': typeof ServiceDashboardRoute
   '/$service/events': typeof ServiceEventsRoute
@@ -433,6 +465,9 @@ export interface FileRoutesByTo {
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
+  '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
+  '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
+  '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
   '/$service/articles': typeof ServiceArticlesIndexRoute
   '/$service/clients': typeof ServiceClientsIndexRoute
   '/$service/inbox': typeof ServiceInboxIndexRoute
@@ -463,6 +498,7 @@ export interface FileRoutesById {
   '/$service/articles': typeof ServiceArticlesRouteWithChildren
   '/$service/availability': typeof ServiceAvailabilityRoute
   '/$service/clients': typeof ServiceClientsRouteWithChildren
+  '/$service/community': typeof ServiceCommunityRoute
   '/$service/credentials': typeof ServiceCredentialsRoute
   '/$service/dashboard': typeof ServiceDashboardRoute
   '/$service/events': typeof ServiceEventsRoute
@@ -489,6 +525,9 @@ export interface FileRoutesById {
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
+  '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
+  '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
+  '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
   '/$service/articles/': typeof ServiceArticlesIndexRoute
   '/$service/clients/': typeof ServiceClientsIndexRoute
   '/$service/inbox/': typeof ServiceInboxIndexRoute
@@ -520,6 +559,7 @@ export interface FileRouteTypes {
     | '/$service/articles'
     | '/$service/availability'
     | '/$service/clients'
+    | '/$service/community'
     | '/$service/credentials'
     | '/$service/dashboard'
     | '/$service/events'
@@ -546,6 +586,9 @@ export interface FileRouteTypes {
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
+    | '/api/service-community/authorize'
+    | '/api/service-community/history'
+    | '/api/service-community/messages'
     | '/$service/articles/'
     | '/$service/clients/'
     | '/$service/inbox/'
@@ -572,6 +615,7 @@ export interface FileRouteTypes {
     | '/$service/appointment-booking'
     | '/$service/appointments'
     | '/$service/availability'
+    | '/$service/community'
     | '/$service/credentials'
     | '/$service/dashboard'
     | '/$service/events'
@@ -598,6 +642,9 @@ export interface FileRouteTypes {
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
+    | '/api/service-community/authorize'
+    | '/api/service-community/history'
+    | '/api/service-community/messages'
     | '/$service/articles'
     | '/$service/clients'
     | '/$service/inbox'
@@ -627,6 +674,7 @@ export interface FileRouteTypes {
     | '/$service/articles'
     | '/$service/availability'
     | '/$service/clients'
+    | '/$service/community'
     | '/$service/credentials'
     | '/$service/dashboard'
     | '/$service/events'
@@ -653,6 +701,9 @@ export interface FileRouteTypes {
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
+    | '/api/service-community/authorize'
+    | '/api/service-community/history'
+    | '/api/service-community/messages'
     | '/$service/articles/'
     | '/$service/clients/'
     | '/$service/inbox/'
@@ -681,6 +732,9 @@ export interface RootRouteChildren {
   ApiInboxHistoryRoute: typeof ApiInboxHistoryRoute
   ApiInboxMessagesRoute: typeof ApiInboxMessagesRoute
   ApiOgUsernameRoute: typeof ApiOgUsernameRoute
+  ApiServiceCommunityAuthorizeRoute: typeof ApiServiceCommunityAuthorizeRoute
+  ApiServiceCommunityHistoryRoute: typeof ApiServiceCommunityHistoryRoute
+  ApiServiceCommunityMessagesRoute: typeof ApiServiceCommunityMessagesRoute
   ApiUploadthingIndexRoute: typeof ApiUploadthingIndexRoute
   ApiPaymentsRazorpayWebhookRoute: typeof ApiPaymentsRazorpayWebhookRoute
   ApiPaymentsReceiptsPaymentIdRoute: typeof ApiPaymentsReceiptsPaymentIdRoute
@@ -819,6 +873,13 @@ declare module '@tanstack/react-router' {
       path: '/clients'
       fullPath: '/$service/clients'
       preLoaderRoute: typeof ServiceClientsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/community': {
+      id: '/$service/community'
+      path: '/community'
+      fullPath: '/$service/community'
+      preLoaderRoute: typeof ServiceCommunityRouteImport
       parentRoute: typeof ServiceRoute
     }
     '/$service/credentials': {
@@ -1038,6 +1099,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOgUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/service-community/authorize': {
+      id: '/api/service-community/authorize'
+      path: '/api/service-community/authorize'
+      fullPath: '/api/service-community/authorize'
+      preLoaderRoute: typeof ApiServiceCommunityAuthorizeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/service-community/history': {
+      id: '/api/service-community/history'
+      path: '/api/service-community/history'
+      fullPath: '/api/service-community/history'
+      preLoaderRoute: typeof ApiServiceCommunityHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/service-community/messages': {
+      id: '/api/service-community/messages'
+      path: '/api/service-community/messages'
+      fullPath: '/api/service-community/messages'
+      preLoaderRoute: typeof ApiServiceCommunityMessagesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/uploadthing/': {
       id: '/api/uploadthing/'
       path: '/api/uploadthing'
@@ -1113,6 +1195,7 @@ interface ServiceRouteChildren {
   ServiceArticlesRoute: typeof ServiceArticlesRouteWithChildren
   ServiceAvailabilityRoute: typeof ServiceAvailabilityRoute
   ServiceClientsRoute: typeof ServiceClientsRouteWithChildren
+  ServiceCommunityRoute: typeof ServiceCommunityRoute
   ServiceCredentialsRoute: typeof ServiceCredentialsRoute
   ServiceDashboardRoute: typeof ServiceDashboardRoute
   ServiceEventsRoute: typeof ServiceEventsRoute
@@ -1139,6 +1222,7 @@ const ServiceRouteChildren: ServiceRouteChildren = {
   ServiceArticlesRoute: ServiceArticlesRouteWithChildren,
   ServiceAvailabilityRoute: ServiceAvailabilityRoute,
   ServiceClientsRoute: ServiceClientsRouteWithChildren,
+  ServiceCommunityRoute: ServiceCommunityRoute,
   ServiceCredentialsRoute: ServiceCredentialsRoute,
   ServiceDashboardRoute: ServiceDashboardRoute,
   ServiceEventsRoute: ServiceEventsRoute,
@@ -1191,6 +1275,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInboxHistoryRoute: ApiInboxHistoryRoute,
   ApiInboxMessagesRoute: ApiInboxMessagesRoute,
   ApiOgUsernameRoute: ApiOgUsernameRoute,
+  ApiServiceCommunityAuthorizeRoute: ApiServiceCommunityAuthorizeRoute,
+  ApiServiceCommunityHistoryRoute: ApiServiceCommunityHistoryRoute,
+  ApiServiceCommunityMessagesRoute: ApiServiceCommunityMessagesRoute,
   ApiUploadthingIndexRoute: ApiUploadthingIndexRoute,
   ApiPaymentsRazorpayWebhookRoute: ApiPaymentsRazorpayWebhookRoute,
   ApiPaymentsReceiptsPaymentIdRoute: ApiPaymentsReceiptsPaymentIdRoute,

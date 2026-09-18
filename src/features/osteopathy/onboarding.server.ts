@@ -4,6 +4,7 @@ import {
 	organizationMemberTable,
 	organizationTeamMemberTable,
 	organizationTeamTable,
+	serviceCommunityMembershipTable,
 	serviceProviderCredentialTable,
 	serviceProviderOfferingTable,
 	serviceProviderLocationOfferingTable,
@@ -506,6 +507,16 @@ export async function createServiceProviderProfile(
 	if (!provider) {
 		throw new Error("Unable to create the service provider profile.");
 	}
+
+	// Auto-join the Service's community room the instant the provider row is
+	// created — same transaction, both onboarding paths (auto_approve here,
+	// and the admin-approval path in
+	// src/features/admin/services/applications.server.ts, which also calls
+	// this function). Both callers already guard against calling this twice
+	// for the same userId+serviceId pair (an "already has a provider
+	// profile" check runs before either call), so a plain insert is safe —
+	// no existing membership row can be present to conflict with.
+	await tx.insert(serviceCommunityMembershipTable).values({ serviceId: input.serviceId, userId: input.userId, status: "active" });
 
 	const offerings = buildOnboardingOfferings(
 		provider.id,

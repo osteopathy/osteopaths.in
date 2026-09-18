@@ -3,6 +3,14 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { applicationReviewModes } from "#/db/schema";
 import { approveApplication, listServiceApplications, rejectApplication } from "./applications.server";
+import {
+	listCommunityMembers,
+	listCommunityMessagesForAdmin,
+	muteCommunityMember,
+	reinstateCommunityMember,
+	removeCommunityMember,
+	removeCommunityMessage,
+} from "./community.server";
 import { lifecycleActions } from "./lifecycle";
 import {
 	addServiceSpecialization,
@@ -155,3 +163,41 @@ export const rejectApplicationSchema = z.object({
 export const rejectApplicationFn = createServerFn({ method: "POST" })
 	.validator(rejectApplicationSchema)
 	.handler(async ({ data }) => rejectApplication(getRequest().headers, data));
+
+export const listCommunityMembersSchema = z.object({ serviceId: z.string().trim().min(1) });
+
+export const listCommunityMembersFn = createServerFn({ method: "GET" })
+	.validator(listCommunityMembersSchema)
+	.handler(async ({ data }) => listCommunityMembers(getRequest().headers, data.serviceId));
+
+export const listCommunityMessagesFn = createServerFn({ method: "GET" })
+	.validator(listCommunityMembersSchema)
+	.handler(async ({ data }) => listCommunityMessagesForAdmin(getRequest().headers, data.serviceId));
+
+const moderationReasonSchema = z.string().trim().max(2000).optional();
+
+export const removeCommunityMessageSchema = z.object({
+	messageId: z.string().trim().min(1),
+	reason: moderationReasonSchema,
+});
+
+export const removeCommunityMessageFn = createServerFn({ method: "POST" })
+	.validator(removeCommunityMessageSchema)
+	.handler(async ({ data }) => removeCommunityMessage(getRequest().headers, data));
+
+export const communityMembershipActionSchema = z.object({
+	membershipId: z.string().trim().min(1),
+	reason: moderationReasonSchema,
+});
+
+export const muteCommunityMemberFn = createServerFn({ method: "POST" })
+	.validator(communityMembershipActionSchema)
+	.handler(async ({ data }) => muteCommunityMember(getRequest().headers, data));
+
+export const removeCommunityMemberFn = createServerFn({ method: "POST" })
+	.validator(communityMembershipActionSchema)
+	.handler(async ({ data }) => removeCommunityMember(getRequest().headers, data));
+
+export const reinstateCommunityMemberFn = createServerFn({ method: "POST" })
+	.validator(communityMembershipActionSchema)
+	.handler(async ({ data }) => reinstateCommunityMember(getRequest().headers, data));

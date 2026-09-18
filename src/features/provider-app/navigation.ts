@@ -1,5 +1,6 @@
 import {
 	Calendar03Icon,
+	ChattingIcon,
 	CreditCardIcon,
 	Clock01Icon,
 	CommentIcon,
@@ -55,6 +56,7 @@ export const PROVIDER_APP_MODULE_META: Record<
 	articles: { label: "Articles", to: "/$service/articles", icon: QuillWrite01Icon },
 	availability: { label: "Availability", to: "/$service/availability", icon: Clock01Icon },
 	inbox: { label: "Inbox", to: "/$service/inbox", icon: InboxIcon },
+	community: { label: "Community", to: "/$service/community", icon: ChattingIcon },
 	notifications: { label: "Notifications", to: "/$service/notifications", icon: Notification02Icon },
 	analytics: { label: "Analytics", to: "/$service/analytics", icon: Notification02Icon },
 	"public-details": { label: "Public Details", to: "/$service/public-details", icon: IdIcon },

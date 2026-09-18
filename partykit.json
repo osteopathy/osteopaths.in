@@ -5,7 +5,8 @@
 	"domain": "party.osteopaths.in",
 	"compatibilityDate": "2026-07-21",
   "parties": {
-    "conversation": "./party/conversation.ts"
+    "conversation": "./party/conversation.ts",
+    "service-community": "./party/service-community.ts"
   },
 	"migrations": [
     {

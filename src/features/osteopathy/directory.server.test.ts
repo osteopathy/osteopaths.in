@@ -1,7 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { selectPublicSocialLinks } from "./public-social-links";
+import { extractSqlParamValues } from "#/test-support/extract-sql-params";
 
-const { fakeDb } = vi.hoisted(() => {
+const { fakeDb, capturedConditions } = vi.hoisted(() => {
+	const capturedConditions: unknown[] = [];
 	let queryIndex = 0;
 	const provider = {
 		id: "provider-1",
@@ -35,15 +37,20 @@ const { fakeDb } = vi.hoisted(() => {
 			from: () => chain,
 			innerJoin: () => chain,
 			leftJoin: () => chain,
-			where: () => chain,
+			where: (condition: unknown) => {
+				capturedConditions.push(condition);
+				return chain;
+			},
 			orderBy: () => chain,
 			limit: () => chain,
+			offset: () => chain,
 			then: (resolve: (value: unknown[]) => unknown) => resolve(rows),
 		};
 		return chain;
 	};
 
 	return {
+		capturedConditions,
 		fakeDb: {
 			select: () => query(queryIndex++ === 0 ? [provider] : []),
 		},
@@ -91,5 +98,50 @@ describe("getOsteopathProfileByUsername", () => {
 				expect.objectContaining({ key: "total_testimonials", label: "Total testimonials", value: "0" }),
 			]),
 		});
+	});
+
+	it("resolves against whichever Service the provider belongs to, not a hardcoded slug, while still gating on Service-status visibility", async () => {
+		const { getOsteopathProfileByUsername } = await import("./directory.server");
+		capturedConditions.length = 0;
+
+		await getOsteopathProfileByUsername("rajas-chaudhari");
+
+		const params = extractSqlParamValues(capturedConditions.at(-1));
+		expect(params).toEqual(expect.arrayContaining(["active", "retired"]));
+		expect(params).not.toContain("osteopathy");
+	});
+});
+
+describe("getOsteopathDirectory Service-status visibility", () => {
+	it("scopes the directory to the requested Service slug and to active/retired Service status", async () => {
+		const { getOsteopathDirectory } = await import("./directory.server");
+		capturedConditions.length = 0;
+
+		await getOsteopathDirectory("photography", {});
+
+		const params = extractSqlParamValues(capturedConditions.at(-1));
+		expect(params).toEqual(expect.arrayContaining(["photography", "active", "retired"]));
+	});
+});
+
+describe("getPublicOsteopathUsernames Service-status visibility", () => {
+	it("gates on active/retired Service status regardless of whether a slug is passed", async () => {
+		const { getPublicOsteopathUsernames } = await import("./directory.server");
+		capturedConditions.length = 0;
+
+		await getPublicOsteopathUsernames();
+
+		const params = extractSqlParamValues(capturedConditions.at(-1));
+		expect(params).toEqual(expect.arrayContaining(["active", "retired"]));
+	});
+
+	it("additionally scopes to a Service slug when one is passed", async () => {
+		const { getPublicOsteopathUsernames } = await import("./directory.server");
+		capturedConditions.length = 0;
+
+		await getPublicOsteopathUsernames("osteopathy");
+
+		const params = extractSqlParamValues(capturedConditions.at(-1));
+		expect(params).toEqual(expect.arrayContaining(["osteopathy", "active", "retired"]));
 	});
 });

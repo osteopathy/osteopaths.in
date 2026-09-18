@@ -1,17 +1,17 @@
-import { OsteopathyLandingPage } from '#/features/osteopathy/landing-page'
-import { osteopathDirectoryQueryOptions } from '#/features/osteopathy/directory.query-options'
+import { ServiceHubPage } from '#/features/services/hub-page'
+import { visibleServicesQueryOptions } from '#/features/services/directory.query-options'
 import { createFileRoute } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/')({
-	loader: ({ context }) => context.queryClient.ensureQueryData(osteopathDirectoryQueryOptions()),
+	loader: ({ context }) => context.queryClient.ensureQueryData(visibleServicesQueryOptions()),
 	head: () => ({
 		meta: [
-			{ title: 'Find an Osteopath Near You | osteopaths.in' },
+			{ title: 'Find a Service Provider Near You | osteopaths.in' },
 			{
 				name: 'description',
-				content: 'Compare active osteopath public profiles by location, experience, services, and practice details.',
+				content: 'Browse every service on the platform and step into the directory that fits what you need.',
 			},
 		],
 	}),
-	component: OsteopathyLandingPage,
+	component: ServiceHubPage,
 })

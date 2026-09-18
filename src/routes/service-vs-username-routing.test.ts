@@ -64,6 +64,7 @@ describe("/$service loader branching", () => {
 		const result = await (ServiceRoute.options.loader as any)({
 			context: { queryClient, serviceSlugSet },
 			params: { service: "osteopathy" },
+			location: { pathname: "/osteopathy/dashboard" },
 		});
 		expect(result.kind).toBe("service");
 	});
@@ -77,10 +78,47 @@ describe("/$service loader branching", () => {
 			const result = await (ServiceRoute.options.loader as any)({
 				context: { queryClient, serviceSlugSet },
 				params: { service: username },
+				location: { pathname: `/${username}` },
 			});
 			expect(result.kind).toBe("username");
 		},
 	);
+
+	it("resolves the bare root of a known Service slug into the service-directory branch", async () => {
+		const serviceSlugSet = new Set(["osteopathy", "photography"]);
+		const queryClient = new QueryClient();
+		// Pre-seed the cache so the loader's `ensureQueryData` doesn't hit a
+		// real database — this exercises the loader's own root-vs-nested
+		// branching decision, not the query's DB behavior (covered separately
+		// in `features/services/directory.server.test.ts`).
+		queryClient.setQueryData(["services-hub", "visible-by-slug", "osteopathy"], {
+			id: "svc-1",
+			name: "Osteopathy",
+			slug: "osteopathy",
+			description: "Movement-first care.",
+			status: "active",
+		});
+		const result = await (ServiceRoute.options.loader as any)({
+			context: { queryClient, serviceSlugSet },
+			params: { service: "osteopathy" },
+			location: { pathname: "/osteopathy" },
+		});
+		expect(result.kind).toBe("service-directory");
+		expect(result.service).toMatchObject({ slug: "osteopathy" });
+	});
+
+	it("resolves the bare root of a draft/deactivated Service slug into an unreachable service-directory (null service)", async () => {
+		const serviceSlugSet = new Set(["osteopathy", "nutrition"]);
+		const queryClient = new QueryClient();
+		queryClient.setQueryData(["services-hub", "visible-by-slug", "nutrition"], null);
+		const result = await (ServiceRoute.options.loader as any)({
+			context: { queryClient, serviceSlugSet },
+			params: { service: "nutrition" },
+			location: { pathname: "/nutrition" },
+		});
+		expect(result.kind).toBe("service-directory");
+		expect(result.service).toBeNull();
+	});
 });
 
 describe("/$service/articles loader branching (the one colliding sub-path)", () => {

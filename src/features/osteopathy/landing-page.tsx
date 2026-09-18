@@ -4,29 +4,40 @@ import { useEffect, useMemo, useState } from "react"
 import type { SelectItem } from "#/components/form/config"
 import { osteopathDirectoryQueryOptions } from "./directory.query-options"
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo"
+import type { PublicServiceSummary } from "#/features/services/directory.server"
 
-const careSteps = [
-	{
-		title: "Understand the approach",
-		body: "Osteopathy focuses on movement, function, and whole-body context, with treatment plans tailored to your goals.",
-	},
-	{
-		title: "Know your first visit",
-		body: "Expect a conversation about your history, an assessment with your consent, and a practical discussion of options.",
-	},
-	{
-		title: "Find with ease",
-		body: "Through location, and name you can contact to a osteopath nearby.",
-	},
-] as const
+type ServiceDirectoryPageProps = {
+	service: Pick<PublicServiceSummary, "slug" | "name" | "description">
+}
 
-const trustNotes = [
-	"Profiles are reviewed before they appear publicly",
-	"Compare by location, experience, and practice details",
-	"Use the about guide first if you are new to osteopathy",
-] as const
+function buildCareSteps(serviceName: string) {
+	return [
+		{
+			title: "Understand the approach",
+			body: `${serviceName} providers on this directory bring their own practices and treatment plans, tailored to your goals.`,
+		},
+		{
+			title: "Know your first visit",
+			body: "Expect a conversation about your history, an assessment with your consent, and a practical discussion of options.",
+		},
+		{
+			title: "Find with ease",
+			body: `Through location and name you can find and contact a ${serviceName} provider nearby.`,
+		},
+	] as const
+}
 
-export function OsteopathyLandingPage() {
+function buildTrustNotes(serviceName: string) {
+	return [
+		"Profiles are reviewed before they appear publicly",
+		"Compare by location, experience, and practice details",
+		`Use the about guide first if you are new to ${serviceName}`,
+	] as const
+}
+
+export function ServiceDirectoryPage({ service }: ServiceDirectoryPageProps) {
+	const careSteps = useMemo(() => buildCareSteps(service.name), [service.name])
+	const trustNotes = useMemo(() => buildTrustNotes(service.name), [service.name])
 	const [query, setQuery] = useState("")
 	const [country, setCountry] = useState("")
 	const [state, setState] = useState("")
@@ -128,7 +139,7 @@ export function OsteopathyLandingPage() {
 		}
 	}, [query, country, state, city, page])
 
-	const { data, isLoading, error } = useQuery(osteopathDirectoryQueryOptions(filters))
+	const { data, isLoading, error } = useQuery(osteopathDirectoryQueryOptions(service.slug, filters))
 	const providers = data?.providers ?? []
 	const totalPages = data?.totalPages ?? 1
 
@@ -142,11 +153,11 @@ export function OsteopathyLandingPage() {
 				<section className="grid gap-8 py-10 lg:grid-cols-[1.08fr_0.92fr] lg:items-end lg:py-16">
 					<div>
 						<p className="mb-5 inline-flex rounded-full bg-[#d9e879] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#193b35]">A clearer way into care</p>
-						<h1 className="max-w-3xl font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">Find care that makes sense for your <em className="text-[#2f8068]">body.</em></h1>
-						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5] sm:text-xl">Explore osteopaths by place and practice, then take the time to choose someone who fits your needs.</p>
+						<h1 className="max-w-3xl font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">Find <em className="text-[#2f8068]">{service.name}</em> that makes sense for you.</h1>
+						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5] sm:text-xl">{service.description || `Explore ${service.name} providers by place and practice, then take the time to choose someone who fits your needs.`}</p>
 						<div className="mt-8 flex flex-wrap gap-3">
-							<a href="#directory" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]">Find an osteopath</a>
-							<Link to="/$service/about" params={{ service: "osteopathy" }} className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/20 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#eef3e8] dark:hover:bg-white/10">Understand osteopathy</Link>
+							<a href="#directory" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]">Find a provider</a>
+							<Link to="/$service/about" params={{ service: service.slug }} className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/20 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#eef3e8] dark:hover:bg-white/10">Understand {service.name}</Link>
 						</div>
 					</div>
 					<div className="relative min-h-80 overflow-hidden rounded-[2rem] bg-[#2f8068] p-4 shadow-[18px_18px_0_#d9e879] sm:min-h-96">
@@ -209,7 +220,7 @@ export function OsteopathyLandingPage() {
 											<span className="wrap-break-word">@{provider.username}</span><span aria-hidden="true">•</span><span className="wrap-break-word">{provider.placeName || "Independent practice"}</span>
 										</div>
 										<h3 className="mt-2 font-[Georgia,serif] text-2xl leading-tight text-[#193b35] dark:text-[#eef3e8]">
-											<Link to="/$service" params={{ service: provider.username }} className="wrap-break-word no-underline transition-colors hover:text-[#2f8068]">{provider.placeName || "Osteopathic practice"}</Link>
+											<Link to="/$service" params={{ service: provider.username }} className="wrap-break-word no-underline transition-colors hover:text-[#2f8068]">{provider.placeName || `${service.name} practice`}</Link>
 										</h3>
 										<p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-sm font-medium text-[#4f6d63] dark:text-[#b9d0c5]">
 											<span>{[provider.city, provider.state, provider.country].filter(Boolean).join(", ") || "Location on profile"}</span>
@@ -245,7 +256,7 @@ export function OsteopathyLandingPage() {
 				</section>
 
 				<footer className="flex flex-col justify-between gap-4 border-t border-[#193b35]/15 py-7 text-sm text-[#4f6d63] dark:border-white/15 dark:text-[#b9d0c5] sm:flex-row sm:items-center">
-					<p>Osteopedia helps you begin with better questions.</p>
+					<p>This directory helps you begin with better questions.</p>
 					<ul className="flex flex-wrap gap-x-5 gap-y-2 font-semibold">{trustNotes.map((note) => <li key={note}>{note}</li>)}</ul>
 				</footer>
 			</div>

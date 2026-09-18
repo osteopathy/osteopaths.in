@@ -20,10 +20,13 @@ export function publicProfileQueryOptions(username: string) {
 	});
 }
 
-export function osteopathDirectoryQueryOptions(filters: OsteopathDirectoryFilters = {}) {
+export function osteopathDirectoryQueryOptions(
+	serviceSlug: string,
+	filters: OsteopathDirectoryFilters = {},
+) {
 	return queryOptions<OsteopathDirectoryResponse>({
-		queryKey: ["osteopathy-directory", filters] as const,
-		queryFn: () => getOsteopathDirectoryFn({ data: filters }),
+		queryKey: ["service-directory", serviceSlug, filters] as const,
+		queryFn: () => getOsteopathDirectoryFn({ data: { service: serviceSlug, ...filters } }),
 		staleTime: 60_000,
 	});
 }

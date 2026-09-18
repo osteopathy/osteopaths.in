@@ -113,7 +113,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const serviceSlugs = Route.useLoaderData()
 	const serviceSlugSet = useMemo(() => new Set(serviceSlugs), [serviceSlugs])
 	const isProviderRoute = isProviderRoutePath(pathname, serviceSlugSet)
-	const publicProfileRoute = isPublicProfileRoute(pathname)
+	const publicProfileRoute = isPublicProfileRoute(pathname, serviceSlugSet)
 	const showSiteChrome = !isProviderRoute && !publicProfileRoute
 
   return (

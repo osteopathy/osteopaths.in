@@ -15,16 +15,24 @@ export {
 } from "./public-articles.functions";
 
 export const getOsteopathDirectoryFn = createServerFn({ method: "GET" })
-	.validator((data: OsteopathDirectoryFilters) => ({
-		q: data?.q,
-		country: data?.country,
-		state: data?.state,
-		city: data?.city,
-		page: data?.page,
-		pageSize: data?.pageSize
-	}))
+	.validator((data: OsteopathDirectoryFilters & { service: string }) => {
+		if (!data?.service?.trim()) {
+			throw new Error("Service slug is required");
+		}
+
+		return {
+			service: data.service.trim(),
+			q: data?.q,
+			country: data?.country,
+			state: data?.state,
+			city: data?.city,
+			page: data?.page,
+			pageSize: data?.pageSize
+		};
+	})
 	.handler(async ({ data }): Promise<OsteopathDirectoryResponse> => {
-		return getOsteopathDirectory(data || {});
+		const { service, ...filters } = data;
+		return getOsteopathDirectory(service, filters);
 	});
 
 export const getOsteopathProfileByUsernameFn = createServerFn({ method: "GET" })

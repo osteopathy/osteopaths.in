@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gt, isNotNull, lte, like, ne, or } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNotNull, lte, like, ne, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	articleProviderTable,
@@ -31,13 +31,20 @@ export {
 	getPublicRelatedArticles,
 } from "./public-articles.server";
 
-const OSTEOPATHY_SLUG = "osteopathy";
+/**
+ * A Service's directory (and every provider under it) is only browsable
+ * client-facing while the Service is `active` or `retired` — `deactivated`
+ * hides it entirely and `draft` never had a reachable directory to begin
+ * with. See `serviceStatuses` in `#/db/schema/service/index.ts`.
+ */
+const DIRECTORY_VISIBLE_SERVICE_STATUSES = ["active", "retired"] as const;
 
 function isMissingPageContentTableError(error: unknown): boolean {
 	return error instanceof Error && error.message.includes("service_provider_page_content");
 }
 
 export async function getOsteopathDirectory(
+	serviceSlug: string,
 	filters: OsteopathDirectoryFilters
 ): Promise<OsteopathDirectoryResponse> {
 	const q = (filters.q || "").trim();
@@ -49,7 +56,8 @@ export async function getOsteopathDirectory(
 	const baseConditions = [
 		eq(serviceProviderTable.status, "active"),
 		eq(serviceProviderTable.visibilityType, "public"),
-		eq(serviceTable.slug, OSTEOPATHY_SLUG)
+		eq(serviceTable.slug, serviceSlug),
+		inArray(serviceTable.status, DIRECTORY_VISIBLE_SERVICE_STATUSES)
 	];
 
 	if (country) {
@@ -110,18 +118,27 @@ export async function getOsteopathDirectory(
 	return { providers, page, pageSize, total, totalPages };
 }
 
-export async function getPublicOsteopathUsernames(): Promise<string[]> {
+/**
+ * Public usernames visible for a sitemap/discovery listing. With no
+ * `serviceSlug`, returns every publicly-visible provider across every
+ * visible Service; passing a slug scopes it to that one Service.
+ */
+export async function getPublicOsteopathUsernames(serviceSlug?: string): Promise<string[]> {
+	const conditions = [
+		eq(serviceProviderTable.status, "active"),
+		eq(serviceProviderTable.visibilityType, "public"),
+		inArray(serviceTable.status, DIRECTORY_VISIBLE_SERVICE_STATUSES)
+	];
+
+	if (serviceSlug) {
+		conditions.push(eq(serviceTable.slug, serviceSlug));
+	}
+
 	const providers = await db
 		.select({ username: serviceProviderTable.username })
 		.from(serviceProviderTable)
 		.innerJoin(serviceTable, eq(serviceProviderTable.serviceId, serviceTable.id))
-		.where(
-			and(
-				eq(serviceProviderTable.status, "active"),
-				eq(serviceProviderTable.visibilityType, "public"),
-				eq(serviceTable.slug, OSTEOPATHY_SLUG)
-			)
-		);
+		.where(and(...conditions));
 
 	return providers.map(({ username }) => username);
 }
@@ -163,7 +180,12 @@ export async function getOsteopathProfileByUsername(
 				eq(serviceProviderTable.username, username),
 				eq(serviceProviderTable.status, "active"),
 				ne(serviceProviderTable.visibilityType, "private"),
-				eq(serviceTable.slug, OSTEOPATHY_SLUG)
+				// Usernames are global, not nested under a Service segment in the
+				// URL, so this resolves against whichever Service the provider
+				// actually belongs to rather than a hardcoded slug. Still gated by
+				// the owning Service's status so a deactivated Service's provider
+				// is unreachable here too, matching the directory listing.
+				inArray(serviceTable.status, DIRECTORY_VISIBLE_SERVICE_STATUSES)
 			)
 		)
 		.limit(1);

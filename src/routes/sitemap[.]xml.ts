@@ -18,6 +18,8 @@ export const Route = createFileRoute("/sitemap.xml")({
 		handlers: {
 			GET: async () => {
 				const [usernames, articles] = await Promise.all([
+					// No slug: every publicly-visible provider across every
+					// active/retired Service, not just osteopathy.
 					getPublicOsteopathUsernames(),
 					getPublicArticleSitemapEntries(),
 				]);

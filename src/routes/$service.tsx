@@ -4,6 +4,8 @@ import { RouteErrorBoundary, RoutePendingBoundary } from "#/components/route-bou
 import { publicProfileQueryOptions } from "#/features/osteopathy/directory.query-options";
 import { OsteopathPublicProfilePage } from "#/features/osteopathy/public-profile-page";
 import type { OsteopathProfileResponse } from "#/features/osteopathy/types";
+import { visibleServiceBySlugQueryOptions } from "#/features/services/directory.query-options";
+import { ServiceDirectoryPage } from "#/features/osteopathy/landing-page";
 
 const SITE_ORIGIN = "https://osteopaths.in";
 const FALLBACK_TITLE = "Osteopath public profile | osteopaths.in";
@@ -69,19 +71,43 @@ function createFaqJsonLd(profile: OsteopathProfileResponse, canonicalUrl: string
 /**
  * `/$service` is the single top-level dynamic route for every first path
  * segment other than the small set of static siblings (`/about`, `/sign-in`,
- * etc). A username can never collide with a Service slug (enforced at
- * registration and profile-edit time — see `serviceSlugExists`), but
- * TanStack Router's structural matching can't know that: two dynamic
- * siblings at the same depth would always resolve to whichever one was
- * registered first, regardless of which segment the URL actually names. So
- * this route is the only one registered here, and it branches at runtime
- * — using the Service slug set already loaded once by the root route's
- * `beforeLoad` — into either the provider-app shell (a real Service) or the
- * public username-profile page (anything else).
+ * etc), AND it's also the layout route for every deeper `/$service/*` path
+ * (`/dashboard`, `/about`, `/articles`, ...) since a sibling `$service/`
+ * directory of file routes exists alongside this file. A username can never
+ * collide with a Service slug (enforced at registration and profile-edit
+ * time — see `serviceSlugExists`), but TanStack Router's structural matching
+ * can't know that: two dynamic siblings at the same depth would always
+ * resolve to whichever one was registered first, regardless of which
+ * segment the URL actually names. So this route is the only one registered
+ * here, and it branches at runtime along two independent dimensions:
+ *
+ * 1. Service vs. username — using the Service slug set already loaded once
+ *    by the root route's `beforeLoad`, a known Service slug takes the
+ *    "service" branches below; anything else is a public username profile.
+ * 2. Within the "service" branches, bare root vs. everything nested under
+ *    it — a bare `/$service` URL (no further path segments) is that
+ *    Service's own public, status-filtered directory; any deeper path
+ *    (`/$service/dashboard`, `/$service/about`, ...) keeps rendering the
+ *    authenticated `ProviderAppShell`, which renders its matched child via
+ *    `<Outlet />` exactly as before.
+ *
+ * The two dimensions are independent: a username branch never nests
+ * children (there's nothing under `/$username/...`), so only the "service"
+ * kind needs the root-vs-nested distinction. That distinction is decided
+ * from `location.pathname`'s segment count, mirroring the same segment-
+ * counting convention `#/lib/provider-access.ts`'s route predicates already
+ * use for the identical bare-root-vs-nested question.
  */
 export const Route = createFileRoute("/$service")({
-	loader: async ({ context, params }) => {
+	loader: async ({ context, params, location }) => {
 		if (context.serviceSlugSet.has(params.service)) {
+			const isDirectoryRoot = location.pathname.split("/").filter(Boolean).length === 1;
+			if (isDirectoryRoot) {
+				const service = await context.queryClient.ensureQueryData(
+					visibleServiceBySlugQueryOptions(params.service),
+				);
+				return { kind: "service-directory" as const, service };
+			}
 			return { kind: "service" as const };
 		}
 		const profile = await context.queryClient.ensureQueryData(publicProfileQueryOptions(params.service));
@@ -89,6 +115,21 @@ export const Route = createFileRoute("/$service")({
 	},
 	head: ({ loaderData, params }) => {
 		if (!loaderData || loaderData.kind === "service") return {};
+		if (loaderData.kind === "service-directory") {
+			const service = loaderData.service;
+			if (!service) return {};
+			const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.service)}`;
+			return {
+				meta: [
+					{ title: `${service.name} directory | osteopaths.in` },
+					{ name: "description", content: service.description },
+					{ property: "og:title", content: `${service.name} directory | osteopaths.in` },
+					{ property: "og:description", content: service.description },
+					{ property: "og:url", content: canonicalUrl },
+				],
+				links: [{ rel: "canonical", href: canonicalUrl }],
+			};
+		}
 		const profile = loaderData.profile;
 		const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.service)}`;
 		const faqJsonLd = profile ? createFaqJsonLd(profile, canonicalUrl) : null;
@@ -150,5 +191,29 @@ function ServiceOrUsernameRoute() {
 	if (data?.kind === "service") {
 		return <ProviderAppShell />;
 	}
+	if (data?.kind === "service-directory") {
+		if (!data.service) {
+			return <ServiceDirectoryUnavailable slug={service} />;
+		}
+		return <ServiceDirectoryPage service={data.service} />;
+	}
 	return <OsteopathPublicProfilePage username={service} />;
+}
+
+/**
+ * Rendered at a bare `/$service` root whose slug exists (so it isn't a
+ * username-profile 404) but whose Service is `draft` or `deactivated` —
+ * both have no reachable public directory, per the admin lifecycle.
+ */
+function ServiceDirectoryUnavailable({ slug }: { slug: string }) {
+	return (
+		<main className="flex min-h-svh items-center justify-center p-6">
+			<section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center shadow-sm">
+				<h1 className="text-lg font-semibold">This directory isn't available</h1>
+				<p className="mt-2 text-sm text-muted-foreground">
+					{`"${slug}" doesn't have a public directory right now.`}
+				</p>
+			</section>
+		</main>
+	);
 }

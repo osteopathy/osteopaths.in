@@ -72,8 +72,8 @@ function dateBoundary(value: string | undefined, endOfDay = false) {
 	return endOfDay ? timestamp + 24 * 60 * 60 * 1000 : timestamp;
 }
 
-export async function listAppointments(headers: Headers, filters: AppointmentListFilters = {}) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listAppointments(headers: Headers, serviceSlug: string, filters: AppointmentListFilters = {}) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderAppointmentTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -102,12 +102,12 @@ function appointmentTimestamp(value: string, label: string) {
 	return new Date(timestamp);
 }
 
-export async function findAppointmentClient(headers: Headers, phone: string) {
-	return findClientByPhone(headers, phone);
+export async function findAppointmentClient(headers: Headers, serviceSlug: string, phone: string) {
+	return findClientByPhone(headers, serviceSlug, phone);
 }
 
-export async function getAppointmentEditorOptions(headers: Headers, appointmentId?: string): Promise<AppointmentEditorOptions> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getAppointmentEditorOptions(headers: Headers, serviceSlug: string, appointmentId?: string): Promise<AppointmentEditorOptions> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const provider = await db.query.serviceProviderTable.findFirst({
 		where: eq(serviceProviderTable.id, providerId),
 		columns: { appointmentLocationMode: true },
@@ -167,8 +167,8 @@ export async function getAppointmentEditorOptions(headers: Headers, appointmentI
 	};
 }
 
-export async function listAppointmentImpactAlerts(headers: Headers) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listAppointmentImpactAlerts(headers: Headers, serviceSlug: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	return db.query.serviceProviderAppointmentImpactAlertTable.findMany({
 		where: eq(serviceProviderAppointmentImpactAlertTable.serviceProviderId, providerId),
 		orderBy: [asc(serviceProviderAppointmentImpactAlertTable.createdAt)],
@@ -299,8 +299,8 @@ async function resolveAppointmentSelection(
 	return { location, offering, offeringId: offering?.id ?? null };
 }
 
-export async function createAppointment(headers: Headers, input: CreateAppointmentInput) {
-	const { userId, providerId } = await requireOsteopathyProvider(headers);
+export async function createAppointment(headers: Headers, serviceSlug: string, input: CreateAppointmentInput) {
+	const { userId, providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const name = input.name?.trim();
 	const phone = input.phone?.trim();
 	if (!name) throw new Error("Patient name is required.");
@@ -431,8 +431,8 @@ const allowedTransitions: Record<AppointmentRecord["status"], AppointmentTransit
 	"no-show": [],
 };
 
-export async function transitionAppointment(headers: Headers, input: AppointmentTransitionInput) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function transitionAppointment(headers: Headers, serviceSlug: string, input: AppointmentTransitionInput) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const appointmentId = input.appointmentId?.trim();
 	if (!appointmentId) throw new Error("Appointment id is required.");
 
@@ -546,8 +546,8 @@ async function terminalSnapshotUpdate(
 	};
 }
 
-export async function rescheduleAppointment(headers: Headers, input: RescheduleAppointmentInput) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function rescheduleAppointment(headers: Headers, serviceSlug: string, input: RescheduleAppointmentInput) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const appointmentId = input.appointmentId?.trim();
 	if (!appointmentId) throw new Error("Appointment id is required.");
 

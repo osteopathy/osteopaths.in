@@ -45,6 +45,7 @@ function mergeRoomMessages(queryClient: ReturnType<typeof useQueryClient>, conne
 }
 
 export function useInbox(
+	service: string,
 	enabled: boolean,
 	selectedConnectionId?: string,
 	selectedConversationId?: string,
@@ -55,10 +56,10 @@ export function useInbox(
 	const pendingRef = useRef(new Map<string, PendingMessage>());
 	const [transportStatus, setTransportStatus] = useState<TransportStatus>("idle");
 	const [transportError, setTransportError] = useState<string | null>(null);
-	const query = useQuery({ ...inboxSummaryQueryOptions(), enabled });
+	const query = useQuery({ ...inboxSummaryQueryOptions(service), enabled });
 	const selectedConversation = query.data?.conversations.find((item) => item.id === selectedConversationId);
 	const historyQuery = useQuery({
-		...(selectedConversationId ? inboxConversationQueryOptions(selectedConversationId) : inboxConversationQueryOptions("none")),
+		...(selectedConversationId ? inboxConversationQueryOptions(service, selectedConversationId) : inboxConversationQueryOptions(service, "none")),
 		enabled: enabled && Boolean(selectedConversationId),
 	});
 	useEffect(() => {
@@ -81,7 +82,7 @@ export function useInbox(
 
 	useEffect(() => {
 		if (!enabled || !selectedConversationId || !selectedConversation) return;
-		void inboxClient.markConversationRead(selectedConversationId).then(() => {
+		void inboxClient.markConversationRead(service, selectedConversationId).then(() => {
 			queryClient.setQueryData<InboxData>(INBOX_SUMMARY_QUERY_KEY, (current) => current ? {
 				...current,
 				fellows: current.fellows.map((fellow) => fellow.id === selectedConversation.participant.id ? { ...fellow, unreadCount: 0 } : fellow),
@@ -113,7 +114,7 @@ export function useInbox(
 		const markRead = () => {
 			const conversation = queryClient.getQueryData<InboxData>(INBOX_SUMMARY_QUERY_KEY)?.conversations.find((item) => item.connectionId === activeConnectionId);
 			if (!conversation) return;
-			void inboxClient.markConversationRead(conversation.id).then(() => {
+			void inboxClient.markConversationRead(service, conversation.id).then(() => {
 				queryClient.setQueryData<InboxData>(INBOX_SUMMARY_QUERY_KEY, (current) => current ? { ...current, fellows: current.fellows.map((fellow) => fellow.id === conversation.participant.id ? { ...fellow, unreadCount: 0 } : fellow) } : current);
 			}).catch(() => undefined);
 		};
@@ -178,7 +179,7 @@ export function useInbox(
 			}
 			const clientMessageId = crypto.randomUUID();
 			if (!PARTYKIT_ENABLED) {
-				return inboxClient.sendMessage({ ...input, clientMessageId });
+				return inboxClient.sendMessage(service, { ...input, clientMessageId });
 			}
 			if (!socket || socket.readyState !== WebSocket.OPEN) throw new Error("Inbox is reconnecting. Please try again.");
 			return new Promise<InboxMessage>((resolve, reject) => {
@@ -203,7 +204,7 @@ export function useInbox(
 		},
 	});
 	const openConversation = useMutation({
-		mutationFn: (providerId: string) => inboxClient.openConversation(providerId),
+		mutationFn: (providerId: string) => inboxClient.openConversation(service, providerId),
 		onSuccess: (conversation) => {
 			queryClient.setQueryData<InboxData>(INBOX_SUMMARY_QUERY_KEY, (current) => {
 				if (!current) return current;

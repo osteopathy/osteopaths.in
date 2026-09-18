@@ -1,5 +1,5 @@
-import { Outlet, useLocation, useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { Outlet, useLoaderData, useLocation, useNavigate } from "@tanstack/react-router";
+import { useEffect, useMemo } from "react";
 import { BottomAppBar } from "#/components/provider-app/bottom-app-bar";
 import { authClient } from "#/lib/auth-client";
 import { instrumentVisibleLoading } from "#/lib/performance-instrumentation";
@@ -9,9 +9,12 @@ export function ProviderAppShell() {
 	const navigate = useNavigate();
 	const { pathname } = useLocation();
 	const { data: session, isPending } = authClient.useSession();
-	const isPublicEntry = isPublicProviderEntryPath(pathname);
-	const requiresProviderSession = shouldRequireProviderSession(pathname);
-	const isArticleDetail = pathname.startsWith("/osteopathy/articles/");
+	const serviceSlugs = useLoaderData({ from: "__root__" });
+	const serviceSlugSet = useMemo(() => new Set(serviceSlugs), [serviceSlugs]);
+	const isPublicEntry = isPublicProviderEntryPath(pathname, serviceSlugSet);
+	const requiresProviderSession = shouldRequireProviderSession(pathname, serviceSlugSet);
+	const pathSegments = pathname.split("/").filter(Boolean);
+	const isArticleDetail = pathSegments[1] === "articles" && pathSegments.length > 2;
 	useEffect(() => {
 		instrumentVisibleLoading("provider-app-shell", isPending, { pathname });
 	}, [isPending, pathname]);

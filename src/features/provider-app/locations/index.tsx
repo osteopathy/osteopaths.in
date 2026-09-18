@@ -24,12 +24,14 @@ import {
 } from "./functions";
 import { PracticeLocationEditor } from "./editor";
 import type { PracticeLocation } from "./types";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function AppointmentLocationsPage() {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const query = useQuery({
 		queryKey: providerAppQueryKeys.locations,
-		queryFn: () => getProviderLocationSettingsFn(),
+		queryFn: () => getProviderLocationSettingsFn({ data: { service } }),
 	});
 	const [editorOpen, setEditorOpen] = useState(false);
 	const [editingLocation, setEditingLocation] = useState<PracticeLocation | null>(null);
@@ -103,7 +105,7 @@ export function AppointmentLocationsPage() {
 									checked={data.mode === mode}
 									disabled={saving}
 									onChange={() => void run(
-										() => setAppointmentLocationModeFn({ data: { mode } }),
+										() => setAppointmentLocationModeFn({ data: { service, mode } }),
 										`Using ${mode} location mode`,
 									)}
 								/>
@@ -142,15 +144,15 @@ export function AppointmentLocationsPage() {
 					onCreate={startCreate}
 					onEdit={startEdit}
 					onDeactivate={(location) => void run(
-						() => deactivatePracticeLocationFn({ data: { locationId: location.id } }),
+						() => deactivatePracticeLocationFn({ data: { service, locationId: location.id } }),
 						"Location deactivated",
 					)}
 					onMakePrimary={(location) => void run(
-						() => setPrimaryPracticeLocationFn({ data: { locationId: location.id } }),
+						() => setPrimaryPracticeLocationFn({ data: { service, locationId: location.id } }),
 						"Primary Practice location updated",
 					)}
 					onReactivate={(location) => void run(
-						() => reactivatePracticeLocationFn({ data: { locationId: location.id } }),
+						() => reactivatePracticeLocationFn({ data: { service, locationId: location.id } }),
 						"Practice location reactivated",
 					)}
 				/>

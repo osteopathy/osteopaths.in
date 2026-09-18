@@ -8,13 +8,15 @@ import {
 } from "./functions";
 import type { CreateOfferingFormValues, EditOfferingFormValues } from "./form";
 import { offeringsQueryOptions, providerAppQueryKeys } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function useOfferingsManagement(enabled: boolean) {
+	const service = useProviderServiceParam();
 	const deleteOffering = useServerFn(deleteOfferingFn);
 	const queryClient = useQueryClient();
 
 	const query = useQuery({
-		...offeringsQueryOptions(),
+		...offeringsQueryOptions(service),
 		enabled,
 	});
 
@@ -26,7 +28,7 @@ export function useOfferingsManagement(enabled: boolean) {
 	});
 
 	const deleteMutation = useMutation({
-		mutationFn: (id: string) => deleteOffering({ data: { id } }),
+		mutationFn: (id: string) => deleteOffering({ data: { service, id } }),
 		onSuccess: () => queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.offerings }),
 	});
 
@@ -37,7 +39,7 @@ export function useOfferingsManagement(enabled: boolean) {
 		loadError: query.error,
 		retry: query.refetch,
 		save: ({ id, input }: { id?: string; input: CreateOfferingFormValues | EditOfferingFormValues }) =>
-			id ? updateMutation.onSubmit(input as EditOfferingFormValues) : createMutation.onSubmit(input as CreateOfferingFormValues),
+			id ? updateMutation.onSubmit({ service, ...(input as EditOfferingFormValues) }) : createMutation.onSubmit({ service, ...(input as CreateOfferingFormValues) }),
 		remove: deleteMutation.mutateAsync,
 		isSaving: createMutation.isPending || updateMutation.isPending,
 		isRemoving: deleteMutation.isPending,

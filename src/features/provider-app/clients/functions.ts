@@ -4,6 +4,7 @@ import { z } from "zod";
 import { createClientSchema, editClientSchema } from "./form";
 import type { CreateClientFormValues } from "./form";
 import type { ClientMergeDecisionInput } from "./server";
+import { withServiceSlug } from "../with-service-slug";
 import {
 	archiveClient,
 	createAndLinkClientFromAppointment,
@@ -22,32 +23,33 @@ import {
 	updateClient,
 } from "./server";
 
+const serviceSlugSchema = z.string().trim().min(1);
+
 const clientListFiltersSchema = z.object({
+	service: serviceSlugSchema,
 	search: z.string().optional(),
 	status: z.enum(["active", "archived", "blocked"]).optional(),
 });
 
 const clientIdSchema = z.object({
+	service: serviceSlugSchema,
 	clientId: z.string().trim().min(1, "Client id is required."),
 });
 
 export const listClientsFn = createServerFn({ method: "GET" })
 	.validator(clientListFiltersSchema)
-	.handler(async ({ data }) => listClients(getRequest().headers, data));
+	.handler(async ({ data }) => listClients(getRequest().headers, data.service, data));
 
 export const getClientFn = createServerFn({ method: "GET" })
-	.handler(async ({ data }) => {
-		if (!data || typeof data !== "object" || typeof (data as { id?: unknown }).id !== "string") {
-			throw new Error("Client id is required.");
-		}
-		return getClient(getRequest().headers, (data as { id: string }).id.trim());
-	});
+	.validator(z.object({ service: serviceSlugSchema, id: z.string().trim().min(1) }))
+	.handler(async ({ data }) => getClient(getRequest().headers, data.service, data.id));
 
 export const getClientProfileFn = createServerFn({ method: "GET" })
 	.validator(clientIdSchema)
-	.handler(async ({ data }) => getClientProfile(getRequest().headers, data.clientId));
+	.handler(async ({ data }) => getClientProfile(getRequest().headers, data.service, data.clientId));
 
 const clientAppointmentsSchema = z.object({
+	service: serviceSlugSchema,
 	clientId: z.string().trim().min(1),
 	view: z.enum(["upcoming", "past", "cancelled", "all"]).default("upcoming"),
 	limit: z.number().int().min(1).max(50).default(25),
@@ -56,16 +58,16 @@ const clientAppointmentsSchema = z.object({
 
 export const listClientAppointmentsFn = createServerFn({ method: "GET" })
 	.validator(clientAppointmentsSchema)
-	.handler(async ({ data }) => listClientAppointments(getRequest().headers, data));
+	.handler(async ({ data }) => listClientAppointments(getRequest().headers, data.service, data));
 
 export const listClientMergeTargetsFn = createServerFn({ method: "GET" })
-	.validator(z.object({ sourceClientId: z.string().optional(), search: z.string().optional() }))
-	.handler(async ({ data }) => listClientMergeTargets(getRequest().headers, data));
+	.validator(z.object({ service: serviceSlugSchema, sourceClientId: z.string().optional(), search: z.string().optional() }))
+	.handler(async ({ data }) => listClientMergeTargets(getRequest().headers, data.service, data));
 
 export const getClientMergeHistoryFn = createServerFn({ method: "GET" })
 	.validator(clientIdSchema)
 	.handler(async ({ data }) => {
-		const history = await getClientMergeHistory(getRequest().headers, data.clientId);
+		const history = await getClientMergeHistory(getRequest().headers, data.service, data.clientId);
 		return history.map((entry) => ({
 			id: entry.id,
 			serviceProviderId: entry.serviceProviderId,
@@ -84,6 +86,7 @@ export const getClientMergeHistoryFn = createServerFn({ method: "GET" })
 	});
 
 const likelyClientSchema = z.object({
+	service: serviceSlugSchema,
 	appointmentId: z.string().trim().min(1),
 	name: z.string().optional(),
 	email: z.string().optional(),
@@ -92,13 +95,14 @@ const likelyClientSchema = z.object({
 
 export const findLikelyClientsFn = createServerFn({ method: "GET" })
 	.validator(likelyClientSchema)
-	.handler(async ({ data }) => findLikelyClients(getRequest().headers, data));
+	.handler(async ({ data }) => findLikelyClients(getRequest().headers, data.service, data));
 
 export const createClientFn = createServerFn({ method: "POST" })
-	.validator(createClientSchema)
-	.handler(async ({ data }) => createClient(getRequest().headers, data));
+	.validator(withServiceSlug(createClientSchema))
+	.handler(async ({ data }) => createClient(getRequest().headers, data.service, data.data));
 
 const appointmentClientSchema = z.object({
+	service: serviceSlugSchema,
 	appointmentId: z.string().trim().min(1),
 	name: z.string(),
 	email: z.string(),
@@ -110,7 +114,7 @@ const appointmentClientSchema = z.object({
 export const createAndLinkClientFromAppointmentFn = createServerFn({ method: "POST" })
 	.validator(appointmentClientSchema)
 	.handler(async ({ data }) => {
-		const result = await createAndLinkClientFromAppointment(getRequest().headers, data as CreateClientFormValues & { appointmentId: string });
+		const result = await createAndLinkClientFromAppointment(getRequest().headers, data.service, data as CreateClientFormValues & { appointmentId: string });
 		return {
 			client: {
 				id: result.client.id,
@@ -128,6 +132,7 @@ export const createAndLinkClientFromAppointmentFn = createServerFn({ method: "PO
 	});
 
 const linkAppointmentClientSchema = z.object({
+	service: serviceSlugSchema,
 	appointmentId: z.string().trim().min(1),
 	clientId: z.string().trim().min(1),
 });
@@ -135,7 +140,7 @@ const linkAppointmentClientSchema = z.object({
 export const linkAppointmentClientFn = createServerFn({ method: "POST" })
 	.validator(linkAppointmentClientSchema)
 	.handler(async ({ data }) => {
-		const result = await linkAppointmentClient(getRequest().headers, data.appointmentId, data.clientId);
+		const result = await linkAppointmentClient(getRequest().headers, data.service, data.appointmentId, data.clientId);
 		return {
 			client: {
 				id: result.client.id,
@@ -153,27 +158,29 @@ export const linkAppointmentClientFn = createServerFn({ method: "POST" })
 	});
 
 export const updateClientFn = createServerFn({ method: "POST" })
-	.validator(editClientSchema)
-	.handler(async ({ data }) => updateClient(getRequest().headers, data));
+	.validator(withServiceSlug(editClientSchema))
+	.handler(async ({ data }) => updateClient(getRequest().headers, data.service, data.data));
 
 export const archiveClientFn = createServerFn({ method: "POST" })
 	.validator(clientIdSchema)
-	.handler(async ({ data }) => archiveClient(getRequest().headers, data.clientId));
+	.handler(async ({ data }) => archiveClient(getRequest().headers, data.service, data.clientId));
 
 export const restoreClientFn = createServerFn({ method: "POST" })
 	.validator(clientIdSchema)
-	.handler(async ({ data }) => restoreClient(getRequest().headers, data.clientId));
+	.handler(async ({ data }) => restoreClient(getRequest().headers, data.service, data.clientId));
 
 const mergePreviewSchema = z.object({
+	service: serviceSlugSchema,
 	sourceClientId: z.string().trim().min(1),
 	targetClientId: z.string().trim().min(1),
 });
 
 export const previewClientMergeFn = createServerFn({ method: "GET" })
 	.validator(mergePreviewSchema)
-	.handler(async ({ data }) => previewClientMerge(getRequest().headers, data));
+	.handler(async ({ data }) => previewClientMerge(getRequest().headers, data.service, data));
 
 const mergeClientProfilesSchema = z.object({
+	service: serviceSlugSchema,
 	sourceClientId: z.string().trim().min(1),
 	targetClientId: z.string().trim().min(1),
 	sourceUpdatedAt: z.union([z.string().min(1), z.date()]),
@@ -188,4 +195,4 @@ const mergeClientProfilesSchema = z.object({
 
 export const mergeClientProfilesFn = createServerFn({ method: "POST" })
 	.validator(mergeClientProfilesSchema)
-	.handler(async ({ data }) => mergeClientProfiles(getRequest().headers, data as unknown as ClientMergeDecisionInput));
+	.handler(async ({ data }) => mergeClientProfiles(getRequest().headers, data.service, data as unknown as ClientMergeDecisionInput));

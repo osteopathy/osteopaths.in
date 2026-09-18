@@ -8,6 +8,7 @@ import {
 	startRazorpayRouteOnboardingFn,
 } from "./razorpay-connection.functions";
 import type { RazorpayRouteConnectionStatusResponse } from "./razorpay-connection.server";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 const queryKey = ["provider-app", "razorpay-route-connection"] as const;
 
@@ -16,17 +17,18 @@ function statusLabel(status: RazorpayRouteConnectionStatusResponse["status"]) {
 }
 
 export function RazorpayRouteConnection() {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const query = useQuery({
 		queryKey,
-		queryFn: () => getRazorpayRouteConnectionStatusFn() as Promise<RazorpayRouteConnectionStatusResponse>,
+		queryFn: () => getRazorpayRouteConnectionStatusFn({ data: { service } }) as Promise<RazorpayRouteConnectionStatusResponse>,
 	});
 	const start = useMutation({
-		mutationFn: () => startRazorpayRouteOnboardingFn(),
+		mutationFn: () => startRazorpayRouteOnboardingFn({ data: { service } }),
 		onSuccess: (result) => toast.add({ title: result.reason, type: "info" }),
 	});
 	const optOut = useMutation({
-		mutationFn: () => optOutOfRazorpayRouteFn(),
+		mutationFn: () => optOutOfRazorpayRouteFn({ data: { service } }),
 		onSuccess: async () => {
 			toast.add({ title: "Razorpay Route disconnected", type: "success" });
 			await queryClient.invalidateQueries({ queryKey });

@@ -9,10 +9,12 @@ import { createAvailabilityFields } from "./form";
 import { normalizeAvailabilityFormValues } from "./availability-form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import { toast } from "#/components/ui/toast";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function AvailabilityPage() {
+	const service = useProviderServiceParam();
 	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
-	const scheduleQuery = useQuery(providerLocationSettingsQueryOptions());
+	const scheduleQuery = useQuery(providerLocationSettingsQueryOptions(service));
 	const { onSubmit, error: submitError, formErrors, isPending } = useFormServerMutation(
 		updateProviderAvailabilityFn,
 		{
@@ -49,7 +51,7 @@ export function AvailabilityPage() {
 						weeklyWindows: scheduleQuery.data?.weeklyWindows,
 						dateOverrides: scheduleQuery.data?.dateOverrides,
 					})} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => {
-						await onSubmit(normalizeAvailabilityFormValues(formData, primaryLocationId));
+						await onSubmit({ service, ...normalizeAvailabilityFormValues(formData, primaryLocationId) });
 					}}>
 						{(Render) => (
 							<>

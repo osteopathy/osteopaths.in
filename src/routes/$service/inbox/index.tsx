@@ -1,0 +1,6 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { InboxListPage } from "#/features/provider-app/inbox";
+
+export const Route = createFileRoute("/$service/inbox/")({
+	component: InboxListPage,
+});

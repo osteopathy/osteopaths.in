@@ -11,6 +11,7 @@ import type { ClientRecord } from "../clients/server";
 import type { AppointmentEditorOptions, AppointmentRecord } from "./server";
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 import { eligibleAppointmentOfferings } from "./offering-selection";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 function formatTimeValue(value: Date) {
 	return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
@@ -21,6 +22,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 	appointment?: AppointmentRecord;
 	onSaved: () => void;
 }) {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const [phone, setPhone] = useState(appointment?.patientPhone ?? "");
 	const [debouncedPhone, setDebouncedPhone] = useState("");
@@ -46,12 +48,12 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 
 	const { data: client, isFetching: isLookingUp } = useQuery<ClientRecord | null>({
 		queryKey: ["provider-app", "appointment-client", debouncedPhone],
-		queryFn: () => lookupClient({ data: { phone: debouncedPhone } }) as Promise<ClientRecord | null>,
+		queryFn: () => lookupClient({ data: { service, phone: debouncedPhone } }) as Promise<ClientRecord | null>,
 		enabled: mode === "create" && debouncedPhone.length >= 7,
 	});
 	const { data: options, isLoading: isLoadingOptions } = useQuery({
 		queryKey: ["provider-app", "appointment-editor-options", appointment?.id],
-		queryFn: () => loadEditorOptions({ data: { appointmentId: appointment?.id } }) as Promise<AppointmentEditorOptions>,
+		queryFn: () => loadEditorOptions({ data: { service, appointmentId: appointment?.id } }) as Promise<AppointmentEditorOptions>,
 	});
 	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
 	const [selectedLocationId, setSelectedLocationId] = useState(appointment?.locationId ?? "none");
@@ -88,11 +90,11 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 		if (mode === "edit") {
 			if (!appointment) throw new Error("Appointment is required to edit an appointment.");
 			if (!data || typeof data !== "object" || !("appointmentId" in data)) throw new Error("Appointment id is required to edit an appointment.");
-			await rescheduleAppointment.onSubmit(data as EditAppointmentFormValues);
+			await rescheduleAppointment.onSubmit({ service, ...(data as EditAppointmentFormValues) });
 			return;
 		}
 		if (!data || typeof data !== "object" || !("phone" in data)) throw new Error("Patient phone is required to create an appointment.");
-		await createAppointment.onSubmit(data as CreateAppointmentFormValues);
+		await createAppointment.onSubmit({ service, ...(data as CreateAppointmentFormValues) });
 	}
 
 	const mutation = mode === "edit" ? rescheduleAppointment : createAppointment;

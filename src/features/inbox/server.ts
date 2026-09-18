@@ -13,7 +13,22 @@ import {
 import { requireOsteopathyProvider } from "#/features/provider-app/provider-access.server";
 import type { InboxConversation, InboxMessage, InboxProvider, ProviderProfileContext } from "./types";
 
-const OSTEOPATHY_SLUG = "osteopathy";
+/**
+ * A lighter session check for the connection-scoped inbox endpoints invoked
+ * by the PartyKit relay (see src/routes/api/inbox/*). Those calls happen
+ * outside any `/$service/*` route, so there is no Service slug to resolve —
+ * and none is needed: the real authorization for an established connection
+ * is `getConnectionForUser`/`getConnectionByIdForUser` checking the caller
+ * is one of the two participants, not which Service they provide.
+ */
+async function requireInboxSessionUser(headers: Headers): Promise<{ userId: string }> {
+	const { auth } = await import("#/lib/auth");
+	const session = await auth.api.getSession({ headers });
+	if (!session?.user?.id) {
+		throw new Error("Please sign in to continue.");
+	}
+	return { userId: session.user.id };
+}
 
 const providerSelection = {
 	id: serviceProviderTable.id,
@@ -30,9 +45,9 @@ const providerSelection = {
 	rating: serviceProviderTable.rating,
 };
 
-async function getOsteopathyService() {
-	const service = await db.query.serviceTable.findFirst({ where: eq(serviceTable.slug, OSTEOPATHY_SLUG) });
-	if (!service) throw new Error("Osteopathy service is not configured.");
+async function getServiceBySlug(serviceSlug: string) {
+	const service = await db.query.serviceTable.findFirst({ where: eq(serviceTable.slug, serviceSlug) });
+	if (!service) throw new Error("This service is not configured.");
 	return service;
 }
 
@@ -51,9 +66,9 @@ async function getEligibleProvider(providerId: string, serviceId: string): Promi
 	return provider;
 }
 
-export async function listFellowServiceProviders(headers: Headers): Promise<{ providers: InboxProvider[] }> {
-	const { userId } = await requireOsteopathyProvider(headers);
-	const service = await getOsteopathyService();
+export async function listFellowServiceProviders(headers: Headers, serviceSlug: string): Promise<{ providers: InboxProvider[] }> {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
+	const service = await getServiceBySlug(serviceSlug);
 	const providers = await db
 		.select(providerSelection)
 		.from(serviceProviderTable)
@@ -67,9 +82,9 @@ export async function listFellowServiceProviders(headers: Headers): Promise<{ pr
 	return { providers };
 }
 
-export async function getProviderProfileContext(headers: Headers, providerId: string): Promise<ProviderProfileContext> {
-	await requireOsteopathyProvider(headers);
-	const service = await getOsteopathyService();
+export async function getProviderProfileContext(headers: Headers, serviceSlug: string, providerId: string): Promise<ProviderProfileContext> {
+	await requireOsteopathyProvider(headers, serviceSlug);
+	const service = await getServiceBySlug(serviceSlug);
 	const provider = await getEligibleProvider(providerId, service.id);
 	const [offerings, credentials] = await Promise.all([
 		db.select({
@@ -136,9 +151,9 @@ async function getConnectionByIdForUser(userId: string, connectionId: string) {
 	return row;
 }
 
-export async function ensureConversation(headers: Headers, providerId: string) {
-	const { userId } = await requireOsteopathyProvider(headers);
-	const service = await getOsteopathyService();
+export async function ensureConversation(headers: Headers, serviceSlug: string, providerId: string) {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
+	const service = await getServiceBySlug(serviceSlug);
 	const provider = await getEligibleProvider(providerId, service.id);
 	if (provider.userId === userId) throw new Error("You cannot start a Conversation with yourself.");
 	const [userAId, userBId] = canonicalPair(userId, provider.userId);
@@ -168,9 +183,9 @@ export async function ensureConversation(headers: Headers, providerId: string) {
 	});
 }
 
-export async function listConversations(headers: Headers): Promise<{ conversations: InboxConversation[] }> {
-	const { userId } = await requireOsteopathyProvider(headers);
-	const service = await getOsteopathyService();
+export async function listConversations(headers: Headers, serviceSlug: string): Promise<{ conversations: InboxConversation[] }> {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
+	const service = await getServiceBySlug(serviceSlug);
 	const rows = await db.select({
 		conversation: conversationTable,
 		connection: connectionTable,
@@ -205,8 +220,8 @@ export async function listConversations(headers: Headers): Promise<{ conversatio
 	};
 }
 
-export async function listMessages(headers: Headers, conversationId: string): Promise<{ messages: InboxMessage[] }> {
-	const { userId } = await requireOsteopathyProvider(headers);
+export async function listMessages(headers: Headers, serviceSlug: string, conversationId: string): Promise<{ messages: InboxMessage[] }> {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getConnectionForUser(userId, conversationId);
 	const messages = await db.select().from(conversationMessageTable)
 		.where(eq(conversationMessageTable.conversationId, conversationId))
@@ -214,8 +229,7 @@ export async function listMessages(headers: Headers, conversationId: string): Pr
 	return { messages };
 }
 
-export async function sendMessage(headers: Headers, input: { conversationId: string; body: string; clientMessageId?: string }) {
-	const { userId } = await requireOsteopathyProvider(headers);
+async function sendMessageAsUser(userId: string, input: { conversationId: string; body: string; clientMessageId?: string }) {
 	const body = input.body.trim();
 	if (!body) throw new Error("Message cannot be empty.");
 	if (body.length > 4000) throw new Error("Message is too long.");
@@ -278,28 +292,33 @@ export async function sendMessage(headers: Headers, input: { conversationId: str
 	});
 }
 
-export async function markConversationRead(headers: Headers, conversationId: string) {
-	const { userId } = await requireOsteopathyProvider(headers);
+export async function sendMessage(headers: Headers, serviceSlug: string, input: { conversationId: string; body: string; clientMessageId?: string }) {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
+	return sendMessageAsUser(userId, input);
+}
+
+export async function markConversationRead(headers: Headers, serviceSlug: string, conversationId: string) {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getConnectionForUser(userId, conversationId);
 	await db.update(conversationUnreadTable).set({ unreadCount: 0, lastReadAt: new Date() })
 		.where(and(eq(conversationUnreadTable.conversationId, conversationId), eq(conversationUnreadTable.userId, userId)));
 	return { ok: true as const };
 }
 
-export async function authorizeInboxConnection(headers: Headers, conversationId: string) {
-	const { userId } = await requireOsteopathyProvider(headers);
+export async function authorizeInboxConnection(headers: Headers, serviceSlug: string, conversationId: string) {
+	const { userId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getConnectionForUser(userId, conversationId);
 	return { userId, conversationId };
 }
 
 export async function authorizeInboxConnectionByConnection(headers: Headers, connectionId: string) {
-	const { userId } = await requireOsteopathyProvider(headers);
+	const { userId } = await requireInboxSessionUser(headers);
 	const { conversation } = await getConnectionByIdForUser(userId, connectionId);
 	return { userId, conversationId: conversation.id, connectionId };
 }
 
 export async function listMessagesByConnection(headers: Headers, connectionId: string) {
-	const { userId } = await requireOsteopathyProvider(headers);
+	const { userId } = await requireInboxSessionUser(headers);
 	const { conversation } = await getConnectionByIdForUser(userId, connectionId);
 	const messages = await db.select().from(conversationMessageTable)
 		.where(eq(conversationMessageTable.conversationId, conversation.id))
@@ -309,7 +328,7 @@ export async function listMessagesByConnection(headers: Headers, connectionId: s
 }
 
 export async function sendMessageByConnection(headers: Headers, connectionId: string, input: { body: string; clientMessageId?: string }) {
-	const { userId } = await requireOsteopathyProvider(headers);
+	const { userId } = await requireInboxSessionUser(headers);
 	const { conversation } = await getConnectionByIdForUser(userId, connectionId);
-	return sendMessage(headers, { conversationId: conversation.id, ...input });
+	return sendMessageAsUser(userId, { conversationId: conversation.id, ...input });
 }

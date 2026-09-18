@@ -2,6 +2,6 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/about')({
 	beforeLoad: () => {
-		throw redirect({ to: '/osteopathy/about', statusCode: 301 })
+		throw redirect({ to: '/$service/about', params: { service: 'osteopathy' }, statusCode: 301 })
 	},
 })

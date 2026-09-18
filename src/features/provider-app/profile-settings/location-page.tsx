@@ -6,8 +6,10 @@ import { updateProviderLocationFn } from "#/features/osteopathy/provider-profile
 import { createLocationFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import { toast } from "#/components/ui/toast";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function LocationPage() {
+	const service = useProviderServiceParam();
 	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
 	const { onSubmit, error: submitError, formErrors, isPending } = useFormServerMutation(
 		updateProviderLocationFn,
@@ -33,7 +35,7 @@ export function LocationPage() {
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading location...</p> : null}
 				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating location...</p> : null}
 				{fields ? (
-					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData); }}>
+					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit({ service, ...formData }); }}>
 						{(Render) => (
 							<>
 								<Render className="flex min-w-0 flex-col gap-5" />

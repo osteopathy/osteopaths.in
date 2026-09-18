@@ -44,6 +44,10 @@ const timingField = {
 } satisfies FieldType
 
 export const onboardingFields = {
+	service: {
+		type: "hidden",
+		required: true,
+	},
 	photo: {
 		type: "uploadthing-image",
 		label: "Profile photo",

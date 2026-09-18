@@ -19,10 +19,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#
 import { ClientEditor } from "./editor";
 import type { ClientRecord } from "./server";
 import { useClientsManagement } from "./use-clients-management";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 type ClientStatusFilter = "active" | "archived" | "blocked" | "all";
 
 export function ClientsPage() {
+	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	const [search, setSearch] = useState("");
 	const [statusFilter, setStatusFilter] = useState<ClientStatusFilter>("active");
@@ -113,8 +115,8 @@ export function ClientsPage() {
 									</div>
 									<div className="flex flex-wrap items-center gap-2">
 										<Link
-											to="/osteopathy/clients/$clientId"
-											params={{ clientId: client.id }}
+											to="/$service/clients/$clientId"
+											params={{ service, clientId: client.id }}
 											className={buttonVariants({ variant: "outline", size: "sm" })}
 										>
 											View

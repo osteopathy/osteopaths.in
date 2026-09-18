@@ -19,6 +19,7 @@ import { practiceLocationFields, type PracticeLocationFormValues } from "./form"
 import type { PracticeLocation } from "./types";
 import { useQueryClient } from "@tanstack/react-query";
 import { requiresBookingConfigurationPauseConfirmation } from "./booking-lifecycle";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function PracticeLocationEditor({
 	location,
@@ -33,6 +34,7 @@ export function PracticeLocationEditor({
 	onCancel: () => void;
 	submitLabel?: string;
 }) {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const [pendingBookingConfiguration, setPendingBookingConfiguration] = useState<PracticeLocationFormValues | null>(null);
 	const fields = useMemo(() => addDefaultValues(practiceLocationFields, {
@@ -64,7 +66,7 @@ export function PracticeLocationEditor({
 		},
 	});
 	const save = async (data: PracticeLocationFormValues) => {
-		await mutation.onSubmit(data);
+		await mutation.onSubmit({ service, ...data });
 	};
 	const requiresBookingPauseConfirmation = (data: PracticeLocationFormValues) =>
 		Boolean(location && requiresBookingConfigurationPauseConfirmation(

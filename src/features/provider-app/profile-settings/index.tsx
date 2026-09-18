@@ -3,8 +3,10 @@ import { useState } from "react";
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 import { FeedbackFormAction } from "./feedback-form";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function SettingsPage() {
+	const service = useProviderServiceParam();
 	const [isSigningOut, setIsSigningOut] = useState(false);
 
 	async function signOut() {
@@ -23,15 +25,15 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">Profile</p>
 					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/osteopathy/public-details" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/public-details" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Public profile
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the profile details and visibility patients see.</span>
 						</Link>
-						<Link to="/osteopathy/location" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/location" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Locations
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage your appointment address or Practice locations.</span>
 						</Link>
-						<Link to="/osteopathy/credentials" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/credentials" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Credentials & certifications
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Add qualifications and upload evidence.</span>
 						</Link>
@@ -41,19 +43,19 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">Contents</p>
 					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/osteopathy/page-content" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/page-content" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Page content
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the About, Approach, and FAQ sections on your public profile.</span>
 						</Link>
-						<Link to="/osteopathy/articles" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/articles" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Articles
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Share educational content with patients.</span>
 						</Link>
-						<Link to="/osteopathy/events" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/events" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Events
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage workshops and patient events.</span>
 						</Link>
-						<Link to="/osteopathy/testimonials" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/testimonials" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Client testimonials
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Collect and publish patient feedback.</span>
 						</Link>
@@ -63,19 +65,19 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">Practice settings</p>
 					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/osteopathy/offerings" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/offerings" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Offerings
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage the services patients can view.</span>
 						</Link>
-						<Link to="/osteopathy/availability" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/availability" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Availability
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Set weekly hours and date-specific Schedule windows.</span>
 						</Link>
-						<Link to="/osteopathy/appointment-booking" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/appointment-booking" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Appointment booking
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage approval, booking links, and patient handoff.</span>
 						</Link>
-						<Link id="payment-settings" to="/osteopathy/payments" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link id="payment-settings" to="/$service/payments" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Payments
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Configure how payment handling works for your bookings.</span>
 						</Link>
@@ -85,11 +87,11 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">System settings</p>
 					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/osteopathy/appearance" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/appearance" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Appearance
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Choose the app theme for this device.</span>
 						</Link>
-						<Link to="/osteopathy/notifications" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/notifications" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Notifications
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage updates about your practice.</span>
 						</Link>
@@ -99,7 +101,7 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">Insights</p>
 					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/osteopathy/analytics" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/analytics" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Analytics
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Review Appointment bookings, new Clients, and Completed Appointments.</span>
 						</Link>
@@ -109,7 +111,7 @@ export function SettingsPage() {
 				<section className="mt-6 border-t border-border pt-4">
 					<p className="text-sm font-semibold">Support</p>
 					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/osteopathy/sponsorship" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+						<Link to="/$service/sponsorship" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Sponsor the platform
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Make a one-time contribution of any amount.</span>
 						</Link>

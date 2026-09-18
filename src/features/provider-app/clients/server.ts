@@ -133,8 +133,8 @@ export function normalizeClientUpdateInput(input: EditClientFormValues) {
 	};
 }
 
-export async function listClients(headers: Headers, filters: ClientListFilters = {}) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listClients(headers: Headers, serviceSlug: string, filters: ClientListFilters = {}) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -159,8 +159,8 @@ export async function listClients(headers: Headers, filters: ClientListFilters =
 	});
 }
 
-export async function getClient(headers: Headers, id: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getClient(headers: Headers, serviceSlug: string, id: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -173,8 +173,8 @@ export async function getClient(headers: Headers, id: string) {
 	return client;
 }
 
-export async function getClientProfile(headers: Headers, id: string): Promise<ClientProfile> {
-	const client = await getClient(headers, id);
+export async function getClientProfile(headers: Headers, serviceSlug: string, id: string): Promise<ClientProfile> {
+	const client = await getClient(headers, serviceSlug, id);
 	return {
 		id: client.id,
 		name: client.name,
@@ -186,10 +186,9 @@ export async function getClientProfile(headers: Headers, id: string): Promise<Cl
 }
 
 export async function listClientAppointments(
-	headers: Headers,
-	input: { clientId: string; view?: ClientAppointmentView; limit?: number; cursor?: string },
+	headers: Headers, serviceSlug: string, input: { clientId: string; view?: ClientAppointmentView; limit?: number; cursor?: string },
 ): Promise<ClientAppointmentsPage> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderAppointmentTable, serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -280,10 +279,9 @@ export type LikelyClientMatch = {
 };
 
 export async function findLikelyClients(
-	headers: Headers,
-	input: { appointmentId: string; name?: string; email?: string; phone?: string },
+	headers: Headers, serviceSlug: string, input: { appointmentId: string; name?: string; email?: string; phone?: string },
 ): Promise<LikelyClientMatch[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderAppointmentTable, serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -329,10 +327,9 @@ export async function findLikelyClients(
 }
 
 export async function listClientMergeTargets(
-	headers: Headers,
-	input: string | { sourceClientId?: string; search?: string } = "",
+	headers: Headers, serviceSlug: string, input: string | { sourceClientId?: string; search?: string } = "",
 ): Promise<ClientProfile[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderClientTable, serviceProviderClientMergeTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -440,10 +437,9 @@ async function getMergeClients(
 }
 
 export async function previewClientMerge(
-	headers: Headers,
-	input: { sourceClientId: string; targetClientId: string },
+	headers: Headers, serviceSlug: string, input: { sourceClientId: string; targetClientId: string },
 ): Promise<ClientMergePreview> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, {
 		serviceProviderAppointmentTable,
 		serviceProviderClientFieldTable,
@@ -522,8 +518,8 @@ export async function previewClientMerge(
 
 export const getClientMergePreview = previewClientMerge;
 
-export async function getClientMergeHistory(headers: Headers, clientId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getClientMergeHistory(headers: Headers, serviceSlug: string, clientId: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderClientMergeTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -594,8 +590,8 @@ function selectedScalarValue(
 	return decision === "source" ? sourceValue : targetValue;
 }
 
-export async function mergeClientProfiles(headers: Headers, input: ClientMergeDecisionInput): Promise<ClientMergeResult> {
-	const { userId, providerId } = await requireOsteopathyProvider(headers);
+export async function mergeClientProfiles(headers: Headers, serviceSlug: string, input: ClientMergeDecisionInput): Promise<ClientMergeResult> {
+	const { userId, providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const idempotencyKey = input.idempotencyKey.trim();
 	if (!idempotencyKey || idempotencyKey.length > 120) throw new Error("A valid merge idempotency key is required.");
 	const sourceUpdatedAt = asDate(input.sourceUpdatedAt);
@@ -866,8 +862,8 @@ function decodeAppointmentCursor(
 }
 
 
-export async function findClientByPhone(headers: Headers, phone: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function findClientByPhone(headers: Headers, serviceSlug: string, phone: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalizedPhone = normalizeClientPhone(phone);
 	if (!normalizedPhone) return null;
 
@@ -883,8 +879,8 @@ export async function findClientByPhone(headers: Headers, phone: string) {
 	return clients.find((client) => (client.normalizedPhone || normalizeClientPhone(client.phone)) === normalizedPhone) ?? null;
 }
 
-export async function createClient(headers: Headers, input: CreateClientFormValues) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function createClient(headers: Headers, serviceSlug: string, input: CreateClientFormValues) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeClientInput(input);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
@@ -900,8 +896,8 @@ export async function createClient(headers: Headers, input: CreateClientFormValu
 	return created;
 }
 
-export async function updateClient(headers: Headers, input: EditClientFormValues) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function updateClient(headers: Headers, serviceSlug: string, input: EditClientFormValues) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeClientUpdateInput(input);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
@@ -918,19 +914,18 @@ export async function updateClient(headers: Headers, input: EditClientFormValues
 }
 
 export async function mergeClients(
-	headers: Headers,
-	sourceId: string | ClientMergeDecisionInput,
+	headers: Headers, serviceSlug: string, sourceId: string | ClientMergeDecisionInput,
 	targetId?: string,
 ) {
-	if (typeof sourceId !== "string") return mergeClientProfiles(headers, sourceId);
+	if (typeof sourceId !== "string") return mergeClientProfiles(headers, serviceSlug, sourceId);
 	void headers;
 	void sourceId;
 	void targetId;
 	throw new Error("Merge review is required before committing a Client profile merge.");
 }
 
-export async function linkAppointmentClient(headers: Headers, appointmentId: string, clientId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function linkAppointmentClient(headers: Headers, serviceSlug: string, appointmentId: string, clientId: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderAppointmentTable, serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -958,10 +953,9 @@ export async function linkAppointmentClient(headers: Headers, appointmentId: str
 }
 
 export async function createAndLinkClientFromAppointment(
-	headers: Headers,
-	input: CreateClientFormValues & { appointmentId: string },
+	headers: Headers, serviceSlug: string, input: CreateClientFormValues & { appointmentId: string },
 ) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeClientInput(input);
 	const [{ db }, { serviceProviderAppointmentTable, serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
@@ -1007,16 +1001,16 @@ export async function createAndLinkClientFromAppointment(
 	});
 }
 
-export async function archiveClient(headers: Headers, clientId: string) {
-	return setClientStatus(headers, clientId, "archived");
+export async function archiveClient(headers: Headers, serviceSlug: string, clientId: string) {
+	return setClientStatus(headers, serviceSlug, clientId, "archived");
 }
 
-export async function restoreClient(headers: Headers, clientId: string) {
-	return setClientStatus(headers, clientId, "active");
+export async function restoreClient(headers: Headers, serviceSlug: string, clientId: string) {
+	return setClientStatus(headers, serviceSlug, clientId, "active");
 }
 
-async function setClientStatus(headers: Headers, clientId: string, status: "active" | "archived") {
-	const { providerId } = await requireOsteopathyProvider(headers);
+async function setClientStatus(headers: Headers, serviceSlug: string, clientId: string, status: "active" | "archived") {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderClientTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),

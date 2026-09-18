@@ -3,10 +3,14 @@ import { getRequest } from "@tanstack/react-start/server";
 import { createEvent, deleteEvent, listEvents, updateEvent, type EventInput } from "./server";
 import { createEventSchema, editEventSchema } from "./form";
 import type { CreateEventFormValues, EditEventFormValues } from "./form";
+import { withServiceSlug } from "../with-service-slug";
 import { z } from "zod";
-const eventIdSchema = z.object({ id: z.string().trim().min(1) });
+const serviceSlugSchema = z.string().trim().min(1);
+const eventIdSchema = z.object({ service: serviceSlugSchema, id: z.string().trim().min(1) });
 
-export const listEventsFn = createServerFn({ method: "GET" }).handler(async () => listEvents(getRequest().headers));
+export const listEventsFn = createServerFn({ method: "GET" })
+	.validator(z.object({ service: serviceSlugSchema }))
+	.handler(async ({ data }) => listEvents(getRequest().headers, data.service));
 function toEventInput(data: CreateEventFormValues | EditEventFormValues): EventInput {
 	return {
 		title: data.title,
@@ -26,6 +30,6 @@ function toEventInput(data: CreateEventFormValues | EditEventFormValues): EventI
 		isPublic: data.isPublic,
 	};
 }
-export const createEventFn = createServerFn({ method: "POST" }).validator(createEventSchema).handler(async ({ data }) => createEvent(getRequest().headers, toEventInput(data)));
-export const updateEventFn = createServerFn({ method: "POST" }).validator(editEventSchema).handler(async ({ data }) => updateEvent(getRequest().headers, data.id, toEventInput(data)));
-export const deleteEventFn = createServerFn({ method: "POST" }).validator(eventIdSchema).handler(async ({ data }) => deleteEvent(getRequest().headers, data.id));
+export const createEventFn = createServerFn({ method: "POST" }).validator(withServiceSlug(createEventSchema)).handler(async ({ data }) => createEvent(getRequest().headers, data.service, toEventInput(data.data)));
+export const updateEventFn = createServerFn({ method: "POST" }).validator(withServiceSlug(editEventSchema)).handler(async ({ data }) => updateEvent(getRequest().headers, data.service, data.data.id, toEventInput(data.data)));
+export const deleteEventFn = createServerFn({ method: "POST" }).validator(eventIdSchema).handler(async ({ data }) => deleteEvent(getRequest().headers, data.service, data.id));

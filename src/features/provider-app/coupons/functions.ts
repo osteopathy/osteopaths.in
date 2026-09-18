@@ -1,50 +1,55 @@
 import { getRequest } from "@tanstack/react-start/server";
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { listCoupons, createCoupon, updateCoupon, toggleCouponActive, deleteCoupon } from "./server";
 import { createCouponSchema, editCouponSchema } from "./form";
+import { withServiceSlug } from "../with-service-slug";
+
+const serviceSlugSchema = z.string().trim().min(1);
 
 export const listCouponsFn = createServerFn({ method: "GET" })
-	.handler(async () => {
+	.validator(z.object({ service: serviceSlugSchema }))
+	.handler(async ({ data }) => {
 		const request = getRequest();
-		return listCoupons(request.headers);
+		return listCoupons(request.headers, data.service);
 	});
 
 export const createCouponFn = createServerFn({ method: "POST" })
-	.validator(createCouponSchema)
+	.validator(withServiceSlug(createCouponSchema))
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return createCoupon(request.headers, {
-			code: data.code,
-			discountKind: data.discountKind as "fixed" | "percentage",
-			discountAmount: data.discountAmount,
-			expiresAt: data.expiresAt ? new Date(data.expiresAt).getTime() : null,
-			usageLimit: data.usageLimit,
+		return createCoupon(request.headers, data.service, {
+			code: data.data.code,
+			discountKind: data.data.discountKind as "fixed" | "percentage",
+			discountAmount: data.data.discountAmount,
+			expiresAt: data.data.expiresAt ? new Date(data.data.expiresAt).getTime() : null,
+			usageLimit: data.data.usageLimit,
 		});
 	});
 
 export const updateCouponFn = createServerFn({ method: "POST" })
-	.validator(editCouponSchema)
+	.validator(withServiceSlug(editCouponSchema))
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return updateCoupon(request.headers, data.id, {
-			code: data.code,
-			discountKind: data.discountKind as "fixed" | "percentage",
-			discountAmount: data.discountAmount,
-			expiresAt: data.expiresAt ? new Date(data.expiresAt).getTime() : null,
-			usageLimit: data.usageLimit,
+		return updateCoupon(request.headers, data.service, data.data.id, {
+			code: data.data.code,
+			discountKind: data.data.discountKind as "fixed" | "percentage",
+			discountAmount: data.data.discountAmount,
+			expiresAt: data.data.expiresAt ? new Date(data.data.expiresAt).getTime() : null,
+			usageLimit: data.data.usageLimit,
 		});
 	});
 
 export const toggleCouponActiveFn = createServerFn({ method: "POST" })
-	.validator((input: { id: string; isActive: boolean }) => input)
+	.validator((input: { service: string; id: string; isActive: boolean }) => input)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return toggleCouponActive(request.headers, data.id, data.isActive);
+		return toggleCouponActive(request.headers, data.service, data.id, data.isActive);
 	});
 
 export const deleteCouponFn = createServerFn({ method: "POST" })
-	.validator((input: { id: string }) => input)
+	.validator((input: { service: string; id: string }) => input)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return deleteCoupon(request.headers, data.id);
+		return deleteCoupon(request.headers, data.service, data.id);
 	});

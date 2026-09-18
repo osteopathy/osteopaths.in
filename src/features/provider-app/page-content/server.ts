@@ -126,8 +126,8 @@ async function ensurePageContent(providerId: string) {
 	});
 }
 
-export async function getLiveProviderPageContent(headers: Headers): Promise<ProviderPageContentRevision> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getLiveProviderPageContent(headers: Headers, serviceSlug: string): Promise<ProviderPageContentRevision> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const document = await ensurePageContent(providerId);
 	const revision = await db.query.providerPageContentRevisionTable.findFirst({
 		where: and(
@@ -139,9 +139,9 @@ export async function getLiveProviderPageContent(headers: Headers): Promise<Prov
 	return revision;
 }
 
-export async function getProviderPageContentEditorData(headers: Headers): Promise<ProviderPageContentEditorData> {
-	const { providerId } = await requireOsteopathyProvider(headers);
-	const live = await getLiveProviderPageContent(headers);
+export async function getProviderPageContentEditorData(headers: Headers, serviceSlug: string): Promise<ProviderPageContentEditorData> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
+	const live = await getLiveProviderPageContent(headers, serviceSlug);
 	const [revisions, stats] = await Promise.all([
 		db.select().from(providerPageContentRevisionTable)
 			.where(eq(providerPageContentRevisionTable.serviceProviderId, providerId))
@@ -165,16 +165,16 @@ export async function getProviderPageContentEditorData(headers: Headers): Promis
 	return { live, revisions, stats };
 }
 
-export async function listProviderPageContentRevisions(headers: Headers) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listProviderPageContentRevisions(headers: Headers, serviceSlug: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await ensurePageContent(providerId);
 	return db.select().from(providerPageContentRevisionTable)
 		.where(eq(providerPageContentRevisionTable.serviceProviderId, providerId))
 		.orderBy(desc(providerPageContentRevisionTable.revisionNumber));
 }
 
-export async function previewProviderPageContent(headers: Headers, revisionId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function previewProviderPageContent(headers: Headers, serviceSlug: string, revisionId: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const revision = await db.query.providerPageContentRevisionTable.findFirst({
 		where: and(
 			eq(providerPageContentRevisionTable.id, revisionId),
@@ -185,8 +185,8 @@ export async function previewProviderPageContent(headers: Headers, revisionId: s
 	return revision;
 }
 
-export async function saveProviderPageContent(headers: Headers, input: ProviderPageContentInput) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function saveProviderPageContent(headers: Headers, serviceSlug: string, input: ProviderPageContentInput) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeProviderPageContent(input);
 	const document = await ensurePageContent(providerId);
 
@@ -211,9 +211,9 @@ export async function saveProviderPageContent(headers: Headers, input: ProviderP
 	});
 }
 
-export async function revertProviderPageContent(headers: Headers, revisionId: string) {
-	const revision = await previewProviderPageContent(headers, revisionId);
-	return saveProviderPageContent(headers, {
+export async function revertProviderPageContent(headers: Headers, serviceSlug: string, revisionId: string) {
+	const revision = await previewProviderPageContent(headers, serviceSlug, revisionId);
+	return saveProviderPageContent(headers, serviceSlug, {
 		about: revision.about,
 		approach: revision.approach,
 		faqs: revision.faqs,

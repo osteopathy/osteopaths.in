@@ -79,13 +79,13 @@ async function getOwnedEvent(providerId: string, id: string) {
 	if (!owned) throw new Error("Event not found.");
 }
 
-export async function listEvents(headers: Headers): Promise<EventRecord[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listEvents(headers: Headers, serviceSlug: string): Promise<EventRecord[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	return db.select(eventSelection).from(eventTable).innerJoin(eventOrganizerTable, eq(eventOrganizerTable.eventId, eventTable.id)).where(eq(eventOrganizerTable.serviceProviderId, providerId)).orderBy(asc(eventTable.startsAt));
 }
 
-export async function createEvent(headers: Headers, input: EventInput): Promise<EventRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function createEvent(headers: Headers, serviceSlug: string, input: EventInput): Promise<EventRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeEventInput(input);
 	return db.transaction(async (tx) => {
 		const [created] = await tx.insert(eventTable).values({ ...normalized, slug: `${slugify(normalized.title)}-${Date.now()}` }).returning(eventSelection);
@@ -95,16 +95,16 @@ export async function createEvent(headers: Headers, input: EventInput): Promise<
 	});
 }
 
-export async function updateEvent(headers: Headers, id: string, input: EventInput): Promise<EventRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function updateEvent(headers: Headers, serviceSlug: string, id: string, input: EventInput): Promise<EventRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getOwnedEvent(providerId, id);
 	const [updated] = await db.update(eventTable).set(normalizeEventInput(input)).where(eq(eventTable.id, id)).returning(eventSelection);
 	if (!updated) throw new Error("Event not found.");
 	return updated;
 }
 
-export async function deleteEvent(headers: Headers, id: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function deleteEvent(headers: Headers, serviceSlug: string, id: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getOwnedEvent(providerId, id);
 	await db.delete(eventTable).where(eq(eventTable.id, id));
 }

@@ -18,6 +18,7 @@ import { createClientFields, editClientFields, type CreateClientFormValues, type
 import { createAndLinkClientFromAppointmentFn, createClientFn, findLikelyClientsFn, linkAppointmentClientFn, updateClientFn } from "./functions";
 import type { ClientRecord, LikelyClientMatch } from "./server";
 import { providerAppQueryKeys } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function ClientEditor({
 	mode,
@@ -30,6 +31,7 @@ export function ClientEditor({
 	appointmentId?: string;
 	onSaved: (result?: { clientId?: string }) => Promise<void> | void;
 }) {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const [matchValues, setMatchValues] = useState({
 		name: initialValues?.name ?? "",
@@ -41,6 +43,7 @@ export function ClientEditor({
 		queryKey: ["provider-app", "likely-client-matches", appointmentId, matchValues.name, matchValues.email, matchValues.phone],
 		queryFn: () => findLikelyClientsFn({
 			data: {
+				service,
 				appointmentId: appointmentId ?? "",
 				name: matchValues.name || undefined,
 				email: matchValues.email || undefined,
@@ -50,7 +53,7 @@ export function ClientEditor({
 		enabled: mode === "create" && Boolean(appointmentId),
 	});
 	const attachMutation = useMutation({
-		mutationFn: (clientId: string) => linkAppointmentClientFn({ data: { appointmentId: appointmentId ?? "", clientId } }),
+		mutationFn: (clientId: string) => linkAppointmentClientFn({ data: { service, appointmentId: appointmentId ?? "", clientId } }),
 		onSuccess: async (_result, clientId) => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clients }),
@@ -121,15 +124,15 @@ export function ClientEditor({
 
 	async function handleSubmit(data: CreateClientFormValues | EditClientFormValues) {
 		if (mode === "edit") {
-			await updateMutation.onSubmit(data as EditClientFormValues);
+			await updateMutation.onSubmit({ service, ...(data as EditClientFormValues) });
 			return;
 		}
 
 		if (appointmentId) {
-			await createAndLinkMutation.onSubmit({ ...(data as CreateClientFormValues), appointmentId });
+			await createAndLinkMutation.onSubmit({ service, ...(data as CreateClientFormValues), appointmentId });
 			return;
 		}
-		await createMutation.onSubmit(data as CreateClientFormValues);
+		await createMutation.onSubmit({ service, ...(data as CreateClientFormValues) });
 	}
 
 	return (

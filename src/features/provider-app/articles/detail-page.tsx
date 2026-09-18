@@ -12,6 +12,7 @@ import { addDefaultValues } from "#/components/form/helpers";
 import { editArticleMetadataFields } from "./form";
 import { updateArticleFn } from "./functions";
 import { articleQueryOptions, providerAppQueryKeys } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 const emptyDocument: JSONContent = { type: "doc", content: [{ type: "paragraph" }] };
 
@@ -54,8 +55,9 @@ function contentWithArticleMetadata(content: Content, title: string, excerpt: st
 }
 
 export function ArticleDetailPage({ articleId }: { articleId: string }) {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
-	const articleQuery = useQuery(articleQueryOptions(articleId));
+	const articleQuery = useQuery(articleQueryOptions(service, articleId));
 	const article = articleQuery.data;
 	const [metadataOpen, setMetadataOpen] = useState(false);
 	const [content, setContent] = useState<Content | null>(null);
@@ -102,6 +104,7 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
 		const resolvedMetadata = metadata ?? (article ? { ...article, ...metadataDraft } : undefined);
 		if (!resolvedMetadata?.id) return;
 		return update.onSubmit({
+			service,
 			id: resolvedMetadata.id,
 			title: resolvedMetadata.title,
 			excerpt: resolvedMetadata.excerpt,
@@ -113,13 +116,13 @@ export function ArticleDetailPage({ articleId }: { articleId: string }) {
 	}
 
 	if (articleQuery.isLoading) return <p className="text-sm text-muted-foreground" role="status">Loading article...</p>;
-	if (articleQuery.error || !article) return <main className="space-y-4"><p className="text-sm text-destructive" role="alert">{articleQuery.error instanceof Error ? articleQuery.error.message : "Article not found."}</p><Button nativeButton={false} render={<Link to="/osteopathy/articles" />} variant="outline">Back to articles</Button></main>;
+	if (articleQuery.error || !article) return <main className="space-y-4"><p className="text-sm text-destructive" role="alert">{articleQuery.error instanceof Error ? articleQuery.error.message : "Article not found."}</p><Button nativeButton={false} render={<Link to="/$service/articles" params={{ service }} />} variant="outline">Back to articles</Button></main>;
 
 	return <main className="-mx-4 min-h-[calc(100svh-5rem)] bg-background sm:-mx-6">
 		<header className="sticky top-0 z-20 border-b border-border bg-background/95 px-4 py-3 backdrop-blur sm:px-6">
 			<div className="overflow-x-auto">
 				<div className="flex min-w-max items-center gap-3">
-				<Button nativeButton={false} render={<Link to="/osteopathy/articles" />} variant="ghost" size="sm">Back</Button>
+				<Button nativeButton={false} render={<Link to="/$service/articles" params={{ service }} />} variant="ghost" size="sm">Back</Button>
 				<div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{article.title}</p><p className="text-xs text-muted-foreground">{dirty ? "Unsaved changes" : saved ? "Saved" : article.status}</p></div>
 				<Button type="button" variant="outline" size="sm" onClick={() => setMetadataOpen(true)}>Edit</Button>
 				<Button type="button" size="sm" disabled={update.isPending || !dirty} onClick={() => void saveArticle()}>{update.isPending ? "Saving..." : "Save"}</Button>

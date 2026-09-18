@@ -52,7 +52,7 @@ function SignInPage() {
 
 	useEffect(() => {
 		if (!sessionPending && session?.user) {
-			void navigate({ to: "/osteopathy" });
+			void navigate({ to: "/$service/dashboard", params: { service: "osteopathy" } });
 		}
 	}, [navigate, session?.user, sessionPending]);
 
@@ -71,7 +71,7 @@ function SignInPage() {
 				return;
 			}
 
-			await navigate({ to: "/osteopathy" });
+			await navigate({ to: "/$service/dashboard", params: { service: "osteopathy" } });
 		} catch (error) {
 			setErrorMessage(error instanceof Error ? error.message : "Unable to sign in.");
 		} finally {
@@ -115,7 +115,7 @@ function SignInPage() {
 								variant="secondary"
 								className="mt-4 w-full justify-between"
 								nativeButton={false}
-								render={<Link to="/osteopathy/onboarding" />}
+								render={<Link to="/$service/onboarding" params={{ service: "osteopathy" }} />}
 							>
 								Start osteopathy onboarding
 								<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />

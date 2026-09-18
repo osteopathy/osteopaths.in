@@ -146,7 +146,7 @@ export function OsteopathyLandingPage() {
 						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5] sm:text-xl">Explore osteopaths by place and practice, then take the time to choose someone who fits your needs.</p>
 						<div className="mt-8 flex flex-wrap gap-3">
 							<a href="#directory" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]">Find an osteopath</a>
-							<Link to="/osteopathy/about" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/20 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#eef3e8] dark:hover:bg-white/10">Understand osteopathy</Link>
+							<Link to="/$service/about" params={{ service: "osteopathy" }} className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/20 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#eef3e8] dark:hover:bg-white/10">Understand osteopathy</Link>
 						</div>
 					</div>
 					<div className="relative min-h-80 overflow-hidden rounded-[2rem] bg-[#2f8068] p-4 shadow-[18px_18px_0_#d9e879] sm:min-h-96">
@@ -209,14 +209,14 @@ export function OsteopathyLandingPage() {
 											<span className="wrap-break-word">@{provider.username}</span><span aria-hidden="true">•</span><span className="wrap-break-word">{provider.placeName || "Independent practice"}</span>
 										</div>
 										<h3 className="mt-2 font-[Georgia,serif] text-2xl leading-tight text-[#193b35] dark:text-[#eef3e8]">
-											<Link to="/$username" params={{ username: provider.username }} className="wrap-break-word no-underline transition-colors hover:text-[#2f8068]">{provider.placeName || "Osteopathic practice"}</Link>
+											<Link to="/$service" params={{ service: provider.username }} className="wrap-break-word no-underline transition-colors hover:text-[#2f8068]">{provider.placeName || "Osteopathic practice"}</Link>
 										</h3>
 										<p className="mt-2 flex flex-wrap gap-x-2 gap-y-1 text-sm font-medium text-[#4f6d63] dark:text-[#b9d0c5]">
 											<span>{[provider.city, provider.state, provider.country].filter(Boolean).join(", ") || "Location on profile"}</span>
 											{provider.yearsOfExperience ? <><span aria-hidden="true">•</span><span>{provider.yearsOfExperience}+ years</span></> : null}
 										</p>
 										{provider.description ? <p className="mt-3 line-clamp-2 text-base leading-relaxed text-[#4f6d63] dark:text-[#b9d0c5]">{provider.description}</p> : <p className="mt-3 text-base leading-relaxed text-[#4f6d63] dark:text-[#b9d0c5]">Explore this practitioner’s approach, services, and clinic details.</p>}
-										<Link to="/$username" params={{ username: provider.username }} className="mt-4 inline-flex items-center gap-2 text-base font-bold text-[#193b35] no-underline transition-all group-hover:gap-3 dark:text-[#eef3e8]">View profile <span aria-hidden="true">↗</span></Link>
+										<Link to="/$service" params={{ service: provider.username }} className="mt-4 inline-flex items-center gap-2 text-base font-bold text-[#193b35] no-underline transition-all group-hover:gap-3 dark:text-[#eef3e8]">View profile <span aria-hidden="true">↗</span></Link>
 									</div>
 								</div>
 							</article>

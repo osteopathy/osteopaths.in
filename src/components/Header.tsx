@@ -31,7 +31,8 @@ export default function Header() {
 						Roadmap
 					</Link>
 					<Link
-						to="/osteopathy/about"
+						to="/$service/about"
+						params={{ service: "osteopathy" }}
 						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
 					>
 						About osteopathy

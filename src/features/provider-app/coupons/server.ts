@@ -48,8 +48,8 @@ function normalizeCouponInput(input: CouponInput) {
 	};
 }
 
-export async function listCoupons(headers: Headers): Promise<CouponRecord[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listCoupons(headers: Headers, serviceSlug: string): Promise<CouponRecord[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -78,8 +78,8 @@ export async function listCoupons(headers: Headers): Promise<CouponRecord[]> {
 	}));
 }
 
-export async function createCoupon(headers: Headers, input: CouponInput): Promise<CouponRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function createCoupon(headers: Headers, serviceSlug: string, input: CouponInput): Promise<CouponRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeCouponInput(input);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
@@ -116,8 +116,8 @@ export async function createCoupon(headers: Headers, input: CouponInput): Promis
 	};
 }
 
-export async function updateCoupon(headers: Headers, id: string, input: CouponInput): Promise<CouponRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function updateCoupon(headers: Headers, serviceSlug: string, id: string, input: CouponInput): Promise<CouponRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeCouponInput(input);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
@@ -160,8 +160,8 @@ export async function updateCoupon(headers: Headers, id: string, input: CouponIn
 	};
 }
 
-export async function toggleCouponActive(headers: Headers, id: string, isActive: boolean): Promise<{ ok: true }> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function toggleCouponActive(headers: Headers, serviceSlug: string, id: string, isActive: boolean): Promise<{ ok: true }> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -180,8 +180,8 @@ export async function toggleCouponActive(headers: Headers, id: string, isActive:
 	return { ok: true };
 }
 
-export async function deleteCoupon(headers: Headers, id: string): Promise<{ ok: true }> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function deleteCoupon(headers: Headers, serviceSlug: string, id: string): Promise<{ ok: true }> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),

@@ -3,8 +3,12 @@ import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { createAppointment, findAppointmentClient, getAppointmentEditorOptions, listAppointmentImpactAlerts, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
 import { createAppointmentSchema, editAppointmentSchema } from "./form";
+import { withServiceSlug } from "../with-service-slug";
+
+const serviceSlugSchema = z.string().trim().min(1);
 
 const appointmentListFiltersSchema = z.object({
+	service: serviceSlugSchema,
 	from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 	to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 	status: z.enum([
@@ -24,16 +28,16 @@ export const listAppointmentsFn = createServerFn({ method: "GET" })
 	.validator(appointmentListFiltersSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return listAppointments(request.headers, data);
+		return listAppointments(request.headers, data.service, data);
 	});
 
-const appointmentClientLookupSchema = z.object({ phone: z.string().trim().max(40) });
+const appointmentClientLookupSchema = z.object({ service: serviceSlugSchema, phone: z.string().trim().max(40) });
 
 export const findAppointmentClientFn = createServerFn({ method: "GET" })
 	.validator(appointmentClientLookupSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return findAppointmentClient(request.headers, data.phone);
+		return findAppointmentClient(request.headers, data.service, data.phone);
 	});
 
 function formatAppointmentDate(value: Date) {
@@ -54,30 +58,32 @@ function formatAppointmentTimestamps(data: {
 }
 
 export const appointmentEditorOptionsFn = createServerFn({ method: "GET" })
-	.validator(z.object({ appointmentId: z.string().trim().min(1).optional() }))
-	.handler(async ({ data }) => getAppointmentEditorOptions(getRequest().headers, data.appointmentId));
+	.validator(z.object({ service: serviceSlugSchema, appointmentId: z.string().trim().min(1).optional() }))
+	.handler(async ({ data }) => getAppointmentEditorOptions(getRequest().headers, data.service, data.appointmentId));
 
 export const listAppointmentImpactAlertsFn = createServerFn({ method: "GET" })
-	.handler(async () => listAppointmentImpactAlerts(getRequest().headers));
+	.validator(z.object({ service: serviceSlugSchema }))
+	.handler(async ({ data }) => listAppointmentImpactAlerts(getRequest().headers, data.service));
 
 export const createAppointmentFn = createServerFn({ method: "POST" })
-	.validator(createAppointmentSchema)
+	.validator(withServiceSlug(createAppointmentSchema))
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		const timestamps = formatAppointmentTimestamps(data);
-		return createAppointment(request.headers, {
-			name: data.name,
-			email: data.email,
-			phone: data.phone,
+		const timestamps = formatAppointmentTimestamps(data.data);
+		return createAppointment(request.headers, data.service, {
+			name: data.data.name,
+			email: data.data.email,
+			phone: data.data.phone,
 			startAt: timestamps.startAt,
 			endAt: timestamps.startAt,
-			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
-			locationId: data.locationId === "none" ? undefined : data.locationId,
-			notes: data.notes,
+			offeringId: data.data.offeringId === "none" ? undefined : data.data.offeringId,
+			locationId: data.data.locationId === "none" ? undefined : data.data.locationId,
+			notes: data.data.notes,
 		});
 	});
 
 const transitionAppointmentSchema = z.object({
+	service: serviceSlugSchema,
 	appointmentId: z.string().trim().min(1),
 	status: z.enum(["confirmed", "rejected", "cancelled", "completed", "no-show"]),
 	reason: z.string().trim().max(500).optional(),
@@ -87,19 +93,19 @@ export const transitionAppointmentFn = createServerFn({ method: "POST" })
 	.validator(transitionAppointmentSchema)
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return transitionAppointment(request.headers, data);
+		return transitionAppointment(request.headers, data.service, data);
 	});
 
 export const rescheduleAppointmentFn = createServerFn({ method: "POST" })
-	.validator(editAppointmentSchema)
+	.validator(withServiceSlug(editAppointmentSchema))
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		const timestamps = formatAppointmentTimestamps(data);
-		return rescheduleAppointment(request.headers, {
-			appointmentId: data.appointmentId,
+		const timestamps = formatAppointmentTimestamps(data.data);
+		return rescheduleAppointment(request.headers, data.service, {
+			appointmentId: data.data.appointmentId,
 			startAt: timestamps.startAt,
 			endAt: timestamps.startAt,
-			offeringId: data.offeringId === "none" ? undefined : data.offeringId,
-			locationId: data.locationId === "none" ? undefined : data.locationId,
+			offeringId: data.data.offeringId === "none" ? undefined : data.data.offeringId,
+			locationId: data.data.locationId === "none" ? undefined : data.data.locationId,
 		});
 	});

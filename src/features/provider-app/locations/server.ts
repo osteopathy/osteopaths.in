@@ -36,8 +36,8 @@ async function ensurePrimaryLocation(providerId: string) {
 	return location;
 }
 
-export async function getProviderLocationSettings(headers: Headers): Promise<ProviderLocationSettings> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getProviderLocationSettings(headers: Headers, serviceSlug: string): Promise<ProviderLocationSettings> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await ensurePrimaryLocation(providerId);
 	const [provider, locations, offerings, weeklyWindows, dateOverrides, impactAlerts] = await Promise.all([
 		db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) }),
@@ -62,16 +62,16 @@ export async function getProviderLocationSettings(headers: Headers): Promise<Pro
 	};
 }
 
-export async function setAppointmentLocationMode(headers: Headers, mode: AppointmentLocationMode) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function setAppointmentLocationMode(headers: Headers, serviceSlug: string, mode: AppointmentLocationMode) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	if (mode !== "single" && mode !== "multiple") throw new Error("Choose a valid appointment location mode.");
 	await ensurePrimaryLocation(providerId);
 	await db.update(serviceProviderTable).set({ appointmentLocationMode: mode }).where(eq(serviceProviderTable.id, providerId));
 	return { ok: true as const };
 }
 
-export async function savePracticeLocation(headers: Headers, input: PracticeLocationInput) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function savePracticeLocation(headers: Headers, serviceSlug: string, input: PracticeLocationInput) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const values = {
 		name: input.name.trim(), street: input.street.trim(), city: input.city.trim(), state: input.state.trim(),
 		postalCode: input.postalCode?.trim() || null, country: input.country.trim(), supportPhone: input.supportPhone?.trim() || null,
@@ -129,8 +129,8 @@ export async function savePracticeLocation(headers: Headers, input: PracticeLoca
 	});
 }
 
-export async function setPrimaryPracticeLocation(headers: Headers, locationId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function setPrimaryPracticeLocation(headers: Headers, serviceSlug: string, locationId: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const location = await db.query.serviceProviderPracticeLocationTable.findFirst({ where: and(eq(serviceProviderPracticeLocationTable.id, locationId), eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId), eq(serviceProviderPracticeLocationTable.isActive, true)) });
 	if (!location) throw new Error("Choose an active Practice location.");
 	await db.transaction(async (tx) => {
@@ -140,8 +140,8 @@ export async function setPrimaryPracticeLocation(headers: Headers, locationId: s
 	return { ok: true as const };
 }
 
-export async function deactivatePracticeLocation(headers: Headers, locationId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function deactivatePracticeLocation(headers: Headers, serviceSlug: string, locationId: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [location, primary] = await Promise.all([
 		db.query.serviceProviderPracticeLocationTable.findFirst({ where: and(eq(serviceProviderPracticeLocationTable.id, locationId), eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId)) }),
 		db.query.serviceProviderPracticeLocationTable.findFirst({ where: and(eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId), eq(serviceProviderPracticeLocationTable.isPrimary, true), eq(serviceProviderPracticeLocationTable.isActive, true)) }),
@@ -168,8 +168,8 @@ export async function deactivatePracticeLocation(headers: Headers, locationId: s
 	return { ok: true as const, message: `Schedule windows were reassigned to ${primary.name}. Only that location's enabled Offerings apply to new bookings.` };
 }
 
-export async function reactivatePracticeLocation(headers: Headers, locationId: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function reactivatePracticeLocation(headers: Headers, serviceSlug: string, locationId: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [updated] = await db.update(serviceProviderPracticeLocationTable).set({ isActive: true })
 		.where(and(eq(serviceProviderPracticeLocationTable.id, locationId), eq(serviceProviderPracticeLocationTable.serviceProviderId, providerId)))
 		.returning({ id: serviceProviderPracticeLocationTable.id });

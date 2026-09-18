@@ -32,8 +32,8 @@ function onboardingUnavailableReason(env: NodeJS.ProcessEnv = process.env) {
 	return "Razorpay Route onboarding is unavailable until the approved Razorpay onboarding/OAuth contract is configured.";
 }
 
-export async function getRazorpayRouteConnectionStatus(headers: Headers): Promise<RazorpayRouteConnectionStatusResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getRazorpayRouteConnectionStatus(headers: Headers, serviceSlug: string): Promise<RazorpayRouteConnectionStatusResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const environment = getRazorpayRouteEnvironment(process.env);
 	const [provider, connection] = await Promise.all([
 		db.query.serviceProviderTable.findFirst({
@@ -61,13 +61,13 @@ export async function getRazorpayRouteConnectionStatus(headers: Headers): Promis
 	};
 }
 
-export async function startRazorpayRouteOnboarding(headers: Headers): Promise<RazorpayRouteOnboardingResponse> {
-	await requireOsteopathyProvider(headers);
+export async function startRazorpayRouteOnboarding(headers: Headers, serviceSlug: string): Promise<RazorpayRouteOnboardingResponse> {
+	await requireOsteopathyProvider(headers, serviceSlug);
 	return { available: false, reason: onboardingUnavailableReason() };
 }
 
-export async function optOutOfRazorpayRoute(headers: Headers): Promise<{ ok: true; status: "disconnected" }> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function optOutOfRazorpayRoute(headers: Headers, serviceSlug: string): Promise<{ ok: true; status: "disconnected" }> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const environment = getRazorpayRouteEnvironment(process.env);
 
 	await db.transaction(async (tx) => {

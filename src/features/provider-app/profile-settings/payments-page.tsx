@@ -7,8 +7,10 @@ import { updateProviderPaymentFn } from "#/features/osteopathy/provider-profile.
 import { CouponsPage } from "#/features/provider-app/coupons";
 import { createPaymentFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function PaymentsPage() {
+	const service = useProviderServiceParam();
 	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
 	const { onSubmit, error: submitError, formErrors, isPending } = useFormServerMutation(updateProviderPaymentFn, {
 		onSuccess: async () => {
@@ -30,7 +32,7 @@ export function PaymentsPage() {
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status">Loading payment settings...</p> : null}
 				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" role="status">Updating payment settings...</p> : null}
 				{fields ? (
-					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData); }}>
+					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit({ service, ...formData }); }}>
 						{(Render) => <><Render className="flex min-w-0 flex-col gap-5" /><Button type="submit" disabled={isPending}>{isPending ? "Saving..." : "Save payment settings"}</Button></>}
 					</Form>
 				) : null}

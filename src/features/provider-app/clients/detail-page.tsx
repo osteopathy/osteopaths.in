@@ -11,6 +11,7 @@ import { ClientEditor } from "./editor";
 import { listClientMergeTargetsFn, mergeClientProfilesFn, previewClientMergeFn } from "./functions";
 import type { ClientAppointmentSummary, ClientAppointmentView, ClientMergeField, ClientProfile, ClientMergePreview } from "./server";
 import { clientAppointmentsQueryOptions, clientQueryOptions, providerAppQueryKeys } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 const views: Array<{ value: ClientAppointmentView; label: string }> = [
 	{ value: "upcoming", label: "Upcoming" },
@@ -26,6 +27,7 @@ function formatDate(value: Date | string) {
 export function ClientDetailPage({ clientId }: { clientId: string }) {
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
+	const service = useProviderServiceParam();
 	const [view, setView] = useState<ClientAppointmentView>("upcoming");
 	const [cursor, setCursor] = useState<string | undefined>();
 	const [editorOpen, setEditorOpen] = useState(false);
@@ -39,18 +41,18 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 	const [linkedUserDecision, setLinkedUserDecision] = useState<"none" | "keep-target" | "transfer-source">();
 	const [mergeConfirmed, setMergeConfirmed] = useState(false);
 	const [appointmentItems, setAppointmentItems] = useState<ClientAppointmentSummary[]>([]);
-	const clientQuery = useQuery(clientQueryOptions(clientId));
+	const clientQuery = useQuery(clientQueryOptions(service, clientId));
 	const appointmentsQuery = useQuery({
-		...clientAppointmentsQueryOptions({ clientId, view, cursor }),
+		...clientAppointmentsQueryOptions({ service, clientId, view, cursor }),
 	});
 	const targetsQuery = useQuery({
 		queryKey: ["provider-app", "client-merge-targets", clientId],
-		queryFn: () => listClientMergeTargetsFn({ data: {} }) as Promise<ClientProfile[]>,
+		queryFn: () => listClientMergeTargetsFn({ data: { service } }) as Promise<ClientProfile[]>,
 		enabled: mergeOpen,
 	});
 	const previewQuery = useQuery({
 		queryKey: ["provider-app", "client-merge-preview", clientId, targetId],
-		queryFn: () => previewClientMergeFn({ data: { sourceClientId: clientId, targetClientId: targetId } }) as Promise<ClientMergePreview>,
+		queryFn: () => previewClientMergeFn({ data: { service, sourceClientId: clientId, targetClientId: targetId } }) as Promise<ClientMergePreview>,
 		enabled: mergeOpen && Boolean(targetId),
 	});
 	const resetMergeReview = () => {
@@ -68,6 +70,7 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 			if (!preview) throw new Error("Review the selected client before merging.");
 			return mergeClientProfilesFn({
 				data: {
+					service,
 					sourceClientId: clientId,
 					targetClientId: targetId,
 					sourceUpdatedAt: preview.sourceUpdatedAt,
@@ -91,7 +94,7 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 				queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments }),
 			]);
 			setMergeOpen(false);
-			if (result?.targetClientId) await navigate({ to: "/osteopathy/clients/$clientId", params: { clientId: result.targetClientId }, replace: true });
+			if (result?.targetClientId) await navigate({ to: "/$service/clients/$clientId", params: { service, clientId: result.targetClientId }, replace: true });
 		},
 	});
 
@@ -202,7 +205,7 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 				{appointmentsQuery.isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading {view} appointments...</p> : null}
 				{appointmentsQuery.isFetching && !appointmentsQuery.isLoading ? <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">Updating appointments...</p> : null}
 				{appointmentsQuery.error ? <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert"><span>{appointmentsQuery.error instanceof Error ? appointmentsQuery.error.message : "Unable to load appointments."}</span><Button type="button" size="sm" variant="outline" onClick={() => void appointmentsQuery.refetch()}>Retry</Button></div> : null}
-				{appointments.length > 0 ? <ul className="mt-4 space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{formatDate(appointment.startAt)} to {formatDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.offering?.name ?? "No offering"}</p>{appointment.notes ? <p className="mt-1 text-sm text-muted-foreground">{appointment.notes}</p> : null}</div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><Button nativeButton={false} render={<Link to="/osteopathy/appointments" />} type="button" size="sm" variant="ghost" className="mt-2">Open appointments</Button></li>)}</ul> : null}
+				{appointments.length > 0 ? <ul className="mt-4 space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{formatDate(appointment.startAt)} to {formatDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.offering?.name ?? "No offering"}</p>{appointment.notes ? <p className="mt-1 text-sm text-muted-foreground">{appointment.notes}</p> : null}</div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><Button nativeButton={false} render={<Link to="/$service/appointments" params={{ service }} />} type="button" size="sm" variant="ghost" className="mt-2">Open appointments</Button></li>)}</ul> : null}
 				{!appointmentsQuery.isLoading && !appointmentsQuery.error && appointments.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No {view} appointments.</p> : null}
 				{appointmentsQuery.data?.nextCursor ? <Button type="button" variant="outline" className="mt-4" onClick={() => setCursor(appointmentsQuery.data?.nextCursor ?? undefined)} disabled={appointmentsQuery.isFetching}>Load more</Button> : null}
 			</section>

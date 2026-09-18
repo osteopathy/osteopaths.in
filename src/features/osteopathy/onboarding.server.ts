@@ -17,6 +17,7 @@ import {
 	userTable,
 } from "#/db/schema";
 import { auth } from "#/lib/auth";
+import { serviceSlugExists } from "#/lib/service-registry.server";
 import type {
 	OnboardingStatusResponse,
 	SubmitOnboardingResponse,
@@ -28,8 +29,6 @@ import type {
 } from "./types";
 import type { OnboardingFieldsPayload } from "./onboarding.form";
 import { buildOnboardingOfferings } from "./onboarding-offerings";
-
-const OSTEOPATHY_SLUG = "osteopathy";
 
 type DatabaseExecutor = Pick<typeof db, "query" | "insert" | "update">;
 
@@ -154,7 +153,7 @@ function slugifyUsername(value: string): string {
 	return slug || "osteopath";
 }
 
-async function resolveUniqueUsername(
+export async function resolveUniqueUsername(
 	database: DatabaseExecutor,
 	baseValue: string,
 	existingProviderId?: string,
@@ -164,11 +163,14 @@ async function resolveUniqueUsername(
 	let counter = 1;
 
 	while (true) {
-		const existing = await database.query.serviceProviderTable.findFirst({
-			where: eq(serviceProviderTable.username, candidate),
-		});
+		const [existing, reserved] = await Promise.all([
+			database.query.serviceProviderTable.findFirst({
+				where: eq(serviceProviderTable.username, candidate),
+			}),
+			serviceSlugExists(candidate),
+		]);
 
-		if (!existing || existing.id === existingProviderId) {
+		if (!reserved && (!existing || existing.id === existingProviderId)) {
 			return candidate;
 		}
 
@@ -271,13 +273,13 @@ async function requireUser(headers: Headers) {
 	};
 }
 
-async function resolveServiceId() {
+async function resolveServiceId(serviceSlug: string) {
 	const service = await db.query.serviceTable.findFirst({
-		where: eq(serviceTable.slug, OSTEOPATHY_SLUG)
+		where: eq(serviceTable.slug, serviceSlug)
 	});
 
 	if (!service) {
-		throw new Error("Osteopathy service is not configured.");
+		throw new Error("This service is not configured.");
 	}
 
 	return service.id;
@@ -340,9 +342,9 @@ async function assignUserToOsteopathyTeam(
 	}
 }
 
-export async function getOnboardingStatus(headers: Headers): Promise<OnboardingStatusResponse> {
+export async function getOnboardingStatus(headers: Headers, serviceSlug: string): Promise<OnboardingStatusResponse> {
 	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId();
+	const serviceId = await resolveServiceId(serviceSlug);
 
 	const [application, serviceProvider] = await Promise.all([
 		db.query.userApplicationTable.findFirst({
@@ -389,7 +391,7 @@ export async function submitOnboardingApplication(
 	payload: OnboardingFieldsPayload,
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId();
+	const serviceId = await resolveServiceId(payload.service);
 	const weeklyAvailability = resolveWeeklyAvailability(payload);
 	const weeklyHours = resolveWeeklyHours(payload);
 	const { workingDays, opensAt, closesAt } = deriveWorkingHoursSummary(weeklyHours);

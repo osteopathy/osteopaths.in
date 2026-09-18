@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "#/components/ui/button";
 import { Badge } from "#/components/ui/badge";
 import type { PaymentRecord } from "./server";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 function money(payment: PaymentRecord) {
 	return new Intl.NumberFormat("en-IN", { style: "currency", currency: payment.currency }).format(payment.amount);
@@ -12,6 +13,7 @@ function date(value: Date | null) {
 }
 
 export function PaymentDetail({ payment }: { payment: PaymentRecord }) {
+	const service = useProviderServiceParam();
 	return (
 		<div className="mt-3 space-y-3 border-t border-border pt-3" data-testid="payment-detail">
 			<div className="grid gap-3 text-sm sm:grid-cols-2">
@@ -29,7 +31,7 @@ export function PaymentDetail({ payment }: { payment: PaymentRecord }) {
 					<Button type="button" size="sm" variant="outline" disabled title="Gateway action is not wired yet">Retry transfer (pending)</Button>
 				</div>
 			</div>
-			{payment.clientId ? <Link className="text-sm font-semibold underline underline-offset-4" to="/osteopathy/clients/$clientId" params={{ clientId: payment.clientId }}>Open client profile</Link> : null}
+			{payment.clientId ? <Link className="text-sm font-semibold underline underline-offset-4" to="/$service/clients/$clientId" params={{ service, clientId: payment.clientId }}>Open client profile</Link> : null}
 		</div>
 	);
 }

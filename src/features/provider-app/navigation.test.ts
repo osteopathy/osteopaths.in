@@ -12,7 +12,7 @@ describe("phase one provider navigation", () => {
 		expect(PHASE_ONE_PROVIDER_TABS).toContain("payments");
 		expect(PHASE_ONE_PROVIDER_TAB_META.payments).toMatchObject({
 			label: "Payments",
-			to: "/osteopathy/payments",
+			to: "/$service/payments",
 		});
 	});
 });

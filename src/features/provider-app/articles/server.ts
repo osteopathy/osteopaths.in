@@ -69,8 +69,8 @@ function selectArticle() {
 	};
 }
 
-export async function listArticles(headers: Headers): Promise<ArticleRecord[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listArticles(headers: Headers, serviceSlug: string): Promise<ArticleRecord[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	return db.select(selectArticle())
 		.from(articleTable)
 		.innerJoin(articleProviderTable, eq(articleProviderTable.articleId, articleTable.id))
@@ -78,8 +78,8 @@ export async function listArticles(headers: Headers): Promise<ArticleRecord[]> {
 		.orderBy(asc(articleTable.createdAt));
 }
 
-export async function getArticle(headers: Headers, id: string): Promise<ArticleRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getArticle(headers: Headers, serviceSlug: string, id: string): Promise<ArticleRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getOwnedArticle(providerId, id);
 	const [article] = await db
 		.select(selectArticle())
@@ -90,8 +90,8 @@ export async function getArticle(headers: Headers, id: string): Promise<ArticleR
 	return article;
 }
 
-export async function createArticle(headers: Headers, input: ArticleInput): Promise<ArticleRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function createArticle(headers: Headers, serviceSlug: string, input: ArticleInput): Promise<ArticleRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeArticleInput(input);
 	return db.transaction(async (tx) => {
 		const [created] = await tx.insert(articleTable).values({
@@ -105,8 +105,8 @@ export async function createArticle(headers: Headers, input: ArticleInput): Prom
 	});
 }
 
-export async function updateArticle(headers: Headers, id: string, input: ArticleInput): Promise<ArticleRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function updateArticle(headers: Headers, serviceSlug: string, id: string, input: ArticleInput): Promise<ArticleRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getOwnedArticle(providerId, id);
 	const normalized = normalizeArticleInput(input);
 	const [updated] = await db.update(articleTable).set({
@@ -117,8 +117,8 @@ export async function updateArticle(headers: Headers, id: string, input: Article
 	return updated;
 }
 
-export async function deleteArticle(headers: Headers, id: string) {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function deleteArticle(headers: Headers, serviceSlug: string, id: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	await getOwnedArticle(providerId, id);
 	await db.delete(articleTable).where(eq(articleTable.id, id));
 }

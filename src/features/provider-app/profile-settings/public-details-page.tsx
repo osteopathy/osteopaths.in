@@ -7,8 +7,10 @@ import { createProfilePhotoFields, createPublicDetailsFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import { toast } from "#/components/ui/toast";
 import { Link } from "@tanstack/react-router";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function PublicDetailsPage() {
+	const service = useProviderServiceParam();
 	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
 	const { onSubmit, error: submitError, formErrors, isPending } = useFormServerMutation(
 		updateProviderPublicDetailsFn,
@@ -42,12 +44,11 @@ export function PublicDetailsPage() {
 					<h1 className="text-xl font-semibold">Edit the profile patients see</h1>
 					{data ? (
 						<div className="flex flex-wrap items-center gap-3">
-							<Link to="/osteopathy/location" className="text-sm font-semibold text-foreground underline underline-offset-4">
+							<Link to="/$service/location" params={{ service }} className="text-sm font-semibold text-foreground underline underline-offset-4">
 								Edit location
 							</Link>
 							<Link
-								to="/$username"
-								params={{ username: data.username }}
+								to="/$service" params={{ service: data.username }}
 								target="_blank"
 								className="text-sm font-semibold text-foreground underline underline-offset-4"
 							>
@@ -63,12 +64,12 @@ export function PublicDetailsPage() {
 				{isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading profile...</p> : null}
 				{isFetching && !isLoading ? <p className="mt-4 text-xs text-muted-foreground" aria-live="polite">Updating profile...</p> : null}
 				{photoFields ? (
-					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="space-y-4 mt-4 rounded-xl border border-border p-3" fields={photoFields} errors={photoFormErrors ?? undefined} onSubmit={async (formData) => { await savePhoto(formData); }}>
+					<Form key={data?.profilePhotoUrl ?? "no-photo"} className="space-y-4 mt-4 rounded-xl border border-border p-3" fields={photoFields} errors={photoFormErrors ?? undefined} onSubmit={async (formData) => { await savePhoto({ service, ...formData }); }}>
 						{(Render) => <><Render /><Button type="submit" disabled={isSavingPhoto}>{isSavingPhoto ? "Saving..." : "Save profile photo"}</Button></>}
 					</Form>
 				) : null}
 				{fields ? (
-					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit(formData); }}>
+					<Form key={data?.id} className="mt-4 space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await onSubmit({ service, ...formData }); }}>
 						{(Render) => (
 							<>
 								<Render className="grid min-w-0 gap-5 lg:grid-cols-2" />

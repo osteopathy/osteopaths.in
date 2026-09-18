@@ -65,8 +65,8 @@ export function normalizeOfferingInput(input: OfferingInput) {
 	};
 }
 
-export async function listOfferings(headers: Headers): Promise<OfferingRecord[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listOfferings(headers: Headers, serviceSlug: string): Promise<OfferingRecord[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderOfferingTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -89,8 +89,8 @@ export async function listOfferings(headers: Headers): Promise<OfferingRecord[]>
 		.orderBy(asc(serviceProviderOfferingTable.sortOrder), asc(serviceProviderOfferingTable.name));
 }
 
-export async function createOffering(headers: Headers, input: OfferingInput): Promise<OfferingRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function createOffering(headers: Headers, serviceSlug: string, input: OfferingInput): Promise<OfferingRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeOfferingInput(input);
 	const [{ db }, { serviceProviderOfferingTable }] = await Promise.all([
 		import("#/db"),
@@ -119,8 +119,8 @@ export async function createOffering(headers: Headers, input: OfferingInput): Pr
 	return created;
 }
 
-export async function updateOffering(headers: Headers, id: string, input: OfferingInput): Promise<OfferingRecord> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function updateOffering(headers: Headers, serviceSlug: string, id: string, input: OfferingInput): Promise<OfferingRecord> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const normalized = normalizeOfferingInput(input);
 	const [{ db }, {
 		serviceProviderAppointmentImpactAlertTable,
@@ -190,8 +190,8 @@ export async function updateOffering(headers: Headers, id: string, input: Offeri
 	});
 }
 
-export async function deleteOffering(headers: Headers, id: string): Promise<void> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function deleteOffering(headers: Headers, serviceSlug: string, id: string): Promise<void> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, {
 		serviceProviderAppointmentImpactAlertTable,
 		serviceProviderAppointmentTable,

@@ -22,8 +22,10 @@ import { createCredentialFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import type { ProviderCredential } from "#/features/osteopathy/types";
 import { toast } from "#/components/ui/toast";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function CredentialsPage() {
+	const service = useProviderServiceParam();
 	const [editingId, setEditingId] = useState<string | undefined>();
 	const [editorOpen, setEditorOpen] = useState(false);
 	const { data, isLoading, isFetching, error, refetch, invalidate } = useProviderProfileSummary(true);
@@ -99,7 +101,7 @@ export function CredentialsPage() {
 												</AlertDialogHeader>
 												<AlertDialogFooter>
 													<AlertDialogCancel>Cancel</AlertDialogCancel>
-													<AlertDialogAction onClick={() => void remove({ id: credential.id })}>Remove</AlertDialogAction>
+													<AlertDialogAction onClick={() => void remove({ service, id: credential.id })}>Remove</AlertDialogAction>
 												</AlertDialogFooter>
 											</AlertDialogContent>
 										</AlertDialog>
@@ -120,7 +122,7 @@ export function CredentialsPage() {
 				open={editorOpen}
 				title={editingId ? "Edit credential" : "Add credential"}
 			>
-				<Form key={editingId ?? "new"} className="space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await save(formData); }}>
+				<Form key={editingId ?? "new"} className="space-y-4" fields={fields} errors={formErrors ?? undefined} onSubmit={async (formData) => { await save({ service, ...formData }); }}>
 					{(Render) => <><Render className="flex min-w-0 flex-col gap-5" /><Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : editingId ? "Save credential" : "Add credential"}</Button></>}
 				</Form>
 			</ResponsiveFormOverlay>

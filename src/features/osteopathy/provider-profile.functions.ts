@@ -32,6 +32,17 @@ import {
 	publicDetailsSchema,
 	paymentSchema,
 } from "#/features/provider-app/profile-settings/form";
+import { withServiceSlug } from "#/features/provider-app/with-service-slug";
+
+const serviceSlugSchema = z.string().trim().min(1);
+
+function requireServiceSlug(raw: unknown): string {
+	const service = raw && typeof raw === "object" ? (raw as { service?: unknown }).service : undefined;
+	if (typeof service !== "string" || !service.trim()) {
+		throw new Error("Missing service context.");
+	}
+	return service.trim();
+}
 
 function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOsteopathProfileInput {
 	if (!["public", "unlisted", "private"].includes(data?.visibilityType)) {
@@ -169,36 +180,43 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 	};
 }
 
-export const getMyOsteopathProfileFn = createServerFn({ method: "GET" }).handler(
-	async (): Promise<MyOsteopathProfileResponse> => {
+export const getMyOsteopathProfileFn = createServerFn({ method: "GET" })
+	.validator(z.object({ service: serviceSlugSchema }))
+	.handler(async ({ data }): Promise<MyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return getMyOsteopathProfile(request.headers);
-	},
-);
-
-export const updateMyOsteopathProfileFn = createServerFn({ method: "POST" })
-	.validator((data: UpdateMyOsteopathProfileInput) => normalizeUpdateInput(data))
-	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
-		const request = getRequest();
-		return updateMyOsteopathProfile(request.headers, data);
+		return getMyOsteopathProfile(request.headers, data.service);
 	});
 
-export const getProviderProfileSummaryFn = createServerFn({ method: "GET" }).handler(
-	async (): Promise<ProviderProfileSummary> => {
-		const request = getRequest();
-		return getProviderProfileSummary(request.headers);
-	},
-);
-
-export const updateProviderPublicDetailsFn = createServerFn({ method: "POST" })
-	.validator(publicDetailsSchema)
+export const updateMyOsteopathProfileFn = createServerFn({ method: "POST" })
+	.validator((raw: { service: string } & UpdateMyOsteopathProfileInput) => {
+		const { service, ...rest } = raw;
+		return {
+			service: requireServiceSlug({ service }),
+			data: normalizeUpdateInput(rest as UpdateMyOsteopathProfileInput),
+		};
+	})
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderPublicDetails(request.headers, normalizePublicDetailsInput(data));
+		return updateMyOsteopathProfile(request.headers, data.service, data.data);
+	});
+
+export const getProviderProfileSummaryFn = createServerFn({ method: "GET" })
+	.validator(z.object({ service: serviceSlugSchema }))
+	.handler(async ({ data }): Promise<ProviderProfileSummary> => {
+		const request = getRequest();
+		return getProviderProfileSummary(request.headers, data.service);
+	});
+
+export const updateProviderPublicDetailsFn = createServerFn({ method: "POST" })
+	.validator(withServiceSlug(publicDetailsSchema))
+	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
+		const request = getRequest();
+		return updateProviderPublicDetails(request.headers, data.service, normalizePublicDetailsInput(data.data));
 	});
 
 export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
 	.validator(z.object({
+		service: serviceSlugSchema,
 		availabilityMode: z.enum(["simple", "weekly"]),
 		timezone: z.string(),
 		weeklyWindows: z.array(z.object({
@@ -222,65 +240,67 @@ export const updateProviderAvailabilityFn = createServerFn({ method: "POST" })
 	}))
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderAvailability(request.headers, data as UpdateProviderAvailabilityInput);
+		const { service, ...rest } = data;
+		return updateProviderAvailability(request.headers, service, rest as UpdateProviderAvailabilityInput);
 	});
 
 export const updateProviderLocationFn = createServerFn({ method: "POST" })
-	.validator(locationSchema)
+	.validator(withServiceSlug(locationSchema))
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderLocation(request.headers, normalizeLocationInput({
-			...data.address,
-			googleMapLink: data.googleMapLink,
+		return updateProviderLocation(request.headers, data.service, normalizeLocationInput({
+			...data.data.address,
+			googleMapLink: data.data.googleMapLink,
 		}));
 	});
 
 export const upsertProviderCredentialFn = createServerFn({ method: "POST" })
-	.validator(credentialSchema)
+	.validator(withServiceSlug(credentialSchema))
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return upsertProviderCredential(request.headers, {
-			id: data.id,
-			title: data.title.trim(),
-			description: data.description?.trim() || "",
-			issuerName: data.issuerName.trim(),
-			issuerUrl: data.issuerUrl?.trim() || "",
-			evidenceUrl: data.evidenceUrl.trim(),
-			isPublic: Boolean(data.isPublic),
-			validFrom: data.validity?.validFrom instanceof Date ? data.validity.validFrom.getTime() : null,
-			validUntil: data.validity?.validUntil instanceof Date ? data.validity.validUntil.getTime() : null,
+		return upsertProviderCredential(request.headers, data.service, {
+			id: data.data.id,
+			title: data.data.title.trim(),
+			description: data.data.description?.trim() || "",
+			issuerName: data.data.issuerName.trim(),
+			issuerUrl: data.data.issuerUrl?.trim() || "",
+			evidenceUrl: data.data.evidenceUrl.trim(),
+			isPublic: Boolean(data.data.isPublic),
+			validFrom: data.data.validity?.validFrom instanceof Date ? data.data.validity.validFrom.getTime() : null,
+			validUntil: data.data.validity?.validUntil instanceof Date ? data.data.validity.validUntil.getTime() : null,
 		});
 	});
 
 export const deleteProviderCredentialFn = createServerFn({ method: "POST" })
-	.validator((data: { id: string }) => {
+	.validator((data: { service: string; id: string }) => {
+		const service = requireServiceSlug(data);
 		if (!data?.id?.trim()) throw new Error("Credential id is required.");
-		return { id: data.id.trim() };
+		return { service, id: data.id.trim() };
 	})
 	.handler(async ({ data }) => {
 		const request = getRequest();
-		return deleteProviderCredential(request.headers, data.id);
+		return deleteProviderCredential(request.headers, data.service, data.id);
 	});
 
 export const updateProviderBookingFn = createServerFn({ method: "POST" })
-	.validator(appointmentBookingSchema)
+	.validator(withServiceSlug(appointmentBookingSchema))
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderBooking(request.headers, normalizeBookingInput(data));
+		return updateProviderBooking(request.headers, data.service, normalizeBookingInput(data.data));
 });
 
 export const updateProviderPaymentFn = createServerFn({ method: "POST" })
-	.validator(paymentSchema)
+	.validator(withServiceSlug(paymentSchema))
 	.handler(async ({ data }): Promise<UpdateMyOsteopathProfileResponse> => {
 		const request = getRequest();
-		return updateProviderPayment(request.headers, data);
+		return updateProviderPayment(request.headers, data.service, data.data);
 	});
 
 export const updateProviderProfilePhotoFn = createServerFn({ method: "POST" })
-	.validator(profilePhotoSchema)
+	.validator(withServiceSlug(profilePhotoSchema))
 	.handler(async ({ data }): Promise<{ ok: true; profilePhotoUrl: string | null }> => {
 		const request = getRequest();
-		return updateProviderProfilePhoto(request.headers, {
-			profilePhotoUrl: data.profilePhotoUrl?.trim() || "",
+		return updateProviderProfilePhoto(request.headers, data.service, {
+			profilePhotoUrl: data.data.profilePhotoUrl?.trim() || "",
 		});
 	});

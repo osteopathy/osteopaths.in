@@ -39,8 +39,8 @@ function dateBoundary(value: string | undefined, endOfDay = false) {
 	return new Date(timestamp + (endOfDay ? 24 * 60 * 60 * 1000 : 0));
 }
 
-export async function listPayments(headers: Headers, filters: PaymentListFilters = {}): Promise<PaymentRecord[]> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function listPayments(headers: Headers, serviceSlug: string, filters: PaymentListFilters = {}): Promise<PaymentRecord[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const from = dateBoundary(filters.from);
 	const to = dateBoundary(filters.to, true);
 	if (from && to && from >= to) throw new Error("The payment start date must be before the end date.");

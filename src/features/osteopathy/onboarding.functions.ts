@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { z } from "zod";
 import { onboardingSchema } from "./onboarding.form";
 
 import {
@@ -8,12 +9,14 @@ import {
 } from "./onboarding.server";
 import type { OnboardingStatusResponse, SubmitOnboardingResponse } from "./types";
 
-export const getOnboardingStatusFn = createServerFn({ method: "GET" }).handler(
-	async (): Promise<OnboardingStatusResponse> => {
+const onboardingStatusRequestSchema = z.object({ service: z.string().trim().min(1) });
+
+export const getOnboardingStatusFn = createServerFn({ method: "GET" })
+	.validator(onboardingStatusRequestSchema)
+	.handler(async ({ data }): Promise<OnboardingStatusResponse> => {
 		const request = getRequest();
-		return getOnboardingStatus(request.headers);
-	}
-);
+		return getOnboardingStatus(request.headers, data.service);
+	});
 
 export const submitOnboardingApplicationFn = createServerFn({ method: "POST" })
 	.validator(onboardingSchema)

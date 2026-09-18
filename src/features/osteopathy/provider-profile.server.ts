@@ -13,6 +13,7 @@ import {
 	serviceStatDefinitionTable,
 } from "#/db/schema";
 import { requireOsteopathyProvider } from "#/features/provider-app/provider-access.server";
+import { serviceSlugExists } from "#/lib/service-registry.server";
 import type {
 	MyOsteopathProfileResponse,
 	ProviderProfileSummary,
@@ -101,8 +102,8 @@ async function getProviderStats(providerId: string, serviceId: string) {
 		.orderBy(asc(serviceStatDefinitionTable.sortOrder));
 }
 
-export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function getMyOsteopathProfile(headers: Headers, serviceSlug: string): Promise<MyOsteopathProfileResponse> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const provider = await getProvider(providerId);
 	const weeklyHours = await getWeeklyHours(provider.id);
 
@@ -212,12 +213,14 @@ export async function getMyOsteopathProfile(headers: Headers): Promise<MyOsteopa
 }
 
 export async function updateMyOsteopathProfile(
-	headers: Headers,
-	input: UpdateMyOsteopathProfileInput,
+	headers: Headers, serviceSlug: string, input: UpdateMyOsteopathProfileInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const provider = await getProvider(providerId);
 	const username = sanitizeUsername(input.username);
+	if (await serviceSlugExists(username)) {
+		throw new Error("This username is reserved for a service. Please choose another.");
+	}
 
 	const usernameOwner = await db.query.serviceProviderTable.findFirst({
 		where: eq(serviceProviderTable.username, username),
@@ -272,10 +275,9 @@ export async function updateMyOsteopathProfile(
 }
 
 export async function updateProviderAvailability(
-	headers: Headers,
-	input: UpdateProviderAvailabilityInput,
+	headers: Headers, serviceSlug: string, input: UpdateProviderAvailabilityInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const weeklyWindows = input.weeklyWindows.map((window) => ({
 		locationId: window.locationId.trim(),
 		weekday: normalizeWeekday(window.weekday ?? ""),
@@ -401,9 +403,9 @@ export async function updateProviderAvailability(
 }
 
 export async function getProviderProfileSummary(
-	headers: Headers,
+	headers: Headers, serviceSlug: string
 ): Promise<ProviderProfileSummary> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const provider = await getProvider(providerId);
 	const weeklyHours = await getWeeklyHours(provider.id);
 	const credentials = await db
@@ -472,10 +474,9 @@ export async function getProviderProfileSummary(
 }
 
 export async function upsertProviderCredential(
-	headers: Headers,
-	input: UpsertProviderCredentialInput,
+	headers: Headers, serviceSlug: string, input: UpsertProviderCredentialInput,
 ): Promise<{ ok: true; credential: UpsertProviderCredentialInput & { id: string } }> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const values = {
 		serviceProviderId: providerId,
 		title: input.title.trim(),
@@ -502,8 +503,8 @@ export async function upsertProviderCredential(
 	return { ok: true, credential: { ...input, id: credential.id } };
 }
 
-export async function deleteProviderCredential(headers: Headers, id: string): Promise<{ ok: true }> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+export async function deleteProviderCredential(headers: Headers, serviceSlug: string, id: string): Promise<{ ok: true }> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const existing = await db.query.serviceProviderCredentialTable.findFirst({ where: eq(serviceProviderCredentialTable.id, id) });
 	if (!existing || existing.serviceProviderId !== providerId) throw new Error("Credential not found.");
 	await db.delete(serviceProviderCredentialTable).where(eq(serviceProviderCredentialTable.id, id));
@@ -511,12 +512,14 @@ export async function deleteProviderCredential(headers: Headers, id: string): Pr
 }
 
 export async function updateProviderPublicDetails(
-	headers: Headers,
-	input: UpdateProviderPublicDetailsInput,
+	headers: Headers, serviceSlug: string, input: UpdateProviderPublicDetailsInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const provider = await getProvider(providerId);
 	const username = sanitizeUsername(input.username);
+	if (await serviceSlugExists(username)) {
+		throw new Error("This username is reserved for a service. Please choose another.");
+	}
 	const usernameOwner = await db.query.serviceProviderTable.findFirst({
 		where: eq(serviceProviderTable.username, username),
 	});
@@ -585,10 +588,9 @@ export async function updateProviderPublicDetails(
 }
 
 export async function updateProviderLocation(
-	headers: Headers,
-	input: UpdateProviderLocationInput,
+	headers: Headers, serviceSlug: string, input: UpdateProviderLocationInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const values = {
 		street: input.street.trim(),
 		city: input.city.trim(),
@@ -618,10 +620,9 @@ export async function updateProviderLocation(
 }
 
 export async function updateProviderBooking(
-	headers: Headers,
-	input: UpdateProviderBookingInput,
+	headers: Headers, serviceSlug: string, input: UpdateProviderBookingInput,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const updated = (
 		await db
 			.update(serviceProviderTable)
@@ -643,10 +644,9 @@ export async function updateProviderBooking(
 }
 
 export async function updateProviderPayment(
-	headers: Headers,
-	input: PaymentFormValues,
+	headers: Headers, serviceSlug: string, input: PaymentFormValues,
 ): Promise<UpdateMyOsteopathProfileResponse> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const current = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 	if (!current) throw new Error("Provider not found.");
 	const normalized = normalizePaymentInput(input);
@@ -676,10 +676,9 @@ export async function updateProviderPayment(
 }
 
 export async function updateProviderProfilePhoto(
-	headers: Headers,
-	input: UpdateProviderProfilePhotoInput,
+	headers: Headers, serviceSlug: string, input: UpdateProviderProfilePhotoInput,
 ): Promise<{ ok: true; profilePhotoUrl: string | null }> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const profilePhotoUrl = input.profilePhotoUrl?.trim() || null;
 
 	await db

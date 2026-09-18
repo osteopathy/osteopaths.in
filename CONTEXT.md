@@ -2,10 +2,16 @@
 
 This context defines the language for the phase-one client booking journey and the service provider workflow that receives and manages appointments.
 
+## Platform structure
+
+**Service**:
+A platform vertical, such as osteopathy, that groups everything specific to one kind of practice: its Service providers, their predefined Specializations, and its own onboarding and verification workflow. Platform admins create and configure Services.
+_Avoid_: category, industry, vertical when referring to the platform record
+
 ## People and Records
 
 **Service provider**:
-A practitioner or clinic that offers services and owns the appointment and client records for its practice.
+A practitioner or clinic that offers services within one Service and owns the appointment and client records for its practice. A User who practices in more than one Service holds a distinct Service provider profile, with its own onboarding and approval, for each Service.
 _Avoid_: provider account, practitioner user
 
 **Client**:
@@ -39,6 +45,10 @@ _Avoid_: chat room when referring to the product record
 **Announcement**:
 One-way content addressed to an organization team, with service and content context, rather than a group conversation.
 _Avoid_: group chat, broadcast conversation
+
+**Service community**:
+The shared, two-way group conversation scoped to one Service, joined automatically by every Service provider approved in that Service, for provider-to-provider discussion among peers.
+_Avoid_: community when the Service scope matters, group chat, forum
 
 **Appointment**:
 The platform record of a requested or scheduled time between a client and a service provider.

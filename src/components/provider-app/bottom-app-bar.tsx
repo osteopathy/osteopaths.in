@@ -6,12 +6,14 @@ import {
 	PHASE_ONE_PROVIDER_TAB_META,
 	PHASE_ONE_PROVIDER_TABS,
 } from "#/features/provider-app/navigation";
+import { useProviderServiceParam } from "#/features/provider-app/use-provider-service-param";
 
 const tabClass =
 	"flex min-h-11 min-w-11 flex-1 flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[11px] font-medium text-muted-foreground transition-colors";
 const activeTabClass = "text-foreground";
 
 export function BottomAppBar() {
+	const service = useProviderServiceParam();
 	const { data: profile } = useProviderProfileSummary(true);
 	const paymentOptedIn = profile?.isPaymentCollectionEnabled === true
 		&& profile.bookingPaymentMode === "platform_collect"
@@ -31,6 +33,7 @@ export function BottomAppBar() {
 						<Link
 							key={tabId}
 							to={meta.to}
+							params={{ service }}
 							className={tabClass}
 							activeProps={{ className: `${tabClass} ${activeTabClass}` }}
 						>

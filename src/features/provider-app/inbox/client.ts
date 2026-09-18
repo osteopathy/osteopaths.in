@@ -11,13 +11,13 @@ import type { InboxConversation, InboxMessage as ServerInboxMessage, InboxProvid
 import type { Conversation, FellowServiceProvider, InboxClient, InboxData, InboxMessage, ProviderProfileContext, SendMessageInput } from "./types";
 
 type InboxFunctions = {
-	listFellows: () => Promise<{ providers: InboxProvider[] }>;
-	listConversations: () => Promise<{ conversations: InboxConversation[] }>;
-	listMessages: (input: { data: { conversationId: string } }) => Promise<{ messages: ServerInboxMessage[] }>;
-	ensureConversation: (input: { data: { providerId: string } }) => Promise<InboxConversationLike>;
-	getProviderProfileContext: (input: { data: { providerId: string } }) => Promise<ServerProviderProfileContext>;
-	markConversationRead: (input: { data: { conversationId: string } }) => Promise<{ ok: true }>;
-	sendMessage: (input: { data: SendMessageInput }) => Promise<ServerInboxMessage>;
+	listFellows: (input: { data: { service: string } }) => Promise<{ providers: InboxProvider[] }>;
+	listConversations: (input: { data: { service: string } }) => Promise<{ conversations: InboxConversation[] }>;
+	listMessages: (input: { data: { service: string; conversationId: string } }) => Promise<{ messages: ServerInboxMessage[] }>;
+	ensureConversation: (input: { data: { service: string; providerId: string } }) => Promise<InboxConversationLike>;
+	getProviderProfileContext: (input: { data: { service: string; providerId: string } }) => Promise<ServerProviderProfileContext>;
+	markConversationRead: (input: { data: { service: string; conversationId: string } }) => Promise<{ ok: true }>;
+	sendMessage: (input: { data: { service: string } & SendMessageInput }) => Promise<ServerInboxMessage>;
 };
 
 type InboxConversationLike = Pick<InboxConversation, "id" | "connectionId" | "participant"> & Partial<Pick<InboxConversation, "unreadCount" | "lastMessage">>;
@@ -84,32 +84,32 @@ function toProfileContext(context: ServerProviderProfileContext): ProviderProfil
 }
 
 export const inboxClient: InboxClient = {
-	async listInbox(): Promise<InboxData> {
+	async listInbox(service: string): Promise<InboxData> {
 		const [{ providers }, { conversations }] = await Promise.all([
-			serverFunctions.listFellows(),
-			serverFunctions.listConversations(),
+			serverFunctions.listFellows({ data: { service } }),
+			serverFunctions.listConversations({ data: { service } }),
 		]);
 		return {
 			fellows: providers.map((provider) => toFellow(provider, conversations.find((conversation) => conversation.participant.id === provider.id))),
 			conversations: conversations.map((conversation) => toConversation(conversation)),
 		};
 	},
-	async listConversationHistory(conversationId: string): Promise<InboxMessage[]> {
-		const { messages } = await serverFunctions.listMessages({ data: { conversationId } });
+	async listConversationHistory(service: string, conversationId: string): Promise<InboxMessage[]> {
+		const { messages } = await serverFunctions.listMessages({ data: { service, conversationId } });
 		return messages.map(toMessage);
 	},
-	async getProviderProfileContext(providerId: string): Promise<ProviderProfileContext> {
-		return toProfileContext(await serverFunctions.getProviderProfileContext({ data: { providerId } }));
+	async getProviderProfileContext(service: string, providerId: string): Promise<ProviderProfileContext> {
+		return toProfileContext(await serverFunctions.getProviderProfileContext({ data: { service, providerId } }));
 	},
-	async openConversation(providerId: string): Promise<Conversation> {
-		const conversation = await serverFunctions.ensureConversation({ data: { providerId } });
-		await serverFunctions.markConversationRead({ data: { conversationId: conversation.id } });
+	async openConversation(service: string, providerId: string): Promise<Conversation> {
+		const conversation = await serverFunctions.ensureConversation({ data: { service, providerId } });
+		await serverFunctions.markConversationRead({ data: { service, conversationId: conversation.id } });
 		return toConversation(conversation);
 	},
-	async markConversationRead(conversationId: string): Promise<void> {
-		await serverFunctions.markConversationRead({ data: { conversationId } });
+	async markConversationRead(service: string, conversationId: string): Promise<void> {
+		await serverFunctions.markConversationRead({ data: { service, conversationId } });
 	},
-	async sendMessage(input: SendMessageInput): Promise<InboxMessage> {
-		return toMessage(await serverFunctions.sendMessage({ data: input }));
+	async sendMessage(service: string, input: SendMessageInput): Promise<InboxMessage> {
+		return toMessage(await serverFunctions.sendMessage({ data: { service, ...input } }));
 	},
 };

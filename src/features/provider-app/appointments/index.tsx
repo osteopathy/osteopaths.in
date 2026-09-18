@@ -14,6 +14,7 @@ import { listAppointmentImpactAlertsFn } from "./functions";
 import { AppointmentEditor } from "./editor";
 import type { AppointmentRecord, AppointmentStatus } from "./server";
 import { ClientEditor } from "../clients/editor";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 const STATUS_OPTIONS: Array<{ value: AppointmentStatus | "all"; label: string }> = [
 	{ value: "all", label: "All statuses" },
@@ -34,6 +35,7 @@ function formatAppointmentDate(value: Date | number) {
 }
 
 export function AppointmentsPage() {
+	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	const [dateRange, setDateRange] = useState<DateRangeValue>({});
 	const [status, setStatus] = useState<AppointmentStatus | "all">("all");
@@ -44,7 +46,7 @@ export function AppointmentsPage() {
 	const loadImpactAlerts = useServerFn(listAppointmentImpactAlertsFn);
 	const { data: impactAlerts = [] } = useQuery({
 		queryKey: ["provider-app", "appointment-impact-alerts"],
-		queryFn: () => loadImpactAlerts(),
+		queryFn: () => loadImpactAlerts({ data: { service } }),
 		enabled: Boolean(session?.user),
 	});
 	const formatFilterDate = (value?: Date) => {
@@ -147,8 +149,8 @@ export function AppointmentsPage() {
 						<span>{clientLinkNotice.message}</span>
 						<div className="flex flex-wrap gap-2">
 							<Link
-								to="/osteopathy/clients/$clientId"
-								params={{ clientId: clientLinkNotice.clientId }}
+								to="/$service/clients/$clientId"
+								params={{ service, clientId: clientLinkNotice.clientId }}
 								className={buttonVariants({ size: "sm" })}
 							>
 								Open client profile
@@ -161,7 +163,7 @@ export function AppointmentsPage() {
 				{isRefreshing ? <p className="mb-3 text-xs text-muted-foreground" aria-live="polite">Updating results...</p> : null}
 				{isLoading ? <p className="text-sm text-muted-foreground" role="status" aria-live="polite">Loading appointments...</p> : null}
 				{transitionError ? <p className="mb-3 text-sm text-destructive">{transitionError}</p> : null}
-				{appointments.length > 0 ? <ul className="space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{appointment.patientName}</p><p className="text-sm text-muted-foreground">{formatAppointmentDate(appointment.startAt)} to {formatAppointmentDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.patientPhone}</p></div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><div className="mt-3 flex flex-wrap gap-2">{appointment.clientId ? <Link to="/osteopathy/clients/$clientId" params={{ clientId: appointment.clientId }} className={buttonVariants({ variant: "ghost", size: "sm" })}>View client</Link> : <Button type="button" size="sm" variant="outline" onClick={() => { setClientLinkNotice(null); setAddingClientFor(appointment); }}>Add client</Button>}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="outline" onClick={() => { setEditingAppointment(appointment); setEditorOpen(true); }}>Edit appointment</Button> : null}{["requested", "pending", "accepted"].includes(appointment.status) ? <><Button type="button" size="sm" onClick={() => void transition({ appointmentId: appointment.id, status: "confirmed" })} disabled={isTransitioning}>Confirm</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "rejected" })} disabled={isTransitioning}>Reject</Button></> : null}{appointment.status === "confirmed" ? <><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "completed" })} disabled={isTransitioning}>Complete</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "no-show" })} disabled={isTransitioning}>No-show</Button></> : null}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="ghost" onClick={() => void transition({ appointmentId: appointment.id, status: "cancelled" })} disabled={isTransitioning}>Cancel</Button> : null}</div></li>)}</ul> : !isLoading && !error ? <p className="text-sm text-muted-foreground">No appointments match the current filters.</p> : null}
+				{appointments.length > 0 ? <ul className="space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{appointment.patientName}</p><p className="text-sm text-muted-foreground">{formatAppointmentDate(appointment.startAt)} to {formatAppointmentDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.patientPhone}</p></div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><div className="mt-3 flex flex-wrap gap-2">{appointment.clientId ? <Link to="/$service/clients/$clientId" params={{ service, clientId: appointment.clientId }} className={buttonVariants({ variant: "ghost", size: "sm" })}>View client</Link> : <Button type="button" size="sm" variant="outline" onClick={() => { setClientLinkNotice(null); setAddingClientFor(appointment); }}>Add client</Button>}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="outline" onClick={() => { setEditingAppointment(appointment); setEditorOpen(true); }}>Edit appointment</Button> : null}{["requested", "pending", "accepted"].includes(appointment.status) ? <><Button type="button" size="sm" onClick={() => void transition({ appointmentId: appointment.id, status: "confirmed" })} disabled={isTransitioning}>Confirm</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "rejected" })} disabled={isTransitioning}>Reject</Button></> : null}{appointment.status === "confirmed" ? <><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "completed" })} disabled={isTransitioning}>Complete</Button><Button type="button" size="sm" variant="outline" onClick={() => void transition({ appointmentId: appointment.id, status: "no-show" })} disabled={isTransitioning}>No-show</Button></> : null}{["requested", "pending", "accepted", "confirmed"].includes(appointment.status) ? <Button type="button" size="sm" variant="ghost" onClick={() => void transition({ appointmentId: appointment.id, status: "cancelled" })} disabled={isTransitioning}>Cancel</Button> : null}</div></li>)}</ul> : !isLoading && !error ? <p className="text-sm text-muted-foreground">No appointments match the current filters.</p> : null}
 			</section>
 		</main>
 	);

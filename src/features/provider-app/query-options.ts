@@ -32,22 +32,22 @@ export const inboxConversationQueryKey = (conversationId: string) => ["provider-
 
 export const providerAppQueryKeys = {
 	appointments: ["provider-app", "appointments"] as const,
-	appointmentsWithFilters: (filters: AppointmentListFilters) => ["provider-app", "appointments", filters] as const,
+	appointmentsWithFilters: (service: string, filters: AppointmentListFilters) => ["provider-app", "appointments", service, filters] as const,
 	payments: ["provider-app", "payments"] as const,
-	paymentsWithFilters: (filters: PaymentListFilters) => ["provider-app", "payments", filters] as const,
+	paymentsWithFilters: (service: string, filters: PaymentListFilters) => ["provider-app", "payments", service, filters] as const,
 	clients: ["provider-app", "clients"] as const,
-	clientsWithFilters: (filters: ClientListFilters) => ["provider-app", "clients", filters] as const,
+	clientsWithFilters: (service: string, filters: ClientListFilters) => ["provider-app", "clients", service, filters] as const,
 	client: (clientId: string) => ["provider-app", "clients", clientId] as const,
 	clientAppointments: (clientId: string) => ["provider-app", "client-appointments", clientId] as const,
-	clientAppointmentsWithFilters: (input: { clientId: string; view: ClientAppointmentView; limit: number; cursor?: string }) =>
-		["provider-app", "client-appointments", input.clientId, input.view, input.limit, input.cursor ?? null] as const,
+	clientAppointmentsWithFilters: (input: { service: string; clientId: string; view: ClientAppointmentView; limit: number; cursor?: string }) =>
+		["provider-app", "client-appointments", input.service, input.clientId, input.view, input.limit, input.cursor ?? null] as const,
 	offerings: ["provider-app", "offerings"] as const,
 	locations: ["provider-app", "locations"] as const,
 	events: ["provider-app", "events"] as const,
 	articles: ["provider-app", "articles"] as const,
 	article: (articleId: string) => ["provider-app", "articles", articleId] as const,
 	profileSummary: ["provider-app", "profile-summary"] as const,
-	analytics: (range: { from: string; to: string }) => ["provider-app", "analytics", range] as const,
+	analytics: (service: string, range: { from: string; to: string }) => ["provider-app", "analytics", service, range] as const,
 	pageContent: ["provider-app", "page-content"] as const,
 	inboxSummary: INBOX_SUMMARY_QUERY_KEY,
 	inboxConversation: inboxConversationQueryKey,
@@ -75,10 +75,10 @@ export function preloadProviderQuery<
 	});
 }
 
-export function appointmentsQueryOptions(filters: AppointmentListFilters) {
+export function appointmentsQueryOptions(service: string, filters: AppointmentListFilters) {
 	return queryOptions<AppointmentRecord[]>({
-		queryKey: providerAppQueryKeys.appointmentsWithFilters(filters),
-		queryFn: () => listAppointmentsFn({ data: filters }) as Promise<AppointmentRecord[]>,
+		queryKey: providerAppQueryKeys.appointmentsWithFilters(service, filters),
+		queryFn: () => listAppointmentsFn({ data: { service, ...filters } }) as Promise<AppointmentRecord[]>,
 		staleTime: 15_000,
 		gcTime: 5 * 60_000,
 		refetchOnMount: true,
@@ -87,10 +87,10 @@ export function appointmentsQueryOptions(filters: AppointmentListFilters) {
 	});
 }
 
-export function paymentsQueryOptions(filters: PaymentListFilters) {
+export function paymentsQueryOptions(service: string, filters: PaymentListFilters) {
 	return queryOptions<PaymentRecord[]>({
-		queryKey: providerAppQueryKeys.paymentsWithFilters(filters),
-		queryFn: () => listPaymentsFn({ data: filters }) as Promise<PaymentRecord[]>,
+		queryKey: providerAppQueryKeys.paymentsWithFilters(service, filters),
+		queryFn: () => listPaymentsFn({ data: { service, ...filters } }) as Promise<PaymentRecord[]>,
 		staleTime: 15_000,
 		gcTime: 5 * 60_000,
 		refetchOnMount: true,
@@ -99,10 +99,10 @@ export function paymentsQueryOptions(filters: PaymentListFilters) {
 	});
 }
 
-export function clientsQueryOptions(filters: ClientListFilters) {
+export function clientsQueryOptions(service: string, filters: ClientListFilters) {
 	return queryOptions<ClientRecord[]>({
-		queryKey: providerAppQueryKeys.clientsWithFilters(filters),
-		queryFn: () => listClientsFn({ data: filters }) as Promise<ClientRecord[]>,
+		queryKey: providerAppQueryKeys.clientsWithFilters(service, filters),
+		queryFn: () => listClientsFn({ data: { service, ...filters } }) as Promise<ClientRecord[]>,
 		staleTime: 30_000,
 		gcTime: 10 * 60_000,
 		refetchOnMount: true,
@@ -111,20 +111,21 @@ export function clientsQueryOptions(filters: ClientListFilters) {
 	});
 }
 
-export function clientQueryOptions(clientId: string) {
+export function clientQueryOptions(service: string, clientId: string) {
 	return queryOptions<ClientProfile>({
 		queryKey: providerAppQueryKeys.client(clientId),
-		queryFn: () => getClientProfileFn({ data: { clientId } }) as Promise<ClientProfile>,
+		queryFn: () => getClientProfileFn({ data: { service, clientId } }) as Promise<ClientProfile>,
 	});
 }
 
 export function clientAppointmentsQueryOptions(input: {
+	service: string;
 	clientId: string;
 	view?: ClientAppointmentView;
 	limit?: number;
 	cursor?: string;
 }) {
-	const data = { clientId: input.clientId, view: input.view ?? "upcoming", limit: input.limit ?? 25, cursor: input.cursor };
+	const data = { service: input.service, clientId: input.clientId, view: input.view ?? "upcoming", limit: input.limit ?? 25, cursor: input.cursor };
 	return queryOptions<ClientAppointmentsPage>({
 		queryKey: providerAppQueryKeys.clientAppointmentsWithFilters(data),
 		queryFn: () => listClientAppointmentsFn({ data }) as Promise<ClientAppointmentsPage>,
@@ -136,10 +137,10 @@ export function clientAppointmentsQueryOptions(input: {
 	});
 }
 
-export function offeringsQueryOptions() {
+export function offeringsQueryOptions(service: string) {
 	return queryOptions<OfferingRecord[]>({
 		queryKey: providerAppQueryKeys.offerings,
-		queryFn: () => listOfferingsFn(),
+		queryFn: () => listOfferingsFn({ data: { service } }),
 		staleTime: 2 * 60_000,
 		gcTime: 15 * 60_000,
 		refetchOnMount: true,
@@ -147,17 +148,17 @@ export function offeringsQueryOptions() {
 	});
 }
 
-export function providerLocationSettingsQueryOptions() {
+export function providerLocationSettingsQueryOptions(service: string) {
 	return queryOptions<ProviderLocationSettings>({
 		queryKey: providerAppQueryKeys.locations,
-		queryFn: () => getProviderLocationSettingsFn(),
+		queryFn: () => getProviderLocationSettingsFn({ data: { service } }),
 	});
 }
 
-export function eventsQueryOptions() {
+export function eventsQueryOptions(service: string) {
 	return queryOptions<EventRecord[]>({
 		queryKey: providerAppQueryKeys.events,
-		queryFn: () => listEventsFn(),
+		queryFn: () => listEventsFn({ data: { service } }),
 		staleTime: 5 * 60_000,
 		gcTime: 30 * 60_000,
 		refetchOnMount: false,
@@ -165,10 +166,10 @@ export function eventsQueryOptions() {
 	});
 }
 
-export function articlesQueryOptions() {
+export function articlesQueryOptions(service: string) {
 	return queryOptions<ArticleRecord[]>({
 		queryKey: providerAppQueryKeys.articles,
-		queryFn: () => listArticlesFn(),
+		queryFn: () => listArticlesFn({ data: { service } }),
 		staleTime: 5 * 60_000,
 		gcTime: 30 * 60_000,
 		refetchOnMount: false,
@@ -176,17 +177,17 @@ export function articlesQueryOptions() {
 	});
 }
 
-export function articleQueryOptions(articleId: string) {
+export function articleQueryOptions(service: string, articleId: string) {
 	return queryOptions<ArticleRecord>({
 		queryKey: providerAppQueryKeys.article(articleId),
-		queryFn: () => getArticleFn({ data: { id: articleId } }) as Promise<ArticleRecord>,
+		queryFn: () => getArticleFn({ data: { service, id: articleId } }) as Promise<ArticleRecord>,
 	});
 }
 
-export function profileSummaryQueryOptions() {
+export function profileSummaryQueryOptions(service: string) {
 	return queryOptions<ProviderProfileSummary>({
 		queryKey: providerAppQueryKeys.profileSummary,
-		queryFn: () => getProviderProfileSummaryFn(),
+		queryFn: () => getProviderProfileSummaryFn({ data: { service } }),
 		staleTime: 10 * 60_000,
 		gcTime: 30 * 60_000,
 		refetchOnMount: false,
@@ -195,12 +196,13 @@ export function profileSummaryQueryOptions() {
 }
 
 export function analyticsQueryOptions(
+	service: string,
 	range: { from: string; to: string },
 	loadAnalytics: typeof getProviderAnalyticsFn = getProviderAnalyticsFn,
 ) {
 	return queryOptions<ProviderAnalytics>({
-		queryKey: providerAppQueryKeys.analytics(range),
-		queryFn: () => loadAnalytics({ data: range }) as Promise<ProviderAnalytics>,
+		queryKey: providerAppQueryKeys.analytics(service, range),
+		queryFn: () => loadAnalytics({ data: { service, ...range } }) as Promise<ProviderAnalytics>,
 		staleTime: 0,
 		gcTime: 5 * 60_000,
 		refetchOnMount: false,
@@ -208,24 +210,24 @@ export function analyticsQueryOptions(
 	});
 }
 
-export function providerPageContentQueryOptions() {
+export function providerPageContentQueryOptions(service: string) {
 	return queryOptions<ProviderPageContentEditorData>({
 		queryKey: providerAppQueryKeys.pageContent,
-		queryFn: () => getProviderPageContentEditorFn() as Promise<ProviderPageContentEditorData>,
+		queryFn: () => getProviderPageContentEditorFn({ data: { service } }) as Promise<ProviderPageContentEditorData>,
 		staleTime: 30_000,
 	});
 }
 
-export function inboxSummaryQueryOptions() {
+export function inboxSummaryQueryOptions(service: string) {
 	return queryOptions<InboxData>({
 		queryKey: providerAppQueryKeys.inboxSummary,
-		queryFn: () => inboxClient.listInbox(),
+		queryFn: () => inboxClient.listInbox(service),
 	});
 }
 
-export function inboxConversationQueryOptions(conversationId: string) {
+export function inboxConversationQueryOptions(service: string, conversationId: string) {
 	return queryOptions<InboxMessage[]>({
 		queryKey: providerAppQueryKeys.inboxConversation(conversationId),
-		queryFn: () => inboxClient.listConversationHistory(conversationId),
+		queryFn: () => inboxClient.listConversationHistory(service, conversationId),
 	});
 }

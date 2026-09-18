@@ -145,7 +145,8 @@ export function PlatformAboutPage() {
 						</p>
 						<div className="mt-8 flex flex-wrap gap-3">
 							<Link
-								to="/osteopathy/onboarding"
+								to="/$service/onboarding"
+								params={{ service: "osteopathy" }}
 								className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]"
 							>
 								Onboard as an osteopath
@@ -315,7 +316,8 @@ export function PlatformAboutPage() {
 					</div>
 					<div className="flex flex-col gap-3">
 						<Link
-							to="/osteopathy/onboarding"
+							to="/$service/onboarding"
+							params={{ service: "osteopathy" }}
 							className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#193b35] px-8 py-4 text-base font-black text-white no-underline transition-transform hover:-translate-y-0.5"
 						>
 							Onboard as an osteopath →
@@ -327,7 +329,8 @@ export function PlatformAboutPage() {
 							Browse the directory first
 						</Link>
 						<Link
-							to="/osteopathy/about"
+							to="/$service/about"
+							params={{ service: "osteopathy" }}
 							className="inline-flex min-h-11 items-center justify-center text-sm font-bold text-[#2f8068] underline decoration-2 underline-offset-4"
 						>
 							New to osteopathy? Start here

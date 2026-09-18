@@ -12,13 +12,15 @@ import { createEventFields, editEventFields, type CreateEventFormValues, type Ed
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 import { toast } from "#/components/ui/toast";
 import { eventsQueryOptions, providerAppQueryKeys } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function EventsPage() {
+	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	const [editingId, setEditingId] = useState<string | null>(null);
 	const [editorOpen, setEditorOpen] = useState(false);
 	const queryClient = useQueryClient();
-	const { data: events = [], isLoading, isFetching, error, refetch } = useQuery(eventsQueryOptions());
+	const { data: events = [], isLoading, isFetching, error, refetch } = useQuery(eventsQueryOptions(service));
 	const { onSubmit: save, error: saveError, formErrors, isPending: isSaving } = useFormServerMutation(editingId ? updateEventFn : createEventFn, {
 		onSuccess: async () => { toast.add({ title: editingId ? "Event updated" : "Event created", type: "success" }); setEditingId(null); setEditorOpen(false); await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.events }); },
 	});
@@ -44,12 +46,12 @@ export function EventsPage() {
 	}, [editingEvent]);
 
 	async function handleSave(data: CreateEventFormValues | EditEventFormValues) {
-		await save(data);
+		await save({ service, ...data });
 	}
 
 	async function handleDelete(id: string) {
 		setIsRemoving(true); setRemoveError(null);
-		try { await remove({ data: { id } }); toast.add({ title: "Event removed", type: "success" }); await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.events }); } catch (error) { setRemoveError(error instanceof Error ? error.message : "Unable to remove event."); } finally { setIsRemoving(false); }
+		try { await remove({ data: { service, id } }); toast.add({ title: "Event removed", type: "success" }); await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.events }); } catch (error) { setRemoveError(error instanceof Error ? error.message : "Unable to remove event."); } finally { setIsRemoving(false); }
 	}
 
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4"><h1 className="text-lg font-semibold">Events</h1><p className="mt-1 text-sm text-muted-foreground">Please sign in to manage events.</p></main>;

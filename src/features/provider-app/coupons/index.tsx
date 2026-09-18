@@ -8,8 +8,10 @@ import { toast } from "#/components/ui/toast";
 import { createCouponFn, updateCouponFn } from "./functions";
 import { createCouponFields, editCouponFields, type CreateCouponFormValues, type EditCouponFormValues } from "./form";
 import type { CouponRecord } from "./server";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function CouponsPage() {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const [editing, setEditing] = useState<CouponRecord | null>(null);
 	const [showForm, setShowForm] = useState(false);
@@ -53,9 +55,9 @@ export function CouponsPage() {
 
 	const handleSubmit = async (data: CreateCouponFormValues | EditCouponFormValues) => {
 		if (editing) {
-			await updateMutation.onSubmit(data as EditCouponFormValues);
+			await updateMutation.onSubmit({ service, ...(data as EditCouponFormValues) });
 		} else {
-			await createMutation.onSubmit(data as CreateCouponFormValues);
+			await createMutation.onSubmit({ service, ...(data as CreateCouponFormValues) });
 		}
 	};
 

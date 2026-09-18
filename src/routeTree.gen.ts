@@ -10,57 +10,54 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as UsernameRouteImport } from './routes/$username'
+import { Route as ServiceRouteImport } from './routes/$service'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandRouteImport } from './routes/brand'
-import { Route as OsteopathyRouteImport } from './routes/osteopathy'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ProvidersRouteImport } from './routes/providers'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
-import { Route as UsernameArticlesRouteImport } from './routes/$username/articles'
+import { Route as ServiceAboutRouteImport } from './routes/$service/about'
+import { Route as ServiceAnalyticsRouteImport } from './routes/$service/analytics'
+import { Route as ServiceAppearanceRouteImport } from './routes/$service/appearance'
+import { Route as ServiceAppointmentBookingRouteImport } from './routes/$service/appointment-booking'
+import { Route as ServiceAppointmentsRouteImport } from './routes/$service/appointments'
+import { Route as ServiceArticlesRouteImport } from './routes/$service/articles'
+import { Route as ServiceAvailabilityRouteImport } from './routes/$service/availability'
+import { Route as ServiceClientsRouteImport } from './routes/$service/clients'
+import { Route as ServiceCredentialsRouteImport } from './routes/$service/credentials'
+import { Route as ServiceDashboardRouteImport } from './routes/$service/dashboard'
+import { Route as ServiceEventsRouteImport } from './routes/$service/events'
+import { Route as ServiceInboxRouteRouteImport } from './routes/$service/inbox/route'
+import { Route as ServiceLocationRouteImport } from './routes/$service/location'
+import { Route as ServiceNotificationsRouteImport } from './routes/$service/notifications'
+import { Route as ServiceOfferingsRouteImport } from './routes/$service/offerings'
+import { Route as ServiceOnboardingRouteImport } from './routes/$service/onboarding'
+import { Route as ServiceOnboardingStatusRouteImport } from './routes/$service/onboarding-status'
+import { Route as ServicePageContentRouteImport } from './routes/$service/page-content'
+import { Route as ServicePaymentsRouteImport } from './routes/$service/payments'
+import { Route as ServicePublicDetailsRouteImport } from './routes/$service/public-details'
+import { Route as ServiceSettingsRouteImport } from './routes/$service/settings'
+import { Route as ServiceSponsorshipRouteImport } from './routes/$service/sponsorship'
+import { Route as ServiceTestimonialsRouteImport } from './routes/$service/testimonials'
 import { Route as AdminUsersRouteImport } from './routes/admin/users'
 import { Route as ArticlesArticleIdRouteImport } from './routes/articles/$articleId'
 import { Route as ExamplesIndexRouteImport } from './routes/examples/index'
-import { Route as OsteopathyIndexRouteImport } from './routes/osteopathy/index'
-import { Route as OsteopathyAboutRouteImport } from './routes/osteopathy/about'
-import { Route as OsteopathyAnalyticsRouteImport } from './routes/osteopathy/analytics'
-import { Route as OsteopathyAppearanceRouteImport } from './routes/osteopathy/appearance'
-import { Route as OsteopathyAppointmentBookingRouteImport } from './routes/osteopathy/appointment-booking'
-import { Route as OsteopathyAppointmentsRouteImport } from './routes/osteopathy/appointments'
-import { Route as OsteopathyArticlesRouteImport } from './routes/osteopathy/articles'
-import { Route as OsteopathyAvailabilityRouteImport } from './routes/osteopathy/availability'
-import { Route as OsteopathyClientsRouteImport } from './routes/osteopathy/clients'
-import { Route as OsteopathyCredentialsRouteImport } from './routes/osteopathy/credentials'
-import { Route as OsteopathyEventsRouteImport } from './routes/osteopathy/events'
-import { Route as OsteopathyInboxRouteRouteImport } from './routes/osteopathy/inbox/route'
-import { Route as OsteopathyLocationRouteImport } from './routes/osteopathy/location'
-import { Route as OsteopathyNotificationsRouteImport } from './routes/osteopathy/notifications'
-import { Route as OsteopathyOfferingsRouteImport } from './routes/osteopathy/offerings'
-import { Route as OsteopathyOnboardingRouteImport } from './routes/osteopathy/onboarding'
-import { Route as OsteopathyOnboardingStatusRouteImport } from './routes/osteopathy/onboarding-status'
-import { Route as OsteopathyPageContentRouteImport } from './routes/osteopathy/page-content'
-import { Route as OsteopathyPaymentsRouteImport } from './routes/osteopathy/payments'
-import { Route as OsteopathyPublicDetailsRouteImport } from './routes/osteopathy/public-details'
-import { Route as OsteopathySettingsRouteImport } from './routes/osteopathy/settings'
-import { Route as OsteopathySponsorshipRouteImport } from './routes/osteopathy/sponsorship'
-import { Route as OsteopathyTestimonialsRouteImport } from './routes/osteopathy/testimonials'
-import { Route as UsernameArticlesIndexRouteImport } from './routes/$username/articles/index'
+import { Route as ServiceArticlesIndexRouteImport } from './routes/$service/articles/index'
+import { Route as ServiceArticlesArticleIdRouteImport } from './routes/$service/articles/$articleId'
+import { Route as ServiceClientsIndexRouteImport } from './routes/$service/clients/index'
+import { Route as ServiceClientsClientIdRouteImport } from './routes/$service/clients/$clientId'
+import { Route as ServiceInboxIndexRouteImport } from './routes/$service/inbox/index'
+import { Route as ServiceInboxConversationIdRouteImport } from './routes/$service/inbox/$conversationId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiInboxAuthorizeRouteImport } from './routes/api/inbox/authorize'
 import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
 import { Route as ApiInboxMessagesRouteImport } from './routes/api/inbox/messages'
 import { Route as ApiOgUsernameRouteImport } from './routes/api/og/$username'
 import { Route as ApiUploadthingIndexRouteImport } from './routes/api/uploadthing/index'
-import { Route as OsteopathyArticlesIndexRouteImport } from './routes/osteopathy/articles/index'
-import { Route as OsteopathyArticlesArticleIdRouteImport } from './routes/osteopathy/articles/$articleId'
-import { Route as OsteopathyClientsIndexRouteImport } from './routes/osteopathy/clients/index'
-import { Route as OsteopathyClientsClientIdRouteImport } from './routes/osteopathy/clients/$clientId'
-import { Route as OsteopathyInboxIndexRouteImport } from './routes/osteopathy/inbox/index'
-import { Route as OsteopathyInboxConversationIdRouteImport } from './routes/osteopathy/inbox/$conversationId'
 import { Route as ApiPaymentsRazorpayWebhookRouteImport } from './routes/api/payments/razorpay/webhook'
 import { Route as ApiPaymentsReceiptsPaymentIdRouteImport } from './routes/api/payments/receipts/$paymentId'
 
@@ -69,9 +66,9 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UsernameRoute = UsernameRouteImport.update({
-  id: '/$username',
-  path: '/$username',
+const ServiceRoute = ServiceRouteImport.update({
+  id: '/$service',
+  path: '/$service',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -87,11 +84,6 @@ const AdminRoute = AdminRouteImport.update({
 const BrandRoute = BrandRouteImport.update({
   id: '/brand',
   path: '/brand',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OsteopathyRoute = OsteopathyRouteImport.update({
-  id: '/osteopathy',
-  path: '/osteopathy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -124,10 +116,121 @@ const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
   path: '/terms-and-conditions',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UsernameArticlesRoute = UsernameArticlesRouteImport.update({
+const ServiceAboutRoute = ServiceAboutRouteImport.update({
+  id: '/about',
+  path: '/about',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceAnalyticsRoute = ServiceAnalyticsRouteImport.update({
+  id: '/analytics',
+  path: '/analytics',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceAppearanceRoute = ServiceAppearanceRouteImport.update({
+  id: '/appearance',
+  path: '/appearance',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceAppointmentBookingRoute =
+  ServiceAppointmentBookingRouteImport.update({
+    id: '/appointment-booking',
+    path: '/appointment-booking',
+    getParentRoute: () => ServiceRoute,
+  } as any)
+const ServiceAppointmentsRoute = ServiceAppointmentsRouteImport.update({
+  id: '/appointments',
+  path: '/appointments',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceArticlesRoute = ServiceArticlesRouteImport.update({
   id: '/articles',
   path: '/articles',
-  getParentRoute: () => UsernameRoute,
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceAvailabilityRoute = ServiceAvailabilityRouteImport.update({
+  id: '/availability',
+  path: '/availability',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceClientsRoute = ServiceClientsRouteImport.update({
+  id: '/clients',
+  path: '/clients',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceCredentialsRoute = ServiceCredentialsRouteImport.update({
+  id: '/credentials',
+  path: '/credentials',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceDashboardRoute = ServiceDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceEventsRoute = ServiceEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceInboxRouteRoute = ServiceInboxRouteRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceLocationRoute = ServiceLocationRouteImport.update({
+  id: '/location',
+  path: '/location',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceNotificationsRoute = ServiceNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceOfferingsRoute = ServiceOfferingsRouteImport.update({
+  id: '/offerings',
+  path: '/offerings',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceOnboardingRoute = ServiceOnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceOnboardingStatusRoute = ServiceOnboardingStatusRouteImport.update({
+  id: '/onboarding-status',
+  path: '/onboarding-status',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServicePageContentRoute = ServicePageContentRouteImport.update({
+  id: '/page-content',
+  path: '/page-content',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServicePaymentsRoute = ServicePaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServicePublicDetailsRoute = ServicePublicDetailsRouteImport.update({
+  id: '/public-details',
+  path: '/public-details',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceSettingsRoute = ServiceSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceSponsorshipRoute = ServiceSponsorshipRouteImport.update({
+  id: '/sponsorship',
+  path: '/sponsorship',
+  getParentRoute: () => ServiceRoute,
+} as any)
+const ServiceTestimonialsRoute = ServiceTestimonialsRouteImport.update({
+  id: '/testimonials',
+  path: '/testimonials',
+  getParentRoute: () => ServiceRoute,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/users',
@@ -144,128 +247,38 @@ const ExamplesIndexRoute = ExamplesIndexRouteImport.update({
   path: '/examples/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OsteopathyIndexRoute = OsteopathyIndexRouteImport.update({
+const ServiceArticlesIndexRoute = ServiceArticlesIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => OsteopathyRoute,
+  getParentRoute: () => ServiceArticlesRoute,
 } as any)
-const OsteopathyAboutRoute = OsteopathyAboutRouteImport.update({
-  id: '/about',
-  path: '/about',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyAnalyticsRoute = OsteopathyAnalyticsRouteImport.update({
-  id: '/analytics',
-  path: '/analytics',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyAppearanceRoute = OsteopathyAppearanceRouteImport.update({
-  id: '/appearance',
-  path: '/appearance',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyAppointmentBookingRoute =
-  OsteopathyAppointmentBookingRouteImport.update({
-    id: '/appointment-booking',
-    path: '/appointment-booking',
-    getParentRoute: () => OsteopathyRoute,
+const ServiceArticlesArticleIdRoute =
+  ServiceArticlesArticleIdRouteImport.update({
+    id: '/$articleId',
+    path: '/$articleId',
+    getParentRoute: () => ServiceArticlesRoute,
   } as any)
-const OsteopathyAppointmentsRoute = OsteopathyAppointmentsRouteImport.update({
-  id: '/appointments',
-  path: '/appointments',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyArticlesRoute = OsteopathyArticlesRouteImport.update({
-  id: '/articles',
-  path: '/articles',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyAvailabilityRoute = OsteopathyAvailabilityRouteImport.update({
-  id: '/availability',
-  path: '/availability',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyClientsRoute = OsteopathyClientsRouteImport.update({
-  id: '/clients',
-  path: '/clients',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyCredentialsRoute = OsteopathyCredentialsRouteImport.update({
-  id: '/credentials',
-  path: '/credentials',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyEventsRoute = OsteopathyEventsRouteImport.update({
-  id: '/events',
-  path: '/events',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyInboxRouteRoute = OsteopathyInboxRouteRouteImport.update({
-  id: '/inbox',
-  path: '/inbox',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyLocationRoute = OsteopathyLocationRouteImport.update({
-  id: '/location',
-  path: '/location',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyNotificationsRoute = OsteopathyNotificationsRouteImport.update({
-  id: '/notifications',
-  path: '/notifications',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyOfferingsRoute = OsteopathyOfferingsRouteImport.update({
-  id: '/offerings',
-  path: '/offerings',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyOnboardingRoute = OsteopathyOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyOnboardingStatusRoute =
-  OsteopathyOnboardingStatusRouteImport.update({
-    id: '/onboarding-status',
-    path: '/onboarding-status',
-    getParentRoute: () => OsteopathyRoute,
-  } as any)
-const OsteopathyPageContentRoute = OsteopathyPageContentRouteImport.update({
-  id: '/page-content',
-  path: '/page-content',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyPaymentsRoute = OsteopathyPaymentsRouteImport.update({
-  id: '/payments',
-  path: '/payments',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyPublicDetailsRoute = OsteopathyPublicDetailsRouteImport.update({
-  id: '/public-details',
-  path: '/public-details',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathySettingsRoute = OsteopathySettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathySponsorshipRoute = OsteopathySponsorshipRouteImport.update({
-  id: '/sponsorship',
-  path: '/sponsorship',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const OsteopathyTestimonialsRoute = OsteopathyTestimonialsRouteImport.update({
-  id: '/testimonials',
-  path: '/testimonials',
-  getParentRoute: () => OsteopathyRoute,
-} as any)
-const UsernameArticlesIndexRoute = UsernameArticlesIndexRouteImport.update({
+const ServiceClientsIndexRoute = ServiceClientsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => UsernameArticlesRoute,
+  getParentRoute: () => ServiceClientsRoute,
 } as any)
+const ServiceClientsClientIdRoute = ServiceClientsClientIdRouteImport.update({
+  id: '/$clientId',
+  path: '/$clientId',
+  getParentRoute: () => ServiceClientsRoute,
+} as any)
+const ServiceInboxIndexRoute = ServiceInboxIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ServiceInboxRouteRoute,
+} as any)
+const ServiceInboxConversationIdRoute =
+  ServiceInboxConversationIdRouteImport.update({
+    id: '/$conversationId',
+    path: '/$conversationId',
+    getParentRoute: () => ServiceInboxRouteRoute,
+  } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -296,39 +309,6 @@ const ApiUploadthingIndexRoute = ApiUploadthingIndexRouteImport.update({
   path: '/api/uploadthing/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const OsteopathyArticlesIndexRoute = OsteopathyArticlesIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => OsteopathyArticlesRoute,
-} as any)
-const OsteopathyArticlesArticleIdRoute =
-  OsteopathyArticlesArticleIdRouteImport.update({
-    id: '/$articleId',
-    path: '/$articleId',
-    getParentRoute: () => OsteopathyArticlesRoute,
-  } as any)
-const OsteopathyClientsIndexRoute = OsteopathyClientsIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => OsteopathyClientsRoute,
-} as any)
-const OsteopathyClientsClientIdRoute =
-  OsteopathyClientsClientIdRouteImport.update({
-    id: '/$clientId',
-    path: '/$clientId',
-    getParentRoute: () => OsteopathyClientsRoute,
-  } as any)
-const OsteopathyInboxIndexRoute = OsteopathyInboxIndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => OsteopathyInboxRouteRoute,
-} as any)
-const OsteopathyInboxConversationIdRoute =
-  OsteopathyInboxConversationIdRouteImport.update({
-    id: '/$conversationId',
-    path: '/$conversationId',
-    getParentRoute: () => OsteopathyInboxRouteRoute,
-  } as any)
 const ApiPaymentsRazorpayWebhookRoute =
   ApiPaymentsRazorpayWebhookRouteImport.update({
     id: '/api/payments/razorpay/webhook',
@@ -344,63 +324,60 @@ const ApiPaymentsReceiptsPaymentIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRouteWithChildren
+  '/$service': typeof ServiceRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
-  '/osteopathy': typeof OsteopathyRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
-  '/osteopathy/inbox': typeof OsteopathyInboxRouteRouteWithChildren
-  '/$username/articles': typeof UsernameArticlesRouteWithChildren
+  '/$service/inbox': typeof ServiceInboxRouteRouteWithChildren
+  '/$service/about': typeof ServiceAboutRoute
+  '/$service/analytics': typeof ServiceAnalyticsRoute
+  '/$service/appearance': typeof ServiceAppearanceRoute
+  '/$service/appointment-booking': typeof ServiceAppointmentBookingRoute
+  '/$service/appointments': typeof ServiceAppointmentsRoute
+  '/$service/articles': typeof ServiceArticlesRouteWithChildren
+  '/$service/availability': typeof ServiceAvailabilityRoute
+  '/$service/clients': typeof ServiceClientsRouteWithChildren
+  '/$service/credentials': typeof ServiceCredentialsRoute
+  '/$service/dashboard': typeof ServiceDashboardRoute
+  '/$service/events': typeof ServiceEventsRoute
+  '/$service/location': typeof ServiceLocationRoute
+  '/$service/notifications': typeof ServiceNotificationsRoute
+  '/$service/offerings': typeof ServiceOfferingsRoute
+  '/$service/onboarding': typeof ServiceOnboardingRoute
+  '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
+  '/$service/page-content': typeof ServicePageContentRoute
+  '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/public-details': typeof ServicePublicDetailsRoute
+  '/$service/settings': typeof ServiceSettingsRoute
+  '/$service/sponsorship': typeof ServiceSponsorshipRoute
+  '/$service/testimonials': typeof ServiceTestimonialsRoute
   '/admin/users': typeof AdminUsersRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
-  '/osteopathy/about': typeof OsteopathyAboutRoute
-  '/osteopathy/analytics': typeof OsteopathyAnalyticsRoute
-  '/osteopathy/appearance': typeof OsteopathyAppearanceRoute
-  '/osteopathy/appointment-booking': typeof OsteopathyAppointmentBookingRoute
-  '/osteopathy/appointments': typeof OsteopathyAppointmentsRoute
-  '/osteopathy/articles': typeof OsteopathyArticlesRouteWithChildren
-  '/osteopathy/availability': typeof OsteopathyAvailabilityRoute
-  '/osteopathy/clients': typeof OsteopathyClientsRouteWithChildren
-  '/osteopathy/credentials': typeof OsteopathyCredentialsRoute
-  '/osteopathy/events': typeof OsteopathyEventsRoute
-  '/osteopathy/location': typeof OsteopathyLocationRoute
-  '/osteopathy/notifications': typeof OsteopathyNotificationsRoute
-  '/osteopathy/offerings': typeof OsteopathyOfferingsRoute
-  '/osteopathy/onboarding': typeof OsteopathyOnboardingRoute
-  '/osteopathy/onboarding-status': typeof OsteopathyOnboardingStatusRoute
-  '/osteopathy/page-content': typeof OsteopathyPageContentRoute
-  '/osteopathy/payments': typeof OsteopathyPaymentsRoute
-  '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
-  '/osteopathy/settings': typeof OsteopathySettingsRoute
-  '/osteopathy/sponsorship': typeof OsteopathySponsorshipRoute
-  '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples/': typeof ExamplesIndexRoute
-  '/osteopathy/': typeof OsteopathyIndexRoute
+  '/$service/articles/$articleId': typeof ServiceArticlesArticleIdRoute
+  '/$service/clients/$clientId': typeof ServiceClientsClientIdRoute
+  '/$service/inbox/$conversationId': typeof ServiceInboxConversationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
-  '/osteopathy/articles/$articleId': typeof OsteopathyArticlesArticleIdRoute
-  '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
-  '/osteopathy/inbox/$conversationId': typeof OsteopathyInboxConversationIdRoute
-  '/$username/articles/': typeof UsernameArticlesIndexRoute
+  '/$service/articles/': typeof ServiceArticlesIndexRoute
+  '/$service/clients/': typeof ServiceClientsIndexRoute
+  '/$service/inbox/': typeof ServiceInboxIndexRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
-  '/osteopathy/articles/': typeof OsteopathyArticlesIndexRoute
-  '/osteopathy/clients/': typeof OsteopathyClientsIndexRoute
-  '/osteopathy/inbox/': typeof OsteopathyInboxIndexRoute
   '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
   '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRouteWithChildren
+  '/$service': typeof ServiceRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
@@ -410,99 +387,95 @@ export interface FileRoutesByTo {
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
+  '/$service/about': typeof ServiceAboutRoute
+  '/$service/analytics': typeof ServiceAnalyticsRoute
+  '/$service/appearance': typeof ServiceAppearanceRoute
+  '/$service/appointment-booking': typeof ServiceAppointmentBookingRoute
+  '/$service/appointments': typeof ServiceAppointmentsRoute
+  '/$service/availability': typeof ServiceAvailabilityRoute
+  '/$service/credentials': typeof ServiceCredentialsRoute
+  '/$service/dashboard': typeof ServiceDashboardRoute
+  '/$service/events': typeof ServiceEventsRoute
+  '/$service/location': typeof ServiceLocationRoute
+  '/$service/notifications': typeof ServiceNotificationsRoute
+  '/$service/offerings': typeof ServiceOfferingsRoute
+  '/$service/onboarding': typeof ServiceOnboardingRoute
+  '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
+  '/$service/page-content': typeof ServicePageContentRoute
+  '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/public-details': typeof ServicePublicDetailsRoute
+  '/$service/settings': typeof ServiceSettingsRoute
+  '/$service/sponsorship': typeof ServiceSponsorshipRoute
+  '/$service/testimonials': typeof ServiceTestimonialsRoute
   '/admin/users': typeof AdminUsersRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
-  '/osteopathy/about': typeof OsteopathyAboutRoute
-  '/osteopathy/analytics': typeof OsteopathyAnalyticsRoute
-  '/osteopathy/appearance': typeof OsteopathyAppearanceRoute
-  '/osteopathy/appointment-booking': typeof OsteopathyAppointmentBookingRoute
-  '/osteopathy/appointments': typeof OsteopathyAppointmentsRoute
-  '/osteopathy/availability': typeof OsteopathyAvailabilityRoute
-  '/osteopathy/credentials': typeof OsteopathyCredentialsRoute
-  '/osteopathy/events': typeof OsteopathyEventsRoute
-  '/osteopathy/location': typeof OsteopathyLocationRoute
-  '/osteopathy/notifications': typeof OsteopathyNotificationsRoute
-  '/osteopathy/offerings': typeof OsteopathyOfferingsRoute
-  '/osteopathy/onboarding': typeof OsteopathyOnboardingRoute
-  '/osteopathy/onboarding-status': typeof OsteopathyOnboardingStatusRoute
-  '/osteopathy/page-content': typeof OsteopathyPageContentRoute
-  '/osteopathy/payments': typeof OsteopathyPaymentsRoute
-  '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
-  '/osteopathy/settings': typeof OsteopathySettingsRoute
-  '/osteopathy/sponsorship': typeof OsteopathySponsorshipRoute
-  '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples': typeof ExamplesIndexRoute
-  '/osteopathy': typeof OsteopathyIndexRoute
+  '/$service/articles/$articleId': typeof ServiceArticlesArticleIdRoute
+  '/$service/clients/$clientId': typeof ServiceClientsClientIdRoute
+  '/$service/inbox/$conversationId': typeof ServiceInboxConversationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
-  '/osteopathy/articles/$articleId': typeof OsteopathyArticlesArticleIdRoute
-  '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
-  '/osteopathy/inbox/$conversationId': typeof OsteopathyInboxConversationIdRoute
-  '/$username/articles': typeof UsernameArticlesIndexRoute
+  '/$service/articles': typeof ServiceArticlesIndexRoute
+  '/$service/clients': typeof ServiceClientsIndexRoute
+  '/$service/inbox': typeof ServiceInboxIndexRoute
   '/api/uploadthing': typeof ApiUploadthingIndexRoute
-  '/osteopathy/articles': typeof OsteopathyArticlesIndexRoute
-  '/osteopathy/clients': typeof OsteopathyClientsIndexRoute
-  '/osteopathy/inbox': typeof OsteopathyInboxIndexRoute
   '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
   '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRouteWithChildren
+  '/$service': typeof ServiceRouteWithChildren
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
-  '/osteopathy': typeof OsteopathyRouteWithChildren
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms-and-conditions': typeof TermsAndConditionsRoute
-  '/osteopathy/inbox': typeof OsteopathyInboxRouteRouteWithChildren
-  '/$username/articles': typeof UsernameArticlesRouteWithChildren
+  '/$service/inbox': typeof ServiceInboxRouteRouteWithChildren
+  '/$service/about': typeof ServiceAboutRoute
+  '/$service/analytics': typeof ServiceAnalyticsRoute
+  '/$service/appearance': typeof ServiceAppearanceRoute
+  '/$service/appointment-booking': typeof ServiceAppointmentBookingRoute
+  '/$service/appointments': typeof ServiceAppointmentsRoute
+  '/$service/articles': typeof ServiceArticlesRouteWithChildren
+  '/$service/availability': typeof ServiceAvailabilityRoute
+  '/$service/clients': typeof ServiceClientsRouteWithChildren
+  '/$service/credentials': typeof ServiceCredentialsRoute
+  '/$service/dashboard': typeof ServiceDashboardRoute
+  '/$service/events': typeof ServiceEventsRoute
+  '/$service/location': typeof ServiceLocationRoute
+  '/$service/notifications': typeof ServiceNotificationsRoute
+  '/$service/offerings': typeof ServiceOfferingsRoute
+  '/$service/onboarding': typeof ServiceOnboardingRoute
+  '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
+  '/$service/page-content': typeof ServicePageContentRoute
+  '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/public-details': typeof ServicePublicDetailsRoute
+  '/$service/settings': typeof ServiceSettingsRoute
+  '/$service/sponsorship': typeof ServiceSponsorshipRoute
+  '/$service/testimonials': typeof ServiceTestimonialsRoute
   '/admin/users': typeof AdminUsersRoute
   '/articles/$articleId': typeof ArticlesArticleIdRoute
-  '/osteopathy/about': typeof OsteopathyAboutRoute
-  '/osteopathy/analytics': typeof OsteopathyAnalyticsRoute
-  '/osteopathy/appearance': typeof OsteopathyAppearanceRoute
-  '/osteopathy/appointment-booking': typeof OsteopathyAppointmentBookingRoute
-  '/osteopathy/appointments': typeof OsteopathyAppointmentsRoute
-  '/osteopathy/articles': typeof OsteopathyArticlesRouteWithChildren
-  '/osteopathy/availability': typeof OsteopathyAvailabilityRoute
-  '/osteopathy/clients': typeof OsteopathyClientsRouteWithChildren
-  '/osteopathy/credentials': typeof OsteopathyCredentialsRoute
-  '/osteopathy/events': typeof OsteopathyEventsRoute
-  '/osteopathy/location': typeof OsteopathyLocationRoute
-  '/osteopathy/notifications': typeof OsteopathyNotificationsRoute
-  '/osteopathy/offerings': typeof OsteopathyOfferingsRoute
-  '/osteopathy/onboarding': typeof OsteopathyOnboardingRoute
-  '/osteopathy/onboarding-status': typeof OsteopathyOnboardingStatusRoute
-  '/osteopathy/page-content': typeof OsteopathyPageContentRoute
-  '/osteopathy/payments': typeof OsteopathyPaymentsRoute
-  '/osteopathy/public-details': typeof OsteopathyPublicDetailsRoute
-  '/osteopathy/settings': typeof OsteopathySettingsRoute
-  '/osteopathy/sponsorship': typeof OsteopathySponsorshipRoute
-  '/osteopathy/testimonials': typeof OsteopathyTestimonialsRoute
   '/examples/': typeof ExamplesIndexRoute
-  '/osteopathy/': typeof OsteopathyIndexRoute
+  '/$service/articles/$articleId': typeof ServiceArticlesArticleIdRoute
+  '/$service/clients/$clientId': typeof ServiceClientsClientIdRoute
+  '/$service/inbox/$conversationId': typeof ServiceInboxConversationIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/inbox/authorize': typeof ApiInboxAuthorizeRoute
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
-  '/osteopathy/articles/$articleId': typeof OsteopathyArticlesArticleIdRoute
-  '/osteopathy/clients/$clientId': typeof OsteopathyClientsClientIdRoute
-  '/osteopathy/inbox/$conversationId': typeof OsteopathyInboxConversationIdRoute
-  '/$username/articles/': typeof UsernameArticlesIndexRoute
+  '/$service/articles/': typeof ServiceArticlesIndexRoute
+  '/$service/clients/': typeof ServiceClientsIndexRoute
+  '/$service/inbox/': typeof ServiceInboxIndexRoute
   '/api/uploadthing/': typeof ApiUploadthingIndexRoute
-  '/osteopathy/articles/': typeof OsteopathyArticlesIndexRoute
-  '/osteopathy/clients/': typeof OsteopathyClientsIndexRoute
-  '/osteopathy/inbox/': typeof OsteopathyInboxIndexRoute
   '/api/payments/razorpay/webhook': typeof ApiPaymentsRazorpayWebhookRoute
   '/api/payments/receipts/$paymentId': typeof ApiPaymentsReceiptsPaymentIdRoute
 }
@@ -510,63 +483,60 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$username'
+    | '/$service'
     | '/about'
     | '/admin'
     | '/brand'
-    | '/osteopathy'
     | '/privacy-policy'
     | '/providers'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
     | '/terms-and-conditions'
-    | '/osteopathy/inbox'
-    | '/$username/articles'
+    | '/$service/inbox'
+    | '/$service/about'
+    | '/$service/analytics'
+    | '/$service/appearance'
+    | '/$service/appointment-booking'
+    | '/$service/appointments'
+    | '/$service/articles'
+    | '/$service/availability'
+    | '/$service/clients'
+    | '/$service/credentials'
+    | '/$service/dashboard'
+    | '/$service/events'
+    | '/$service/location'
+    | '/$service/notifications'
+    | '/$service/offerings'
+    | '/$service/onboarding'
+    | '/$service/onboarding-status'
+    | '/$service/page-content'
+    | '/$service/payments'
+    | '/$service/public-details'
+    | '/$service/settings'
+    | '/$service/sponsorship'
+    | '/$service/testimonials'
     | '/admin/users'
     | '/articles/$articleId'
-    | '/osteopathy/about'
-    | '/osteopathy/analytics'
-    | '/osteopathy/appearance'
-    | '/osteopathy/appointment-booking'
-    | '/osteopathy/appointments'
-    | '/osteopathy/articles'
-    | '/osteopathy/availability'
-    | '/osteopathy/clients'
-    | '/osteopathy/credentials'
-    | '/osteopathy/events'
-    | '/osteopathy/location'
-    | '/osteopathy/notifications'
-    | '/osteopathy/offerings'
-    | '/osteopathy/onboarding'
-    | '/osteopathy/onboarding-status'
-    | '/osteopathy/page-content'
-    | '/osteopathy/payments'
-    | '/osteopathy/public-details'
-    | '/osteopathy/settings'
-    | '/osteopathy/sponsorship'
-    | '/osteopathy/testimonials'
     | '/examples/'
-    | '/osteopathy/'
+    | '/$service/articles/$articleId'
+    | '/$service/clients/$clientId'
+    | '/$service/inbox/$conversationId'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
-    | '/osteopathy/articles/$articleId'
-    | '/osteopathy/clients/$clientId'
-    | '/osteopathy/inbox/$conversationId'
-    | '/$username/articles/'
+    | '/$service/articles/'
+    | '/$service/clients/'
+    | '/$service/inbox/'
     | '/api/uploadthing/'
-    | '/osteopathy/articles/'
-    | '/osteopathy/clients/'
-    | '/osteopathy/inbox/'
     | '/api/payments/razorpay/webhook'
     | '/api/payments/receipts/$paymentId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$username'
+    | '/$service'
     | '/about'
     | '/admin'
     | '/brand'
@@ -576,109 +546,104 @@ export interface FileRouteTypes {
     | '/sign-in'
     | '/sitemap.xml'
     | '/terms-and-conditions'
+    | '/$service/about'
+    | '/$service/analytics'
+    | '/$service/appearance'
+    | '/$service/appointment-booking'
+    | '/$service/appointments'
+    | '/$service/availability'
+    | '/$service/credentials'
+    | '/$service/dashboard'
+    | '/$service/events'
+    | '/$service/location'
+    | '/$service/notifications'
+    | '/$service/offerings'
+    | '/$service/onboarding'
+    | '/$service/onboarding-status'
+    | '/$service/page-content'
+    | '/$service/payments'
+    | '/$service/public-details'
+    | '/$service/settings'
+    | '/$service/sponsorship'
+    | '/$service/testimonials'
     | '/admin/users'
     | '/articles/$articleId'
-    | '/osteopathy/about'
-    | '/osteopathy/analytics'
-    | '/osteopathy/appearance'
-    | '/osteopathy/appointment-booking'
-    | '/osteopathy/appointments'
-    | '/osteopathy/availability'
-    | '/osteopathy/credentials'
-    | '/osteopathy/events'
-    | '/osteopathy/location'
-    | '/osteopathy/notifications'
-    | '/osteopathy/offerings'
-    | '/osteopathy/onboarding'
-    | '/osteopathy/onboarding-status'
-    | '/osteopathy/page-content'
-    | '/osteopathy/payments'
-    | '/osteopathy/public-details'
-    | '/osteopathy/settings'
-    | '/osteopathy/sponsorship'
-    | '/osteopathy/testimonials'
     | '/examples'
-    | '/osteopathy'
+    | '/$service/articles/$articleId'
+    | '/$service/clients/$clientId'
+    | '/$service/inbox/$conversationId'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
-    | '/osteopathy/articles/$articleId'
-    | '/osteopathy/clients/$clientId'
-    | '/osteopathy/inbox/$conversationId'
-    | '/$username/articles'
+    | '/$service/articles'
+    | '/$service/clients'
+    | '/$service/inbox'
     | '/api/uploadthing'
-    | '/osteopathy/articles'
-    | '/osteopathy/clients'
-    | '/osteopathy/inbox'
     | '/api/payments/razorpay/webhook'
     | '/api/payments/receipts/$paymentId'
   id:
     | '__root__'
     | '/'
-    | '/$username'
+    | '/$service'
     | '/about'
     | '/admin'
     | '/brand'
-    | '/osteopathy'
     | '/privacy-policy'
     | '/providers'
     | '/robots.txt'
     | '/sign-in'
     | '/sitemap.xml'
     | '/terms-and-conditions'
-    | '/osteopathy/inbox'
-    | '/$username/articles'
+    | '/$service/inbox'
+    | '/$service/about'
+    | '/$service/analytics'
+    | '/$service/appearance'
+    | '/$service/appointment-booking'
+    | '/$service/appointments'
+    | '/$service/articles'
+    | '/$service/availability'
+    | '/$service/clients'
+    | '/$service/credentials'
+    | '/$service/dashboard'
+    | '/$service/events'
+    | '/$service/location'
+    | '/$service/notifications'
+    | '/$service/offerings'
+    | '/$service/onboarding'
+    | '/$service/onboarding-status'
+    | '/$service/page-content'
+    | '/$service/payments'
+    | '/$service/public-details'
+    | '/$service/settings'
+    | '/$service/sponsorship'
+    | '/$service/testimonials'
     | '/admin/users'
     | '/articles/$articleId'
-    | '/osteopathy/about'
-    | '/osteopathy/analytics'
-    | '/osteopathy/appearance'
-    | '/osteopathy/appointment-booking'
-    | '/osteopathy/appointments'
-    | '/osteopathy/articles'
-    | '/osteopathy/availability'
-    | '/osteopathy/clients'
-    | '/osteopathy/credentials'
-    | '/osteopathy/events'
-    | '/osteopathy/location'
-    | '/osteopathy/notifications'
-    | '/osteopathy/offerings'
-    | '/osteopathy/onboarding'
-    | '/osteopathy/onboarding-status'
-    | '/osteopathy/page-content'
-    | '/osteopathy/payments'
-    | '/osteopathy/public-details'
-    | '/osteopathy/settings'
-    | '/osteopathy/sponsorship'
-    | '/osteopathy/testimonials'
     | '/examples/'
-    | '/osteopathy/'
+    | '/$service/articles/$articleId'
+    | '/$service/clients/$clientId'
+    | '/$service/inbox/$conversationId'
     | '/api/auth/$'
     | '/api/inbox/authorize'
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
-    | '/osteopathy/articles/$articleId'
-    | '/osteopathy/clients/$clientId'
-    | '/osteopathy/inbox/$conversationId'
-    | '/$username/articles/'
+    | '/$service/articles/'
+    | '/$service/clients/'
+    | '/$service/inbox/'
     | '/api/uploadthing/'
-    | '/osteopathy/articles/'
-    | '/osteopathy/clients/'
-    | '/osteopathy/inbox/'
     | '/api/payments/razorpay/webhook'
     | '/api/payments/receipts/$paymentId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  UsernameRoute: typeof UsernameRouteWithChildren
+  ServiceRoute: typeof ServiceRouteWithChildren
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   BrandRoute: typeof BrandRoute
-  OsteopathyRoute: typeof OsteopathyRouteWithChildren
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ProvidersRoute: typeof ProvidersRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -706,11 +671,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$username': {
-      id: '/$username'
-      path: '/$username'
-      fullPath: '/$username'
-      preLoaderRoute: typeof UsernameRouteImport
+    '/$service': {
+      id: '/$service'
+      path: '/$service'
+      fullPath: '/$service'
+      preLoaderRoute: typeof ServiceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -732,13 +697,6 @@ declare module '@tanstack/react-router' {
       path: '/brand'
       fullPath: '/brand'
       preLoaderRoute: typeof BrandRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/osteopathy': {
-      id: '/osteopathy'
-      path: '/osteopathy'
-      fullPath: '/osteopathy'
-      preLoaderRoute: typeof OsteopathyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -783,12 +741,166 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsAndConditionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$username/articles': {
-      id: '/$username/articles'
+    '/$service/about': {
+      id: '/$service/about'
+      path: '/about'
+      fullPath: '/$service/about'
+      preLoaderRoute: typeof ServiceAboutRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/analytics': {
+      id: '/$service/analytics'
+      path: '/analytics'
+      fullPath: '/$service/analytics'
+      preLoaderRoute: typeof ServiceAnalyticsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/appearance': {
+      id: '/$service/appearance'
+      path: '/appearance'
+      fullPath: '/$service/appearance'
+      preLoaderRoute: typeof ServiceAppearanceRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/appointment-booking': {
+      id: '/$service/appointment-booking'
+      path: '/appointment-booking'
+      fullPath: '/$service/appointment-booking'
+      preLoaderRoute: typeof ServiceAppointmentBookingRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/appointments': {
+      id: '/$service/appointments'
+      path: '/appointments'
+      fullPath: '/$service/appointments'
+      preLoaderRoute: typeof ServiceAppointmentsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/articles': {
+      id: '/$service/articles'
       path: '/articles'
-      fullPath: '/$username/articles'
-      preLoaderRoute: typeof UsernameArticlesRouteImport
-      parentRoute: typeof UsernameRoute
+      fullPath: '/$service/articles'
+      preLoaderRoute: typeof ServiceArticlesRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/availability': {
+      id: '/$service/availability'
+      path: '/availability'
+      fullPath: '/$service/availability'
+      preLoaderRoute: typeof ServiceAvailabilityRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/clients': {
+      id: '/$service/clients'
+      path: '/clients'
+      fullPath: '/$service/clients'
+      preLoaderRoute: typeof ServiceClientsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/credentials': {
+      id: '/$service/credentials'
+      path: '/credentials'
+      fullPath: '/$service/credentials'
+      preLoaderRoute: typeof ServiceCredentialsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/dashboard': {
+      id: '/$service/dashboard'
+      path: '/dashboard'
+      fullPath: '/$service/dashboard'
+      preLoaderRoute: typeof ServiceDashboardRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/events': {
+      id: '/$service/events'
+      path: '/events'
+      fullPath: '/$service/events'
+      preLoaderRoute: typeof ServiceEventsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/inbox': {
+      id: '/$service/inbox'
+      path: '/inbox'
+      fullPath: '/$service/inbox'
+      preLoaderRoute: typeof ServiceInboxRouteRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/location': {
+      id: '/$service/location'
+      path: '/location'
+      fullPath: '/$service/location'
+      preLoaderRoute: typeof ServiceLocationRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/notifications': {
+      id: '/$service/notifications'
+      path: '/notifications'
+      fullPath: '/$service/notifications'
+      preLoaderRoute: typeof ServiceNotificationsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/offerings': {
+      id: '/$service/offerings'
+      path: '/offerings'
+      fullPath: '/$service/offerings'
+      preLoaderRoute: typeof ServiceOfferingsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/onboarding': {
+      id: '/$service/onboarding'
+      path: '/onboarding'
+      fullPath: '/$service/onboarding'
+      preLoaderRoute: typeof ServiceOnboardingRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/onboarding-status': {
+      id: '/$service/onboarding-status'
+      path: '/onboarding-status'
+      fullPath: '/$service/onboarding-status'
+      preLoaderRoute: typeof ServiceOnboardingStatusRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/page-content': {
+      id: '/$service/page-content'
+      path: '/page-content'
+      fullPath: '/$service/page-content'
+      preLoaderRoute: typeof ServicePageContentRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/payments': {
+      id: '/$service/payments'
+      path: '/payments'
+      fullPath: '/$service/payments'
+      preLoaderRoute: typeof ServicePaymentsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/public-details': {
+      id: '/$service/public-details'
+      path: '/public-details'
+      fullPath: '/$service/public-details'
+      preLoaderRoute: typeof ServicePublicDetailsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/settings': {
+      id: '/$service/settings'
+      path: '/settings'
+      fullPath: '/$service/settings'
+      preLoaderRoute: typeof ServiceSettingsRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/sponsorship': {
+      id: '/$service/sponsorship'
+      path: '/sponsorship'
+      fullPath: '/$service/sponsorship'
+      preLoaderRoute: typeof ServiceSponsorshipRouteImport
+      parentRoute: typeof ServiceRoute
+    }
+    '/$service/testimonials': {
+      id: '/$service/testimonials'
+      path: '/testimonials'
+      fullPath: '/$service/testimonials'
+      preLoaderRoute: typeof ServiceTestimonialsRouteImport
+      parentRoute: typeof ServiceRoute
     }
     '/admin/users': {
       id: '/admin/users'
@@ -811,173 +923,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExamplesIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/osteopathy/': {
-      id: '/osteopathy/'
+    '/$service/articles/': {
+      id: '/$service/articles/'
       path: '/'
-      fullPath: '/osteopathy/'
-      preLoaderRoute: typeof OsteopathyIndexRouteImport
-      parentRoute: typeof OsteopathyRoute
+      fullPath: '/$service/articles/'
+      preLoaderRoute: typeof ServiceArticlesIndexRouteImport
+      parentRoute: typeof ServiceArticlesRoute
     }
-    '/osteopathy/about': {
-      id: '/osteopathy/about'
-      path: '/about'
-      fullPath: '/osteopathy/about'
-      preLoaderRoute: typeof OsteopathyAboutRouteImport
-      parentRoute: typeof OsteopathyRoute
+    '/$service/articles/$articleId': {
+      id: '/$service/articles/$articleId'
+      path: '/$articleId'
+      fullPath: '/$service/articles/$articleId'
+      preLoaderRoute: typeof ServiceArticlesArticleIdRouteImport
+      parentRoute: typeof ServiceArticlesRoute
     }
-    '/osteopathy/analytics': {
-      id: '/osteopathy/analytics'
-      path: '/analytics'
-      fullPath: '/osteopathy/analytics'
-      preLoaderRoute: typeof OsteopathyAnalyticsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/appearance': {
-      id: '/osteopathy/appearance'
-      path: '/appearance'
-      fullPath: '/osteopathy/appearance'
-      preLoaderRoute: typeof OsteopathyAppearanceRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/appointment-booking': {
-      id: '/osteopathy/appointment-booking'
-      path: '/appointment-booking'
-      fullPath: '/osteopathy/appointment-booking'
-      preLoaderRoute: typeof OsteopathyAppointmentBookingRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/appointments': {
-      id: '/osteopathy/appointments'
-      path: '/appointments'
-      fullPath: '/osteopathy/appointments'
-      preLoaderRoute: typeof OsteopathyAppointmentsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/articles': {
-      id: '/osteopathy/articles'
-      path: '/articles'
-      fullPath: '/osteopathy/articles'
-      preLoaderRoute: typeof OsteopathyArticlesRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/availability': {
-      id: '/osteopathy/availability'
-      path: '/availability'
-      fullPath: '/osteopathy/availability'
-      preLoaderRoute: typeof OsteopathyAvailabilityRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/clients': {
-      id: '/osteopathy/clients'
-      path: '/clients'
-      fullPath: '/osteopathy/clients'
-      preLoaderRoute: typeof OsteopathyClientsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/credentials': {
-      id: '/osteopathy/credentials'
-      path: '/credentials'
-      fullPath: '/osteopathy/credentials'
-      preLoaderRoute: typeof OsteopathyCredentialsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/events': {
-      id: '/osteopathy/events'
-      path: '/events'
-      fullPath: '/osteopathy/events'
-      preLoaderRoute: typeof OsteopathyEventsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/inbox': {
-      id: '/osteopathy/inbox'
-      path: '/inbox'
-      fullPath: '/osteopathy/inbox'
-      preLoaderRoute: typeof OsteopathyInboxRouteRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/location': {
-      id: '/osteopathy/location'
-      path: '/location'
-      fullPath: '/osteopathy/location'
-      preLoaderRoute: typeof OsteopathyLocationRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/notifications': {
-      id: '/osteopathy/notifications'
-      path: '/notifications'
-      fullPath: '/osteopathy/notifications'
-      preLoaderRoute: typeof OsteopathyNotificationsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/offerings': {
-      id: '/osteopathy/offerings'
-      path: '/offerings'
-      fullPath: '/osteopathy/offerings'
-      preLoaderRoute: typeof OsteopathyOfferingsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/onboarding': {
-      id: '/osteopathy/onboarding'
-      path: '/onboarding'
-      fullPath: '/osteopathy/onboarding'
-      preLoaderRoute: typeof OsteopathyOnboardingRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/onboarding-status': {
-      id: '/osteopathy/onboarding-status'
-      path: '/onboarding-status'
-      fullPath: '/osteopathy/onboarding-status'
-      preLoaderRoute: typeof OsteopathyOnboardingStatusRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/page-content': {
-      id: '/osteopathy/page-content'
-      path: '/page-content'
-      fullPath: '/osteopathy/page-content'
-      preLoaderRoute: typeof OsteopathyPageContentRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/payments': {
-      id: '/osteopathy/payments'
-      path: '/payments'
-      fullPath: '/osteopathy/payments'
-      preLoaderRoute: typeof OsteopathyPaymentsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/public-details': {
-      id: '/osteopathy/public-details'
-      path: '/public-details'
-      fullPath: '/osteopathy/public-details'
-      preLoaderRoute: typeof OsteopathyPublicDetailsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/settings': {
-      id: '/osteopathy/settings'
-      path: '/settings'
-      fullPath: '/osteopathy/settings'
-      preLoaderRoute: typeof OsteopathySettingsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/sponsorship': {
-      id: '/osteopathy/sponsorship'
-      path: '/sponsorship'
-      fullPath: '/osteopathy/sponsorship'
-      preLoaderRoute: typeof OsteopathySponsorshipRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/osteopathy/testimonials': {
-      id: '/osteopathy/testimonials'
-      path: '/testimonials'
-      fullPath: '/osteopathy/testimonials'
-      preLoaderRoute: typeof OsteopathyTestimonialsRouteImport
-      parentRoute: typeof OsteopathyRoute
-    }
-    '/$username/articles/': {
-      id: '/$username/articles/'
+    '/$service/clients/': {
+      id: '/$service/clients/'
       path: '/'
-      fullPath: '/$username/articles/'
-      preLoaderRoute: typeof UsernameArticlesIndexRouteImport
-      parentRoute: typeof UsernameArticlesRoute
+      fullPath: '/$service/clients/'
+      preLoaderRoute: typeof ServiceClientsIndexRouteImport
+      parentRoute: typeof ServiceClientsRoute
+    }
+    '/$service/clients/$clientId': {
+      id: '/$service/clients/$clientId'
+      path: '/$clientId'
+      fullPath: '/$service/clients/$clientId'
+      preLoaderRoute: typeof ServiceClientsClientIdRouteImport
+      parentRoute: typeof ServiceClientsRoute
+    }
+    '/$service/inbox/': {
+      id: '/$service/inbox/'
+      path: '/'
+      fullPath: '/$service/inbox/'
+      preLoaderRoute: typeof ServiceInboxIndexRouteImport
+      parentRoute: typeof ServiceInboxRouteRoute
+    }
+    '/$service/inbox/$conversationId': {
+      id: '/$service/inbox/$conversationId'
+      path: '/$conversationId'
+      fullPath: '/$service/inbox/$conversationId'
+      preLoaderRoute: typeof ServiceInboxConversationIdRouteImport
+      parentRoute: typeof ServiceInboxRouteRoute
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -1021,48 +1007,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiUploadthingIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/osteopathy/articles/': {
-      id: '/osteopathy/articles/'
-      path: '/'
-      fullPath: '/osteopathy/articles/'
-      preLoaderRoute: typeof OsteopathyArticlesIndexRouteImport
-      parentRoute: typeof OsteopathyArticlesRoute
-    }
-    '/osteopathy/articles/$articleId': {
-      id: '/osteopathy/articles/$articleId'
-      path: '/$articleId'
-      fullPath: '/osteopathy/articles/$articleId'
-      preLoaderRoute: typeof OsteopathyArticlesArticleIdRouteImport
-      parentRoute: typeof OsteopathyArticlesRoute
-    }
-    '/osteopathy/clients/': {
-      id: '/osteopathy/clients/'
-      path: '/'
-      fullPath: '/osteopathy/clients/'
-      preLoaderRoute: typeof OsteopathyClientsIndexRouteImport
-      parentRoute: typeof OsteopathyClientsRoute
-    }
-    '/osteopathy/clients/$clientId': {
-      id: '/osteopathy/clients/$clientId'
-      path: '/$clientId'
-      fullPath: '/osteopathy/clients/$clientId'
-      preLoaderRoute: typeof OsteopathyClientsClientIdRouteImport
-      parentRoute: typeof OsteopathyClientsRoute
-    }
-    '/osteopathy/inbox/': {
-      id: '/osteopathy/inbox/'
-      path: '/'
-      fullPath: '/osteopathy/inbox/'
-      preLoaderRoute: typeof OsteopathyInboxIndexRouteImport
-      parentRoute: typeof OsteopathyInboxRouteRoute
-    }
-    '/osteopathy/inbox/$conversationId': {
-      id: '/osteopathy/inbox/$conversationId'
-      path: '/$conversationId'
-      fullPath: '/osteopathy/inbox/$conversationId'
-      preLoaderRoute: typeof OsteopathyInboxConversationIdRouteImport
-      parentRoute: typeof OsteopathyInboxRouteRoute
-    }
     '/api/payments/razorpay/webhook': {
       id: '/api/payments/razorpay/webhook'
       path: '/api/payments/razorpay/webhook'
@@ -1080,28 +1024,101 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface UsernameArticlesRouteChildren {
-  UsernameArticlesIndexRoute: typeof UsernameArticlesIndexRoute
+interface ServiceInboxRouteRouteChildren {
+  ServiceInboxConversationIdRoute: typeof ServiceInboxConversationIdRoute
+  ServiceInboxIndexRoute: typeof ServiceInboxIndexRoute
 }
 
-const UsernameArticlesRouteChildren: UsernameArticlesRouteChildren = {
-  UsernameArticlesIndexRoute: UsernameArticlesIndexRoute,
+const ServiceInboxRouteRouteChildren: ServiceInboxRouteRouteChildren = {
+  ServiceInboxConversationIdRoute: ServiceInboxConversationIdRoute,
+  ServiceInboxIndexRoute: ServiceInboxIndexRoute,
 }
 
-const UsernameArticlesRouteWithChildren =
-  UsernameArticlesRoute._addFileChildren(UsernameArticlesRouteChildren)
+const ServiceInboxRouteRouteWithChildren =
+  ServiceInboxRouteRoute._addFileChildren(ServiceInboxRouteRouteChildren)
 
-interface UsernameRouteChildren {
-  UsernameArticlesRoute: typeof UsernameArticlesRouteWithChildren
+interface ServiceArticlesRouteChildren {
+  ServiceArticlesArticleIdRoute: typeof ServiceArticlesArticleIdRoute
+  ServiceArticlesIndexRoute: typeof ServiceArticlesIndexRoute
 }
 
-const UsernameRouteChildren: UsernameRouteChildren = {
-  UsernameArticlesRoute: UsernameArticlesRouteWithChildren,
+const ServiceArticlesRouteChildren: ServiceArticlesRouteChildren = {
+  ServiceArticlesArticleIdRoute: ServiceArticlesArticleIdRoute,
+  ServiceArticlesIndexRoute: ServiceArticlesIndexRoute,
 }
 
-const UsernameRouteWithChildren = UsernameRoute._addFileChildren(
-  UsernameRouteChildren,
+const ServiceArticlesRouteWithChildren = ServiceArticlesRoute._addFileChildren(
+  ServiceArticlesRouteChildren,
 )
+
+interface ServiceClientsRouteChildren {
+  ServiceClientsClientIdRoute: typeof ServiceClientsClientIdRoute
+  ServiceClientsIndexRoute: typeof ServiceClientsIndexRoute
+}
+
+const ServiceClientsRouteChildren: ServiceClientsRouteChildren = {
+  ServiceClientsClientIdRoute: ServiceClientsClientIdRoute,
+  ServiceClientsIndexRoute: ServiceClientsIndexRoute,
+}
+
+const ServiceClientsRouteWithChildren = ServiceClientsRoute._addFileChildren(
+  ServiceClientsRouteChildren,
+)
+
+interface ServiceRouteChildren {
+  ServiceInboxRouteRoute: typeof ServiceInboxRouteRouteWithChildren
+  ServiceAboutRoute: typeof ServiceAboutRoute
+  ServiceAnalyticsRoute: typeof ServiceAnalyticsRoute
+  ServiceAppearanceRoute: typeof ServiceAppearanceRoute
+  ServiceAppointmentBookingRoute: typeof ServiceAppointmentBookingRoute
+  ServiceAppointmentsRoute: typeof ServiceAppointmentsRoute
+  ServiceArticlesRoute: typeof ServiceArticlesRouteWithChildren
+  ServiceAvailabilityRoute: typeof ServiceAvailabilityRoute
+  ServiceClientsRoute: typeof ServiceClientsRouteWithChildren
+  ServiceCredentialsRoute: typeof ServiceCredentialsRoute
+  ServiceDashboardRoute: typeof ServiceDashboardRoute
+  ServiceEventsRoute: typeof ServiceEventsRoute
+  ServiceLocationRoute: typeof ServiceLocationRoute
+  ServiceNotificationsRoute: typeof ServiceNotificationsRoute
+  ServiceOfferingsRoute: typeof ServiceOfferingsRoute
+  ServiceOnboardingRoute: typeof ServiceOnboardingRoute
+  ServiceOnboardingStatusRoute: typeof ServiceOnboardingStatusRoute
+  ServicePageContentRoute: typeof ServicePageContentRoute
+  ServicePaymentsRoute: typeof ServicePaymentsRoute
+  ServicePublicDetailsRoute: typeof ServicePublicDetailsRoute
+  ServiceSettingsRoute: typeof ServiceSettingsRoute
+  ServiceSponsorshipRoute: typeof ServiceSponsorshipRoute
+  ServiceTestimonialsRoute: typeof ServiceTestimonialsRoute
+}
+
+const ServiceRouteChildren: ServiceRouteChildren = {
+  ServiceInboxRouteRoute: ServiceInboxRouteRouteWithChildren,
+  ServiceAboutRoute: ServiceAboutRoute,
+  ServiceAnalyticsRoute: ServiceAnalyticsRoute,
+  ServiceAppearanceRoute: ServiceAppearanceRoute,
+  ServiceAppointmentBookingRoute: ServiceAppointmentBookingRoute,
+  ServiceAppointmentsRoute: ServiceAppointmentsRoute,
+  ServiceArticlesRoute: ServiceArticlesRouteWithChildren,
+  ServiceAvailabilityRoute: ServiceAvailabilityRoute,
+  ServiceClientsRoute: ServiceClientsRouteWithChildren,
+  ServiceCredentialsRoute: ServiceCredentialsRoute,
+  ServiceDashboardRoute: ServiceDashboardRoute,
+  ServiceEventsRoute: ServiceEventsRoute,
+  ServiceLocationRoute: ServiceLocationRoute,
+  ServiceNotificationsRoute: ServiceNotificationsRoute,
+  ServiceOfferingsRoute: ServiceOfferingsRoute,
+  ServiceOnboardingRoute: ServiceOnboardingRoute,
+  ServiceOnboardingStatusRoute: ServiceOnboardingStatusRoute,
+  ServicePageContentRoute: ServicePageContentRoute,
+  ServicePaymentsRoute: ServicePaymentsRoute,
+  ServicePublicDetailsRoute: ServicePublicDetailsRoute,
+  ServiceSettingsRoute: ServiceSettingsRoute,
+  ServiceSponsorshipRoute: ServiceSponsorshipRoute,
+  ServiceTestimonialsRoute: ServiceTestimonialsRoute,
+}
+
+const ServiceRouteWithChildren =
+  ServiceRoute._addFileChildren(ServiceRouteChildren)
 
 interface AdminRouteChildren {
   AdminUsersRoute: typeof AdminUsersRoute
@@ -1113,108 +1130,12 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
-interface OsteopathyInboxRouteRouteChildren {
-  OsteopathyInboxConversationIdRoute: typeof OsteopathyInboxConversationIdRoute
-  OsteopathyInboxIndexRoute: typeof OsteopathyInboxIndexRoute
-}
-
-const OsteopathyInboxRouteRouteChildren: OsteopathyInboxRouteRouteChildren = {
-  OsteopathyInboxConversationIdRoute: OsteopathyInboxConversationIdRoute,
-  OsteopathyInboxIndexRoute: OsteopathyInboxIndexRoute,
-}
-
-const OsteopathyInboxRouteRouteWithChildren =
-  OsteopathyInboxRouteRoute._addFileChildren(OsteopathyInboxRouteRouteChildren)
-
-interface OsteopathyArticlesRouteChildren {
-  OsteopathyArticlesArticleIdRoute: typeof OsteopathyArticlesArticleIdRoute
-  OsteopathyArticlesIndexRoute: typeof OsteopathyArticlesIndexRoute
-}
-
-const OsteopathyArticlesRouteChildren: OsteopathyArticlesRouteChildren = {
-  OsteopathyArticlesArticleIdRoute: OsteopathyArticlesArticleIdRoute,
-  OsteopathyArticlesIndexRoute: OsteopathyArticlesIndexRoute,
-}
-
-const OsteopathyArticlesRouteWithChildren =
-  OsteopathyArticlesRoute._addFileChildren(OsteopathyArticlesRouteChildren)
-
-interface OsteopathyClientsRouteChildren {
-  OsteopathyClientsClientIdRoute: typeof OsteopathyClientsClientIdRoute
-  OsteopathyClientsIndexRoute: typeof OsteopathyClientsIndexRoute
-}
-
-const OsteopathyClientsRouteChildren: OsteopathyClientsRouteChildren = {
-  OsteopathyClientsClientIdRoute: OsteopathyClientsClientIdRoute,
-  OsteopathyClientsIndexRoute: OsteopathyClientsIndexRoute,
-}
-
-const OsteopathyClientsRouteWithChildren =
-  OsteopathyClientsRoute._addFileChildren(OsteopathyClientsRouteChildren)
-
-interface OsteopathyRouteChildren {
-  OsteopathyInboxRouteRoute: typeof OsteopathyInboxRouteRouteWithChildren
-  OsteopathyAboutRoute: typeof OsteopathyAboutRoute
-  OsteopathyAnalyticsRoute: typeof OsteopathyAnalyticsRoute
-  OsteopathyAppearanceRoute: typeof OsteopathyAppearanceRoute
-  OsteopathyAppointmentBookingRoute: typeof OsteopathyAppointmentBookingRoute
-  OsteopathyAppointmentsRoute: typeof OsteopathyAppointmentsRoute
-  OsteopathyArticlesRoute: typeof OsteopathyArticlesRouteWithChildren
-  OsteopathyAvailabilityRoute: typeof OsteopathyAvailabilityRoute
-  OsteopathyClientsRoute: typeof OsteopathyClientsRouteWithChildren
-  OsteopathyCredentialsRoute: typeof OsteopathyCredentialsRoute
-  OsteopathyEventsRoute: typeof OsteopathyEventsRoute
-  OsteopathyLocationRoute: typeof OsteopathyLocationRoute
-  OsteopathyNotificationsRoute: typeof OsteopathyNotificationsRoute
-  OsteopathyOfferingsRoute: typeof OsteopathyOfferingsRoute
-  OsteopathyOnboardingRoute: typeof OsteopathyOnboardingRoute
-  OsteopathyOnboardingStatusRoute: typeof OsteopathyOnboardingStatusRoute
-  OsteopathyPageContentRoute: typeof OsteopathyPageContentRoute
-  OsteopathyPaymentsRoute: typeof OsteopathyPaymentsRoute
-  OsteopathyPublicDetailsRoute: typeof OsteopathyPublicDetailsRoute
-  OsteopathySettingsRoute: typeof OsteopathySettingsRoute
-  OsteopathySponsorshipRoute: typeof OsteopathySponsorshipRoute
-  OsteopathyTestimonialsRoute: typeof OsteopathyTestimonialsRoute
-  OsteopathyIndexRoute: typeof OsteopathyIndexRoute
-}
-
-const OsteopathyRouteChildren: OsteopathyRouteChildren = {
-  OsteopathyInboxRouteRoute: OsteopathyInboxRouteRouteWithChildren,
-  OsteopathyAboutRoute: OsteopathyAboutRoute,
-  OsteopathyAnalyticsRoute: OsteopathyAnalyticsRoute,
-  OsteopathyAppearanceRoute: OsteopathyAppearanceRoute,
-  OsteopathyAppointmentBookingRoute: OsteopathyAppointmentBookingRoute,
-  OsteopathyAppointmentsRoute: OsteopathyAppointmentsRoute,
-  OsteopathyArticlesRoute: OsteopathyArticlesRouteWithChildren,
-  OsteopathyAvailabilityRoute: OsteopathyAvailabilityRoute,
-  OsteopathyClientsRoute: OsteopathyClientsRouteWithChildren,
-  OsteopathyCredentialsRoute: OsteopathyCredentialsRoute,
-  OsteopathyEventsRoute: OsteopathyEventsRoute,
-  OsteopathyLocationRoute: OsteopathyLocationRoute,
-  OsteopathyNotificationsRoute: OsteopathyNotificationsRoute,
-  OsteopathyOfferingsRoute: OsteopathyOfferingsRoute,
-  OsteopathyOnboardingRoute: OsteopathyOnboardingRoute,
-  OsteopathyOnboardingStatusRoute: OsteopathyOnboardingStatusRoute,
-  OsteopathyPageContentRoute: OsteopathyPageContentRoute,
-  OsteopathyPaymentsRoute: OsteopathyPaymentsRoute,
-  OsteopathyPublicDetailsRoute: OsteopathyPublicDetailsRoute,
-  OsteopathySettingsRoute: OsteopathySettingsRoute,
-  OsteopathySponsorshipRoute: OsteopathySponsorshipRoute,
-  OsteopathyTestimonialsRoute: OsteopathyTestimonialsRoute,
-  OsteopathyIndexRoute: OsteopathyIndexRoute,
-}
-
-const OsteopathyRouteWithChildren = OsteopathyRoute._addFileChildren(
-  OsteopathyRouteChildren,
-)
-
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  UsernameRoute: UsernameRouteWithChildren,
+  ServiceRoute: ServiceRouteWithChildren,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   BrandRoute: BrandRoute,
-  OsteopathyRoute: OsteopathyRouteWithChildren,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ProvidersRoute: ProvidersRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { Toaster } from "@/components/ui/toast"
 
 import {
@@ -23,6 +24,7 @@ import Header from '#/components/Header'
 import Footer from '#/components/Footer'
 import { RouteErrorBoundary, RoutePendingBoundary } from '#/components/route-boundaries'
 import { isProviderRoutePath, isPublicProfileRoute } from '#/lib/provider-access'
+import { listServiceSlugsFn } from '#/lib/service-registry.functions'
 
 interface MyRouterContext {
   queryClient: QueryClient
@@ -99,11 +101,18 @@ export const Route = createRootRouteWithContext<MyRouterContext>()({
   pendingComponent: RoutePendingBoundary,
   errorComponent: RouteErrorBoundary,
   shellComponent: RootDocument,
+  beforeLoad: async () => {
+    const serviceSlugs = await listServiceSlugsFn()
+    return { serviceSlugs, serviceSlugSet: new Set(serviceSlugs) }
+  },
+  loader: ({ context }) => context.serviceSlugs,
 })
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname })
-	const isProviderRoute = isProviderRoutePath(pathname)
+	const serviceSlugs = Route.useLoaderData()
+	const serviceSlugSet = useMemo(() => new Set(serviceSlugs), [serviceSlugs])
+	const isProviderRoute = isProviderRoutePath(pathname, serviceSlugSet)
 	const publicProfileRoute = isPublicProfileRoute(pathname)
 	const showSiteChrome = !isProviderRoute && !publicProfileRoute
 

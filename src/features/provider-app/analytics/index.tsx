@@ -10,6 +10,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "#/components/
 import { getProviderAnalyticsFn } from "./functions";
 import type { AnalyticsMetric, ProviderAnalytics } from "./types";
 import { analyticsQueryOptions } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 const analyticsFilterFields = { dateRange: { type: "date-range", label: "Date range" } } as const;
 
@@ -36,10 +37,11 @@ function BookingBarChart({ trend }: { trend: Array<{ label: string; value: numbe
 }
 
 export function AnalyticsPage() {
+	const service = useProviderServiceParam();
 	const [dateRange, setDateRange] = useState<DateRangeValue>({});
 	const [submittedRange, setSubmittedRange] = useState({ from: "2026-07-01", to: "2026-07-31" });
 	const loadAnalytics = useServerFn(getProviderAnalyticsFn);
-	const query = useQuery(analyticsQueryOptions(submittedRange, loadAnalytics));
+	const query = useQuery(analyticsQueryOptions(service, submittedRange, loadAnalytics));
 	const submitRange = () => {
 		const from = formatDate(dateRange.from);
 		const to = formatDate(dateRange.to);

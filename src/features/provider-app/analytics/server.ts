@@ -47,10 +47,9 @@ function localDateKey(value: Date, timezone: string) {
 }
 
 export async function getProviderAnalytics(
-	headers: Headers,
-	input: { from: string; to: string },
+	headers: Headers, serviceSlug: string, input: { from: string; to: string },
 ): Promise<ProviderAnalytics> {
-	const { providerId } = await requireOsteopathyProvider(headers);
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	validateDate(input.from, "The start date");
 	validateDate(input.to, "The end date");
 	if (input.from > input.to) throw new Error("The analytics start date must not be after the end date.");

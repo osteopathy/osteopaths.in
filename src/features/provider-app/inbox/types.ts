@@ -62,10 +62,10 @@ export type SendMessageInput = {
 };
 
 export type InboxClient = {
-	listInbox(): Promise<InboxData>;
-	listConversationHistory(conversationId: string): Promise<InboxMessage[]>;
-	getProviderProfileContext(providerId: string): Promise<ProviderProfileContext>;
-	openConversation(providerId: string): Promise<Conversation>;
-	markConversationRead(conversationId: string): Promise<void>;
-	sendMessage(input: SendMessageInput): Promise<InboxMessage>;
+	listInbox(service: string): Promise<InboxData>;
+	listConversationHistory(service: string, conversationId: string): Promise<InboxMessage[]>;
+	getProviderProfileContext(service: string, providerId: string): Promise<ProviderProfileContext>;
+	openConversation(service: string, providerId: string): Promise<Conversation>;
+	markConversationRead(service: string, conversationId: string): Promise<void>;
+	sendMessage(service: string, input: SendMessageInput): Promise<InboxMessage>;
 };

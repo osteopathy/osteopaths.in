@@ -14,14 +14,16 @@ import {
 	saveProviderPageContentFn,
 } from "./functions";
 import { providerPageContentFields, type ProviderPageContentFormValues } from "./form";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 function formatRevisionDate(value: Date | number | string) {
 	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
 }
 
 export function ProviderPageContentPage() {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
-	const query = useQuery(providerPageContentQueryOptions());
+	const query = useQuery(providerPageContentQueryOptions(service));
 	const preview = useServerFn(previewProviderPageContentFn);
 	const revert = useServerFn(revertProviderPageContentFn);
 	const {
@@ -44,7 +46,7 @@ export function ProviderPageContentPage() {
 		setActionError(null);
 		setPreviewRevisionId(revisionId);
 		try {
-			await preview({ data: { revisionId } });
+			await preview({ data: { service, revisionId } });
 		} catch (error) {
 			setActionError(error instanceof Error ? error.message : "Unable to preview this revision.");
 		}
@@ -53,7 +55,7 @@ export function ProviderPageContentPage() {
 	async function handleRevert(revisionId: string) {
 		setActionError(null);
 		try {
-			await revert({ data: { revisionId } });
+			await revert({ data: { service, revisionId } });
 			toast.add({ title: "Page content reverted", type: "success" });
 			setPreviewRevisionId(null);
 			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.pageContent });
@@ -76,7 +78,7 @@ export function ProviderPageContentPage() {
 						<h1 className="mt-1 text-xl font-semibold">Page content</h1>
 						<p className="mt-1 max-w-xl text-sm text-muted-foreground">Write the About, Approach, and FAQ sections clients see. Saving publishes a new live revision immediately.</p>
 					</div>
-					<Link to="/osteopathy/public-details" className="text-sm font-semibold underline underline-offset-4">Profile details</Link>
+					<Link to="/$service/public-details" params={{ service }} className="text-sm font-semibold underline underline-offset-4">Profile details</Link>
 				</div>
 				{submitError ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{submitError}</p> : null}
 				{actionError ? <p className="mt-3 rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{actionError}</p> : null}
@@ -86,7 +88,7 @@ export function ProviderPageContentPage() {
 					fields={providerPageContentFields}
 					defaultValues={data.live}
 					errors={formErrors ?? undefined}
-					onSubmit={async (values) => { await save(values as ProviderPageContentFormValues); }}
+					onSubmit={async (values) => { await save({ service, ...(values as ProviderPageContentFormValues) }); }}
 				>
 					{(Render) => <><Render className="flex min-w-0 flex-col gap-5" /><Button type="submit" disabled={isSaving}>{isSaving ? "Saving..." : "Save page content"}</Button></>}
 				</Form>

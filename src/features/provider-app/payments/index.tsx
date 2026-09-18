@@ -9,6 +9,7 @@ import { Badge } from "#/components/ui/badge";
 import { PaymentDetail } from "./payment-detail";
 import { RazorpayRouteConnection } from "./razorpay-connection";
 import { usePayments, type PaymentStatus } from "./use-payments";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 const filterFields = { dateRange: { type: "date-range", label: "Date range" } } as const;
 const statuses: Array<{ value: PaymentStatus | "all"; label: string }> = [
@@ -20,18 +21,19 @@ function formatMoney(amount: number, currency: string) { return new Intl.NumberF
 function day(value?: Date) { return value ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}` : undefined; }
 
 export function PaymentsPage() {
+	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	const [dateRange, setDateRange] = useState<DateRangeValue>({});
 	const [status, setStatus] = useState<PaymentStatus | "all">("all");
 	const [search, setSearch] = useState("");
 	const [openPaymentId, setOpenPaymentId] = useState<string | null>(null);
 	const filters = useMemo(() => ({ from: day(dateRange.from), to: day(dateRange.to), status: status === "all" ? undefined : status, search: search.trim() || undefined }), [dateRange, search, status]);
-	const { payments, isLoading, isRefreshing, error, retry } = usePayments(Boolean(session?.user), filters);
+	const { payments, isLoading, isRefreshing, error, retry } = usePayments(service, Boolean(session?.user), filters);
 
 	if (!session?.user) return <main className="rounded-2xl border border-border bg-card p-4"><h1 className="text-lg font-semibold">Payments</h1><p className="mt-1 text-sm text-muted-foreground">Please sign in to view payments.</p></main>;
 	return <main className="space-y-4">
 		<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-			<div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Payments</p><h1 className="mt-1 text-xl font-semibold">Payment workspace</h1></div><div className="flex items-center gap-2"><Link to="/osteopathy/settings" hash="payment-settings" className="rounded-full border border-border px-3 py-2 text-sm font-semibold hover:bg-muted">Edit payment settings</Link><Badge variant="outline">Route v1</Badge></div></div>
+			<div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Payments</p><h1 className="mt-1 text-xl font-semibold">Payment workspace</h1></div><div className="flex items-center gap-2"><Link to="/$service/settings" params={{ service }} hash="payment-settings" className="rounded-full border border-border px-3 py-2 text-sm font-semibold hover:bg-muted">Edit payment settings</Link><Badge variant="outline">Route v1</Badge></div></div>
 			<p className="mt-1 text-sm text-muted-foreground">Provider-owned payment records linked to appointments and clients.</p>
 			<div className="mt-4 grid gap-3 sm:grid-cols-4"><label className="space-y-1 text-sm font-medium">Search by Client name<input type="search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="e.g. Asha Rao" className="mt-1 flex h-10 w-full rounded-md border border-border bg-background px-3 text-sm font-normal outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring" /></label><Form fields={filterFields} onSubmit={() => undefined} onValuesChange={(values) => setDateRange((values.dateRange as DateRangeValue | undefined) ?? {})}>{(Render) => <Render path="dateRange" />}</Form><label className="space-y-1 text-sm font-medium">Status<Select value={status} onValueChange={(value) => setStatus(value as PaymentStatus | "all")}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{statuses.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent></Select></label></div>
 		</section>

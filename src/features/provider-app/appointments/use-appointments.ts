@@ -3,11 +3,13 @@ import { useFormServerMutation } from "#/components/form/use-form-server-mutatio
 import { transitionAppointmentFn } from "./functions";
 import type { AppointmentListFilters } from "./server";
 import { appointmentsQueryOptions, providerAppQueryKeys } from "../query-options";
+import { useProviderServiceParam } from "../use-provider-service-param";
 
 export function useAppointments(enabled: boolean, filters: AppointmentListFilters) {
+	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
 	const query = useQuery({
-		...appointmentsQueryOptions(filters),
+		...appointmentsQueryOptions(service, filters),
 		enabled,
 	});
 	const transitionMutation = useFormServerMutation(transitionAppointmentFn, {
@@ -22,7 +24,8 @@ export function useAppointments(enabled: boolean, filters: AppointmentListFilter
 		isRefreshing: query.isFetching && !query.isLoading,
 		error: query.error,
 		retry: query.refetch,
-		transition: transitionMutation.onSubmit,
+		transition: (input: { appointmentId: string; status: "confirmed" | "rejected" | "cancelled" | "completed" | "no-show"; reason?: string }) =>
+			transitionMutation.onSubmit({ service, ...input }),
 		transitionError: transitionMutation.error,
 		isTransitioning: transitionMutation.isPending,
 	};

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { ProviderAppShell } from "#/components/provider-app/provider-app-shell";
 import { RouteErrorBoundary, RoutePendingBoundary } from "#/components/route-boundaries";
 import { publicProfileQueryOptions } from "#/features/osteopathy/directory.query-options";
@@ -103,23 +103,30 @@ function createFaqJsonLd(profile: OsteopathProfileResponse, canonicalUrl: string
  * use for the identical bare-root-vs-nested question.
  */
 export const Route = createFileRoute("/$service")({
-	loader: async ({ context, params, location }) => {
+	loader: async ({ context, params }) => {
 		if (context.serviceSlugSet.has(params.service)) {
-			const isDirectoryRoot = location.pathname.split("/").filter(Boolean).length === 1;
-			if (isDirectoryRoot) {
-				const service = await context.queryClient.ensureQueryData(
-					visibleServiceBySlugQueryOptions(params.service),
-				);
-				return { kind: "service-directory" as const, service };
-			}
-			return { kind: "service" as const };
+			// Deliberately independent of the pathname. The router caches this
+			// route's match by params, so `/kaal-gyan/about` -> `/kaal-gyan` reuses
+			// the same match and does NOT re-run the loader. Deciding "directory or
+			// app shell" here from `location.pathname` therefore left the stale
+			// result in place and rendered the authenticated shell at the public
+			// directory URL. That decision is made from the live location in the
+			// component (and from the matched routes in `head`) instead.
+			const service = await context.queryClient.ensureQueryData(
+				visibleServiceBySlugQueryOptions(params.service),
+			);
+			return { kind: "service" as const, service };
 		}
 		const profile = await context.queryClient.ensureQueryData(publicProfileQueryOptions(params.service));
 		return { kind: "username" as const, profile };
 	},
-	head: ({ loaderData, params }) => {
-		if (!loaderData || loaderData.kind === "service") return {};
-		if (loaderData.kind === "service-directory") {
+	head: ({ loaderData, params, matches }) => {
+		if (!loaderData) return {};
+		if (loaderData.kind === "service") {
+			// Only the bare `/$service` URL is the public directory; any deeper path
+			// (`/$service/about`, `/$service/dashboard`, ...) has its own child match.
+			const isDirectoryRoot = matches[matches.length - 1]?.routeId === "/$service";
+			if (!isDirectoryRoot) return {};
 			const service = loaderData.service;
 			if (!service) return {};
 			const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.service)}`;
@@ -195,13 +202,14 @@ export const Route = createFileRoute("/$service")({
 function ServiceOrUsernameRoute() {
 	const data = Route.useLoaderData();
 	const { service } = Route.useParams();
+	// Read from the live location so it stays correct when navigating between
+	// `/$service` and `/$service/*` client-side (see the loader's comment).
+	const isDirectoryRoot = useLocation({
+		select: (location) => location.pathname.split("/").filter(Boolean).length === 1,
+	});
 	if (data?.kind === "service") {
-		return <ProviderAppShell />;
-	}
-	if (data?.kind === "service-directory") {
-		if (!data.service) {
-			return <ServiceDirectoryUnavailable slug={service} />;
-		}
+		if (!isDirectoryRoot) return <ProviderAppShell />;
+		if (!data.service) return <ServiceDirectoryUnavailable slug={service} />;
 		return <ServiceDirectoryPage service={data.service} />;
 	}
 	return <OsteopathPublicProfilePage username={service} />;

@@ -63,16 +63,49 @@ describe("/$service structural routing", () => {
 	});
 });
 
+const OSTEOPATHY_SUMMARY = {
+	id: "svc-1",
+	name: "Osteopathy",
+	slug: "osteopathy",
+	description: "Movement-first care.",
+	status: "active",
+};
+
+// Pre-seeding the cache keeps the loader's `ensureQueryData` off a real
+// database — these tests exercise the loader's branching, not the query's DB
+// behavior (covered separately in `features/services/directory.server.test.ts`).
+function seededQueryClient(slug: string, summary: unknown) {
+	const queryClient = new QueryClient();
+	queryClient.setQueryData(["services-hub", "visible-by-slug", slug], summary);
+	return queryClient;
+}
+
 describe("/$service loader branching", () => {
-	it("resolves a known Service slug into the provider-app branch", async () => {
+	it("resolves a known Service slug into the service branch, carrying its public summary", async () => {
 		const serviceSlugSet = new Set(["osteopathy", "photography"]);
-		const queryClient = new QueryClient();
 		const result = await (ServiceRoute.options.loader as any)({
-			context: { queryClient, serviceSlugSet },
+			context: { queryClient: seededQueryClient("osteopathy", OSTEOPATHY_SUMMARY), serviceSlugSet },
 			params: { service: "osteopathy" },
-			location: { pathname: "/osteopathy/dashboard" },
+			location: { pathname: "/osteopathy" },
 		});
 		expect(result.kind).toBe("service");
+		expect(result.service).toMatchObject({ slug: "osteopathy" });
+	});
+
+	// Regression: the router caches this route's match by params, so
+	// `/kaal-gyan/about` -> `/kaal-gyan` reuses the match without re-running the
+	// loader. A loader that branched on the pathname left the app shell rendered
+	// at the public directory URL after a client-side navigation.
+	it("returns the same result for the bare root and for a nested path, so a reused match is never stale", async () => {
+		const serviceSlugSet = new Set(["osteopathy"]);
+		const load = (pathname: string) =>
+			(ServiceRoute.options.loader as any)({
+				context: { queryClient: seededQueryClient("osteopathy", OSTEOPATHY_SUMMARY), serviceSlugSet },
+				params: { service: "osteopathy" },
+				location: { pathname },
+			});
+
+		expect(await load("/osteopathy/dashboard")).toEqual(await load("/osteopathy"));
 	});
 
 	it.each(["johndoe", "some-random-provider-username", "photography-studio"])(
@@ -90,40 +123,30 @@ describe("/$service loader branching", () => {
 		},
 	);
 
-	it("resolves the bare root of a known Service slug into the service-directory branch", async () => {
-		const serviceSlugSet = new Set(["osteopathy", "photography"]);
-		const queryClient = new QueryClient();
-		// Pre-seed the cache so the loader's `ensureQueryData` doesn't hit a
-		// real database — this exercises the loader's own root-vs-nested
-		// branching decision, not the query's DB behavior (covered separately
-		// in `features/services/directory.server.test.ts`).
-		queryClient.setQueryData(["services-hub", "visible-by-slug", "osteopathy"], {
-			id: "svc-1",
-			name: "Osteopathy",
-			slug: "osteopathy",
-			description: "Movement-first care.",
-			status: "active",
-		});
-		const result = await (ServiceRoute.options.loader as any)({
-			context: { queryClient, serviceSlugSet },
-			params: { service: "osteopathy" },
-			location: { pathname: "/osteopathy" },
-		});
-		expect(result.kind).toBe("service-directory");
-		expect(result.service).toMatchObject({ slug: "osteopathy" });
-	});
-
-	it("resolves the bare root of a draft/deactivated Service slug into an unreachable service-directory (null service)", async () => {
+	it("carries a null service for a draft/deactivated Service slug, so its directory shows as unavailable", async () => {
 		const serviceSlugSet = new Set(["osteopathy", "nutrition"]);
-		const queryClient = new QueryClient();
-		queryClient.setQueryData(["services-hub", "visible-by-slug", "nutrition"], null);
 		const result = await (ServiceRoute.options.loader as any)({
-			context: { queryClient, serviceSlugSet },
+			context: { queryClient: seededQueryClient("nutrition", null), serviceSlugSet },
 			params: { service: "nutrition" },
 			location: { pathname: "/nutrition" },
 		});
-		expect(result.kind).toBe("service-directory");
+		expect(result.kind).toBe("service");
 		expect(result.service).toBeNull();
+	});
+});
+
+describe("/$service head", () => {
+	const loaderData = { kind: "service" as const, service: OSTEOPATHY_SUMMARY };
+	const head = (matches: Array<{ routeId: string }>) =>
+		(ServiceRoute.options.head as any)({ loaderData, params: { service: "osteopathy" }, matches });
+
+	it("sets the directory title only when /$service is the leaf match", () => {
+		const result = head([{ routeId: "__root__" }, { routeId: "/$service" }]);
+		expect(result.meta).toEqual(expect.arrayContaining([{ title: "Osteopathy directory | Carepath" }]));
+	});
+
+	it("leaves the head to the child route when a nested route matches", () => {
+		expect(head([{ routeId: "__root__" }, { routeId: "/$service" }, { routeId: "/$service/about" }])).toEqual({});
 	});
 });
 

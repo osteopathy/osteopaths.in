@@ -106,8 +106,8 @@ function SignInPage() {
 									<HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} className="size-5" />
 								</div>
 								<div className="min-w-0 flex-1">
-									<p className="font-semibold text-foreground">New to Osteopaths.in?</p>
-									<p className="mt-1 text-sm leading-relaxed text-muted-foreground">Create your osteopath profile and start your application.</p>
+									<p className="font-semibold text-foreground">New to Platform</p>
+									<p className="mt-1 text-sm leading-relaxed text-muted-foreground">Create your profile and start your application.</p>
 								</div>
 							</div>
 							<Button
@@ -117,7 +117,7 @@ function SignInPage() {
 								nativeButton={false}
 								render={<Link to="/$service/onboarding" params={{ service: "osteopathy" }} />}
 							>
-								Start osteopathy onboarding
+								Create your account
 								<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
 							</Button>
 						</div>

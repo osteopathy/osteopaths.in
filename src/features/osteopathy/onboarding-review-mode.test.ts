@@ -108,7 +108,7 @@ function basePayload(overrides: Record<string, unknown> = {}) {
 	return {
 		service: "osteopathy",
 		fullName: "Dr. Test",
-		email: "applicant@example.com",
+		email: "user@example.com",
 		description: "A short bio.",
 		careerStatus: "solo_practice",
 		professionalRole: "practicing_osteopath",
@@ -192,6 +192,30 @@ describe("submitOnboardingApplication", () => {
 		const referencedColumns = referencedColumnNames(teamLookupCall![0]?.where);
 		expect(referencedColumns.has("organization_id")).toBe(true);
 		expect(referencedColumns.has("name")).toBe(false);
+	});
+
+	it("rejects an email that isn't the signed-in account's, without creating anything", async () => {
+		resetFakeDb();
+		fakeDb.query.serviceTable.findFirst.mockResolvedValue(PHOTOGRAPHY_SERVICE_ROW);
+
+		const { submitOnboardingApplication } = await import("./onboarding.server");
+		const error = await submitOnboardingApplication(new Headers(), basePayload({ email: "someone.else@example.com" }) as any).catch((e: Error) => e);
+
+		expect(error).toBeInstanceOf(Error);
+		const issues = JSON.parse((error as Error).message);
+		expect(issues[0].path).toEqual(["email"]);
+		expect(issues[0].message).toContain("user@example.com");
+		expect(fakeDb.insert).not.toHaveBeenCalled();
+	});
+
+	it("accepts the account's email regardless of letter case", async () => {
+		resetFakeDb();
+		fakeDb.query.serviceTable.findFirst.mockResolvedValue(PHOTOGRAPHY_SERVICE_ROW);
+
+		const { submitOnboardingApplication } = await import("./onboarding.server");
+		const result = await submitOnboardingApplication(new Headers(), basePayload({ email: "User@Example.com" }) as any);
+
+		expect(result.application.status).toBe("pending");
 	});
 
 	it("manual Service: lands as pending and does not create a provider row", async () => {

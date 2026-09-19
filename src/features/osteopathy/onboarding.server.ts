@@ -779,6 +779,20 @@ export async function submitOnboardingApplication(
 		throw new Error(`${service.name} is not currently accepting new applications.`);
 	}
 	const payload = await parseOnboardingPayload(rawPayload, normalizeOverrides(service.onboardingFieldOverrides));
+	// An application always belongs to the signed-in account, so the email typed
+	// into the form has to be that account's — otherwise someone signed in as A
+	// could file an application "for" B's address and it would land on A's
+	// account. Reported as a field error on `email` so the form points at it.
+	if (payload.email.trim().toLowerCase() !== user.email.trim().toLowerCase()) {
+		throw new Error(
+			JSON.stringify([
+				{
+					path: ["email"],
+					message: `You're signed in as ${user.email}, and this application would be filed under that account. Use that email address, or sign out to apply with ${payload.email.trim()}.`,
+				},
+			]),
+		);
+	}
 	const weeklyAvailability = resolveWeeklyAvailability(payload);
 	// Validates availability ranges up front (throws on a bad range) — the
 	// resulting list is recomputed from the stored `weeklyAvailability` by

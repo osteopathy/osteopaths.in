@@ -133,6 +133,23 @@ function OsteopathyOnboardingPage() {
 				: {}),
 		}
 		: {}
+	// An application belongs to the signed-in account, so its email is that
+	// account's and can't be edited here (the server enforces the same rule).
+	// Applying with a different email means signing out first.
+	const accountEmail = session?.user?.email
+	const formFields = useMemo(
+		() => accountEmail
+			? {
+				...fields,
+				email: {
+					...fields.email,
+					disabled: true,
+					description: "This application will be filed under your signed-in account. Sign out to apply with a different email address.",
+				},
+			} as unknown as typeof fields
+			: fields,
+		[fields, accountEmail],
+	)
 	const [accountPassword, setAccountPassword] = useState("")
 	const [confirmPassword, setConfirmPassword] = useState("")
 	const [accountError, setAccountError] = useState<string | null>(null)
@@ -263,11 +280,11 @@ function OsteopathyOnboardingPage() {
 					// over prefill below, so an in-progress local draft is safe —
 					// the only edge case is edits made in the brief window before
 					// prefill resolves, which this remount would lose.
-					key={prefillData ? "with-prefill" : "initial"}
+					key={`${prefillData ? "with-prefill" : "initial"}:${accountEmail ?? "anonymous"}`}
 					className="space-y-6 sm:space-y-8"
 					noValidate
-					fields={fields}
-					defaultValues={{ ...prefillValues, ...draftValues, service }}
+					fields={formFields}
+					defaultValues={{ ...prefillValues, ...draftValues, service, ...(accountEmail ? { email: accountEmail } : {}) }}
 					onValuesChange={(values) => {
 						try {
 							window.localStorage.setItem(onboardingDraftStorageKey(service), JSON.stringify(values))

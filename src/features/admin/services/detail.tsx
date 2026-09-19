@@ -23,6 +23,7 @@ import {
 	updateServiceSpecializationFn,
 	updateServiceStatDefinitionFn,
 } from "./functions";
+import { OnboardingFieldsCard } from "./onboarding-fields-card";
 import type { LifecycleAction } from "./lifecycle";
 import { slugify, statusVariant } from "./lifecycle";
 import type { AdminServiceAuditEntry, AdminServiceDetails } from "./server";
@@ -520,6 +521,11 @@ export function AdminServiceDetailPage({ serviceId }: { serviceId: string }) {
 					Every approved provider auto-joins this Service's community room. Mute or remove a provider, or remove a message — every action is recorded in the audit log below.
 				</p>
 				<CommunityModerationCard serviceId={service.id} />
+			</section>
+
+			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+				<h2 className="mb-3 font-semibold">Onboarding form</h2>
+				<OnboardingFieldsCard service={service} />
 			</section>
 
 			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">

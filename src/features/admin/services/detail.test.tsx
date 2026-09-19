@@ -13,6 +13,7 @@ const baseService = {
 	status: "active" as const,
 	applicationReviewMode: "auto_approve" as const,
 	organizationId: "org1",
+	onboardingFieldOverrides: {},
 	providerCount: 0,
 	applicationCount: 0,
 	specializationCount: 0,
@@ -104,6 +105,24 @@ describe("AdminServiceDetailPage", () => {
 
 		fireEvent.change(screen.getByLabelText("Reason"), { target: { value: "Winding down this vertical." } });
 		expect(confirmButton).toHaveProperty("disabled", false);
+	});
+
+	it("lets an admin hide an onboarding field, and blocks hiding a required one without a default", async () => {
+		renderPage();
+		await screen.findByText("Osteopathy");
+
+		const saveButton = screen.getByRole("button", { name: "Save onboarding form" });
+		expect(saveButton).toHaveProperty("disabled", true);
+
+		fireEvent.click(screen.getByLabelText("Hide Stage of your training"));
+		expect(saveButton).toHaveProperty("disabled", false);
+
+		fireEvent.click(screen.getByLabelText("Hide Current professional status"));
+		expect(saveButton).toHaveProperty("disabled", true);
+		expect(screen.getByRole("alert").textContent).toMatch(/needs a default/);
+
+		fireEvent.change(screen.getByLabelText("Default for Current professional status"), { target: { value: "solo_practice" } });
+		expect(saveButton).toHaveProperty("disabled", false);
 	});
 
 	it("disables hard delete once the Service has providers or applications", async () => {

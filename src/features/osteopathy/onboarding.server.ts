@@ -30,6 +30,7 @@ import type {
 	ProviderPracticeModel,
 } from "./types";
 import type { OnboardingFieldsPayload } from "./onboarding.form";
+import { normalizeOverrides, parseOnboardingPayload } from "./onboarding-overrides";
 import { buildOnboardingOfferings } from "./onboarding-offerings";
 
 type DatabaseExecutor = Pick<typeof db, "query" | "insert" | "update">;
@@ -285,6 +286,15 @@ async function resolveService(serviceSlug: string) {
 	}
 
 	return service;
+}
+
+/** What the onboarding page needs to render a Service's form. */
+export async function getOnboardingFormConfig(serviceSlug: string) {
+	const service = await resolveService(serviceSlug);
+	return {
+		serviceName: service.name,
+		overrides: normalizeOverrides(service.onboardingFieldOverrides),
+	};
 }
 
 /**
@@ -746,10 +756,14 @@ export async function getOnboardingStatus(headers: Headers, serviceSlug: string)
 
 export async function submitOnboardingApplication(
 	headers: Headers,
-	payload: OnboardingFieldsPayload,
+	rawPayload: unknown,
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
-	const service = await resolveService(payload.service);
+	// The Service slug travels inside the submission (hidden `service` field), but
+	// the rest of the payload can only be validated once we know this Service's
+	// hidden-field configuration — so resolve the Service from the raw value first.
+	const rawService = (rawPayload as { service?: unknown } | null)?.service;
+	const service = await resolveService(typeof rawService === "string" ? rawService : "");
 	// Onboarding is only open while the Service is actively accepting new
 	// providers. `draft` never had onboarding open in the first place;
 	// `retired`/`deactivated` explicitly close it per the admin lifecycle
@@ -764,6 +778,7 @@ export async function submitOnboardingApplication(
 	if (service.status !== "active") {
 		throw new Error(`${service.name} is not currently accepting new applications.`);
 	}
+	const payload = await parseOnboardingPayload(rawPayload, normalizeOverrides(service.onboardingFieldOverrides));
 	const weeklyAvailability = resolveWeeklyAvailability(payload);
 	// Validates availability ranges up front (throws on a bad range) — the
 	// resulting list is recomputed from the stored `weeklyAvailability` by

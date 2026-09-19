@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { useQuery } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start"
 import Form from "#/components/form"
@@ -6,8 +6,13 @@ import { useFormServerMutation } from "#/components/form/use-form-server-mutatio
 import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
-import { getOnboardingPrefillFn, submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { getOnboardingFormConfigFn, getOnboardingPrefillFn, submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
 import { getOnboardingStepIndex } from "#/features/osteopathy/onboarding-navigation"
+import {
+	applyOverridesToFields,
+	filterVisibleSteps,
+	resolveHiddenValues,
+} from "#/features/osteopathy/onboarding-overrides"
 import { authClient } from "#/lib/auth-client"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -30,13 +35,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
 
 export const Route = createFileRoute("/$service/onboarding")({
+	loader: ({ params }) => getOnboardingFormConfigFn({ data: { service: params.service } }),
 	component: OsteopathyOnboardingPage,
 })
 
-const steps = [
+const allSteps = [
 	{
 		title: "About you",
-		description: "Help patients get to know you.",
+		description: "Help clients get to know you.",
 		paths: ["photo", "gp1", "email", "description"],
 	},
 	{
@@ -46,17 +52,17 @@ const steps = [
 	},
 	{
 		title: "Practice location & contact",
-		description: "Make it easy for patients to reach you.",
+		description: "Make it easy for clients to reach you.",
 		paths: ["address", "grp1", "grp0", "grpWhatsapp"],
 	},
 	{
 		title: "Availability & appointments",
-		description: "Set when patients can book with you.",
+		description: "Set when clients can book with you.",
 		paths: ["availabilityMode", "simpleAvailability", "timezone", "weekly", "bufGr", "grp5"],
 	},
 	{
 		title: "Services & online presence",
-		description: "Show patients what you offer and where to find you.",
+		description: "Show clients what you offer and where to find you.",
 		paths: ["services", "testimonials", "videoTestimonials", "socialLinks"],
 	},
 	{
@@ -83,9 +89,18 @@ function readOnboardingDraft(service: string): Record<string, unknown> {
 function OsteopathyOnboardingPage() {
 	const { service } = Route.useParams()
 	const navigate = useNavigate()
+	const { serviceName, overrides } = Route.useLoaderData()
+	const fields = useMemo(() => applyOverridesToFields(onboardingFields, overrides), [overrides])
+	const steps = useMemo(() => filterVisibleSteps(allSteps, onboardingFields, overrides), [overrides])
 	const [currentStep, setCurrentStep] = useState(1)
 	const stepperNavViewport = useRef<HTMLDivElement>(null)
-	const [draftValues] = useState(() => readOnboardingDraft(service))
+	const [storedDraft] = useState(() => readOnboardingDraft(service))
+	// A saved draft must never resurrect a value for a field this Service now hides.
+	const draftValues = useMemo(() => {
+		const draft = { ...storedDraft }
+		for (const key of Object.keys(overrides)) delete draft[key]
+		return { ...draft, ...resolveHiddenValues(overrides) }
+	}, [storedDraft, overrides])
 	const { data: session } = authClient.useSession()
 	const loadOnboardingPrefill = useServerFn(getOnboardingPrefillFn)
 	// Prefills a second (or further) application's contact/location fields
@@ -231,7 +246,7 @@ function OsteopathyOnboardingPage() {
 				</Button>
 
 				<h1 className="my-4 text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
-					Apply to join the {service} directory
+					Apply to join the {serviceName} directory
 				</h1>
 
 				<Form
@@ -244,7 +259,7 @@ function OsteopathyOnboardingPage() {
 					key={prefillData ? "with-prefill" : "initial"}
 					className="space-y-6 sm:space-y-8"
 					noValidate
-					fields={onboardingFields}
+					fields={fields}
 					defaultValues={{ ...prefillValues, ...draftValues, service }}
 					onValuesChange={(values) => {
 						try {

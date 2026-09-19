@@ -21,6 +21,7 @@ import {
 	listAdminServices,
 	transitionServiceStatus,
 	updateService,
+	updateServiceOnboardingFields,
 	updateServiceSpecialization,
 	updateServiceStatDefinition,
 } from "./server";
@@ -60,6 +61,17 @@ export const updateServiceSchema = z.object({
 export const updateServiceFn = createServerFn({ method: "POST" })
 	.validator(updateServiceSchema)
 	.handler(async ({ data }) => updateService(getRequest().headers, data));
+
+export const updateServiceOnboardingFieldsSchema = z.object({
+	serviceId: z.string().trim().min(1),
+	// Whitelist, option and required-field checks live in validateOverrides (server).
+	overrides: z.record(z.string(), z.object({ defaultValue: z.union([z.string(), z.array(z.string())]).optional() })),
+	reason: z.string().trim().max(2000).optional(),
+});
+
+export const updateServiceOnboardingFieldsFn = createServerFn({ method: "POST" })
+	.validator(updateServiceOnboardingFieldsSchema)
+	.handler(async ({ data }) => updateServiceOnboardingFields(getRequest().headers, data));
 
 export const transitionServiceSchema = z
 	.object({

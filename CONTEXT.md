@@ -105,3 +105,41 @@ _Avoid_: booking-time offering snapshot
 **Appointment location snapshot**:
 The Practice location details frozen on an Appointment after it reaches a terminal lifecycle status, preserving the final historical record.
 _Avoid_: booking-time location snapshot
+
+## Shared locations and team booking
+
+**Shared location**:
+A Practice location managed jointly by several service providers: the place itself plus its management group of one or more Location admins and members. Each member is a Service provider profile, joining by invitation or application. Bookings made at it pay its Location account. It works on its own, with nothing above it, and may include providers from different Services.
+_Avoid_: clinic, branch, chain, team (already means the hidden per-Service admin scope)
+
+**Location admin**:
+A User who manages a Shared location, and need not be a member or a provider (a front-desk manager, for example): invites and removes members, approves applications, sets its opening hours and Offering catalog, and manages its Location account.
+_Avoid_: owner, clinic admin
+
+**Team booking**:
+A Booking request addressed to a Shared location rather than a named service provider, fulfilled by any available member of its Team pool.
+_Avoid_: group appointment (that means several clients at once)
+
+**Team pool**:
+The members interchangeable for one Team booking: those at that Shared location, in the same Service, who opted into the requested Offering from its Offering catalog.
+_Avoid_: team when the eligible set is what's meant
+
+**Offering catalog**:
+The Offerings a Shared location defines, each with one duration and price, that members opt into so they can be pooled for a Team booking. A member's personal Offerings stay per provider.
+_Avoid_: menu, price list
+
+**Location account**:
+The payment-receiving account of a standalone Shared location, which receives payment for every booking made there.
+_Avoid_: clinic wallet, provider account when the Shared location is the payee
+
+**Member split**:
+The configured share of Location account money attributed to the member who delivered an appointment, and paid out to that member.
+_Avoid_: commission, revenue share when the configured rule itself is meant
+
+**Working arrangement**:
+How a Shared location member may practise outside that location, as one of three nested levels: one-location (this Shared location only, no personal locations and no other Shared locations), individual (this Shared location plus their own independent practice at personal Practice locations), or multi-location (this Shared location, independent practice, and other Shared locations).
+_Avoid_: exclusivity, contract type
+
+**Working agreement**:
+The explicit terms between a Shared location and one member, unique to that member, carrying their Working arrangement; sent to the provider with the invitation and changeable by a Location admin. It binds the member's provider profile only.
+_Avoid_: contract, membership settings

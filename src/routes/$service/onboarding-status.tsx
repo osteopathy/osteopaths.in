@@ -29,7 +29,7 @@ function OnboardingStatusPage() {
 			<section className="island-shell mx-auto max-w-2xl rounded-2xl p-6 sm:p-8">
 				<p className="island-kicker mb-2">Onboarding Status</p>
 				<h1 className="mt-0 text-2xl font-semibold text-foreground sm:text-3xl">
-					Your osteopath application
+					Your {service} application
 				</h1>
 
 				{sessionLoading ? <p className="text-sm text-muted-foreground">Loading...</p> : null}
@@ -103,7 +103,7 @@ function OnboardingStatusPage() {
 
 				<div className="mt-6">
 					<Link to="/" className="text-sm font-semibold text-foreground underline">
-						Go to osteopath directory
+						Go to homepage
 					</Link>
 				</div>
 			</section>

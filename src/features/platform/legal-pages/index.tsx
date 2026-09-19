@@ -46,7 +46,7 @@ function LegalPage({ label, title, intro, sections }: LegalPageProps) {
 						))}
 					</article>
 					<nav aria-label="Related legal page" className="mt-12 flex flex-wrap gap-4 border-t border-[#193b35]/15 pt-6 text-sm dark:border-white/15">
-						<Link to="/" className="font-semibold no-underline hover:underline">Back to osteopaths.in</Link>
+						<Link to="/" className="font-semibold no-underline hover:underline">Back to Carepath</Link>
 						<Link to={title === 'Privacy Policy' ? '/terms-and-conditions' : '/privacy-policy'} className="font-semibold no-underline hover:underline">
 							Read the {title === 'Privacy Policy' ? 'Terms and Conditions' : 'Privacy Policy'}
 						</Link>
@@ -62,11 +62,11 @@ export function TermsAndConditionsPage() {
 		<LegalPage
 			label="Terms and Conditions"
 			title="Terms and Conditions"
-			intro="The rules for using osteopaths.in to discover service providers, review public profiles, and request appointments."
+			intro="The rules for using Carepath to discover service providers, review public profiles, and request appointments."
 			sections={[
 				{
 					heading: '1. A directory, not a care provider',
-					body: <p>osteopaths.in helps Clients understand, compare, and connect with independent osteopaths. The platform does not provide osteopathic care or guarantee a provider&apos;s claims, availability, or outcome.</p>,
+					body: <p>Carepath helps Clients understand, compare, and connect with independent osteopaths. The platform does not provide osteopathic care or guarantee a provider&apos;s claims, availability, or outcome.</p>,
 				},
 				{
 					heading: '2. Public profiles and provider content',
@@ -94,7 +94,7 @@ export function PrivacyPolicyPage() {
 		<LegalPage
 			label="Privacy Policy"
 			title="Privacy Policy"
-			intro="How osteopaths.in handles information when Clients browse the directory, contact a service provider, or providers build their public presence."
+			intro="How Carepath handles information when Clients browse the directory, contact a service provider, or providers build their public presence."
 			sections={[
 				{
 					heading: '1. Information we handle',

@@ -7,9 +7,9 @@ import type { OsteopathProfileResponse } from "#/features/osteopathy/types";
 import { visibleServiceBySlugQueryOptions } from "#/features/services/directory.query-options";
 import { ServiceDirectoryPage } from "#/features/osteopathy/landing-page";
 
-const SITE_ORIGIN = "https://osteopaths.in";
-const FALLBACK_TITLE = "Osteopath public profile | osteopaths.in";
-const FALLBACK_DESCRIPTION = "Find an active osteopath public profile on osteopaths.in.";
+const SITE_ORIGIN = "http://localhost:3000";
+const FALLBACK_TITLE = "Osteopath public profile | Carepath";
+const FALLBACK_DESCRIPTION = "Find an active osteopath public profile on Carepath.";
 
 function truncate(value: string, maxLength: number) {
 	return value.length > maxLength ? `${value.slice(0, maxLength - 1).trimEnd()}…` : value;
@@ -27,11 +27,13 @@ function createProfileJsonLd(profile: OsteopathProfileResponse, canonicalUrl: st
 			["addressCountry", provider.country],
 		].filter(([, value]) => value),
 	);
+	const isOsteopathy = provider.serviceSlug === "osteopathy";
+	const roleNoun = isOsteopathy ? "Osteopath" : `${provider.serviceName} provider`;
 	const person: Record<string, unknown> = {
 		"@type": "Person",
 		name: displayName,
 		url: canonicalUrl,
-		jobTitle: "Osteopath",
+		jobTitle: roleNoun,
 	};
 
 	if (provider.profilePhotoUrl) person.image = provider.profilePhotoUrl;
@@ -46,8 +48,10 @@ function createProfileJsonLd(profile: OsteopathProfileResponse, canonicalUrl: st
 		"@type": "ProfilePage",
 		url: canonicalUrl,
 		mainEntity: person,
-		headline: `${displayName} - Osteopath`,
-		description: provider.description || `Explore ${displayName}'s osteopathic care, services, location, experience, and booking details.`,
+		headline: `${displayName} - ${roleNoun}`,
+		description: provider.description || (isOsteopathy
+			? `Explore ${displayName}'s osteopathic care, services, location, experience, and booking details.`
+			: `Explore ${displayName}'s ${provider.serviceName} services, location, experience, and booking details.`),
 	}).replace(/</g, "\\u003c");
 }
 
@@ -121,9 +125,9 @@ export const Route = createFileRoute("/$service")({
 			const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.service)}`;
 			return {
 				meta: [
-					{ title: `${service.name} directory | osteopaths.in` },
+					{ title: `${service.name} directory | Carepath` },
 					{ name: "description", content: service.description },
-					{ property: "og:title", content: `${service.name} directory | osteopaths.in` },
+					{ property: "og:title", content: `${service.name} directory | Carepath` },
 					{ property: "og:description", content: service.description },
 					{ property: "og:url", content: canonicalUrl },
 				],
@@ -137,13 +141,16 @@ export const Route = createFileRoute("/$service")({
 		const location = profile
 			? [profile.provider.city, profile.provider.state].filter(Boolean).join(", ")
 			: "";
+		const roleNoun = profile?.provider.serviceSlug === "osteopathy" ? "Osteopath" : `${profile?.provider.serviceName} provider`;
 		const title = displayName
-			? `${truncate(displayName, 48)}${location ? ` | Osteopath in ${truncate(location, 32)}` : " | Osteopath"} | osteopaths.in`
+			? `${truncate(displayName, 48)}${location ? ` | ${roleNoun} in ${truncate(location, 32)}` : ` | ${roleNoun}`} | Carepath`
 			: FALLBACK_TITLE;
 		const description = truncate(
 			profile?.provider.description ||
 				(displayName
-					? `View ${displayName}'s osteopathic care, services, practice location${location ? ` in ${location}` : ""}, experience, and booking details.`
+					? profile?.provider.serviceSlug === "osteopathy"
+						? `View ${displayName}'s osteopathic care, services, practice location${location ? ` in ${location}` : ""}, experience, and booking details.`
+						: `View ${displayName}'s ${profile?.provider.serviceName} services, practice location${location ? ` in ${location}` : ""}, experience, and booking details.`
 					: FALLBACK_DESCRIPTION),
 			160,
 		);
@@ -160,7 +167,7 @@ export const Route = createFileRoute("/$service")({
 				{ property: "og:description", content: description },
 				{ property: "og:url", content: canonicalUrl },
 				{ property: "og:type", content: "profile" },
-				{ property: "og:site_name", content: "osteopaths.in" },
+				{ property: "og:site_name", content: "Carepath" },
 				{ property: "og:image", content: `${SITE_ORIGIN}/api/og/${encodeURIComponent(params.service)}` },
 				{ property: "og:image:width", content: "1200" },
 				{ property: "og:image:height", content: "630" },

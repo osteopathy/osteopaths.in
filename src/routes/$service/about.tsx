@@ -1,20 +1,95 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useState } from 'react'
 import ThemeToggle from '#/components/ThemeToggle'
+import { visibleServiceBySlugQueryOptions } from '#/features/services/directory.query-options'
+import type { PublicServiceSummary } from '#/features/services/directory.server'
+
+const SITE_ORIGIN = 'http://localhost:3000'
+
+/**
+ * The rich "Osteopathy Wiki" essay below (history, historical quotes, NICE
+ * guidance, etc.) is genuinely osteopathy-specific content, not a template —
+ * there is no generic substitute for it, so this route can only render it
+ * for the one Service it was actually written about. Every other Service
+ * gets an honest, minimal page built from its own DB record instead of
+ * either fabricating equivalent content or showing osteopathy's by mistake.
+ */
+const OSTEOPATHY_SLUG = 'osteopathy'
 
 export const Route = createFileRoute('/$service/about')({
-	head: () => ({
-		meta: [
-			{ title: 'About Osteopathy | osteopaths.in' },
-			{
-				name: 'description',
-				content: 'Learn what osteopathy means in different countries, how osteopathic care is practised, and where to find reliable sources.',
-			},
-		],
-		links: [{ rel: 'canonical', href: 'https://osteopaths.in/osteopathy/about' }],
-	}),
-	component: OsteopathyAboutPage,
+	loader: async ({ context, params }) => {
+		if (params.service === OSTEOPATHY_SLUG) return { service: null }
+		const service = await context.queryClient.ensureQueryData(
+			visibleServiceBySlugQueryOptions(params.service),
+		)
+		return { service }
+	},
+	head: ({ params, loaderData }) => {
+		const canonicalUrl = `${SITE_ORIGIN}/${encodeURIComponent(params.service)}/about`
+		if (params.service === OSTEOPATHY_SLUG) {
+			return {
+				meta: [
+					{ title: 'About Osteopathy | Carepath' },
+					{
+						name: 'description',
+						content: 'Learn what osteopathy means in different countries, how osteopathic care is practised, and where to find reliable sources.',
+					},
+				],
+				links: [{ rel: 'canonical', href: canonicalUrl }],
+			}
+		}
+		const service = loaderData?.service
+		const title = service ? `About ${service.name} | Carepath` : 'About | Carepath'
+		const description = service?.description || `Learn more about ${params.service} on Carepath.`
+		return {
+			meta: [{ title }, { name: 'description', content: description }],
+			links: [{ rel: 'canonical', href: canonicalUrl }],
+		}
+	},
+	component: AboutPage,
 })
+
+function AboutPage() {
+	const { service: serviceParam } = Route.useParams()
+	const { service } = Route.useLoaderData()
+	if (serviceParam === OSTEOPATHY_SLUG) return <OsteopathyAboutPage />
+	return <GenericServiceAboutPage serviceSlug={serviceParam} service={service} />
+}
+
+function GenericServiceAboutPage({
+	serviceSlug,
+	service,
+}: {
+	serviceSlug: string
+	service: PublicServiceSummary | null
+}) {
+	return (
+		<main className="flex min-h-svh items-center justify-center p-6">
+			<section className="w-full max-w-2xl rounded-2xl border border-border bg-card p-6 text-center shadow-sm sm:p-10">
+				{service ? (
+					<>
+						<h1 className="text-2xl font-semibold text-foreground">About {service.name}</h1>
+						<p className="mt-4 text-base leading-7 text-muted-foreground">{service.description}</p>
+					</>
+				) : (
+					<>
+						<h1 className="text-lg font-semibold text-foreground">This page isn't available</h1>
+						<p className="mt-2 text-sm text-muted-foreground">
+							{`"${serviceSlug}" doesn't have an about page right now.`}
+						</p>
+					</>
+				)}
+				<Link
+					to="/$service"
+					params={{ service: serviceSlug }}
+					className="mt-6 inline-flex min-h-11 items-center justify-center rounded-full bg-foreground px-6 py-2 text-sm font-bold text-background no-underline"
+				>
+					Browse the {service?.name ?? serviceSlug} directory
+				</Link>
+			</section>
+		</main>
+	)
+}
 
 const historicalQuotes = [
 	{
@@ -69,7 +144,7 @@ function OsteopathyAboutPage() {
 				<header className="flex items-center justify-between border-b border-[#193b35]/15 pb-5 dark:border-white/15">
 					<a href="#top" className="flex items-center gap-3 no-underline">
 						<span className="grid size-10 place-items-center rounded-full bg-[#d9e879] text-lg font-black text-[#193b35]">O</span>
-						<span className="text-sm font-bold uppercase tracking-[0.14em]">Osteopedia</span>
+						<span className="text-sm font-bold uppercase tracking-[0.14em]">Osteopathy Wiki</span>
 					</a>
 					<nav className="hidden items-center gap-6 text-sm font-semibold md:flex" aria-label="Wiki navigation">
 						<a href="#origins" className="transition-colors hover:text-[#2f8068]">Origins</a>

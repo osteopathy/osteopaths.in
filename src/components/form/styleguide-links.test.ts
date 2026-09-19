@@ -146,6 +146,14 @@ describe("docs/styleguide.md exported symbols", () => {
 				expect(Object.keys(module), `${claim.specifier} -> ${symbol}`).toContain(symbol);
 			}
 		},
+		// This dynamically imports and transforms real, sometimes-heavy modules
+		// (e.g. `#/components/form`'s own dependency tree) rather than mocking
+		// anything. Under vitest's default parallel worker pool, several test
+		// files transforming modules at once can push a single import well past
+		// the 5000ms default test timeout even though nothing is actually
+		// wrong — it's contention, not a hang. A generous fixed timeout avoids
+		// flaking under full-suite load without weakening what the test checks.
+		20_000,
 	);
 
 	it.each(typeClaims.map((claim) => [claim.specifier, claim] as const))(

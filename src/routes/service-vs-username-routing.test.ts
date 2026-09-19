@@ -31,7 +31,13 @@ beforeAll(async () => {
 	({ routeTree } = await import("#/routeTree.gen"));
 	({ Route: ServiceRoute } = await import("./$service"));
 	({ Route: ServiceArticlesRoute } = await import("./$service/articles"));
-});
+	// `routeTree.gen.ts` pulls in effectively the whole app's route module
+	// graph. Under vitest's default parallel worker pool, several test files
+	// transforming modules at once can push this import well past the 5000ms
+	// default hook timeout even though nothing is actually wrong — it's
+	// contention, not a hang. A generous fixed timeout avoids flaking under
+	// full-suite load.
+}, 20_000);
 
 function buildRouter(initialPath: string) {
 	return createRouter({

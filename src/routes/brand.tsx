@@ -4,14 +4,14 @@ import { PlatformAboutPage } from '#/features/platform/about'
 export const Route = createFileRoute('/brand')({
 	head: () => ({
 		meta: [
-			{ title: 'Platform Features & Roadmap | osteopaths.in' },
+			{ title: 'Platform Features & Roadmap | Carepath' },
 			{
 				name: 'description',
 				content:
-					'Everything osteopaths.in gives your practice today — clients, appointments, online booking, offerings, availability, locations, public profile, inbox, and events — plus what is coming next.',
+					'Everything Carepath gives your practice today — clients, appointments, online booking, offerings, availability, locations, public profile, inbox, and events — plus what is coming next.',
 			},
 		],
-		links: [{ rel: 'canonical', href: 'https://osteopaths.in/brand' }],
+		links: [{ rel: 'canonical', href: 'http://localhost:3000/brand' }],
 	}),
 	component: PlatformAboutPage,
 })

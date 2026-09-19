@@ -1,6 +1,6 @@
 import type { PublicArticle, PublicArticlePage } from "./public-articles";
 
-export const SITE_ORIGIN = "https://osteopaths.in";
+export const SITE_ORIGIN = "http://localhost:3000";
 
 function truncate(value: string, maxLength: number) {
 	return value.length > maxLength ? `${value.slice(0, maxLength - 1).trimEnd()}…` : value;
@@ -8,7 +8,7 @@ function truncate(value: string, maxLength: number) {
 
 export function articleListSeo(page: PublicArticlePage, username: string) {
 	const providerName = page.provider.displayName;
-	const title = `${providerName}'s Articles | osteopaths.in`;
+	const title = `${providerName}'s Articles | Carepath`;
 	const description = truncate(
 		`Read the latest osteopathy articles and practice notes from ${providerName}.`,
 		160,
@@ -44,7 +44,7 @@ export function articleListSeo(page: PublicArticlePage, username: string) {
 }
 
 export function articleDetailSeo(article: PublicArticle) {
-	const title = `${article.title} | ${article.primaryProvider.displayName} | osteopaths.in`;
+	const title = `${article.title} | ${article.primaryProvider.displayName} | Carepath`;
 	const description = truncate(article.excerpt, 160);
 	const canonicalUrl = `${SITE_ORIGIN}/articles/${encodeURIComponent(article.id)}`;
 	const image = article.coverImage || `${SITE_ORIGIN}/api/og/${encodeURIComponent(article.primaryProvider.username)}`;
@@ -73,7 +73,7 @@ export function articleDetailSeo(article: PublicArticle) {
 			})),
 			publisher: {
 				"@type": "Organization",
-				name: "osteopaths.in",
+				name: "Carepath",
 				url: SITE_ORIGIN,
 			},
 		}).replace(/</g, "\\u003c"),

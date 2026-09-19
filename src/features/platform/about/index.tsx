@@ -135,7 +135,7 @@ export function PlatformAboutPage() {
 				<section id="top" className="grid gap-8 py-10 lg:grid-cols-[1.1fr_0.9fr] lg:items-end lg:py-16">
 					<div>
 						<p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#d9e879] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#193b35]">
-							Built for osteopaths
+							Built for service providers
 						</p>
 						<h1 className="max-w-4xl font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">
 							Your whole practice. <em className="text-[#2f8068]">One</em> beautiful workspace.
@@ -145,11 +145,10 @@ export function PlatformAboutPage() {
 						</p>
 						<div className="mt-8 flex flex-wrap gap-3">
 							<Link
-								to="/$service/onboarding"
-								params={{ service: "osteopathy" }}
+								to="/"
 								className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]"
 							>
-								Onboard as an osteopath
+								Onboard as a provider
 							</Link>
 							<a
 								href="#features"
@@ -316,24 +315,16 @@ export function PlatformAboutPage() {
 					</div>
 					<div className="flex flex-col gap-3">
 						<Link
-							to="/$service/onboarding"
-							params={{ service: "osteopathy" }}
+							to="/"
 							className="inline-flex min-h-14 items-center justify-center rounded-full bg-[#193b35] px-8 py-4 text-base font-black text-white no-underline transition-transform hover:-translate-y-0.5"
 						>
-							Onboard as an osteopath →
+							Onboard as a provider →
 						</Link>
 						<Link
 							to="/"
 							className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/40 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white/60"
 						>
 							Browse the directory first
-						</Link>
-						<Link
-							to="/$service/about"
-							params={{ service: "osteopathy" }}
-							className="inline-flex min-h-11 items-center justify-center text-sm font-bold text-[#2f8068] underline decoration-2 underline-offset-4"
-						>
-							New to osteopathy? Start here
 						</Link>
 					</div>
 				</section>

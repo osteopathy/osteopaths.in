@@ -20,7 +20,7 @@ export const Route = createFileRoute("/articles/$articleId")({
 				{ property: "og:description", content: seo.description },
 				{ property: "og:url", content: seo.canonicalUrl },
 				{ property: "og:type", content: "article" },
-				{ property: "og:site_name", content: "osteopaths.in" },
+				{ property: "og:site_name", content: "Carepath" },
 				{ property: "og:image", content: seo.image },
 				{ name: "twitter:card", content: "summary_large_image" },
 				{ name: "twitter:title", content: seo.title },

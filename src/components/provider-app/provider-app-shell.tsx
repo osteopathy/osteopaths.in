@@ -1,6 +1,7 @@
 import { Outlet, useLoaderData, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 import { BottomAppBar } from "#/components/provider-app/bottom-app-bar";
+import { ServiceSwitcher } from "#/components/provider-app/service-switcher";
 import { authClient } from "#/lib/auth-client";
 import { instrumentVisibleLoading } from "#/lib/performance-instrumentation";
 import { isPublicProviderEntryPath, shouldRequireProviderSession } from "#/lib/provider-access";
@@ -14,6 +15,7 @@ export function ProviderAppShell() {
 	const isPublicEntry = isPublicProviderEntryPath(pathname, serviceSlugSet);
 	const requiresProviderSession = shouldRequireProviderSession(pathname, serviceSlugSet);
 	const pathSegments = pathname.split("/").filter(Boolean);
+	const activeService = pathSegments[0] ?? "";
 	const isArticleDetail = pathSegments[1] === "articles" && pathSegments.length > 2;
 	useEffect(() => {
 		instrumentVisibleLoading("provider-app-shell", isPending, { pathname });
@@ -49,6 +51,11 @@ export function ProviderAppShell() {
 	return (
 		<div className="min-h-svh bg-background">
 			<main className={`mx-auto max-w-md px-4 pt-4 ${isArticleDetail ? "pb-4" : "pb-28"}`}>
+				{isArticleDetail ? null : (
+					<div className="mb-4">
+						<ServiceSwitcher service={activeService} userId={session.user.id} />
+					</div>
+				)}
 				<Outlet />
 			</main>
 			{isArticleDetail ? null : <BottomAppBar />}

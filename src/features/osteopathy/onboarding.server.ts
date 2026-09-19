@@ -622,14 +622,31 @@ export async function createServiceProviderProfile(
 		);
 	}
 
-	await assignUserToOsteopathyTeam(tx, input.userId, input.serviceId);
+	await assignUserToServiceTeam(tx, input.userId, input.serviceId);
 
 	await tx.update(userTable).set({ role: "service_provider" }).where(eq(userTable.id, input.userId));
 
 	return provider.id;
 }
 
-async function assignUserToOsteopathyTeam(
+/**
+ * Adds the User to their new provider Service's organization/team — the same
+ * org+team pair `createService` (src/features/admin/services/server.ts)
+ * provisions for every Service, osteopathy included, not just osteopathy's.
+ *
+ * This used to look up the team by `name === "Osteopathy"` within the
+ * Service's organization, which only ever matched osteopathy's own
+ * hardcoded-named team (see `scripts/seed-default.ts`). Every other Service
+ * created via `createService` gets a team named after itself (e.g.
+ * "Photography"), so that name filter silently threw "Osteopathy team is not
+ * configured." for any second Service's onboarding — a real integration gap
+ * caught while verifying ticket 06's walkthrough, not by any single ticket's
+ * own (fully mocked) tests. Each Service's organization has exactly one team
+ * (provisioned once, at Service creation) — this is a 1:1 org->team model,
+ * not a multi-team org — so looking it up by `organizationId` alone is the
+ * correct fix.
+ */
+async function assignUserToServiceTeam(
 	database: DatabaseExecutor,
 	userId: string,
 	serviceId: string,
@@ -640,18 +657,15 @@ async function assignUserToOsteopathyTeam(
 	});
 
 	if (!service?.organizationId) {
-		throw new Error("Osteopathy organization is not configured.");
+		throw new Error("This Service's organization is not configured.");
 	}
 
 	const team = await database.query.organizationTeamTable.findFirst({
-		where: and(
-			eq(organizationTeamTable.organizationId, service.organizationId),
-			eq(organizationTeamTable.name, "Osteopathy"),
-		),
+		where: eq(organizationTeamTable.organizationId, service.organizationId),
 	});
 
 	if (!team) {
-		throw new Error("Osteopathy team is not configured.");
+		throw new Error("This Service's team is not configured.");
 	}
 
 	const membership = await database.query.organizationMemberTable.findFirst({
@@ -736,6 +750,20 @@ export async function submitOnboardingApplication(
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
 	const service = await resolveService(payload.service);
+	// Onboarding is only open while the Service is actively accepting new
+	// providers. `draft` never had onboarding open in the first place;
+	// `retired`/`deactivated` explicitly close it per the admin lifecycle
+	// (see `src/features/admin/services/lifecycle.ts` and the status-comment
+	// on `serviceStatuses` in `#/db/schema/service/index.ts`) while leaving
+	// every already-approved provider under the Service untouched. This was
+	// previously unchecked here — `resolveService` only verified the slug
+	// existed, not the Service's status — so a retired or deactivated
+	// Service kept silently accepting brand-new applications. Caught while
+	// verifying ticket 06's walkthrough (retire/deactivate step) and fixed
+	// here rather than deferred.
+	if (service.status !== "active") {
+		throw new Error(`${service.name} is not currently accepting new applications.`);
+	}
 	const weeklyAvailability = resolveWeeklyAvailability(payload);
 	// Validates availability ranges up front (throws on a bad range) — the
 	// resulting list is recomputed from the stored `weeklyAvailability` by

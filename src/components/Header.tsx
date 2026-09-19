@@ -13,7 +13,7 @@ export default function Header() {
 						className="inline-flex min-h-11 items-center gap-2 text-sm no-underline"
           >
 						<Logo className="size-10 rounded-full bg-background p-1" />
-						<span className="whitespace-nowrap">Find Your Osteopath</span>
+						<span className="whitespace-nowrap">Carepath</span>
           </Link>
 				</div>
 
@@ -31,18 +31,11 @@ export default function Header() {
 						Roadmap
 					</Link>
 					<Link
-						to="/$service/about"
-						params={{ service: "osteopathy" }}
-						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
-					>
-						About osteopathy
-					</Link>
-					<Link
 						to="/"
 						className="text-[#60736b] no-underline transition hover:text-[#183329] dark:text-[#b1c1b5] dark:hover:text-white"
 						activeProps={{ className: 'nav-link is-active' }}
 					>
-						Find an osteopath
+						Find Care
 					</Link>
 				</div>
 

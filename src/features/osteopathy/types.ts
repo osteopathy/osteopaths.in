@@ -117,6 +117,8 @@ export type PublicProviderPageContent = {
 export type OsteopathProfileResponse = {
 	provider: {
 		id: string;
+		serviceSlug: string;
+		serviceName: string;
 		username: string;
 		visibilityType: ProviderProfileVisibility;
 		profilePhotoUrl: string | null;

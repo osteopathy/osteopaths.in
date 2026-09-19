@@ -66,12 +66,14 @@ const steps = [
 	},
 ] as const
 
-const ONBOARDING_DRAFT_STORAGE_KEY = "lead-teacher:osteopathy:onboarding-draft"
+function onboardingDraftStorageKey(service: string) {
+	return `lead-teacher:${service}:onboarding-draft`
+}
 
-function readOnboardingDraft(): Record<string, unknown> {
+function readOnboardingDraft(service: string): Record<string, unknown> {
 	if (typeof window === "undefined") return {}
 	try {
-		const stored = window.localStorage.getItem(ONBOARDING_DRAFT_STORAGE_KEY)
+		const stored = window.localStorage.getItem(onboardingDraftStorageKey(service))
 		return stored ? JSON.parse(stored) as Record<string, unknown> : {}
 	} catch {
 		return {}
@@ -83,7 +85,7 @@ function OsteopathyOnboardingPage() {
 	const navigate = useNavigate()
 	const [currentStep, setCurrentStep] = useState(1)
 	const stepperNavViewport = useRef<HTMLDivElement>(null)
-	const [draftValues] = useState(readOnboardingDraft)
+	const [draftValues] = useState(() => readOnboardingDraft(service))
 	const { data: session } = authClient.useSession()
 	const loadOnboardingPrefill = useServerFn(getOnboardingPrefillFn)
 	// Prefills a second (or further) application's contact/location fields
@@ -126,7 +128,7 @@ function OsteopathyOnboardingPage() {
 		submitOnboardingApplicationFn,
 		{
 			onSuccess: async () => {
-				window.localStorage.removeItem(ONBOARDING_DRAFT_STORAGE_KEY)
+				window.localStorage.removeItem(onboardingDraftStorageKey(service))
 				await navigate({ to: "/$service/dashboard", params: { service } })
 			},
 			onFormErrors: handleSubmitInvalid,
@@ -229,7 +231,7 @@ function OsteopathyOnboardingPage() {
 				</Button>
 
 				<h1 className="my-4 text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
-					Apply to join the osteopathy directory
+					Apply to join the {service} directory
 				</h1>
 
 				<Form
@@ -246,7 +248,7 @@ function OsteopathyOnboardingPage() {
 					defaultValues={{ ...prefillValues, ...draftValues, service }}
 					onValuesChange={(values) => {
 						try {
-							window.localStorage.setItem(ONBOARDING_DRAFT_STORAGE_KEY, JSON.stringify(values))
+							window.localStorage.setItem(onboardingDraftStorageKey(service), JSON.stringify(values))
 						} catch {
 							// Draft persistence is best effort when storage is unavailable.
 						}
@@ -424,7 +426,7 @@ function OsteopathyOnboardingPage() {
 									)}
 								</div>
 								<Link to="/" className="hidden text-sm font-medium text-foreground underline sm:inline">
-									Browse osteopaths
+									Browse services
 								</Link>
 							</div>
 						</>

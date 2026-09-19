@@ -1,5 +1,34 @@
 import { describe, expect, it, vi } from "vitest";
-import { serviceProviderTable } from "#/db/schema";
+import { Column } from "drizzle-orm";
+import { serviceProviderTable, userApplicationTable } from "#/db/schema";
+
+/**
+ * Walks a drizzle `where(...)` condition tree and collects the DB column
+ * names it references, so a test can assert a query was built against a
+ * specific column (e.g. `organization_id`) rather than another one (e.g.
+ * `name`) without standing up a real database. Regression coverage for the
+ * ticket-06 fix to `assignUserToServiceTeam`, which used to filter on
+ * `name === "Osteopathy"` in addition to `organizationId` — a fake db whose
+ * `findFirst` ignores its `where` argument entirely can't otherwise catch a
+ * regression back to that hardcoded filter.
+ */
+function referencedColumnNames(node: unknown, names: Set<string> = new Set()): Set<string> {
+	if (node == null) return names;
+	if (node instanceof Column) {
+		names.add(node.name);
+		return names;
+	}
+	if (Array.isArray(node)) {
+		for (const child of node) referencedColumnNames(child, names);
+		return names;
+	}
+	if (typeof node === "object" && "queryChunks" in node) {
+		for (const child of (node as { queryChunks: unknown[] }).queryChunks) {
+			referencedColumnNames(child, names);
+		}
+	}
+	return names;
+}
 
 process.env.DATABASE_URL ??= "http://localhost";
 process.env.DATABASE_AUTH_TOKEN ??= "test";
@@ -130,6 +159,7 @@ const OSTEOPATHY_SERVICE_ROW = {
 	slug: "osteopathy",
 	organizationId: "org-1",
 	applicationReviewMode: "auto_approve" as const,
+	status: "active" as const,
 };
 
 const PHOTOGRAPHY_SERVICE_ROW = {
@@ -138,6 +168,7 @@ const PHOTOGRAPHY_SERVICE_ROW = {
 	slug: "photography",
 	organizationId: "org-2",
 	applicationReviewMode: "manual" as const,
+	status: "active" as const,
 };
 
 describe("submitOnboardingApplication", () => {
@@ -152,6 +183,15 @@ describe("submitOnboardingApplication", () => {
 
 		const providerInsertCall = fakeDb.insert.mock.calls.find(([table]: [any]) => table === serviceProviderTable);
 		expect(providerInsertCall).toBeTruthy();
+
+		// Regression coverage: the Service's team must be resolved by
+		// organizationId alone, never by a hardcoded team name — see
+		// `assignUserToServiceTeam` in onboarding.server.ts.
+		const teamLookupCall = fakeDb.query.organizationTeamTable.findFirst.mock.calls.at(-1);
+		expect(teamLookupCall).toBeTruthy();
+		const referencedColumns = referencedColumnNames(teamLookupCall![0]?.where);
+		expect(referencedColumns.has("organization_id")).toBe(true);
+		expect(referencedColumns.has("name")).toBe(false);
 	});
 
 	it("manual Service: lands as pending and does not create a provider row", async () => {
@@ -193,6 +233,24 @@ describe("submitOnboardingApplication", () => {
 		await expect(
 			submitOnboardingApplication(new Headers(), basePayload({ service: "photography" }) as any),
 		).rejects.toThrow("You already have a Photography provider profile.");
+	});
+
+	it("rejects a new application once the Service is no longer active (retired/deactivated/draft)", async () => {
+		for (const status of ["retired", "deactivated", "draft"] as const) {
+			resetFakeDb();
+			fakeDb.query.serviceTable.findFirst.mockResolvedValue({ ...PHOTOGRAPHY_SERVICE_ROW, status });
+
+			const { submitOnboardingApplication } = await import("./onboarding.server");
+
+			await expect(
+				submitOnboardingApplication(new Headers(), basePayload({ service: "photography" }) as any),
+			).rejects.toThrow("Photography is not currently accepting new applications.");
+
+			const insertedApplication = fakeDb.insert.mock.calls.some(
+				([table]: [any]) => table === userApplicationTable,
+			);
+			expect(insertedApplication).toBe(false);
+		}
 	});
 
 	it("a User can hold an approved profile in one Service and a pending application in another simultaneously", async () => {

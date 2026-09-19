@@ -18,13 +18,22 @@ const sectionLabels = {
 
 const serviceTones = ["bg-[#d9e879]", "bg-[#b9d0c5]", "bg-[#8dd2ba]"];
 const statGridColumns = ["", "grid-cols-1", "grid-cols-2", "grid-cols-3"];
-const fallbackFaqs = [
+const osteopathyFallbackFaqs = [
 	["What should I expect at my first appointment?", "Your osteopath will begin with a conversation about your health history, followed by a hands-on assessment. Treatment often begins the same day."],
 	["Do I need a referral to book?", "No referral is required. Contact the practice directly to arrange your appointment."],
 	["What should I wear?", "Loose, comfortable clothing that lets you move freely is best."],
 	["What are your hours?", "Hours are shared in the practice details above."],
 	["What if I need to reschedule?", "Get in touch as early as you can using the contact details above."],
 ] as const;
+
+function genericFallbackFaqs(serviceName: string) {
+	return [
+		["What should I expect at my first appointment?", `The provider will begin with a conversation about what you need, followed by a discussion of ${serviceName.toLowerCase()} options. Treatment often begins the same day.`],
+		["Do I need a referral to book?", "No referral is required. Contact the practice directly to arrange your appointment."],
+		["What are your hours?", "Hours are shared in the practice details above."],
+		["What if I need to reschedule?", "Get in touch as early as you can using the contact details above."],
+	] as const;
+}
 
 function formatPrice(price: number, currency: string, isPriceSharedByProvider = false) {
 	if (isPriceSharedByProvider) return "Price shared by provider";
@@ -68,6 +77,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 	}
 
 	const { provider, locations, offerings, credentials, testimonials, socialLinks, stats, articles, events, pageContent } = data;
+	const isOsteopathy = provider.serviceSlug === "osteopathy";
 	const displayName = provider.placeName || provider.username;
 	const primaryLocation = locations.find((location) => location.isPrimary) ?? locations[0];
 	const location = primaryLocation
@@ -91,14 +101,15 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 		? pageContent.faqs
 			.map((faq) => ({ question: faq.question.trim(), answer: faq.answer.trim() }))
 			.filter((faq) => faq.question && faq.answer)
-		: fallbackFaqs.map(([question, answer]) => ({ question, answer }));
+		: (isOsteopathy ? osteopathyFallbackFaqs : genericFallbackFaqs(provider.serviceName)).map(([question, answer]) => ({ question, answer }));
 	const publicStats = stats.filter((stat) => stat.value?.trim()).slice(0, 3);
+	const shareRoleSuffix = isOsteopathy ? "Osteopath" : `${provider.serviceName} provider`;
 
 	const share = async () => {
 		const url = window.location.href;
 		if (navigator.share) {
 			try {
-				await navigator.share({ title: `${displayName} - Osteopath`, url });
+				await navigator.share({ title: `${displayName} - ${shareRoleSuffix}`, url });
 			} catch {
 				return;
 			}
@@ -126,7 +137,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 						{articles.length || events.length ? <a href="#journal" className="transition-colors hover:text-[#2f8068]">Journal</a> : null}
 					</nav>
 					<div className="flex shrink-0 items-center gap-2">
-						<Link to="/$service/about" params={{ service: "osteopathy" }} className="hidden text-sm font-bold text-[#2f8068] no-underline hover:underline sm:inline">About osteopathy</Link>
+						<Link to="/$service/about" params={{ service: provider.serviceSlug }} className="hidden text-sm font-bold text-[#2f8068] no-underline hover:underline sm:inline">About {provider.serviceName}</Link>
 						<button type="button" onClick={share} className="min-h-10 rounded-full border border-[#193b35]/20 px-3 py-2 text-sm font-bold transition-colors hover:bg-white dark:border-white/20 dark:hover:bg-white/10">{copied ? "Copied" : "Share"}</button>
 						<ThemeToggle />
 					</div>
@@ -135,8 +146,8 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 				<section className="grid min-w-0 gap-8 py-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-end lg:py-16">
 					<div className="min-w-0">
 						<p className="mb-5 inline-flex rounded-full bg-[#d9e879] px-4 py-2 text-xs font-black uppercase tracking-[0.16em] text-[#193b35]">A practice for your next step</p>
-						<h1 className="max-w-3xl break-words font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">{displayName}<span className="text-[#2f8068]">, osteopath.</span></h1>
-						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">{provider.description || `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.`}</p>
+						<h1 className="max-w-3xl break-words font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">{displayName}<span className="text-[#2f8068]">, {isOsteopathy ? "osteopath" : provider.serviceName.toLowerCase()}.</span></h1>
+						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">{provider.description || (isOsteopathy ? `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.` : `${displayName} offers ${provider.serviceName.toLowerCase()} services shaped around your goals and your day-to-day life.`)}</p>
 						<div className="mt-8 flex flex-wrap gap-3">
 							{canBookOnline ? <ActionButton bookingLink={provider.bookingLink} onBook={() => setBookingOpen(true)}>Book an appointment</ActionButton> : null}
 							{offerings.length ? <a href="#services" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/20 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#eef3e8] dark:hover:bg-white/10">Explore services</a> : null}
@@ -148,7 +159,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 					</div>
 					<div className="relative min-w-0 min-h-80 overflow-hidden rounded-[2rem] bg-[#2f8068] p-4 shadow-[18px_18px_0_#d9e879] dark:bg-[#245e50] sm:min-h-112">
 						{provider.profilePhotoUrl ? <img src={provider.profilePhotoUrl} alt={`${displayName} profile`} className="h-full min-h-72 w-full rounded-[1.4rem] object-cover dark:opacity-90" /> : <div className="grid h-full min-h-72 place-items-center rounded-[1.4rem] bg-[#8dd2ba] font-[Georgia,serif] text-8xl text-[#193b35]">{initials(displayName)}</div>}
-						<div className="absolute bottom-8 left-8 max-w-64 rounded-2xl bg-[#193b35] p-4 text-sm font-semibold leading-6 text-white shadow-xl">{provider.placeName || "Independent osteopathic practice"}<span className="mt-1 block font-normal text-[#b9d0c5]">{[provider.city, provider.state].filter(Boolean).join(", ") || "Location available on request"}</span></div>
+						<div className="absolute bottom-8 left-8 max-w-64 rounded-2xl bg-[#193b35] p-4 text-sm font-semibold leading-6 text-white shadow-xl">{provider.placeName || (isOsteopathy ? "Independent osteopathic practice" : `Independent ${provider.serviceName.toLowerCase()} practice`)}<span className="mt-1 block font-normal text-[#b9d0c5]">{[provider.city, provider.state].filter(Boolean).join(", ") || "Location available on request"}</span></div>
 					</div>
 				</section>
 
@@ -174,7 +185,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 
 				{faqs.length ? <section id="faq" className="scroll-mt-6 grid gap-8 border-t border-[#193b35]/15 py-16 dark:border-white/15 sm:py-24 lg:grid-cols-[0.7fr_1.3fr]"><div><p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">{sectionLabels.faq}</p><h2 className="mt-4 max-w-md font-[Georgia,serif] text-5xl leading-none sm:text-6xl">Good questions belong in the room.</h2></div><div className="divide-y divide-[#193b35]/20 dark:divide-white/15">{faqs.map((faq, index) => <details key={`${faq.question}-${index}`} className="group py-5"><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 text-lg font-black">{faq.question}<span className="text-2xl font-normal text-[#2f8068] transition-transform group-open:rotate-45" aria-hidden="true">+</span></summary><p className="mt-3 max-w-2xl pr-10 text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">{faq.answer}</p></details>)}</div></section> : null}
 
-				<footer className="flex flex-col justify-between gap-4 border-t border-[#193b35]/15 py-7 text-sm text-[#4f6d63] dark:border-white/15 dark:text-[#b9d0c5] sm:flex-row sm:items-center"><p>osteopaths.in/{provider.username}</p><div className="flex flex-wrap gap-5 font-semibold"><Link to="/" className="text-[#2f8068] no-underline hover:underline">Find another osteopath</Link><Link to="/$service/about" params={{ service: "osteopathy" }} className="text-[#2f8068] no-underline hover:underline">Learn about osteopathy</Link></div></footer>
+				<footer className="flex flex-col justify-between gap-4 border-t border-[#193b35]/15 py-7 text-sm text-[#4f6d63] dark:border-white/15 dark:text-[#b9d0c5] sm:flex-row sm:items-center"><p>Carepath/{provider.username}</p><div className="flex flex-wrap gap-5 font-semibold"><Link to="/$service" params={{ service: provider.serviceSlug }} className="text-[#2f8068] no-underline hover:underline">{isOsteopathy ? "Find another osteopath" : `Find another ${provider.serviceName.toLowerCase()} provider`}</Link><Link to="/$service/about" params={{ service: provider.serviceSlug }} className="text-[#2f8068] no-underline hover:underline">Learn about {provider.serviceName}</Link></div></footer>
 			</div>
 			{!provider.bookingLink && hasBookingContact ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} providerUsername={provider.username} providerTimezone={provider.timezone} deliveryMode={provider.bookingDeliveryMode} supportPhone={supportPhone} supportEmail={supportEmail} /> : null}
 		</main>
@@ -182,7 +193,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 }
 
 function ProfileNotFound() {
-	return <main className="min-h-screen bg-[#f5f7ef] px-5 py-24 text-center text-[#193b35] dark:bg-[#10231d] dark:text-[#eef3e8]"><p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">Osteopedia</p><h1 className="mt-4 font-[Georgia,serif] text-5xl">Profile not found.</h1><p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">This address does not point to an active public osteopath profile.</p><Link to="/" className="mt-7 inline-flex min-h-12 items-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline dark:bg-[#d9e879] dark:text-[#193b35]">Back to directory</Link></main>;
+	return <main className="min-h-screen bg-[#f5f7ef] px-5 py-24 text-center text-[#193b35] dark:bg-[#10231d] dark:text-[#eef3e8]"><p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">Carepath</p><h1 className="mt-4 font-[Georgia,serif] text-5xl">Profile not found.</h1><p className="mx-auto mt-4 max-w-md text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">This address does not point to an active public profile.</p><Link to="/" className="mt-7 inline-flex min-h-12 items-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline dark:bg-[#d9e879] dark:text-[#193b35]">Back to directory</Link></main>;
 }
 
 function Stat({ value, label, bordered = false }: { value: string; label: string; bordered?: boolean }) {

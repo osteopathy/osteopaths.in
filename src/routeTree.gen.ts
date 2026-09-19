@@ -40,6 +40,7 @@ import { Route as ServiceOnboardingRouteImport } from './routes/$service/onboard
 import { Route as ServiceOnboardingStatusRouteImport } from './routes/$service/onboarding-status'
 import { Route as ServicePageContentRouteImport } from './routes/$service/page-content'
 import { Route as ServicePaymentsRouteImport } from './routes/$service/payments'
+import { Route as ServicePresentationRouteImport } from './routes/$service/presentation'
 import { Route as ServicePublicDetailsRouteImport } from './routes/$service/public-details'
 import { Route as ServiceSettingsRouteImport } from './routes/$service/settings'
 import { Route as ServiceSponsorshipRouteImport } from './routes/$service/sponsorship'
@@ -223,6 +224,11 @@ const ServicePaymentsRoute = ServicePaymentsRouteImport.update({
   path: '/payments',
   getParentRoute: () => ServiceRoute,
 } as any)
+const ServicePresentationRoute = ServicePresentationRouteImport.update({
+  id: '/presentation',
+  path: '/presentation',
+  getParentRoute: () => ServiceRoute,
+} as any)
 const ServicePublicDetailsRoute = ServicePublicDetailsRouteImport.update({
   id: '/public-details',
   path: '/public-details',
@@ -393,6 +399,7 @@ export interface FileRoutesByFullPath {
   '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
   '/$service/page-content': typeof ServicePageContentRoute
   '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/presentation': typeof ServicePresentationRoute
   '/$service/public-details': typeof ServicePublicDetailsRoute
   '/$service/settings': typeof ServiceSettingsRoute
   '/$service/sponsorship': typeof ServiceSponsorshipRoute
@@ -449,6 +456,7 @@ export interface FileRoutesByTo {
   '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
   '/$service/page-content': typeof ServicePageContentRoute
   '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/presentation': typeof ServicePresentationRoute
   '/$service/public-details': typeof ServicePublicDetailsRoute
   '/$service/settings': typeof ServiceSettingsRoute
   '/$service/sponsorship': typeof ServiceSponsorshipRoute
@@ -509,6 +517,7 @@ export interface FileRoutesById {
   '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
   '/$service/page-content': typeof ServicePageContentRoute
   '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/presentation': typeof ServicePresentationRoute
   '/$service/public-details': typeof ServicePublicDetailsRoute
   '/$service/settings': typeof ServiceSettingsRoute
   '/$service/sponsorship': typeof ServiceSponsorshipRoute
@@ -570,6 +579,7 @@ export interface FileRouteTypes {
     | '/$service/onboarding-status'
     | '/$service/page-content'
     | '/$service/payments'
+    | '/$service/presentation'
     | '/$service/public-details'
     | '/$service/settings'
     | '/$service/sponsorship'
@@ -626,6 +636,7 @@ export interface FileRouteTypes {
     | '/$service/onboarding-status'
     | '/$service/page-content'
     | '/$service/payments'
+    | '/$service/presentation'
     | '/$service/public-details'
     | '/$service/settings'
     | '/$service/sponsorship'
@@ -685,6 +696,7 @@ export interface FileRouteTypes {
     | '/$service/onboarding-status'
     | '/$service/page-content'
     | '/$service/payments'
+    | '/$service/presentation'
     | '/$service/public-details'
     | '/$service/settings'
     | '/$service/sponsorship'
@@ -959,6 +971,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicePaymentsRouteImport
       parentRoute: typeof ServiceRoute
     }
+    '/$service/presentation': {
+      id: '/$service/presentation'
+      path: '/presentation'
+      fullPath: '/$service/presentation'
+      preLoaderRoute: typeof ServicePresentationRouteImport
+      parentRoute: typeof ServiceRoute
+    }
     '/$service/public-details': {
       id: '/$service/public-details'
       path: '/public-details'
@@ -1206,6 +1225,7 @@ interface ServiceRouteChildren {
   ServiceOnboardingStatusRoute: typeof ServiceOnboardingStatusRoute
   ServicePageContentRoute: typeof ServicePageContentRoute
   ServicePaymentsRoute: typeof ServicePaymentsRoute
+  ServicePresentationRoute: typeof ServicePresentationRoute
   ServicePublicDetailsRoute: typeof ServicePublicDetailsRoute
   ServiceSettingsRoute: typeof ServiceSettingsRoute
   ServiceSponsorshipRoute: typeof ServiceSponsorshipRoute
@@ -1233,6 +1253,7 @@ const ServiceRouteChildren: ServiceRouteChildren = {
   ServiceOnboardingStatusRoute: ServiceOnboardingStatusRoute,
   ServicePageContentRoute: ServicePageContentRoute,
   ServicePaymentsRoute: ServicePaymentsRoute,
+  ServicePresentationRoute: ServicePresentationRoute,
   ServicePublicDetailsRoute: ServicePublicDetailsRoute,
   ServiceSettingsRoute: ServiceSettingsRoute,
   ServiceSponsorshipRoute: ServiceSponsorshipRoute,

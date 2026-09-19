@@ -30,6 +30,11 @@ describe("provider access routing", () => {
     expect(shouldRequireProviderSession("/osteopathy/dashboard", knownServiceSlugs)).toBe(true);
   });
 
+  it("treats a Service's presentation page as public, without needing a provider session", () => {
+    expect(isPublicProviderEntryPath("/photography/presentation", knownServiceSlugs)).toBe(true);
+    expect(shouldRequireProviderSession("/photography/presentation", knownServiceSlugs)).toBe(false);
+  });
+
   it("generalizes to any Service slug that exists, not just osteopathy", () => {
     expect(isProviderRoutePath("/photography/appointments", knownServiceSlugs)).toBe(true);
     expect(isPublicProviderEntryPath("/photography/onboarding-status", knownServiceSlugs)).toBe(true);

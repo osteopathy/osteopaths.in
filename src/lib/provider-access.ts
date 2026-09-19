@@ -1,4 +1,4 @@
-const PUBLIC_PROVIDER_ENTRY_SUFFIXES = new Set(["about", "onboarding", "onboarding-status"]);
+const PUBLIC_PROVIDER_ENTRY_SUFFIXES = new Set(["about", "onboarding", "onboarding-status", "presentation"]);
 
 /**
  * True when `pathname`'s first segment names a real Service AND the path is
@@ -23,8 +23,9 @@ export function isProviderRoutePath(pathname: string, serviceSlugs: ReadonlySet<
 }
 
 /**
- * The three public entry pages every Service exposes at `/$service/<suffix>`
- * — reachable without a provider session.
+ * The public pages a Service exposes at `/$service/<suffix>` — its about page,
+ * the applicant's onboarding and status pages, and (for Services that have
+ * one) a presentation — reachable without a provider session.
  */
 export function isPublicProviderEntryPath(pathname: string, serviceSlugs: ReadonlySet<string>): boolean {
   const segments = pathname.split("/").filter(Boolean);

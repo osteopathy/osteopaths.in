@@ -1,11 +1,16 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
-import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
+import { getOnboardingFormConfigFn, submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
 import { getOnboardingStepIndex } from "#/features/osteopathy/onboarding-navigation"
+import {
+	applyOverridesToFields,
+	filterVisibleSteps,
+	resolveHiddenValues,
+} from "#/features/osteopathy/onboarding-overrides"
 import { authClient } from "#/lib/auth-client"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -28,13 +33,14 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
 
 export const Route = createFileRoute("/osteopathy/onboarding")({
+	loader: () => getOnboardingFormConfigFn(),
 	component: OsteopathyOnboardingPage,
 })
 
-const steps = [
+const allSteps = [
 	{
 		title: "About you",
-		description: "Help patients get to know you.",
+		description: "Help clients get to know you.",
 		paths: ["photo", "gp1", "email", "description"],
 	},
 	{
@@ -44,17 +50,17 @@ const steps = [
 	},
 	{
 		title: "Practice location & contact",
-		description: "Make it easy for patients to reach you.",
+		description: "Make it easy for clients to reach you.",
 		paths: ["address", "grp1", "grp0", "grpWhatsapp"],
 	},
 	{
 		title: "Availability & appointments",
-		description: "Set when patients can book with you.",
+		description: "Set when clients can book with you.",
 		paths: ["availabilityMode", "simpleAvailability", "timezone", "weekly", "bufGr", "grp5"],
 	},
 	{
 		title: "Services & online presence",
-		description: "Show patients what you offer and where to find you.",
+		description: "Show clients what you offer and where to find you.",
 		paths: ["services", "testimonials", "videoTestimonials", "socialLinks"],
 	},
 	{
@@ -78,9 +84,18 @@ function readOnboardingDraft(): Record<string, unknown> {
 
 function OsteopathyOnboardingPage() {
 	const navigate = useNavigate()
+	const { serviceName, overrides } = Route.useLoaderData()
+	const fields = useMemo(() => applyOverridesToFields(onboardingFields, overrides), [overrides])
+	const steps = useMemo(() => filterVisibleSteps(allSteps, onboardingFields, overrides), [overrides])
 	const [currentStep, setCurrentStep] = useState(1)
 	const stepperNavViewport = useRef<HTMLDivElement>(null)
-	const [draftValues] = useState(readOnboardingDraft)
+	const [storedDraft] = useState(readOnboardingDraft)
+	// A saved draft must never resurrect a value for a field this Service now hides.
+	const draftValues = useMemo(() => {
+		const draft = { ...storedDraft }
+		for (const key of Object.keys(overrides)) delete draft[key]
+		return { ...draft, ...resolveHiddenValues(overrides) }
+	}, [storedDraft, overrides])
 	const { data: session } = authClient.useSession()
 	const [accountPassword, setAccountPassword] = useState("")
 	const [confirmPassword, setConfirmPassword] = useState("")
@@ -195,13 +210,13 @@ function OsteopathyOnboardingPage() {
 				</Button>
 
 				<h1 className="my-4 text-2xl font-semibold leading-tight text-foreground sm:text-3xl">
-					Apply to join the osteopathy directory
+					Apply to join the {serviceName} directory
 				</h1>
 
 				<Form
 					className="space-y-6 sm:space-y-8"
 					noValidate
-					fields={onboardingFields}
+					fields={fields}
 					defaultValues={draftValues}
 					onValuesChange={(values) => {
 						try {
@@ -383,7 +398,7 @@ function OsteopathyOnboardingPage() {
 									)}
 								</div>
 								<Link to="/" className="hidden text-sm font-medium text-foreground underline sm:inline">
-									Browse osteopaths
+									Browse providers
 								</Link>
 							</div>
 						</>

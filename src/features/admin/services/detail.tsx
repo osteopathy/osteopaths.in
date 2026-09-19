@@ -21,6 +21,7 @@ import {
 	updateServiceSpecializationFn,
 	updateServiceStatDefinitionFn,
 } from "./functions";
+import { OnboardingFieldsCard } from "./onboarding-fields-card";
 import type { LifecycleAction } from "./lifecycle";
 import { slugify, statusVariant } from "./lifecycle";
 import type { AdminServiceAuditEntry, AdminServiceDetails } from "./server";
@@ -471,6 +472,11 @@ export function AdminServiceDetailPage({ serviceId }: { serviceId: string }) {
 					<h2 className="mb-3 font-semibold">Stat definitions</h2>
 					<StatDefinitionsCard serviceId={service.id} statDefinitions={statDefinitions} />
 				</div>
+			</section>
+
+			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">
+				<h2 className="mb-3 font-semibold">Onboarding form</h2>
+				<OnboardingFieldsCard service={service} />
 			</section>
 
 			<section className="rounded-2xl border border-border bg-card p-5 shadow-sm">

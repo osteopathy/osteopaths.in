@@ -27,6 +27,7 @@ import type {
 	ProviderPracticeModel,
 } from "./types";
 import type { OnboardingFieldsPayload } from "./onboarding.form";
+import { normalizeOverrides, parseOnboardingPayload } from "./onboarding-overrides";
 import { buildOnboardingOfferings } from "./onboarding-offerings";
 
 const OSTEOPATHY_SLUG = "osteopathy";
@@ -271,7 +272,7 @@ async function requireUser(headers: Headers) {
 	};
 }
 
-async function resolveServiceId() {
+async function resolveService() {
 	const service = await db.query.serviceTable.findFirst({
 		where: eq(serviceTable.slug, OSTEOPATHY_SLUG)
 	});
@@ -280,7 +281,20 @@ async function resolveServiceId() {
 		throw new Error("Osteopathy service is not configured.");
 	}
 
-	return service.id;
+	return service;
+}
+
+async function resolveServiceId() {
+	return (await resolveService()).id;
+}
+
+/** What the onboarding page needs to render this Service's form. */
+export async function getOnboardingFormConfig() {
+	const service = await resolveService();
+	return {
+		serviceName: service.name,
+		overrides: normalizeOverrides(service.onboardingFieldOverrides),
+	};
 }
 
 async function assignUserToOsteopathyTeam(
@@ -386,10 +400,12 @@ export async function getOnboardingStatus(headers: Headers): Promise<OnboardingS
 
 export async function submitOnboardingApplication(
 	headers: Headers,
-	payload: OnboardingFieldsPayload,
+	rawPayload: unknown,
 ): Promise<SubmitOnboardingResponse> {
 	const user = await requireUser(headers);
-	const serviceId = await resolveServiceId();
+	const service = await resolveService();
+	const serviceId = service.id;
+	const payload = await parseOnboardingPayload(rawPayload, normalizeOverrides(service.onboardingFieldOverrides));
 	const weeklyAvailability = resolveWeeklyAvailability(payload);
 	const weeklyHours = resolveWeeklyHours(payload);
 	const { workingDays, opensAt, closesAt } = deriveWorkingHoursSummary(weeklyHours);
@@ -405,7 +421,7 @@ export async function submitOnboardingApplication(
 	});
 
 	if (existing) {
-		throw new Error("You have already completed osteopathy onboarding.");
+		throw new Error("You have already completed onboarding for this service.");
 	}
 
 	const existingProvider = await tx.query.serviceProviderTable.findFirst({
@@ -415,9 +431,9 @@ export async function submitOnboardingApplication(
 		),
 	});
 
-	const usernameSeed = String(payload.fullName || payload.email || user.email || "osteopath");
+	const usernameSeed = String(payload.fullName || payload.email || user.email || "provider");
 	if (existingProvider) {
-		throw new Error("You already have an osteopathy provider profile.");
+		throw new Error("You already have a provider profile for this service.");
 	}
 
 	const username = await resolveUniqueUsername(tx, usernameSeed);

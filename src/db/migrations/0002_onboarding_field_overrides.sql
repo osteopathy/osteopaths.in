@@ -1,0 +1,1 @@
+ALTER TABLE `service` ADD `onboarding_field_overrides` text DEFAULT '{}' NOT NULL;

@@ -47,7 +47,7 @@ export const onboardingFields = {
 	photo: {
 		type: "uploadthing-image",
 		label: "Profile photo",
-		description: "The photo patients will see on your profile.",
+		description: "The photo clients will see on your profile.",
 		required: true,
 		endpoint: "photo",
 		accept: "image/*",
@@ -64,7 +64,7 @@ export const onboardingFields = {
 		placeName: {
 			type: "text",
 			label: "Practice or clinic name (Optional)",
-			placeholder: "e.g. Holistic Osteopathy Clinic",
+			placeholder: "e.g. Sunrise Wellness Clinic",
 			defaultValue: "",
 		}
 	},
@@ -81,8 +81,8 @@ export const onboardingFields = {
 			type: "textarea",
 			label: "Professional introduction",
 			placeholder:
-				"A short professional bio — your background, approach and experience as an osteopath",
-			description: "A short introduction patients will see on your profile.",
+				"A short professional bio — your background, approach and experience",
+			description: "A short introduction clients will see on your profile.",
 		maxLength: 2000
 	},
 	careerStatus: {
@@ -90,15 +90,15 @@ export const onboardingFields = {
 		label: "Current professional status",
 		required: true,
 		items: [
-			{ value: "student", label: "I am currently studying osteopathy" },
+			{ value: "student", label: "I am currently studying" },
 			{ value: "solo_practice", label: "I am practicing solo" },
 			{ value: "clinic_or_group", label: "I work as part of a clinic, group, or health firm" },
-			{ value: "studying_and_practicing", label: "I am both studying and practicing osteopathy" },
+			{ value: "studying_and_practicing", label: "I am both studying and practicing" },
 		]
 	},
 	studentStage: {
 		type: "native-select",
-		label: "Stage of your osteopathy training",
+		label: "Stage of your training",
 		showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 		items: [
 			{ value: "entry_level", label: "Entry level" },
@@ -113,12 +113,12 @@ export const onboardingFields = {
 		label: "Professional role",
 		required: true,
 		items: [
-			{ value: "practicing_osteopath", label: "Practicing osteopath" },
+			{ value: "practicing_osteopath", label: "Practicing professional" },
 			{ value: "clinic_owner", label: "Clinic owner" },
 			{ value: "multi_location_leader", label: "Leader of a multi-location clinic or group" },
-			{ value: "student", label: "Osteopathy student" },
+			{ value: "student", label: "Student" },
 			{ value: "educator_trainer", label: "Educator or trainer" },
-			{ value: "retired_osteopath", label: "Retired osteopath" },
+			{ value: "retired_osteopath", label: "Retired professional" },
 			{ value: "other", label: "Other" },
 		]
 	},
@@ -153,7 +153,7 @@ export const onboardingFields = {
 	},
 	patientGroups: {
 		type: "checkbox-group",
-		label: "Patients you work with",
+		label: "Clients you work with",
 		items: [
 			{ value: "infants_children", label: "Infants and children" },
 			{ value: "teens", label: "Teens" },
@@ -164,14 +164,14 @@ export const onboardingFields = {
 			{ value: "chronic_illness", label: "Chronic illness" },
 			{ value: "rehabilitation", label: "Rehabilitation" },
 			{ value: "wellness_focused", label: "Wellness-focused" },
-			{ value: "first_time_users", label: "First-time osteopathy users" },
+			{ value: "first_time_users", label: "First-time clients" },
 			{ value: "other", label: "Other" },
 		]
 	},
 	address: {
 		type: "fieldset",
 		label: "Practice address",
-		description: "The practice address patients will see on your profile.",
+		description: "The practice address clients will see on your profile.",
 		fields: {
 			street: {
 				type: "text",
@@ -223,16 +223,16 @@ export const onboardingFields = {
 		supportPhone: {
 			type: "text",
 			label: "Public contact phone",
-			description: "The phone number patients can use to contact you.",
+			description: "The phone number clients can use to contact you.",
 			required: true,
 			placeholder: "+91 98765 43210"
 		},
 		supportEmail: {
 			type: "text",
 			label: "Public contact email",
-			description: "The email address patients can use to contact you.",
+			description: "The email address clients can use to contact you.",
 			required: true,
-			placeholder: "contact@yourosteopathy.com",
+			placeholder: "contact@yourpractice.com",
 			validator: isValidEmail
 		}
 	},
@@ -241,7 +241,7 @@ export const onboardingFields = {
 			type: "text",
 			label: "WhatsApp number",
 			description:
-				"Receive patient appointment requests on WhatsApp. Leave empty to use your public contact phone.",
+				"Receive client appointment requests on WhatsApp. Leave empty to use your public contact phone.",
 			placeholder: "+91 98765 43210"
 		}
 	},
@@ -263,7 +263,7 @@ export const onboardingFields = {
 		},
 		patientsTreated: {
 			type: "native-select",
-			label: "Approximate number of patients seen",
+			label: "Approximate number of clients seen",
 			required: true,
 			defaultValue: "500",
 			items: [
@@ -282,7 +282,7 @@ export const onboardingFields = {
 			label: "Appointment booking link (optional)",
 			placeholder: "https://calendly.com/yourname",
 			description:
-				"Send patients to your existing appointment booking service.",
+				"Send clients to your existing appointment booking service.",
 			validator: isValidUrl
 		},
 		googleMapLink: {
@@ -290,7 +290,7 @@ export const onboardingFields = {
 			label: "Practice location on Google Maps (optional)",
 			placeholder: "https://maps.google.com/?q=...",
 			description:
-				"Help patients find your practice easily.",
+				"Help clients find your practice easily.",
 			validator: isValidUrl
 		}
 	},
@@ -382,7 +382,7 @@ export const onboardingFields = {
 	services: {
 		type: "fieldlist",
 		label: "Services you provide",
-		description: "Tell patients what they can book with you.",
+		description: "Tell clients what they can book with you.",
 		variant: 'enhanced',
 		field: {
 			type: "fieldset",
@@ -441,53 +441,53 @@ export const onboardingFields = {
 	},
 	testimonials: {
 		type: "fieldlist",
-		label: "Patient testimonials",
+		label: "Client testimonials",
 		variant: 'enhanced',
-		description: "Share what patients say about their experience.",
+		description: "Share what clients say about their experience.",
 		field: {
 			type: "fieldset",
 			label: "Testimonial",
 			fields: {
 				patientPhoto: {
 					type: "uploadthing-image",
-					label: "Patient's photo",
+					label: "Client's photo",
 					endpoint: "photo",
 					accept: "image/*",
 					maxFiles: 1,
 				},
 				patientName: {
 					type: "text",
-					label: "Patient's name",
+					label: "Client's name",
 					required: true,
 					placeholder: "e.g. Anjali Mehta"
 				},
 				message: {
 					type: "textarea",
-					label: "Patient's testimonial",
+					label: "Client's testimonial",
 					required: true,
-					placeholder: "What did the patient say about their experience?"
+					placeholder: "What did the client say about their experience?"
 				}
 			}
 		}
 	},
 	videoTestimonials: {
 		type: "fieldlist",
-		label: "Video patient testimonials",
+		label: "Video client testimonials",
 		variant: 'enhanced',
-		description: "Optionally share short patient testimonial videos.",
+		description: "Optionally share short client testimonial videos.",
 		field: {
 			type: "fieldset",
 			label: "Video testimonial",
 			fields: {
 				patientName: {
 					type: "text",
-					label: "Patient's name",
+					label: "Client's name",
 					required: true,
 					placeholder: "e.g. Anjali Mehta"
 				},
 				video: {
 					type: "uploadthing-video",
-					label: "Patient testimonial video",
+					label: "Client testimonial video",
 					required: true,
 					endpoint: "testimonialVideo",
 					accept: "video/*",
@@ -508,7 +508,7 @@ export const onboardingFields = {
 					type: "text",
 					label: "Qualification or credential name",
 					required: true,
-					placeholder: "e.g. Advanced Osteopathy Certification"
+					placeholder: "e.g. Advanced Practitioner Certification"
 				},
 				description: {
 					type: "textarea",
@@ -520,7 +520,7 @@ export const onboardingFields = {
 						type: "text",
 						label: "Issuer name",
 						required: true,
-						placeholder: "e.g. Osteopathy Council of India"
+						placeholder: "e.g. National Professional Council"
 					},
 					issuerUrl: {
 						type: "text",
@@ -554,7 +554,7 @@ export const onboardingFields = {
 		type: "fieldlist",
 		label: "Online presence",
 		description:
-			"Help patients find you online.",
+			"Help clients find you online.",
 		variant: 'enhanced',
 		field: {
 			type: "fieldset",

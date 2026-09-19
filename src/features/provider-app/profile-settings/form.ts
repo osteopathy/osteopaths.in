@@ -154,18 +154,18 @@ const publicDetailsFields = {
 		},
 		careerStatus: {
 				type: "native-select",
-				label: "Current status in osteopathy",
+				label: "Current professional status",
 				required: true,
 				items: [
-					{ value: "student", label: "I am currently studying osteopathy" },
+					{ value: "student", label: "I am currently studying" },
 					{ value: "solo_practice", label: "I am practicing solo" },
 					{ value: "clinic_or_group", label: "I work as part of a clinic, group, or health firm" },
-					{ value: "studying_and_practicing", label: "I am both studying and practicing osteopathy" },
+					{ value: "studying_and_practicing", label: "I am both studying and practicing" },
 				],
 			},
 			studentStage: {
 				type: "native-select",
-				label: "Stage of osteopathy program",
+				label: "Stage of your training",
 				showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
 				items: [
 					{ value: "entry_level", label: "Entry level" },
@@ -177,15 +177,15 @@ const publicDetailsFields = {
 			},
 			professionalRole: {
 				type: "native-select",
-				label: "Role in the osteopathy field",
+				label: "Professional role",
 				required: true,
 				items: [
-					{ value: "practicing_osteopath", label: "Practicing osteopath" },
+					{ value: "practicing_osteopath", label: "Practicing professional" },
 					{ value: "clinic_owner", label: "Clinic owner" },
 					{ value: "multi_location_leader", label: "Leader of a multi-location clinic or group" },
-					{ value: "student", label: "Osteopathy student" },
+					{ value: "student", label: "Student" },
 					{ value: "educator_trainer", label: "Educator or trainer" },
-					{ value: "retired_osteopath", label: "Retired osteopath" },
+					{ value: "retired_osteopath", label: "Retired professional" },
 					{ value: "other", label: "Other" },
 				],
 			},
@@ -220,7 +220,7 @@ const publicDetailsFields = {
 			},
 			patientGroups: {
 				type: "checkbox-group",
-				label: "Patient groups you serve most frequently",
+				label: "Clients you serve most frequently",
 				items: [
 					{ value: "infants_children", label: "Infants and children" },
 					{ value: "teens", label: "Teens" },
@@ -231,14 +231,14 @@ const publicDetailsFields = {
 					{ value: "chronic_illness", label: "Chronic illness" },
 					{ value: "rehabilitation", label: "Rehabilitation" },
 					{ value: "wellness_focused", label: "Wellness-focused" },
-					{ value: "first_time_users", label: "First-time osteopathy users" },
+					{ value: "first_time_users", label: "First-time clients" },
 					{ value: "other", label: "Other" },
 				],
 			},
 		description: {
 			type: "textarea",
 			label: "Bio",
-			placeholder: "Write a short bio for patients",
+			placeholder: "Write a short bio for clients",
 		},
 		contact: {
 			supportPhone: { type: "text", label: "Support phone", required: true },
@@ -256,7 +256,7 @@ const publicDetailsFields = {
 		},
 		patientsTreated: {
 			type: "text",
-			label: "Patients treated",
+			label: "Clients served",
 			placeholder: "e.g. 500+",
 			description: "A headline figure shown on your public profile.",
 		},

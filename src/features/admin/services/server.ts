@@ -14,7 +14,8 @@ import {
 	userApplicationTable,
 	userTable,
 } from "#/db/schema";
-import type { ServiceAuditAction, ServiceStatus } from "#/db/schema";
+import type { OnboardingFieldOverrides, ServiceAuditAction, ServiceStatus } from "#/db/schema";
+import { normalizeOverrides, validateOverrides } from "#/features/osteopathy/onboarding-overrides";
 import { requireAdmin } from "../access.server";
 import { canHardDelete, resolveTransition, requiresReason, slugify, type LifecycleAction } from "./lifecycle";
 
@@ -27,6 +28,7 @@ export type AdminServiceRow = {
 	description: string;
 	status: ServiceStatus;
 	organizationId: string | null;
+	onboardingFieldOverrides: OnboardingFieldOverrides;
 	providerCount: number;
 	applicationCount: number;
 	specializationCount: number;
@@ -233,6 +235,36 @@ export async function updateService(
 		const [updated] = await tx
 			.update(serviceTable)
 			.set({ name, description })
+			.where(eq(serviceTable.id, data.serviceId))
+			.returning();
+
+		await writeAuditLog(tx, {
+			actorUserId: admin.id,
+			serviceId: service.id,
+			action: "update",
+			reason: data.reason,
+		});
+
+		return updated;
+	});
+}
+
+export async function updateServiceOnboardingFields(
+	headers: Headers,
+	data: { serviceId: string; overrides: unknown; reason?: string },
+) {
+	const admin = await requireAdmin(headers);
+	const problem = validateOverrides(data.overrides);
+	if (problem) throw new Error(problem);
+	const overrides = normalizeOverrides(data.overrides);
+
+	return db.transaction(async (tx) => {
+		const service = await tx.query.serviceTable.findFirst({ where: eq(serviceTable.id, data.serviceId) });
+		if (!service) throw new Error("Service not found.");
+
+		const [updated] = await tx
+			.update(serviceTable)
+			.set({ onboardingFieldOverrides: overrides })
 			.where(eq(serviceTable.id, data.serviceId))
 			.returning();
 

@@ -21,6 +21,12 @@ import { articleServiceTable } from "../article/service";
 export const serviceStatuses = ["draft", "active", "retired", "deactivated"] as const;
 export type ServiceStatus = (typeof serviceStatuses)[number];
 
+/**
+ * Per-Service tweaks to the shared onboarding form: a whitelisted field is
+ * hidden and its `defaultValue` submitted instead. Key present = hidden.
+ */
+export type OnboardingFieldOverrides = Record<string, { defaultValue?: string | string[] }>;
+
 export const serviceTable = createTable("service", {
 	id,
 	name: text("name").notNull(),
@@ -37,6 +43,13 @@ export const serviceTable = createTable("service", {
 	organizationId: text("organization_id").references(() => organizationTable.id, {
 		onDelete: "no action"
 	}),
+	/** Onboarding-form fields this Service hides, each with the default value
+	 * submitted in its place. Key present = hidden. Whitelisted server-side to
+	 * the fields in `HIDEABLE_ONBOARDING_FIELDS`. */
+	onboardingFieldOverrides: text("onboarding_field_overrides", { mode: "json" })
+		.$type<OnboardingFieldOverrides>()
+		.notNull()
+		.default({}),
 	...timestamps
 });
 

@@ -1,8 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
-import { onboardingSchema } from "./onboarding.form";
 
 import {
+	getOnboardingFormConfig,
 	getOnboardingStatus,
 	submitOnboardingApplication
 } from "./onboarding.server";
@@ -15,8 +15,14 @@ export const getOnboardingStatusFn = createServerFn({ method: "GET" }).handler(
 	}
 );
 
+export const getOnboardingFormConfigFn = createServerFn({ method: "GET" }).handler(
+	async () => getOnboardingFormConfig()
+);
+
+// Validation happens in `submitOnboardingApplication`, because which fields are
+// hidden (and their defaults) depends on the Service's stored configuration.
 export const submitOnboardingApplicationFn = createServerFn({ method: "POST" })
-	.validator(onboardingSchema)
+	.validator((data: Record<string, unknown>) => data)
 	.handler(async ({ data }): Promise<SubmitOnboardingResponse> => {
 		const request = getRequest();
 		return submitOnboardingApplication(request.headers, data);

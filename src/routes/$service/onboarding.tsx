@@ -142,9 +142,16 @@ function OsteopathyOnboardingPage() {
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
-			onSuccess: async () => {
+			onSuccess: async (result) => {
 				window.localStorage.removeItem(onboardingDraftStorageKey(service))
-				await navigate({ to: "/$service/dashboard", params: { service } })
+				// Only an auto-approved application has a provider profile to open.
+				// A manual-review Service's application is still pending, so the
+				// applicant lands on its status page instead of a dashboard for a
+				// profile that doesn't exist yet.
+				await navigate({
+					to: result.application.status === "approved" ? "/$service/dashboard" : "/$service/onboarding-status",
+					params: { service },
+				})
 			},
 			onFormErrors: handleSubmitInvalid,
 		}

@@ -1,7 +1,11 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { authClient } from "#/lib/auth-client";
+import { visibleServicesQueryOptions } from "#/features/services/directory.query-options";
 import { Button } from "#/components/ui/button";
+import { Label } from "#/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "#/components/ui/native-select";
 import Form from "#/components/form";
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
@@ -49,6 +53,12 @@ function SignInPage() {
 	const { data: session, isPending: sessionPending } = authClient.useSession();
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
+	const [pickedService, setPickedService] = useState("");
+	const { data: services = [], isPending: servicesPending } = useQuery(visibleServicesQueryOptions());
+	// `retired` Services stay visible in the directory but no longer accept new
+	// applications, so only `active` ones can be applied to.
+	const applyableServices = services.filter((service) => service.status === "active");
+	const selectedService = pickedService || (applyableServices.length === 1 ? applyableServices[0].slug : "");
 
 	useEffect(() => {
 		if (!sessionPending && session?.user) {
@@ -110,12 +120,29 @@ function SignInPage() {
 									<p className="mt-1 text-sm leading-relaxed text-muted-foreground">Create your profile and start your application.</p>
 								</div>
 							</div>
+							<div className="mt-4 space-y-1.5">
+								<Label htmlFor="sign-in-service">Choose a service</Label>
+								<NativeSelect
+									id="sign-in-service"
+									className="w-full"
+									value={selectedService}
+									disabled={servicesPending || applyableServices.length === 0}
+									onChange={(event) => setPickedService(event.target.value)}
+								>
+									<NativeSelectOption value="">
+										{servicesPending ? "Loading services…" : applyableServices.length ? "Select a service" : "No services are open right now"}
+									</NativeSelectOption>
+									{applyableServices.map((service) => (
+										<NativeSelectOption key={service.slug} value={service.slug}>{service.name}</NativeSelectOption>
+									))}
+								</NativeSelect>
+							</div>
 							<Button
 								type="button"
 								variant="secondary"
-								className="mt-4 w-full justify-between"
-								nativeButton={false}
-								render={<Link to="/$service/onboarding" params={{ service: "osteopathy" }} />}
+								className="mt-3 w-full justify-between"
+								disabled={!selectedService}
+								onClick={() => void navigate({ to: "/$service/onboarding", params: { service: selectedService } })}
 							>
 								Create your account
 								<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />

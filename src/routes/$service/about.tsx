@@ -3,6 +3,7 @@ import { useState } from 'react'
 import ThemeToggle from '#/components/ThemeToggle'
 import { visibleServiceBySlugQueryOptions } from '#/features/services/directory.query-options'
 import type { PublicServiceSummary } from '#/features/services/directory.server'
+import { KAAL_GYAN_SLUG, KaalGyanAboutPage } from '#/features/services/kaal-gyan-about-page'
 
 const SITE_ORIGIN = 'http://localhost:3000'
 
@@ -10,15 +11,17 @@ const SITE_ORIGIN = 'http://localhost:3000'
  * The rich "Osteopathy Wiki" essay below (history, historical quotes, NICE
  * guidance, etc.) is genuinely osteopathy-specific content, not a template —
  * there is no generic substitute for it, so this route can only render it
- * for the one Service it was actually written about. Every other Service
- * gets an honest, minimal page built from its own DB record instead of
- * either fabricating equivalent content or showing osteopathy's by mistake.
+ * for the one Service it was actually written about. Kaal Gyan likewise has
+ * its own dedicated page (see `kaal-gyan-about-page.tsx`). Every other
+ * Service gets an honest, minimal page built from its own DB record instead
+ * of either fabricating equivalent content or showing another Service's by
+ * mistake.
  */
 const OSTEOPATHY_SLUG = 'osteopathy'
 
 export const Route = createFileRoute('/$service/about')({
 	loader: async ({ context, params }) => {
-		if (params.service === OSTEOPATHY_SLUG) return { service: null }
+		if (params.service === OSTEOPATHY_SLUG || params.service === KAAL_GYAN_SLUG) return { service: null }
 		const service = await context.queryClient.ensureQueryData(
 			visibleServiceBySlugQueryOptions(params.service),
 		)
@@ -33,6 +36,18 @@ export const Route = createFileRoute('/$service/about')({
 					{
 						name: 'description',
 						content: 'Learn what osteopathy means in different countries, how osteopathic care is practised, and where to find reliable sources.',
+					},
+				],
+				links: [{ rel: 'canonical', href: canonicalUrl }],
+			}
+		}
+		if (params.service === KAAL_GYAN_SLUG) {
+			return {
+				meta: [
+					{ title: 'About Kaal Gyan | Carepath' },
+					{
+						name: 'description',
+						content: 'Learn what Kaal Gyan is, how a one-to-one scanning session works, what it is offered for, and where its limits lie.',
 					},
 				],
 				links: [{ rel: 'canonical', href: canonicalUrl }],
@@ -53,6 +68,7 @@ function AboutPage() {
 	const { service: serviceParam } = Route.useParams()
 	const { service } = Route.useLoaderData()
 	if (serviceParam === OSTEOPATHY_SLUG) return <OsteopathyAboutPage />
+	if (serviceParam === KAAL_GYAN_SLUG) return <KaalGyanAboutPage />
 	return <GenericServiceAboutPage serviceSlug={serviceParam} service={service} />
 }
 

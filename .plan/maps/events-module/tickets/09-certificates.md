@@ -41,3 +41,5 @@ A **Certificate** is a public, printable web page issued to one person who compl
 - Public event URL and reserved names: a public certificate page needs its own path and a reserved word for it, and should be kept out of search indexes; the canonical origin question applies.
 - Guest self-service: the Registrant's private page lists the party's certificates, as their delivery channel.
 - Attendee management: the Issue certificates screen sits beside it and relies on its derived completion.
+
+**Refined by the registrant data handling ticket.** A recipient who deletes their details is asked whether to also remove their name from their Certificate. If they do, it stays at its link, reads Withdrawn and shows "Recipient removed at their request" instead of the name.

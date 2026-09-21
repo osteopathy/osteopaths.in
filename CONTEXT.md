@@ -120,6 +120,10 @@ _Avoid_: issuer (the lead organizer is the issuer of record), signer
 A person who turns up at an Event without having registered. An organizer either adds them as a named Registration on the spot (approved and marked present, so they can get a Certificate) or records them only in an unnamed headcount, kept once for the Event or per session, which is for reporting and never affects capacity.
 _Avoid_: drop-in, on-the-spot registrant
 
+**Anonymised registration**:
+A Registration whose personal details (the Registrant's and Companions' names, phone and email, and notes) have been wiped, either because two years have passed since its Event ended or because the Registrant asked. It remains as counts, attendance and payment state, shown as "Deleted registrant".
+_Avoid_: deleted registration (the record itself stays)
+
 **Returning registrant**:
 A Registrant whose email and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. An Event in the returning-registrants approval mode approves them on submit and reviews first-timers.
 _Avoid_: repeat client, member

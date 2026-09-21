@@ -61,3 +61,5 @@ A cancelled or rejected Registration stays viewable, read-only, with its reason,
 **Updated by the paid registration ticket.** On a paid Event the guest's page also shows the payment deadline, the registration fee, and the refund a cancellation would give before they confirm it.
 
 **Updated by the edits-after-registrations ticket.** The guest's page also shows the Event's change notes (what changed, was and now, and the reason, newest first, until the Event ends), and shows the reason on a Registration moved to the waitlist by a capacity cut. A material edit gives guests no new right to cancel; the normal cutoff and refund rules apply.
+
+**Updated by the registrant data handling ticket.** The guest's page also has a "Delete my details" action that anonymises the whole party's details at once, cancelling a free place first; on a paid Registration it is refused while a refund is owed or a claimed payment is unconfirmed, and while the place is still active the guest must cancel first. It asks whether to also remove their name from a Certificate. The registration form shows a short data notice line.

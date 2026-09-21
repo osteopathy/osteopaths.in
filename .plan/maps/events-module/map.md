@@ -74,9 +74,11 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Platform Admin Oversight of Events](tickets/21-admin-oversight-of-events.md): an admin may only unlist (its own reversible flag) or cancel an Event, each with a typed reason and an audit entry; a platform cancel shows guests "Cancelled by the platform", flags refunds owed and gives admins an owed-refund list; a lead whose profile is not active has Events unlisted and paused; deleting a lead's User account is refused while they lead a live Event or owe a refund; and the public can report an Event into an admin review list.
 
+- [Define Registrant Data Handling](tickets/22-registrant-data-handling.md): the lead organizer owns a Registrant's data and the platform hosts it; personal details are anonymised two years after the Event ends (one setting), and a guest can delete their details from their private page (refused while money is unsettled), choosing whether to also blank their Certificate name; a rejected guest's block survives as a one-way hash; exports are logged and carry a reminder; the form shows a short data notice; and the points needing a lawyer are listed.
+
 ## Not yet specified
 
-Graduated to tickets (no longer fog): editing after Registrations exist (resolved), platform admin oversight (resolved), and registrant data handling.
+Graduated to tickets (no longer fog): editing after Registrations exist, platform admin oversight, and registrant data handling (all three now resolved).
 
 The items below are in scope but **handed to the `events-impl` map** as later work rather than decided here (your call when the map was closed out):
 
@@ -88,7 +90,7 @@ The items below are in scope but **handed to the `events-impl` map** as later wo
 
 Still to do on this map:
 
-- **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map once the three new decision tickets are resolved.
+- **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map. Every decision ticket is now resolved, so this is next.
 
 ## Out of scope
 

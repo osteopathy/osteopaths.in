@@ -39,3 +39,5 @@ The prototype is captured on the throwaway branch `prototype/events-registration
 - Venue and join-link disclosure: the prototype assumed the exact venue and link appear only once a registration is approved. The schedule ticket, which is still open, must confirm that rule.
 
 **Updated by the schedule ticket.** The exact address is public for an in-person Event; only the join link is shown once approved. A hybrid Event adds a step where the Registrant chooses In person or Online. The result screen's "shared once you're approved" wording therefore applies to the join link, not the address.
+
+**Updated by the registrant data handling ticket.** The registration form shows one short data notice under the fields: whose event it is, that details are kept for two years after it ends, that they can be deleted from the registration page, that Companions' details are shared with their knowledge, and a privacy policy link. There is no consent tick.

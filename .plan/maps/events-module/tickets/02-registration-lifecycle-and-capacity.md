@@ -66,3 +66,5 @@ Whether promotion may skip a party that does not fit and take a smaller one behi
 **Refined by the event types ticket.** Capacity may be left empty, meaning unlimited: no places are counted, the conditional update is skipped and there is no waitlist. An organizer-added walk-in may exceed a set capacity and is flagged "over capacity"; guests registering themselves always respect it.
 
 **Refined by the edits-after-registrations ticket.** One new transition exists: a pending or approved Registration may move to `waitlisted`, only through the prompt shown when an organizer lowers capacity below the places held. It applies only to a free or unpaid Registration, releases its places, keeps its original registration time for ordering, and shows the guest a reason. A paid Registration in that situation can only be cancelled with a full refund.
+
+**Refined by the registrant data handling ticket.** After a rejected Registrant deletes their details, the block on their email and phone still holds through a salted one-way hash kept for that Event only, and Returning-registrant recognition only reaches back to Registrations not yet anonymised (at most two years).

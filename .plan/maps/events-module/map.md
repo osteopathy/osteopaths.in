@@ -62,12 +62,14 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Paid Registration Rules](tickets/06-paid-registration-rules.md): everyone in a party pays the event price (per attendance mode on a hybrid event), payment is asked for on approval, an unpaid place is held for organizer-set hours unless the guest has tapped "I've paid", and a refund is owed in full except that a fixed per-person registration fee is kept when a guest cancels before the cutoff (and, per event, on a no-show); early-bird and coupons are out, and the online rules are specified for later.
 
+- [Define the Public Event URL and Reserved Names](tickets/17-public-event-url-and-reserved-names.md): the event page is `/events/<slug>`, a registration's private page is `/events/<slug>/r/<token>` and a certificate is `/certificates/<id>`; one shared reserved-name list is enforced for usernames and Service slugs; a slug is fixed at first publish; one configured site origin replaces the five hard-coded localhost values; only listed published or postponed events are indexed; and `/events` is a public list with filters and a Past events view.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
 - **Editing dates, venue or price after Registrations exist.** The lifecycle fixes what postponing and republishing do but not how a material edit reaches guests when there is no way to message them.
 
-- **Public discovery beyond the profile and event page.** A per-Service events listing, a hub view, search, or a calendar. Suspected but not sharp until the event–Service linkage is decided.
+- **Public discovery beyond the global list.** A public `/events` list with Service, format and price filters and a Past events view is decided. Still fog: a per-Service events listing, a hub view, text search, a place or distance filter, and a calendar.
 - **Sharing and SEO.** Open Graph image, structured event data, and event cover images.
 - **Provider analytics for events.** Registrations and page views in the analytics module.
 - **Platform admin oversight.** Whether admins can cancel or unlist events, and how that reaches the audit log. It matters more because a Service's status does not affect its Events, so today an admin has no lever over an Event at all.

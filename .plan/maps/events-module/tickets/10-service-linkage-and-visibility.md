@@ -42,3 +42,5 @@ An Event belongs to exactly one Service, chosen through its lead organizer, and 
 - Schema changes: write the primary Service link when an Event is created and never change it after publish; keep the per-organizer listing switch; add nothing for extra Services.
 - Public event URL and reserved names: unlisted Events must be kept out of the sitemap and carry noindex.
 - Registration lifecycle: the registration window depends only on the Event's own state, never the Service's.
+
+**Refined by the public URL ticket.** Indexing is narrower than the table above says: only publicly listed Events that are published or postponed are indexed and in the sitemap. Cancelled, ended, unlisted and draft Events are not. A global `/events` list now exists, so "any Service or hub listing" is partly decided; a per-Service listing and a hub view remain undecided.

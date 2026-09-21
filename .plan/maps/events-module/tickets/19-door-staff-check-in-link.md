@@ -10,6 +10,8 @@ Camp volunteers who check people in at the door usually have no account, so the 
 
 What exactly does the link show and allow? Attendee names and party grouping so people can be found, but no contact details, payment or notes? Can it mark a person present and undo, and can it add a walk-in registration? Does it work per session? How is it created, how many links can one Event have, how are they named and revoked, and when do they expire (the Event's end, or a day after)? How is it kept from being guessed or passed round (an unguessable token, a short code, rate limiting), and what is recorded when it is used, given attendance normally records which organizer marked it?
 
+The public URL decision asks that this link live under `/events/<slug>/...`, so it adds no new reserved name; this ticket sets its exact shape.
+
 ## Done when
 
 There is a defined scope of what the link shows and may do, a lifecycle (create, name, revoke, expire), a security rule, and a rule for what is recorded about who marked attendance through it.

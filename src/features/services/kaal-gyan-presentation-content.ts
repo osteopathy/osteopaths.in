@@ -78,7 +78,7 @@ export const fitRows: readonly FitRow[] = [
 	},
 	{
 		need: 'Privacy · “Is my personal information kept confidential?”',
-		support: 'A seeker’s record belongs to the scanner they book with, and bookings can require a one-time-code check.',
+		support: 'A seeker’s record belongs to the scanner they book with. Bookings are made with name, phone and email; a one-time-code check exists as a setting but is not enforced yet.',
 		status: 'ready',
 	},
 	{

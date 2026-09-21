@@ -41,3 +41,5 @@ An Event has a small team with two separate things per person: a **role**, which
 - Attendee management: the attendance screen must also serve a coordinator with the check-in-only rights and the check-in link.
 - Public event URL: the Event page links to an organizer's profile only when public, so it needs a way to know.
 - Event types: a free medical camp, a workshop and a multi-day program differ in more than their team; a new ticket asks whether every Event needs registration and what each type defaults to.
+
+**Settled by the door-staff check-in link ticket.** Only the lead organizer creates, names and revokes check-in links (up to five active per Event). A link shows names, parties and the last four digits of a phone, marks people present, adds named walk-ins and enters the headcount, and cannot approve or do anything else. It works from 24 hours before the first session to 24 hours after the last by default.

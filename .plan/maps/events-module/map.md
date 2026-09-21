@@ -66,6 +66,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Event Types and Whether Registration Is Required](tickets/18-event-types-and-registration-required.md): registration is always required for every Event (an open-door camp is free, auto-approve and unlimited); people who turn up are added as named walk-ins or counted in an unnamed headcount (per Event or per session, reporting only); capacity may be empty for unlimited; and the types are Camp, Workshop, Program, Talk and Other, prefilling starting values only.
 
+- [Define the Door-staff Check-in Link](tickets/19-door-staff-check-in-link.md): a lead-created, named, revocable link (up to five per Event, at `/events/<slug>/check-in/<token>`) shows names, parties and the last four phone digits, marks people present, adds named walk-ins and enters the headcount but only sees pending and waitlisted people; it works from 24 hours before to 24 hours after the sessions, is protected by a hashed token, rate limiting and instant revocation, and every action is recorded as "via link: <name>".
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

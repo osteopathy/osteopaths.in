@@ -100,6 +100,10 @@ _Avoid_: helpline (unless the Event's contact is one), support contact
 The private, unguessable link a Registrant is given when they register, which opens their registration page. It is their only access, since there is no account and no email: it shows their status, the join link once approved, and their party's Certificates, and lets them pay, cancel, and remove Companions on a free Event. It is stored hashed so it can be revoked, works until a year after the Event ends, and is re-issued by an organizer if lost.
 _Avoid_: booking link, magic link (nothing is emailed), login
 
+**Check-in link**:
+A private, revocable link the lead organizer gives to door staff without accounts, letting them mark people present, add Walk-ins and enter a headcount for one Event, and nothing else. It shows names, parties and the last four digits of a phone, works only around the Event's sessions, and is named so each mark can be attributed to it.
+_Avoid_: door code, staff account, coordinator (a coordinator is a signed-in Event organizer role)
+
 **Attendance**:
 An organizer's mark that one person (a Registrant or a Companion) was present at one session of an Event, recorded with who marked it and when. A person has attended an Event when present at any session, and has completed it when present at every required session, unless an organizer overrides completion.
 _Avoid_: check-in when the record itself is meant, no-show (there is no separate absent mark)

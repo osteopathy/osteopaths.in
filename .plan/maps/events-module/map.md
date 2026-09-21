@@ -72,9 +72,11 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define How Edits After Registrations Exist Reach Guests](tickets/20-edits-after-registrations-exist.md): once any active Registration exists, a material edit (date or time, venue, price or fee, join link, session agenda) needs a warning, a reason and a public change note but gives guests no new cancel right; price changes touch only new sign-ups, lowering capacity shows a waitlist-or-cancel prompt, format may only widen to hybrid, and material fields lock once the first session starts.
 
+- [Define Platform Admin Oversight of Events](tickets/21-admin-oversight-of-events.md): an admin may only unlist (its own reversible flag) or cancel an Event, each with a typed reason and an audit entry; a platform cancel shows guests "Cancelled by the platform", flags refunds owed and gives admins an owed-refund list; a lead whose profile is not active has Events unlisted and paused; deleting a lead's User account is refused while they lead a live Event or owe a refund; and the public can report an Event into an admin review list.
+
 ## Not yet specified
 
-Graduated to tickets (no longer fog): editing after Registrations exist (resolved), platform admin oversight, and registrant data handling.
+Graduated to tickets (no longer fog): editing after Registrations exist (resolved), platform admin oversight (resolved), and registrant data handling.
 
 The items below are in scope but **handed to the `events-impl` map** as later work rather than decided here (your call when the map was closed out):
 

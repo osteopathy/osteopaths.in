@@ -44,3 +44,5 @@ An Event belongs to exactly one Service, chosen through its lead organizer, and 
 - Registration lifecycle: the registration window depends only on the Event's own state, never the Service's.
 
 **Refined by the public URL ticket.** Indexing is narrower than the table above says: only publicly listed Events that are published or postponed are indexed and in the sitemap. Cancelled, ended, unlisted and draft Events are not. A global `/events` list now exists, so "any Service or hub listing" is partly decided; a per-Service listing and a hub view remain undecided.
+
+**Refined by the admin oversight ticket.** A Service's status still never affects its Events, but two other things now can: an admin's unlist (its own flag, reversible only by an admin) and the lead's provider profile not being active (unlisted and paused until it is active again).

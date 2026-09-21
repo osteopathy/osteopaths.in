@@ -43,3 +43,5 @@ An Event has a small team with two separate things per person: a **role**, which
 - Event types: a free medical camp, a workshop and a multi-day program differ in more than their team; a new ticket asks whether every Event needs registration and what each type defaults to.
 
 **Settled by the door-staff check-in link ticket.** Only the lead organizer creates, names and revokes check-in links (up to five active per Event). A link shows names, parties and the last four digits of a phone, marks people present, adds named walk-ins and enters the headcount, and cannot approve or do anything else. It works from 24 hours before the first session to 24 hours after the last by default.
+
+**Refined by the admin oversight ticket.** An admin deleting a User account is refused while that person leads a published or postponed Event that has not ended, or any Event with a refund owed; a handover or a cancel comes first. A deleted lead's drafts go with them, their ended and cancelled Events stay marked "organizer no longer on the platform", and a Certificate keeps a snapshot of its issuer's name.

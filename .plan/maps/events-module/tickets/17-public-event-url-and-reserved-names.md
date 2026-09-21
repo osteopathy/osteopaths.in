@@ -12,6 +12,8 @@ Is `/events/<slug>` the right public path, or should it live somewhere else? Sho
 
 The certificates decision adds a second public path: each Certificate has its own unguessable public page (carrying a person's name, so it should stay out of search indexes). That path needs a home and a reserved word alongside the event page's, and the same canonical-origin answer.
 
+The guest self-service decision adds a third path: each Registration's private page, opened by an unguessable token in the URL, which must stay out of search indexes and must not leak the link onward. Like the event page and the certificate page, it needs a home and a reserved word.
+
 ## Done when
 
 There is a decided public URL and slug rule, a reserved-name rule with its enforcement points and a check for existing rows, a rule for what a cancelled or renamed Event's URL does, and a decision on the canonical origin.

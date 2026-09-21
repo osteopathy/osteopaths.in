@@ -58,3 +58,5 @@ Whether promotion may skip a party that does not fit and take a smaller one behi
 - Attendee management: organizers need approve, reject, promote, cancel, and marking attendance, which the returning mode depends on.
 - Guest self-service and notifications: nothing can tell a waitlisted guest they got in, so the guest's link must show the current status.
 - Schema changes: an approval-mode column with three values (the schema has only a yes/no approval switch), a promotion setting, an optional waitlist cap, a held-places counter, and a way to look up earlier attended Registrations by email and phone.
+
+**Refined by the guest self-service ticket.** A duplicate submit no longer "returns the existing one". It creates no second Registration and shows only that the email is already registered, with no link, status or details (except in the browser that holds the token), so typing someone else's email reveals nothing.

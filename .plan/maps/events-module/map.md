@@ -54,6 +54,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Sessions and the Event Schedule](tickets/12-sessions-and-schedule.md): times are entered in the event's own time zone and shown with the viewer's local time; the event window is entered separately and every session must fit inside it; a cancelled session stays listed and is left out of completion; the address is public and the join link is shown once approved; a hybrid event has an attendance mode the registrant chooses once, with a price per mode and one shared capacity; and sessions may override the venue or link but not the format.
 
+- [Define How a Guest Manages Their Registration](tickets/13-guest-self-service.md): a guest gets a private registration page through a stored, revocable random link (valid until a year after the event, remembered in their browser, re-issued by an organizer if lost); on it they view status and reasons, see the join link, pay, cancel until an organizer-set cutoff, remove companions on a free event and collect certificates; a duplicate submit reveals nothing but that the email is registered; and registration is rate limited.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

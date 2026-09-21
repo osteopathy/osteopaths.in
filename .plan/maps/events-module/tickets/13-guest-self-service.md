@@ -19,3 +19,41 @@ The certificates decision makes the private page the delivery channel for certif
 ## Done when
 
 There is a way for a guest to reach their Registration, a list of what they can do there, a self-cancel cutoff rule, and a link-security rule.
+
+## Answer
+
+A guest reaches their Registration through a **private registration page**, opened by a **private link** that is handed out when they register. There is no account and no email, so that link is the whole of their access.
+
+**The link.** It is an unguessable random token, stored (hashed) against the Registration, so it can be revoked and replaced. Appointments use a signed token with an expiry instead, verified without storing anything; that suits a payment made within minutes but cannot be revoked and would have to expire long after the Event to cover certificates. The link works until a year after the Event ends, then stops. The result screen shows it with Copy and a WhatsApp handoff, as prototyped.
+
+**Remembering.** The token is kept in the browser on the device the guest registered on, so the profile card and the Event page show "Your registration" there. It is lost if browser data is cleared, and anyone using the same device can see it.
+
+**A lost link.** There is no email to resend it. An organizer re-issues it from the registration detail screen: a new link is created, the old one stops working, and the organizer passes it on, for example over WhatsApp. The guest cannot recover it themselves, because nothing verifies their email or phone and anyone who knew them could take the Registration over.
+
+**What a guest can do on the page.**
+- See the status and any reason an organizer gave, and see the Event's current status (a Cancelled or Postponed banner).
+- See the join link once approved, and the details for the mode they chose.
+- Pay, when payment is due.
+- Cancel the Registration.
+- Remove Companions, on a free Event.
+- Collect the whole party's certificates, since a Companion has no other channel.
+- They cannot edit their contact details, because email and phone drive the duplicate and returning-registrant checks. A wrong phone or email means cancelling and registering again. Changing the attendance mode on a hybrid Event is treated the same way (derived rather than chosen, since it would change price and capacity).
+
+A cancelled or rejected Registration stays viewable, read-only, with its reason, until the link expires.
+
+**The cancel cutoff.** The organizer sets, per Event, how many hours before the start a guest can cancel themselves. After it, the cancel button goes away and the guest contacts the organizer; while an Event is postponed they can always cancel, as decided earlier. Cancelling a paid Registration follows the refund rules from the paid-registration ticket. The default number of hours is not decided here.
+
+**A duplicate submit.** Submitting an email that already has an active Registration shows only that this email is already registered and to use the saved link or ask the organizer. It returns no link, no status and no details, so typing someone else's email reveals nothing and takes nothing over. The exception is the same browser that already holds the token, which shows its own Registration. This narrows the registration lifecycle's wording that a repeat submit "returns the existing one": it creates no second Registration, and reveals only that one exists.
+
+**Security and abuse.**
+- The token is long and random, and its page is not indexed and does not leak the link onward (derived good practice, not separately chosen: no-referrer, so opening the join link cannot pass the private link to another site).
+- Registration is rate limited per network address and per email, per Event, with a hidden trap field for simple bots. Nothing verifies email or phone and the appointment flow has no rate limiting, so this is new. Limits on lookups of the private page are a derived addition.
+
+**Consequences for other tickets.**
+- Registration lifecycle: the duplicate wording is narrowed as above.
+- Attendee management: gains a "re-issue private link" action for lead organizers and co-organizers.
+- Paid registration: a guest pays and cancels from this page; cancelling follows the refund matrix.
+- Notifications and handoff: the WhatsApp handoff carries the private link; organizers being told of a guest's cancellation is that ticket's job.
+- Schema changes: a private-link token record (hash, created, expires, revoked or replaced), a per-event cancel cutoff in hours, and a way to rate limit registrations.
+- Public event URL: the private page needs its own path and reserved word, and must be kept out of search indexes.
+- Door-staff check-in link: a separate capability with the same security shape (unguessable, revocable, expiring).

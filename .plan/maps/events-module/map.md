@@ -6,7 +6,7 @@ A complete specification for the events module, with its key decisions locked: p
 
 ## Notes
 
-- Domain: events (workshops, seminars, webinars, and similar), their organizers, and registrations. Canonical terms, now in `CONTEXT.md`: `Event`, `Event organizer`, `Registration`, `Registrant`. Do not call a Registration a booking, a ticket, or an Appointment.
+- Domain: events (workshops, seminars, webinars, and similar), their organizers, and registrations. Events vary widely: a free medical camp, an education workshop, and a 3 to 4 day meditation program were given as the shapes to serve, so test decisions against all three. Canonical terms, now in `CONTEXT.md`: `Event`, `Event organizer`, `Registration`, `Registrant`. Do not call a Registration a booking, a ticket, or an Appointment.
 - Consult the `grilling` and `domain-modeling` skills for decision tickets. Update `CONTEXT.md` as terms settle; keep it a glossary only.
 - This map records decisions only. Implementation is the `events-impl` map's job, once the specification is assembled.
 
@@ -49,6 +49,8 @@ A complete specification for the events module, with its key decisions locked: p
 - [Define Certificates](tickets/09-certificates.md): a certificate is a public, printable web page with an unguessable link, issued by lead organizers and co-organizers in bulk or singly to every Registrant and Companion who completed the event; the lead organizer is issuer of record and signatories are any mix of organizers and typed-in guests of honour (with an agreement tick); it can be edited in place with a "corrected on" note or withdrawn with a reason.
 
 - [Define Event–Service Linkage and Visibility](tickets/10-service-linkage-and-visibility.md): an event belongs to one Service, the lead organizer's profile's, fixed once published; there is no cross-service audience for now; a Service's status never affects its events; private events are unlisted (reachable by link, kept off profiles, listings and search); and there is no existing event data to migrate.
+
+- [Define Co-organizers and Speakers](tickets/11-co-organizers-and-speakers.md): each person has a permission role (lead, co-organizer, coordinator with check-in only, or listed-only) and a free display title; only the lead invites and reshapes the team, providers accept an invitation and outside speakers are typed in; the lead role passes to a co-organizer of the same Service (any of them can claim it if the lead's profile is deactivated); and account-less door staff use a revocable check-in link.
 
 ## Not yet specified
 

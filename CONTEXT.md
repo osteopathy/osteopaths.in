@@ -69,7 +69,7 @@ An Event whose organizer turned off public listing. It is not shown on any profi
 _Avoid_: private event, invite-only event (there is no access control)
 
 **Event organizer**:
-A Service provider who runs an Event, as lead organizer, co-organizer, or a listed speaker, facilitator, or instructor. Lead organizers and co-organizers manage the Event and its Registrations; the other roles are only listed publicly.
+A Service provider who runs an Event, as lead organizer, co-organizer, coordinator, or a listed speaker, facilitator, or instructor. Lead organizers and co-organizers manage the Event and its Registrations; a coordinator only checks people in and marks Attendance; the other roles are only listed publicly. Each person also has a free display title shown on the Event page (for example "Attending physician"). An outside speaker who is not a provider can be listed by name, title, and short bio but has no access.
 _Avoid_: host, owner
 
 **Registration**:

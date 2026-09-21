@@ -80,6 +80,10 @@ _Avoid_: attendee before the Registration is approved, client (a Client is a pro
 A person a Registrant brings along on their Registration (a plus-one). A Companion holds a place and pays the Event price but is not a Registrant: they have no Registration of their own, are checked in individually, and their attendance never makes them a Returning registrant. Screens may call them guests.
 _Avoid_: guest (that means an account-less person registering, not a plus-one), attendee, plus-one in code
 
+**Attendance**:
+An organizer's mark that one person (a Registrant or a Companion) was present at one session of an Event, recorded with who marked it and when. A person has attended an Event when present at any session, and has completed it when present at every required session, unless an organizer overrides completion.
+_Avoid_: check-in when the record itself is meant, no-show (there is no separate absent mark)
+
 **Returning registrant**:
 A Registrant whose email and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. An Event in the returning-registrants approval mode approves them on submit and reviews first-timers.
 _Avoid_: repeat client, member

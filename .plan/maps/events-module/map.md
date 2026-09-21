@@ -44,6 +44,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Prototype the Registration Dialog and the Event Page](tickets/07-registration-experience-prototype.md): registration is a stepped dialog on both the profile card and the event page, with the outcome forecast on the button and inside the form (worded generically in returning-registrants mode until submit) and a result screen with a private link, WhatsApp handoff and cancel; the prototype is captured on the throwaway branch `prototype/events-registration`.
 
+- [Define the Organizer's Attendee Management Workflow](tickets/08-attendee-management.md): lead organizers and co-organizers get an attendee list (filters, search, CSV export), a per-session attendance screen and an add-a-registration form; approve and mark-present can be bulk, reject and cancel carry a reason the registrant sees, attendance is per person per session (attended is present at any session, completed is derived with an override), and every action records who and when.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

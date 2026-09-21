@@ -53,3 +53,5 @@ Reasons for rejecting or cancelling are shown to the Registrant on their private
 - Paid registration: cancelling on someone's behalf flags a refund; removing a Companion leaves the payment unchanged.
 
 **Updated by the guest self-service ticket.** Registration detail gains a "re-issue private link" action for lead organizers and co-organizers: it creates a new link, the old one stops working, and the organizer passes it on. This is how a guest who lost their link gets a new one.
+
+**Updated by the paid-events sequencing ticket.** Registration detail also gains "mark payment received" and "mark refunded" for lead organizers and co-organizers, because paid events take payment directly and the platform only records status.

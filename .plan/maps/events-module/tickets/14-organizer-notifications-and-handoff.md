@@ -34,3 +34,5 @@ The platform has no way to send anything: no email, SMS or push sender exists, t
 - Event lifecycle: the cancel and postpone flows hand the organizer that announcement text.
 - Guest self-service: the page shows the banner and the "Message the organizer" button.
 - Paid registration: a failed payment raises an organizer notice.
+
+**Updated by the paid-events sequencing ticket.** Because paid events take payment directly, a guest tapping "I've paid" raises an organizer notice. The "payment failed" notice only applies once online collection is switched on.

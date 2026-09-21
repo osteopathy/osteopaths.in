@@ -68,6 +68,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define the Door-staff Check-in Link](tickets/19-door-staff-check-in-link.md): a lead-created, named, revocable link (up to five per Event, at `/events/<slug>/check-in/<token>`) shows names, parties and the last four phone digits, marks people present, adds named walk-ins and enters the headcount but only sees pending and waitlisted people; it works from 24 hours before to 24 hours after the sessions, is protected by a hashed token, rate limiting and instant revocation, and every action is recorded as "via link: <name>".
 
+- [Define the Schema Changes and Data Migration](tickets/15-schema-changes-and-migration.md): the event tables are rebuilt (no events exist; a guard aborts if any do) with table-by-table changes tied to their tickets, unused columns kept inert, one primary Service row per Event, Registrations that restrict deletion with a trigger protecting paid ones, and new tables for Companions, attendance, the action log, registration and check-in links, Certificates, the activity feed and rate limiting.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

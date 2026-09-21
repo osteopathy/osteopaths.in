@@ -31,7 +31,7 @@ There is a decision on whether registration is optional per Event, the list of E
 | Camp | free health or community camp, walk-ins expected | free, auto-approve, no capacity, Companions on, one session |
 | Workshop | one focused learning session | manual approval, capacity blank, Companions off, one session |
 | Program | multi-day retreat or course | manual approval, one required session per day, Companions off, waitlist on |
-| Talk | seminar, webinar, conference, meetup | auto-approve, Companions off, one session |
+| Talk | seminar, webinar, conference | auto-approve, Companions off, one session |
 | Other | anything else | nothing prefilled |
 
 Prefills are applied only when the type is first chosen on a new draft and never overwrite a value the organizer already typed. Changing the type afterwards does not re-apply them.

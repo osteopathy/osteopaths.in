@@ -41,3 +41,5 @@ An Event is `draft`, `published`, `postponed` or `cancelled`. `completed` is not
 - Guest self-service: a Registrant must be able to cancel while an Event is postponed, whatever the normal self-cancel cutoff.
 - Sessions and schedule: republishing a postponed Event requires new dates; editing dates or venue after Registrations exist is not settled here.
 - With no way to message guests, the page banner is the only notice of a cancellation or postponement, so the event page and each guest's link must show the current status.
+
+**Refined by the schema changes ticket.** Deletion is also refused while any valid Certificate exists for the Event, since a Certificate's purpose is to stay verifiable. The guard is a foreign key restrict plus a database trigger on Registrations with a payment record, and the application deletes the unpaid Registrations itself inside one transaction.

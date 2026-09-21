@@ -32,6 +32,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 ## Decisions so far
 
+- [Survey How Appointment Payments Can Be Reused for Event Registrations](tickets/04-payments-reuse-survey.md): the Razorpay mechanics are reusable but every stored payment is keyed to an Appointment, and the payment foundation has gaps (the refund path never runs, coupons are never redeemed, no provider connection can be activated); per-head pricing with guests is the biggest risk.
+
 ## Not yet specified
 
 - **Public discovery beyond the profile and event page.** A per-Service events listing, a hub view, search, or a calendar. Suspected but not sharp until the event–Service linkage is decided.

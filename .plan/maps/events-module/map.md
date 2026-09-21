@@ -34,6 +34,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Survey How Appointment Payments Can Be Reused for Event Registrations](tickets/04-payments-reuse-survey.md): the Razorpay mechanics are reusable but every stored payment is keyed to an Appointment, and the payment foundation has gaps (the refund path never runs, coupons are never redeemed, no provider connection can be activated); per-head pricing with guests is the biggest risk.
 
+- [Survey the Appointment Booking Flow and Public-Page Conventions](tickets/05-appointment-flow-survey.md): the dialog shell and several patterns carry over, but capacity and a waitlist, any way to notify a guest (there is no email, SMS or push sender), and guest self-cancel are all new; `/events/<slug>` should not collide structurally, but nothing reserves the name `events`.
+
 ## Not yet specified
 
 - **Public discovery beyond the profile and event page.** A per-Service events listing, a hub view, search, or a calendar. Suspected but not sharp until the event–Service linkage is decided.

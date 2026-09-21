@@ -6,7 +6,7 @@ blocked_by: [02, 05]
 
 ## Question
 
-Registrants have no account, so nothing ties them to their Registration after they submit it. Appointments handle this with replay handling and a payment capability link.
+Registrants have no account, so nothing ties them to their Registration after they submit it. Appointments handle this with replay handling and a payment capability link. The appointment-flow survey found there is no client cancel path for appointments at all (the cancellation cutoff is only a refund threshold, and `withdrawn` is never set), and the codebase has no email, SMS or push sender, so guest self-cancel is new work rather than something to carry over.
 
 How does a guest come back to see the status of their Registration, complete a payment, or cancel? Is it a private link sent after registering (and how is it delivered, given email reminders are out of scope), or something else? What can they do from it, and what is the self-cancel cutoff (an organizer setting, like the appointment cancellation cutoff), including for paid Events and for guests? What stops someone else guessing or reusing the link?
 

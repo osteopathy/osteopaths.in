@@ -80,6 +80,10 @@ _Avoid_: booking, ticket, appointment
 The person a Registration is for, who need not be a User.
 _Avoid_: attendee before the Registration is approved, client (a Client is a provider's private record)
 
+**Attendance mode**:
+For a hybrid Event, how a Registration attends: in person or online. The Registrant chooses it once at registration and the whole party attends that way; each mode can have its own price, and both draw on one shared capacity. It decides which details the Registration sees: the address, or the join link once approved.
+_Avoid_: ticket type, format (an Event's format is in-person, virtual, or hybrid)
+
 **Companion**:
 A person a Registrant brings along on their Registration (a plus-one). A Companion holds a place and pays the Event price but is not a Registrant: they have no Registration of their own, are checked in individually, and their attendance never makes them a Returning registrant. Screens may call them guests.
 _Avoid_: guest (that means an account-less person registering, not a plus-one), attendee, plus-one in code

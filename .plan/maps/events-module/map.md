@@ -52,6 +52,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Co-organizers and Speakers](tickets/11-co-organizers-and-speakers.md): each person has a permission role (lead, co-organizer, coordinator with check-in only, or listed-only) and a free display title; only the lead invites and reshapes the team, providers accept an invitation and outside speakers are typed in; the lead role passes to a co-organizer of the same Service (any of them can claim it if the lead's profile is deactivated); and account-less door staff use a revocable check-in link.
 
+- [Define Sessions and the Event Schedule](tickets/12-sessions-and-schedule.md): times are entered in the event's own time zone and shown with the viewer's local time; the event window is entered separately and every session must fit inside it; a cancelled session stays listed and is left out of completion; the address is public and the join link is shown once approved; a hybrid event has an attendance mode the registrant chooses once, with a price per mode and one shared capacity; and sessions may override the venue or link but not the format.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

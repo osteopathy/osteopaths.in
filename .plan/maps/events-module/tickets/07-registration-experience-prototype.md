@@ -37,3 +37,5 @@ The prototype is captured on the throwaway branch `prototype/events-registration
 - The private link, cancelling, and how the profile card can recognise a returning visitor's own registration: showing "your status" on the card needs the browser to remember a token, which is for the guest self-service ticket.
 - The WhatsApp handoff: for the notifications and handoff ticket.
 - Venue and join-link disclosure: the prototype assumed the exact venue and link appear only once a registration is approved. The schedule ticket, which is still open, must confirm that rule.
+
+**Updated by the schedule ticket.** The exact address is public for an in-person Event; only the join link is shown once approved. A hybrid Event adds a step where the Registrant chooses In person or Online. The result screen's "shared once you're approved" wording therefore applies to the join link, not the address.

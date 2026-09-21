@@ -88,6 +88,10 @@ _Avoid_: ticket type, format (an Event's format is in-person, virtual, or hybrid
 A person a Registrant brings along on their Registration (a plus-one). A Companion holds a place and pays the Event price but is not a Registrant: they have no Registration of their own, are checked in individually, and their attendance never makes them a Returning registrant. Screens may call them guests.
 _Avoid_: guest (that means an account-less person registering, not a plus-one), attendee, plus-one in code
 
+**Event contact**:
+The contact an organizer types in for an Event (a WhatsApp number, phone number, or email), falling back to the lead organizer's profile contact. A Registrant sees it only after registering, as a "Message the organizer" button; it is never shown on the public Event page.
+_Avoid_: helpline (unless the Event's contact is one), support contact
+
 **Registration link**:
 The private, unguessable link a Registrant is given when they register, which opens their registration page. It is their only access, since there is no account and no email: it shows their status, the join link once approved, and their party's Certificates, and lets them pay, cancel, and remove Companions on a free Event. It is stored hashed so it can be revoked, works until a year after the Event ends, and is re-issued by an organizer if lost.
 _Avoid_: booking link, magic link (nothing is emailed), login

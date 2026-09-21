@@ -56,6 +56,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define How a Guest Manages Their Registration](tickets/13-guest-self-service.md): a guest gets a private registration page through a stored, revocable random link (valid until a year after the event, remembered in their browser, re-issued by an organizer if lost); on it they view status and reasons, see the join link, pay, cancel until an organizer-set cutoff, remove companions on a free event and collect certificates; a duplicate submit reveals nothing but that the email is registered; and registration is rate limited.
 
+- [Define Organizer Notifications and the Contact Handoff](tickets/14-organizer-notifications-and-handoff.md): with no sender in the platform, organizers get an in-app activity feed and badge (approvals needed, cancellations, full, payment failed), guests see status on their own page with a WhatsApp click-to-chat button an organizer taps to send, event-wide changes use a banner plus a copyable announcement, and each event has an organizer-typed contact shown only after registering; platform-sent WhatsApp is designed for but built later.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
@@ -73,3 +75,4 @@ A complete specification for the events module, with its key decisions locked: p
 
 - Recurring events. The schema has a recurrence field, but repeating events are not part of this effort.
 - Email reminders to registrants. Left for a later effort; the organizer notification and contact handoff stay in scope.
+- Platform-sent WhatsApp messages on an organizer's behalf. Wanted eventually and configurable, but built in a later effort; the notice types are defined so a sender can plug in. It brings guest opt-in, pre-approved templates, cost and number ownership. See [Define Organizer Notifications and the Contact Handoff](tickets/14-organizer-notifications-and-handoff.md).

@@ -27,7 +27,7 @@ A complete specification for the events module, with its key decisions locked: p
 - Registrants are guests (name, phone, email), like appointments. The registration's user link becomes optional; signed-in users get their details prefilled.
 - Permissions are by role: lead organizer and co-organizers edit the event and manage attendees; speakers, facilitators and instructors are listed only; only the lead organizer cancels or deletes.
 - A registration covers the whole event, one capacity and one price. Sessions are its agenda.
-- Guests (plus-ones) and certificates are in scope.
+- Guests (plus-ones) and certificates are in scope. Plus-ones are called **Companions** in the glossary and code; tickets written earlier still say "guests" and mean the same thing, while "guest registration" means a registration made without an account.
 - Earlier decisions to reuse, not reopen: the `payment-settings` map (payment timing, provider connection, ledger, refunds, coupons) and the `multi-service-platform` maps (Services).
 
 ## Decisions so far
@@ -39,6 +39,8 @@ A complete specification for the events module, with its key decisions locked: p
 - [Define the Event Lifecycle](tickets/01-event-lifecycle.md): an Event is draft, published, postponed or cancelled (completed is derived from the end time); cancelling cancels every active Registration and keeps a Cancelled page, postponing keeps them and pauses registering, and deletion is allowed with a warning but blocked once any Registration has a payment record.
 
 - [Define the Registration Lifecycle and Capacity Rules](tickets/02-registration-lifecycle-and-capacity.md): a Registration is pending, approved, waitlisted, rejected or cancelled; each Event is auto-approve, manual or returning-registrants; pending and approved hold places via one atomic conditional update; the waitlist has an optional cap and a per-event promotion setting; one active Registration per email, and a rejection blocks that email or phone for the Event.
+
+- [Define Companions (Plus-ones)](tickets/03-guests-plus-ones.md): Companions are off by default per event; a party is all-or-nothing and promotion takes the first waitlisted party that fits; each Companion pays the event price, needs only a name, and is checked in individually; on a free event a registrant can remove Companions, on a paid event only the organizer can, settling money offline.
 
 ## Not yet specified
 

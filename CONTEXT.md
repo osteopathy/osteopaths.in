@@ -69,12 +69,16 @@ A Service provider who runs an Event, as lead organizer, co-organizer, or a list
 _Avoid_: host, owner
 
 **Registration**:
-A Registrant's request to attend one Event, made as a guest with a name, phone number, and email. It moves through approval, waitlist, payment, and attendance, and may bring guests.
+A Registrant's request to attend one Event, made without an account, with a name, phone number, and email. It moves through approval, waitlist, payment, and attendance, and may bring Companions. Its party is the Registrant plus their Companions, and the party holds places together.
 _Avoid_: booking, ticket, appointment
 
 **Registrant**:
 The person a Registration is for, who need not be a User.
 _Avoid_: attendee before the Registration is approved, client (a Client is a provider's private record)
+
+**Companion**:
+A person a Registrant brings along on their Registration (a plus-one). A Companion holds a place and pays the Event price but is not a Registrant: they have no Registration of their own, are checked in individually, and their attendance never makes them a Returning registrant. Screens may call them guests.
+_Avoid_: guest (that means an account-less person registering, not a plus-one), attendee, plus-one in code
 
 **Returning registrant**:
 A Registrant whose email and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. An Event in the returning-registrants approval mode approves them on submit and reviews first-timers.

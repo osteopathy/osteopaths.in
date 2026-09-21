@@ -10,6 +10,8 @@ Registrants have no account, so nothing ties them to their Registration after th
 
 How does a guest come back to see the status of their Registration, complete a payment, or cancel? Is it a private link sent after registering (and how is it delivered, given email reminders are out of scope), or something else? What can they do from it, and what is the self-cancel cutoff (an organizer setting, like the appointment cancellation cutoff), including for paid Events and for guests? What stops someone else guessing or reusing the link?
 
+The event lifecycle decision adds two requirements: a Registrant must be able to cancel while an Event is postponed whatever the normal cutoff, and the guest's link must show the Event's current status (Cancelled, Postponed), since with no way to message guests that page is the only notice.
+
 ## Done when
 
 There is a way for a guest to reach their Registration, a list of what they can do there, a self-cancel cutoff rule, and a link-security rule.

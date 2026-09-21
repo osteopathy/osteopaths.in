@@ -36,7 +36,12 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Survey the Appointment Booking Flow and Public-Page Conventions](tickets/05-appointment-flow-survey.md): the dialog shell and several patterns carry over, but capacity and a waitlist, any way to notify a guest (there is no email, SMS or push sender), and guest self-cancel are all new; `/events/<slug>` should not collide structurally, but nothing reserves the name `events`.
 
+- [Define the Event Lifecycle](tickets/01-event-lifecycle.md): an Event is draft, published, postponed or cancelled (completed is derived from the end time); cancelling cancels every active Registration and keeps a Cancelled page, postponing keeps them and pauses registering, and deletion is allowed with a warning but blocked once any Registration has a payment record.
+
 ## Not yet specified
+
+- **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
+- **Editing dates, venue or price after Registrations exist.** The lifecycle fixes what postponing and republishing do but not how a material edit reaches guests when there is no way to message them.
 
 - **Public discovery beyond the profile and event page.** A per-Service events listing, a hub view, search, or a calendar. Suspected but not sharp until the event–Service linkage is decided.
 - **Sharing and SEO.** Open Graph image, structured event data, and event cover images.

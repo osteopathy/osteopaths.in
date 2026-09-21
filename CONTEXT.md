@@ -84,6 +84,14 @@ _Avoid_: guest (that means an account-less person registering, not a plus-one), 
 An organizer's mark that one person (a Registrant or a Companion) was present at one session of an Event, recorded with who marked it and when. A person has attended an Event when present at any session, and has completed it when present at every required session, unless an organizer overrides completion.
 _Avoid_: check-in when the record itself is meant, no-show (there is no separate absent mark)
 
+**Certificate**:
+A public, printable page issued by an organizer to one person (a Registrant or a Companion) who completed an Event, reached by its own unguessable link. It names the lead organizer as issuer of record and any Signatories, shows whether it is valid or withdrawn, and can be corrected in place, with a "corrected on" note.
+_Avoid_: diploma, badge, credential (a Credential is a provider's own qualification record)
+
+**Signatory**:
+A person a Certificate is presented by: an organizer who took part in the Event, or a guest of honour typed in with a name and a title, whom the organizer confirms agreed to be named. A guest of honour is usually not a User and is not kept as a profile.
+_Avoid_: issuer (the lead organizer is the issuer of record), signer
+
 **Returning registrant**:
 A Registrant whose email and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. An Event in the returning-registrants approval mode approves them on submit and reviews first-timers.
 _Avoid_: repeat client, member

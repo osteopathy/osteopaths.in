@@ -46,6 +46,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define the Organizer's Attendee Management Workflow](tickets/08-attendee-management.md): lead organizers and co-organizers get an attendee list (filters, search, CSV export), a per-session attendance screen and an add-a-registration form; approve and mark-present can be bulk, reject and cancel carry a reason the registrant sees, attendance is per person per session (attended is present at any session, completed is derived with an override), and every action records who and when.
 
+- [Define Certificates](tickets/09-certificates.md): a certificate is a public, printable web page with an unguessable link, issued by lead organizers and co-organizers in bulk or singly to every Registrant and Companion who completed the event; the lead organizer is issuer of record and signatories are any mix of organizers and typed-in guests of honour (with an agreement tick); it can be edited in place with a "corrected on" note or withdrawn with a reason.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
@@ -56,7 +58,7 @@ A complete specification for the events module, with its key decisions locked: p
 - **Provider analytics for events.** Registrations and page views in the analytics module.
 - **Platform admin oversight.** Whether admins can cancel or unlist events, and how that reaches the audit log.
 - **Registrant data handling.** Retention and deletion of guest registrations, since registrants have no account.
-- **Certificate production.** The template, file format and verification, once certificate eligibility is decided.
+- **Certificate page design.** The visual template and print layout of the Certificate page, and whether the withdrawal reason is shown publicly. The form (a printable web page), eligibility, issuing, signatories and verification are decided.
 - **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map once the decision tickets are resolved.
 
 ## Out of scope

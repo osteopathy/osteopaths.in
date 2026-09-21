@@ -10,6 +10,8 @@ Each Event gets its own shareable public page. The appointment-flow survey found
 
 Is `/events/<slug>` the right public path, or should it live somewhere else? Should a bare `/events` exist, and if so what is on it? Which names become reserved (`events`, and what else that is already a static sibling), how is that enforced for Service slugs and usernames, and what happens if such a Service or username already exists in the data? Event slugs are globally unique today and carry a timestamp suffix: is that the public identifier, and what happens to an Event's URL if its title changes or it is cancelled? Where does the canonical origin come from, given `SITE_ORIGIN` is hard-coded to localhost in five places?
 
+The certificates decision adds a second public path: each Certificate has its own unguessable public page (carrying a person's name, so it should stay out of search indexes). That path needs a home and a reserved word alongside the event page's, and the same canonical-origin answer.
+
 ## Done when
 
 There is a decided public URL and slug rule, a reserved-name rule with its enforcement points and a check for existing rows, a rule for what a cancelled or renamed Event's URL does, and a decision on the canonical origin.

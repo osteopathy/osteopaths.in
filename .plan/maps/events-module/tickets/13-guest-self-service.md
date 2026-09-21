@@ -57,3 +57,5 @@ A cancelled or rejected Registration stays viewable, read-only, with its reason,
 - Schema changes: a private-link token record (hash, created, expires, revoked or replaced), a per-event cancel cutoff in hours, and a way to rate limit registrations.
 - Public event URL: the private page needs its own path and reserved word, and must be kept out of search indexes.
 - Door-staff check-in link: a separate capability with the same security shape (unguessable, revocable, expiring).
+
+**Updated by the paid registration ticket.** On a paid Event the guest's page also shows the payment deadline, the registration fee, and the refund a cancellation would give before they confirm it.

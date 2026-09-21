@@ -55,3 +55,5 @@ Reasons for rejecting or cancelling are shown to the Registrant on their private
 **Updated by the guest self-service ticket.** Registration detail gains a "re-issue private link" action for lead organizers and co-organizers: it creates a new link, the old one stops working, and the organizer passes it on. This is how a guest who lost their link gets a new one.
 
 **Updated by the paid-events sequencing ticket.** Registration detail also gains "mark payment received" and "mark refunded" for lead organizers and co-organizers, because paid events take payment directly and the platform only records status.
+
+**Updated by the paid registration ticket.** Registration detail also gains "mark payment not received" (a claimed payment goes back to due), a no-show cancellation that follows the Event's no-show refund setting, and the computed refund amount shown before an organizer marks a refund done.

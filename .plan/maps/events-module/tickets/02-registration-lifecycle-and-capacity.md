@@ -60,3 +60,5 @@ Whether promotion may skip a party that does not fit and take a smaller one behi
 - Schema changes: an approval-mode column with three values (the schema has only a yes/no approval switch), a promotion setting, an optional waitlist cap, a held-places counter, and a way to look up earlier attended Registrations by email and phone.
 
 **Refined by the guest self-service ticket.** A duplicate submit no longer "returns the existing one". It creates no second Registration and shows only that the email is already registered, with no link, status or details (except in the browser that holds the token), so typing someone else's email reveals nothing.
+
+**Refined by the paid registration ticket.** A paid Registration has one more way to become `cancelled`: its unpaid hold runs out (the guest has not tapped "I've paid" within the organizer's set hours). It frees the places, and the release happens lazily since there is no scheduler.

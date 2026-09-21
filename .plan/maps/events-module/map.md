@@ -60,6 +60,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Decide Whether Paid Events Wait for the Payment Foundation](tickets/16-paid-events-sequencing.md): paid events launch now with payment directly to the organizer (instructions, the guest taps "I've paid", an organizer confirms), refunds are the organizer's and flagged as owed, online collection is specified now and switched on later, and fixing the payment foundation is a separate effort.
 
+- [Define Paid Registration Rules](tickets/06-paid-registration-rules.md): everyone in a party pays the event price (per attendance mode on a hybrid event), payment is asked for on approval, an unpaid place is held for organizer-set hours unless the guest has tapped "I've paid", and a refund is owed in full except that a fixed per-person registration fee is kept when a guest cancels before the cutoff (and, per event, on a no-show); early-bird and coupons are out, and the online rules are specified for later.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

@@ -13,3 +13,48 @@ How does the approval mode map to these statuses? What counts against capacity: 
 ## Done when
 
 There is a state diagram of Registration statuses with the trigger for every transition, a capacity-counting rule, a waitlist-promotion rule, and a duplicate rule.
+
+## Answer
+
+A Registration is `pending`, `approved`, `waitlisted`, `rejected` or `cancelled`. Where it lands on submit depends on the Event's approval mode and its capacity; where it goes afterwards depends on who acts.
+
+**Approval modes (one per Event).**
+- **Auto-approve:** a Registration that fits is `approved` on submit.
+- **Manual:** it lands `pending` until an organizer approves or rejects it.
+- **Returning registrants:** a Registrant who qualifies as returning is `approved` on submit; a first-timer lands `pending` for review. A **returning registrant** is one whose email (compared case-insensitively) and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. The match is on typed details that nothing verifies, so it can still be gamed by someone who knows both; the organizer can cancel any Registration afterwards. The mode only works where organizers record attendance, so it depends on the attendee-management ticket.
+
+In every mode, a Registration that does not fit is `waitlisted`.
+
+**Capacity.** A place is held by every `pending` and `approved` Registration, sized by its party (the Registrant plus any guests; the guest rules belong to the guests ticket). Rejecting or cancelling a `pending` or `approved` Registration frees its places; a `waitlisted` one holds none, so approving a pending Registration never fails for lack of room. The check is one conditional update that adds the party size to the Event's held-places counter only if it still fits within the maximum capacity, so it does not depend on the transaction behaviour the appointment survey could not verify. No maximum means unlimited and no waitlist. The waitlist can have an optional per-event cap; once it is full, registration closes. Waitlisted Registrations are ordered by when they registered.
+
+**Waitlist promotion.** One per-event setting, `Automatic` or `By organizer`, defaulting from the approval mode: auto-approve defaults to Automatic, manual to By organizer, returning registrants to Automatic. When a place frees up:
+- **Automatic** promotes, in order, only those who would have been approved on submit (any waitlisted Registration in auto-approve mode; returning registrants in the returning mode). Anyone else stays waitlisted until an organizer acts.
+- **By organizer:** nothing moves on its own. An organizer promotes a waitlisted Registration straight to `approved`, since their action is the review.
+Whether promotion may skip a party that does not fit and take a smaller one behind it is left to the guests ticket.
+
+**Registration window.** Registering is open while the Event is published, the organizer has not closed it, and it is before the registration deadline, or before the Event starts if there is no deadline. The organizer can close or reopen registration by hand, which overrides the automatic closing time. A full Event goes to the waitlist rather than closing. Derived from the lifecycle decision rather than chosen here: a draft, postponed, cancelled or already-ended Event accepts no registrations, and while an Event is postponed automatic promotion is paused (organizer actions still work).
+
+**Duplicates.** One active Registration (`pending`, `approved` or `waitlisted`) per email per Event. A second submit with that email returns the existing one instead of creating another. A `cancelled` Registration does not block registering again. A `rejected` one stands for that Event: the same email or phone cannot submit again.
+
+**Transitions.**
+
+| From | To | Trigger | Places |
+|---|---|---|---|
+| (submit) | approved | auto-approve mode, or returning registrant in the returning mode, and it fits | taken |
+| (submit) | pending | manual mode, or a first-timer in the returning mode, and it fits | taken |
+| (submit) | waitlisted | it does not fit and the waitlist has room | none |
+| (submit) | refused | registration closed, waitlist full, duplicate active, or previously rejected | none |
+| pending | approved | organizer approves | already held |
+| pending | rejected | organizer rejects, with a reason | freed |
+| waitlisted | approved | automatic promotion (Automatic setting, qualifying) or organizer promotes | taken |
+| pending, approved | cancelled | Registrant cancels (rules in the guest self-service ticket), organizer cancels, or the Event is cancelled | freed |
+| waitlisted | cancelled | Registrant or organizer cancels, or the Event is cancelled | none |
+
+`rejected` and `cancelled` are final for that Registration. Only the lead organizer and co-organizers approve, reject, promote and cancel on someone's behalf.
+
+**Consequences for other tickets.**
+- Guests: party size, and whether promotion may skip a party that does not fit.
+- Paid registration: a `pending` unpaid Registration holds places, so a hold-and-expiry rule is needed.
+- Attendee management: organizers need approve, reject, promote, cancel, and marking attendance, which the returning mode depends on.
+- Guest self-service and notifications: nothing can tell a waitlisted guest they got in, so the guest's link must show the current status.
+- Schema changes: an approval-mode column with three values (the schema has only a yes/no approval switch), a promotion setting, an optional waitlist cap, a held-places counter, and a way to look up earlier attended Registrations by email and phone.

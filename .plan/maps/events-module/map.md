@@ -38,6 +38,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define the Event Lifecycle](tickets/01-event-lifecycle.md): an Event is draft, published, postponed or cancelled (completed is derived from the end time); cancelling cancels every active Registration and keeps a Cancelled page, postponing keeps them and pauses registering, and deletion is allowed with a warning but blocked once any Registration has a payment record.
 
+- [Define the Registration Lifecycle and Capacity Rules](tickets/02-registration-lifecycle-and-capacity.md): a Registration is pending, approved, waitlisted, rejected or cancelled; each Event is auto-approve, manual or returning-registrants; pending and approved hold places via one atomic conditional update; the waitlist has an optional cap and a per-event promotion setting; one active Registration per email, and a rejection blocks that email or phone for the Event.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

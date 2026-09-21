@@ -76,6 +76,14 @@ _Avoid_: booking, ticket, appointment
 The person a Registration is for, who need not be a User.
 _Avoid_: attendee before the Registration is approved, client (a Client is a provider's private record)
 
+**Returning registrant**:
+A Registrant whose email and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. An Event in the returning-registrants approval mode approves them on submit and reviews first-timers.
+_Avoid_: repeat client, member
+
+**Waitlist**:
+The ordered queue of Registrations that did not fit within an Event's capacity, promoted into a place automatically or by an organizer, according to the Event's promotion setting.
+_Avoid_: standby, overflow
+
 ## Public presence
 
 **Public profile**:

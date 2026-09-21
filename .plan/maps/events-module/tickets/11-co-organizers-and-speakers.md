@@ -12,6 +12,8 @@ How does a provider get added: does the lead organizer pick any provider on the 
 
 The attendee-management decision also leaves one role question open: whether a `coordinator` may check people in and mark attendance (the door-desk job) or is listed only, since that ticket gave attendee management to lead organizers and co-organizers alone.
 
+The Service linkage decision fixes an Event's Service (the lead organizer's profile's Service) once it is published, and says a Service's status does not affect its Events. So when the lead organizer changes or their profile is deactivated, succession has to keep the Event's Service consistent, and the Event page will show organizers whose profile may be hidden. This ticket must also decide whether the Event page links to an organizer's profile and which profiles list the Event.
+
 ## Done when
 
 There is an add-and-accept flow, a role-change and removal rule, a lead-organizer succession rule, and a public display rule, including which profiles show the Event.

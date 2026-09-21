@@ -64,6 +64,10 @@ _Avoid_: lead, inquiry
 A scheduled gathering (a workshop, seminar, webinar, and so on) run by one or more Service providers, which many people register to attend. Unlike an Appointment it has many attendees, its own capacity and price, and a public page. A multi-session Event is one Event with an agenda of dated sessions, registered for as a whole.
 _Avoid_: class, session when the whole Event is meant, appointment
 
+**Unlisted event**:
+An Event whose organizer turned off public listing. It is not shown on any profile or listing and is kept out of search indexes, but anyone with its link can open its page and register.
+_Avoid_: private event, invite-only event (there is no access control)
+
 **Event organizer**:
 A Service provider who runs an Event, as lead organizer, co-organizer, or a listed speaker, facilitator, or instructor. Lead organizers and co-organizers manage the Event and its Registrations; the other roles are only listed publicly.
 _Avoid_: host, owner

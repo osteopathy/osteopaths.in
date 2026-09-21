@@ -48,6 +48,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Certificates](tickets/09-certificates.md): a certificate is a public, printable web page with an unguessable link, issued by lead organizers and co-organizers in bulk or singly to every Registrant and Companion who completed the event; the lead organizer is issuer of record and signatories are any mix of organizers and typed-in guests of honour (with an agreement tick); it can be edited in place with a "corrected on" note or withdrawn with a reason.
 
+- [Define Event–Service Linkage and Visibility](tickets/10-service-linkage-and-visibility.md): an event belongs to one Service, the lead organizer's profile's, fixed once published; there is no cross-service audience for now; a Service's status never affects its events; private events are unlisted (reachable by link, kept off profiles, listings and search); and there is no existing event data to migrate.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
@@ -56,7 +58,7 @@ A complete specification for the events module, with its key decisions locked: p
 - **Public discovery beyond the profile and event page.** A per-Service events listing, a hub view, search, or a calendar. Suspected but not sharp until the event–Service linkage is decided.
 - **Sharing and SEO.** Open Graph image, structured event data, and event cover images.
 - **Provider analytics for events.** Registrations and page views in the analytics module.
-- **Platform admin oversight.** Whether admins can cancel or unlist events, and how that reaches the audit log.
+- **Platform admin oversight.** Whether admins can cancel or unlist events, and how that reaches the audit log. It matters more because a Service's status does not affect its Events, so today an admin has no lever over an Event at all.
 - **Registrant data handling.** Retention and deletion of guest registrations, since registrants have no account.
 - **Certificate page design.** The visual template and print layout of the Certificate page, and whether the withdrawal reason is shown publicly. The form (a printable web page), eligibility, issuing, signatories and verification are decided.
 - **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map once the decision tickets are resolved.

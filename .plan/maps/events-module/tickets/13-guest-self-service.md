@@ -12,6 +12,8 @@ How does a guest come back to see the status of their Registration, complete a p
 
 The event lifecycle decision adds two requirements: a Registrant must be able to cancel while an Event is postponed whatever the normal cutoff, and the guest's link must show the Event's current status (Cancelled, Postponed), since with no way to message guests that page is the only notice.
 
+The registration prototype settled that the profile card shows a returning visitor their own registration status ("View my registration"), and that the result screen carries a private link with Copy, a WhatsApp handoff and a Cancel action. Recognising a visitor on the card without an account needs the browser to remember a token, so this ticket must decide that as well.
+
 ## Done when
 
 There is a way for a guest to reach their Registration, a list of what they can do there, a self-cancel cutoff rule, and a link-security rule.

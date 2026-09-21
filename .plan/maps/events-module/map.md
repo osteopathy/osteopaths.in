@@ -42,6 +42,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define Companions (Plus-ones)](tickets/03-guests-plus-ones.md): Companions are off by default per event; a party is all-or-nothing and promotion takes the first waitlisted party that fits; each Companion pays the event price, needs only a name, and is checked in individually; on a free event a registrant can remove Companions, on a paid event only the organizer can, settling money offline.
 
+- [Prototype the Registration Dialog and the Event Page](tickets/07-registration-experience-prototype.md): registration is a stepped dialog on both the profile card and the event page, with the outcome forecast on the button and inside the form (worded generically in returning-registrants mode until submit) and a result screen with a private link, WhatsApp handoff and cancel; the prototype is captured on the throwaway branch `prototype/events-registration`.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

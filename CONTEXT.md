@@ -112,6 +112,10 @@ _Avoid_: diploma, badge, credential (a Credential is a provider's own qualificat
 A person a Certificate is presented by: an organizer who took part in the Event, or a guest of honour typed in with a name and a title, whom the organizer confirms agreed to be named. A guest of honour is usually not a User and is not kept as a profile.
 _Avoid_: issuer (the lead organizer is the issuer of record), signer
 
+**Walk-in**:
+A person who turns up at an Event without having registered. An organizer either adds them as a named Registration on the spot (approved and marked present, so they can get a Certificate) or records them only in an unnamed headcount, kept once for the Event or per session, which is for reporting and never affects capacity.
+_Avoid_: drop-in, on-the-spot registrant
+
 **Returning registrant**:
 A Registrant whose email and phone both match an earlier Registration that was marked attended at an Event run by the lead organizer or a co-organizer of this Event. An Event in the returning-registrants approval mode approves them on submit and reviews first-timers.
 _Avoid_: repeat client, member

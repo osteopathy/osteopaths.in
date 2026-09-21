@@ -64,6 +64,8 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define the Public Event URL and Reserved Names](tickets/17-public-event-url-and-reserved-names.md): the event page is `/events/<slug>`, a registration's private page is `/events/<slug>/r/<token>` and a certificate is `/certificates/<id>`; one shared reserved-name list is enforced for usernames and Service slugs; a slug is fixed at first publish; one configured site origin replaces the five hard-coded localhost values; only listed published or postponed events are indexed; and `/events` is a public list with filters and a Past events view.
 
+- [Define Event Types and Whether Registration Is Required](tickets/18-event-types-and-registration-required.md): registration is always required for every Event (an open-door camp is free, auto-approve and unlimited); people who turn up are added as named walk-ins or counted in an unnamed headcount (per Event or per session, reporting only); capacity may be empty for unlimited; and the types are Camp, Workshop, Program, Talk and Other, prefilling starting values only.
+
 ## Not yet specified
 
 - **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.

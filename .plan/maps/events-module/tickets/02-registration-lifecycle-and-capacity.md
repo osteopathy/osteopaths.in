@@ -62,3 +62,5 @@ Whether promotion may skip a party that does not fit and take a smaller one behi
 **Refined by the guest self-service ticket.** A duplicate submit no longer "returns the existing one". It creates no second Registration and shows only that the email is already registered, with no link, status or details (except in the browser that holds the token), so typing someone else's email reveals nothing.
 
 **Refined by the paid registration ticket.** A paid Registration has one more way to become `cancelled`: its unpaid hold runs out (the guest has not tapped "I've paid" within the organizer's set hours). It frees the places, and the release happens lazily since there is no scheduler.
+
+**Refined by the event types ticket.** Capacity may be left empty, meaning unlimited: no places are counted, the conditional update is skipped and there is no waitlist. An organizer-added walk-in may exceed a set capacity and is flagged "over capacity"; guests registering themselves always respect it.

@@ -57,3 +57,5 @@ Reasons for rejecting or cancelling are shown to the Registrant on their private
 **Updated by the paid-events sequencing ticket.** Registration detail also gains "mark payment received" and "mark refunded" for lead organizers and co-organizers, because paid events take payment directly and the platform only records status.
 
 **Updated by the paid registration ticket.** Registration detail also gains "mark payment not received" (a claimed payment goes back to due), a no-show cancellation that follows the Event's no-show refund setting, and the computed refund amount shown before an organizer marks a refund done.
+
+**Updated by the event types ticket.** The add-a-registration form doubles as the named walk-in route: a registration added on the day is approved and marked present at once, and may exceed a set capacity (shown as "over capacity" to organizers only). The attendance screen also gets a walk-in headcount entry, kept once for the Event or per session as the Event's setting says, which is reporting only.

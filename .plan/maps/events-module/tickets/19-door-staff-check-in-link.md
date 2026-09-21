@@ -12,6 +12,8 @@ What exactly does the link show and allow? Attendee names and party grouping so 
 
 The public URL decision asks that this link live under `/events/<slug>/...`, so it adds no new reserved name; this ticket sets its exact shape.
 
+The event types decision adds that door staff may also add a named walk-in (a registration approved and marked present on the spot, name required, phone and email optional) and enter the unnamed walk-in headcount (once for the Event or per session, as the Event is set). Settle whether the link allows both, and how they are recorded when there is no organizer account.
+
 ## Done when
 
 There is a defined scope of what the link shows and may do, a lifecycle (create, name, revoke, expire), a security rule, and a rule for what is recorded about who marked attendance through it.

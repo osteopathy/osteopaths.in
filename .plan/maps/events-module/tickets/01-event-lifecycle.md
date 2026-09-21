@@ -43,3 +43,5 @@ An Event is `draft`, `published`, `postponed` or `cancelled`. `completed` is not
 - With no way to message guests, the page banner is the only notice of a cancellation or postponement, so the event page and each guest's link must show the current status.
 
 **Refined by the schema changes ticket.** Deletion is also refused while any valid Certificate exists for the Event, since a Certificate's purpose is to stay verifiable. The guard is a foreign key restrict plus a database trigger on Registrations with a payment record, and the application deletes the unpaid Registrations itself inside one transaction.
+
+**Settled by the edits-after-registrations ticket.** Once any active Registration exists, a material edit (date or time, venue, price or fee, join link, or the session agenda) needs a warning and a reason and leaves a public change note; guests gain no new right to cancel. These fields lock once the first session starts, and the Event is read-only apart from attendance, Certificates and refunds after it ends.

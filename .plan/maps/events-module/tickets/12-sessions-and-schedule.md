@@ -41,3 +41,5 @@ An Event has a date-and-time window in one time zone, an agenda of sessions insi
 - Schema changes: the time zone as an IANA name, a start and end with a time of day, a registration's attendance mode, a price per mode, a check that sessions sit inside the window, and the publish-time checks for the address and link.
 - Guest self-service: the private page shows the join link once approved.
 - Event types: a free camp may want a public address and no registration; that ticket decides whether registration is required.
+
+**Settled by the edits-after-registrations ticket.** Editing dates, venue or the join link once Registrations exist is a material edit: a warning showing how many Registrations it affects, a required reason, and a public change note. Moving, adding, removing or cancelling a session is material too. Format may only widen to hybrid. Dates, venue, price, format and the join link lock once the first session starts.

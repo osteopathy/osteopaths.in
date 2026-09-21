@@ -134,3 +134,5 @@ Written once when an Event is created, with `is_primary_service` true and the le
 
 - The `events-impl` map's first slice is this schema plus the provider-side fixes, because every later slice reads it.
 - Event lifecycle: deletion is additionally refused while a valid Certificate exists (derived here).
+
+**Updated by the edits-after-registrations ticket.** Add an `event_change_note` table: `id`, `event_id` (cascade), `created_by`, `created_at`, `field`, `old_value`, `new_value`, `reason`, and `public` (false for a join link's values, so the public page shows only "The join link was changed"). It is kept apart from `event_action_log` because guests read it; the action log stays organizer-only. Approved to waitlisted is added to the registration transitions; nothing else in the schema changes.

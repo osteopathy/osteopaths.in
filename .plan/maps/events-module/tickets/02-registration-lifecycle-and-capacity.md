@@ -64,3 +64,5 @@ Whether promotion may skip a party that does not fit and take a smaller one behi
 **Refined by the paid registration ticket.** A paid Registration has one more way to become `cancelled`: its unpaid hold runs out (the guest has not tapped "I've paid" within the organizer's set hours). It frees the places, and the release happens lazily since there is no scheduler.
 
 **Refined by the event types ticket.** Capacity may be left empty, meaning unlimited: no places are counted, the conditional update is skipped and there is no waitlist. An organizer-added walk-in may exceed a set capacity and is flagged "over capacity"; guests registering themselves always respect it.
+
+**Refined by the edits-after-registrations ticket.** One new transition exists: a pending or approved Registration may move to `waitlisted`, only through the prompt shown when an organizer lowers capacity below the places held. It applies only to a free or unpaid Registration, releases its places, keeps its original registration time for ordering, and shows the guest a reason. A paid Registration in that situation can only be cancelled with a full refund.

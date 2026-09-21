@@ -59,3 +59,5 @@ A cancelled or rejected Registration stays viewable, read-only, with its reason,
 - Door-staff check-in link: a separate capability with the same security shape (unguessable, revocable, expiring).
 
 **Updated by the paid registration ticket.** On a paid Event the guest's page also shows the payment deadline, the registration fee, and the refund a cancellation would give before they confirm it.
+
+**Updated by the edits-after-registrations ticket.** The guest's page also shows the Event's change notes (what changed, was and now, and the reason, newest first, until the Event ends), and shows the reason on a Registration moved to the waitlist by a capacity cut. A material edit gives guests no new right to cancel; the normal cutoff and refund rules apply.

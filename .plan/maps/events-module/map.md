@@ -70,18 +70,23 @@ A complete specification for the events module, with its key decisions locked: p
 
 - [Define the Schema Changes and Data Migration](tickets/15-schema-changes-and-migration.md): the event tables are rebuilt (no events exist; a guard aborts if any do) with table-by-table changes tied to their tickets, unused columns kept inert, one primary Service row per Event, Registrations that restrict deletion with a trigger protecting paid ones, and new tables for Companions, attendance, the action log, registration and check-in links, Certificates, the activity feed and rate limiting.
 
+- [Define How Edits After Registrations Exist Reach Guests](tickets/20-edits-after-registrations-exist.md): once any active Registration exists, a material edit (date or time, venue, price or fee, join link, session agenda) needs a warning, a reason and a public change note but gives guests no new cancel right; price changes touch only new sign-ups, lowering capacity shows a waitlist-or-cancel prompt, format may only widen to hybrid, and material fields lock once the first session starts.
+
 ## Not yet specified
 
-- **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
-- **Editing dates, venue or price after Registrations exist.** The lifecycle fixes what postponing and republishing do but not how a material edit reaches guests when there is no way to message them.
+Graduated to tickets (no longer fog): editing after Registrations exist (resolved), platform admin oversight, and registrant data handling.
 
+The items below are in scope but **handed to the `events-impl` map** as later work rather than decided here (your call when the map was closed out):
+
+- **Duplicating an event.** Cancelled is final, so running an event again means copying it into a new draft. Suspected to belong to the provider tools; not yet sharp.
 - **Public discovery beyond the global list.** A public `/events` list with Service, format and price filters and a Past events view is decided. Still fog: a per-Service events listing, a hub view, text search, a place or distance filter, and a calendar.
 - **Sharing and SEO.** Open Graph image, structured event data, and event cover images.
 - **Provider analytics for events.** Registrations and page views in the analytics module.
-- **Platform admin oversight.** Whether admins can cancel or unlist events, and how that reaches the audit log. It matters more because a Service's status does not affect its Events, so today an admin has no lever over an Event at all.
-- **Registrant data handling.** Retention and deletion of guest registrations, since registrants have no account.
 - **Certificate page design.** The visual template and print layout of the Certificate page, and whether the withdrawal reason is shown publicly. The form (a printable web page), eligibility, issuing, signatories and verification are decided.
-- **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map once the decision tickets are resolved.
+
+Still to do on this map:
+
+- **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map once the three new decision tickets are resolved.
 
 ## Out of scope
 

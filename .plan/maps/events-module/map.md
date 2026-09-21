@@ -1,0 +1,48 @@
+# Events Module Specification
+
+## Destination
+
+A complete specification for the events module, with its key decisions locked: provider-side event management, events shown on the provider's public profile and on their own shareable page, and a guest registration flow modelled on appointments. The specification ends in a new `events-impl` map, so implementation can be planned from resolved decisions.
+
+## Notes
+
+- Domain: events (workshops, seminars, webinars, and similar), their organizers, and registrations. Canonical terms, now in `CONTEXT.md`: `Event`, `Event organizer`, `Registration`, `Registrant`. Do not call a Registration a booking, a ticket, or an Appointment.
+- Consult the `grilling` and `domain-modeling` skills for decision tickets. Update `CONTEXT.md` as terms settle; keep it a glossary only.
+- This map records decisions only. Implementation is the `events-impl` map's job, once the specification is assembled.
+
+**Where the module stands today (checked against the code)**
+
+- The schema is generous: `event`, `event_session`, `event_organizer` (roles), `event_service`, and `event_registration` (approval status, payment, guests, attendance, certificates, custom fields).
+- The provider app is thin: a provider can create, list, edit and delete the events they lead (`src/features/provider-app/events`). Editing prefills only the title, description and dates, so saving resets every other field. Dates use a date-only input, so events have no time of day.
+- Events are never linked to a Service (`event_service` is never written), and deleting an event cascades away its registrations.
+- The public profile already lists up to three upcoming published, public events, display-only (`directory.server.ts`, `public-profile-page.tsx`). There is no event page, no link and no Register button.
+- Nothing writes `event_registration`, and `current_registrations` is never maintained.
+- Appointments are the model to mirror: guest bookings with name, phone and email (no account), approval modes, Razorpay payment, provider-side management, and a WhatsApp handoff. The one-time-code setting (`bookingVerificationMode`) is stored but not enforced.
+
+**Agreed while charting**
+
+- Scope, provider side: fix the basics (edit bug, real start and end times, fuller field set), sessions and co-organizers, linking events to a Service, and attendee management.
+- Carried over from appointments: approval modes (with a waitlist when full), paid events, contact handoff, and a self-cancel window.
+- Registration happens in a dialog on the provider's profile and on a shareable event page at `/events/<slug>`, both using one flow.
+- Registrants are guests (name, phone, email), like appointments. The registration's user link becomes optional; signed-in users get their details prefilled.
+- Permissions are by role: lead organizer and co-organizers edit the event and manage attendees; speakers, facilitators and instructors are listed only; only the lead organizer cancels or deletes.
+- A registration covers the whole event, one capacity and one price. Sessions are its agenda.
+- Guests (plus-ones) and certificates are in scope.
+- Earlier decisions to reuse, not reopen: the `payment-settings` map (payment timing, provider connection, ledger, refunds, coupons) and the `multi-service-platform` maps (Services).
+
+## Decisions so far
+
+## Not yet specified
+
+- **Public discovery beyond the profile and event page.** A per-Service events listing, a hub view, search, or a calendar. Suspected but not sharp until the event–Service linkage is decided.
+- **Sharing and SEO.** Open Graph image, structured event data, and event cover images.
+- **Provider analytics for events.** Registrations and page views in the analytics module.
+- **Platform admin oversight.** Whether admins can cancel or unlist events, and how that reaches the audit log.
+- **Registrant data handling.** Retention and deletion of guest registrations, since registrants have no account.
+- **Certificate production.** The template, file format and verification, once certificate eligibility is decided.
+- **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map once the decision tickets are resolved.
+
+## Out of scope
+
+- Recurring events. The schema has a recurrence field, but repeating events are not part of this effort.
+- Email reminders to registrants. Left for a later effort; the organizer notification and contact handoff stay in scope.

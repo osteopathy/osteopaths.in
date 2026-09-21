@@ -58,6 +58,24 @@ _Avoid_: booking record, visit unless referring to a completed encounter
 A client's request to create an appointment with a service provider before the provider has completed its lifecycle decision.
 _Avoid_: lead, inquiry
 
+## Events
+
+**Event**:
+A scheduled gathering (a workshop, seminar, webinar, and so on) run by one or more Service providers, which many people register to attend. Unlike an Appointment it has many attendees, its own capacity and price, and a public page. A multi-session Event is one Event with an agenda of dated sessions, registered for as a whole.
+_Avoid_: class, session when the whole Event is meant, appointment
+
+**Event organizer**:
+A Service provider who runs an Event, as lead organizer, co-organizer, or a listed speaker, facilitator, or instructor. Lead organizers and co-organizers manage the Event and its Registrations; the other roles are only listed publicly.
+_Avoid_: host, owner
+
+**Registration**:
+A Registrant's request to attend one Event, made as a guest with a name, phone number, and email. It moves through approval, waitlist, payment, and attendance, and may bring guests.
+_Avoid_: booking, ticket, appointment
+
+**Registrant**:
+The person a Registration is for, who need not be a User.
+_Avoid_: attendee before the Registration is approved, client (a Client is a provider's private record)
+
 ## Public presence
 
 **Public profile**:

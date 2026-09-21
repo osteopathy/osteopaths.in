@@ -88,9 +88,7 @@ The items below are in scope but **handed to the `events-impl` map** as later wo
 - **Provider analytics for events.** Registrations and page views in the analytics module.
 - **Certificate page design.** The visual template and print layout of the Certificate page, and whether the withdrawal reason is shown publicly. The form (a printable web page), eligibility, issuing, signatories and verification are decided.
 
-Still to do on this map:
-
-- **Assembling the specification.** Writing `spec.md` and proposing the `events-impl` map. Every decision ticket is now resolved, so this is next.
+The specification is assembled and the implementation map is proposed, so this map has reached its destination: see [spec.md](spec.md) and the [Events Module Implementation](../events-impl/map.md) map.
 
 ## Out of scope
 

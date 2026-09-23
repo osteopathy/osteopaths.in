@@ -26,6 +26,8 @@ The map is done when every ticket below is resolved and nothing decision-shaped 
 
 <!-- Closed tickets are added here as one-line gists with links to their detail. -->
 
+- [Session-minting approach for phone-verified sign-in](tickets/01-session-minting-approach.md) — Use the bundled `phoneNumber` plugin with a no-op `sendOTP` and a `verifyOTP` that calls MSG91's `verifyAccessToken`; calling `auth.api.verifyPhoneNumber` then handles lookup, session creation, and cookie-setting entirely through the plugin's own public surface — no custom `internalAdapter` reach-in needed, just call it from inside a `createServerFn` handler so `tanstackStartCookies` has a live request to attach cookies to.
+
 ## Not yet specified
 
 - Anti-abuse/rate-limiting strategy for repeated OTP sends (per phone, per session, per IP) — MSG91 may handle some of this itself; unclear how much backend-side throttling is also needed. Revisit once ticket 05 (shared widget hook) surfaces what MSG91's dashboard/API actually exposes.

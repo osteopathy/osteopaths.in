@@ -1,0 +1,95 @@
+const WIDGET_SCRIPT_SRC = "https://verify.msg91.com/otp-provider.js";
+
+export type Msg91SendOtpResult = Record<string, unknown>;
+
+export type Msg91Window = Window & {
+	initSendOTP?: (config: Record<string, unknown>) => void;
+	sendOtp?: (
+		identifier: string,
+		success?: (data: Msg91SendOtpResult) => void,
+		failure?: (error: unknown) => void,
+	) => void;
+	verifyOtp?: (
+		otp: string | number,
+		success?: (data: Msg91SendOtpResult) => void,
+		failure?: (error: unknown) => void,
+		reqId?: string,
+	) => void;
+	retryOtp?: (
+		channel: string | null,
+		success?: (data: Msg91SendOtpResult) => void,
+		failure?: (error: unknown) => void,
+		reqId?: string,
+	) => void;
+};
+
+let widgetScript: Promise<Msg91Window> | null = null;
+
+/** Loads MSG91's OTP widget script only in a browser and shares one in-flight load. */
+export function loadMsg91WidgetScript(): Promise<Msg91Window> {
+	if (typeof window === "undefined" || typeof document === "undefined") {
+		return Promise.reject(new Error("MSG91's OTP widget is only available in a browser."));
+	}
+
+	const msg91Window = window as Msg91Window;
+	if (msg91Window.initSendOTP) return Promise.resolve(msg91Window);
+	if (widgetScript) return widgetScript;
+
+	widgetScript = new Promise((resolve, reject) => {
+		const existing = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SCRIPT_SRC}"]`);
+		const script = existing ?? document.createElement("script");
+		const onLoad = () => {
+			if (msg91Window.initSendOTP) resolve(msg91Window);
+			else reject(new Error("MSG91's OTP widget loaded without its browser API."));
+		};
+		const onError = () => reject(new Error("Unable to load MSG91's OTP widget."));
+		script.addEventListener("load", onLoad, { once: true });
+		script.addEventListener("error", onError, { once: true });
+		if (!existing) {
+			script.src = WIDGET_SCRIPT_SRC;
+			script.async = true;
+			document.head.appendChild(script);
+		}
+	});
+
+	return widgetScript.catch((error: unknown) => {
+		widgetScript = null;
+		throw error;
+	});
+}
+
+let widgetInit: Promise<Msg91Window> | null = null;
+
+/**
+ * Loads the script (if needed) and calls `initSendOTP` exactly once per page,
+ * with `exposeMethods: true` so no verification popup ever appears - callers
+ * drive `sendOtp`/`verifyOtp`/`retryOtp` on the resolved window directly.
+ *
+ * ASSUMPTION (unverified against a live widget - MSG91's docs don't spell out
+ * a distinct "widget ready" signal separate from the top-level success/failure
+ * callbacks): the top-level `success` callback is treated as "initialization
+ * complete". If this widget instance also fires that callback for other
+ * events, this will need revisiting once tested against real credentials.
+ */
+export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string }): Promise<Msg91Window> {
+	if (widgetInit) return widgetInit;
+
+	widgetInit = loadMsg91WidgetScript().then((msg91Window) => {
+		if (msg91Window.sendOtp) return msg91Window;
+
+		return new Promise<Msg91Window>((resolve, reject) => {
+			msg91Window.initSendOTP?.({
+				widgetId: config.widgetId,
+				tokenAuth: config.tokenAuth,
+				exposeMethods: true,
+				success: () => resolve(msg91Window),
+				failure: (error: unknown) => reject(error instanceof Error ? error : new Error("Failed to initialize MSG91's OTP widget.")),
+			});
+		});
+	});
+
+	return widgetInit.catch((error: unknown) => {
+		widgetInit = null;
+		throw error;
+	});
+}

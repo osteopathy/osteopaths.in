@@ -4,9 +4,21 @@ import { initializeMsg91Widget, type Msg91SendOtpResult } from "./msg91-widget";
 
 export type Msg91WidgetStatus = "idle" | "sending" | "otp_sent" | "verifying" | "verified" | "error";
 
+export type Msg91InitStatus = "idle" | "initializing" | "ready" | "error";
+
 export type UseMsg91WidgetResult = {
 	status: Msg91WidgetStatus;
 	error: string | null;
+	/**
+	 * Separate from `status`: whether the widget itself (script load + any
+	 * captcha challenge) has finished initializing. Callers should disable
+	 * "Send OTP" and show a distinct "Preparing verification..." state while
+	 * this is "initializing" - otherwise a click queues behind the same
+	 * in-flight init and can time out with a confusing error if a captcha
+	 * challenge hasn't been solved yet.
+	 */
+	initStatus: Msg91InitStatus;
+	initError: string | null;
 	/** The widget's access-token once `verifyOtp` succeeds - not itself proof of anything; the caller's server must re-verify it via `verifyMsg91AccessToken` before trusting it. */
 	verifiedAccessToken: string | null;
 	/** Render `<div id={captchaContainerId} />` inline in your form - MSG91 may mount a captcha challenge into it. */
@@ -40,6 +52,8 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 	const { enabled = true } = options;
 	const [status, setStatus] = useState<Msg91WidgetStatus>("idle");
 	const [error, setError] = useState<string | null>(null);
+	const [initStatus, setInitStatus] = useState<Msg91InitStatus>("idle");
+	const [initError, setInitError] = useState<string | null>(null);
 	const [verifiedAccessToken, setVerifiedAccessToken] = useState<string | null>(null);
 	const reqIdRef = useRef<string | undefined>(undefined);
 	const rawId = useId();
@@ -53,12 +67,27 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 	// Kick off widget init (script load + any captcha challenge) as soon as this
 	// component mounts, not lazily on the first "Send OTP" click - otherwise the
 	// user sees an unexplained delay/captcha appear mid-click instead of it being
-	// ready by the time they've finished typing their phone number. Failures here
-	// are swallowed silently: sendOtp/verifyOtp/retryOtp await the same cached
-	// promise and will surface the same error properly once the user acts.
+	// ready by the time they've finished typing their phone number. Tracked via
+	// initStatus (separate from the OTP-action status) so callers can disable
+	// "Send OTP" and show a distinct "Preparing verification..." state instead
+	// of letting a premature click queue behind this and risk timing out.
 	useEffect(() => {
 		if (!enabled) return;
-		void ensureWidget().catch(() => undefined);
+		setInitStatus("initializing");
+		setInitError(null);
+		let cancelled = false;
+		ensureWidget()
+			.then(() => {
+				if (!cancelled) setInitStatus("ready");
+			})
+			.catch((err: unknown) => {
+				if (cancelled) return;
+				setInitStatus("error");
+				setInitError(toErrorMessage(err, "Failed to prepare phone verification."));
+			});
+		return () => {
+			cancelled = true;
+		};
 	}, [ensureWidget, enabled]);
 
 	const sendOtp = useCallback(async (identifier: string) => {
@@ -144,5 +173,5 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		reqIdRef.current = undefined;
 	}, []);
 
-	return { status, error, verifiedAccessToken, captchaContainerId, sendOtp, verifyOtp, retryOtp, reset };
+	return { status, error, initStatus, initError, verifiedAccessToken, captchaContainerId, sendOtp, verifyOtp, retryOtp, reset };
 }

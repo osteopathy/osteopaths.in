@@ -340,7 +340,9 @@ export function PublicBookingDialog({
 							<p id="public-booking-otp-heading" className="text-sm font-semibold text-foreground">Verify your phone number</p>
 							<p className="mt-1 text-sm text-muted-foreground">{clinicName} requires phone verification before booking.</p>
 							<div id={otp.captchaContainerId} />
-							{isPhoneVerified ? (
+							{otp.initStatus === "initializing" ? (
+								<p className="mt-2 text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
+							) : isPhoneVerified ? (
 								<p className="mt-2 text-sm font-medium text-emerald-700">Phone number verified.</p>
 							) : (
 								<div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
@@ -377,7 +379,7 @@ export function PublicBookingDialog({
 									) : (
 										<button
 											type="button"
-											disabled={!phoneValue.trim() || otp.status === "sending"}
+											disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"}
 											onClick={() => { void otp.sendOtp(phoneValue.trim()).catch(() => undefined); }}
 											className="h-12 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
 										>
@@ -386,7 +388,7 @@ export function PublicBookingDialog({
 									)}
 								</div>
 							)}
-							{otp.error ? <p className="mt-2 text-sm text-red-700">{otp.error}</p> : null}
+							{(otp.error || otp.initError) ? <p className="mt-2 text-sm text-red-700">{otp.error ?? otp.initError}</p> : null}
 						</section> : null}
 						{availability?.nextStartDate ? <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline" onClick={() => {
 							setAvailabilityStartDate(availability.nextStartDate ?? undefined);

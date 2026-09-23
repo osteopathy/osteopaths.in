@@ -73,7 +73,9 @@ export function PhoneNumberPage() {
 
 						<div id={otp.captchaContainerId} />
 
-						{otp.status === "verified" ? (
+						{otp.initStatus === "initializing" ? (
+							<p className="text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
+						) : otp.status === "verified" ? (
 							<p className="text-sm font-medium text-emerald-700">Phone number verified. Save to finish.</p>
 						) : otp.status === "otp_sent" || otp.status === "verifying" ? (
 							<div className="flex items-end gap-2">
@@ -95,13 +97,13 @@ export function PhoneNumberPage() {
 								</Button>
 							</div>
 						) : (
-							<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
+							<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
 								{otp.status === "sending" ? "Sending..." : "Send OTP"}
 							</Button>
 						)}
 
-						{(otp.error || saveError) ? (
-							<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError ?? otp.error}</p>
+						{(otp.initError || otp.error || saveError) ? (
+							<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError ?? otp.error ?? otp.initError}</p>
 						) : null}
 
 						{otp.status === "verified" ? (

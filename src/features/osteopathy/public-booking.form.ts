@@ -70,6 +70,10 @@ const publicBookingSubmissionFields = {
 		label: "Submission key",
 		required: true,
 	},
+	phoneVerificationToken: {
+		type: "text",
+		label: "Phone verification token",
+	},
 } as const;
 
 export const publicBookingSchema = defineForm(publicBookingSubmissionFields);

@@ -122,6 +122,7 @@ export type OsteopathProfileResponse = {
 		workingDays: string[] | null;
 		timezone: string;
 		approvalMode: ProviderApprovalMode;
+		bookingVerificationMode: ProviderBookingVerificationMode;
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
 	};
 	stats: Array<{

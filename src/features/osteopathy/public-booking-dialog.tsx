@@ -10,7 +10,8 @@ import { createPublicBookingFields } from "./public-booking.form";
 import { loadRazorpayCheckout, resolvePublicBookingPaymentState } from "./public-booking-payment";
 import { publicBookingSetupState } from "./public-booking-setup";
 import type { PublicBookingResult } from "./public-booking.server";
-import type { ProviderBookingDeliveryMode } from "./types";
+import type { ProviderBookingDeliveryMode, ProviderBookingVerificationMode } from "./types";
+import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
 
 type BookingService = {
 	id: string;
@@ -30,6 +31,7 @@ type PublicBookingDialogProps = {
 	providerUsername: string;
 	providerTimezone: string;
 	deliveryMode: ProviderBookingDeliveryMode;
+	verificationMode: ProviderBookingVerificationMode;
 	supportPhone?: string | null;
 	supportEmail?: string | null;
 };
@@ -48,10 +50,17 @@ export function PublicBookingDialog({
 	providerUsername,
 	providerTimezone,
 	deliveryMode,
+	verificationMode,
 	supportPhone,
 	supportEmail,
 }: PublicBookingDialogProps) {
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
+	const otp = useMsg91Widget();
+	const [phoneValue, setPhoneValue] = useState("");
+	const [otpCode, setOtpCode] = useState("");
+	const [otpVerifiedPhone, setOtpVerifiedPhone] = useState<string | null>(null);
+	const otpRequired = verificationMode === "otp_required";
+	const isPhoneVerified = otp.status === "verified" && otpVerifiedPhone === phoneValue;
 	const getAvailability = useServerFn(getPublicBookingAvailabilityFn);
 	const createPaymentOrder = useServerFn(createRazorpayRouteOrderFn);
 	const verifyPayment = useServerFn(verifyRazorpayCheckoutFn);
@@ -146,6 +155,10 @@ export function PublicBookingDialog({
 			setSelectedServiceId(services[0]?.id ?? "");
 			setSelectedDate(undefined);
 			setAvailabilityStartDate(undefined);
+			setPhoneValue("");
+			setOtpCode("");
+			setOtpVerifiedPhone(null);
+			otp.reset();
 		}
 		onOpenChange(nextOpen);
 	};
@@ -217,6 +230,7 @@ export function PublicBookingDialog({
 
 	const submit = async (data: Record<string, unknown>) => {
 		if (!data.appointmentDate || !data.startTime) return;
+		if (otpRequired && !isPhoneVerified) return;
 		const idempotencyKey = submissionKey.current ?? crypto.randomUUID();
 		submissionKey.current = idempotencyKey;
 		const service = activeServices.find((item) => item.id === data.serviceId);
@@ -239,6 +253,7 @@ export function PublicBookingDialog({
 			locationId: data.locationId ? String(data.locationId) : "",
 			notes: String(data.notes ?? ""),
 			idempotencyKey,
+			phoneVerificationToken: otpRequired ? otp.verifiedAccessToken ?? "" : "",
 		});
 		if (!result) {
 			void refetch();
@@ -312,6 +327,7 @@ export function PublicBookingDialog({
 					setAvailabilityStartDate(undefined);
 				}
 				if (values.appointmentDate) setSelectedDate(String(values.appointmentDate));
+				if (typeof values.phone === "string" && values.phone !== phoneValue) setPhoneValue(values.phone);
 			}} className="space-y-7 [&_input]:h-12 [&_input]:bg-muted/30 [&_textarea]:min-h-24 [&_textarea]:bg-muted/30 **:data-[slot=select-trigger]:h-12 **:data-[slot=select-trigger]:bg-muted/30">
 				{(Render) => (
 					<>
@@ -320,11 +336,62 @@ export function PublicBookingDialog({
 						{!availabilityLoading && !availabilityError && !availability?.dates.length ? <p className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-800">There are no available times to book right now.</p> : null}
 						{error ? <p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{error}</p> : null}
 						<Render className="grid gap-x-6 gap-y-6 sm:grid-cols-2" />
+						{otpRequired ? <section className="rounded-lg border border-border bg-muted/30 p-3" aria-labelledby="public-booking-otp-heading">
+							<p id="public-booking-otp-heading" className="text-sm font-semibold text-foreground">Verify your phone number</p>
+							<p className="mt-1 text-sm text-muted-foreground">{clinicName} requires phone verification before booking.</p>
+							{isPhoneVerified ? (
+								<p className="mt-2 text-sm font-medium text-emerald-700">Phone number verified.</p>
+							) : (
+								<div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-end">
+									{otp.status === "otp_sent" || otp.status === "verifying" ? (
+										<>
+											<label className="flex-1 text-sm">
+												<span className="mb-1 block font-medium text-foreground">Enter OTP</span>
+												<input
+													type="text"
+													inputMode="numeric"
+													value={otpCode}
+													onChange={(event) => setOtpCode(event.target.value)}
+													className="h-12 w-full rounded-md border border-border bg-background px-3"
+												/>
+											</label>
+											<button
+												type="button"
+												disabled={!otpCode.trim() || otp.status === "verifying"}
+												onClick={() => {
+													void otp.verifyOtp(otpCode.trim()).then(() => setOtpVerifiedPhone(phoneValue)).catch(() => undefined);
+												}}
+												className="h-12 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+											>
+												{otp.status === "verifying" ? "Verifying..." : "Verify"}
+											</button>
+											<button
+												type="button"
+												onClick={() => { void otp.retryOtp().catch(() => undefined); }}
+												className="h-12 rounded-full border border-border px-5 text-sm font-semibold text-foreground"
+											>
+												Resend
+											</button>
+										</>
+									) : (
+										<button
+											type="button"
+											disabled={!phoneValue.trim() || otp.status === "sending"}
+											onClick={() => { void otp.sendOtp(phoneValue.trim()).catch(() => undefined); }}
+											className="h-12 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
+										>
+											{otp.status === "sending" ? "Sending..." : "Send OTP"}
+										</button>
+									)}
+								</div>
+							)}
+							{otp.error ? <p className="mt-2 text-sm text-red-700">{otp.error}</p> : null}
+						</section> : null}
 						{availability?.nextStartDate ? <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline" onClick={() => {
 							setAvailabilityStartDate(availability.nextStartDate ?? undefined);
 							setSelectedDate(undefined);
 						}}>Show later dates</button> : null}
-						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || Boolean(availabilityError) || !availability?.dates.length} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
+						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || Boolean(availabilityError) || !availability?.dates.length || (otpRequired && !isPhoneVerified)} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
 					</>
 				)}
 			</Form>}

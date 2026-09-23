@@ -27,6 +27,7 @@ The map is done when every ticket below is resolved and nothing decision-shaped 
 <!-- Closed tickets are added here as one-line gists with links to their detail. -->
 
 - [Session-minting approach for phone-verified sign-in](tickets/01-session-minting-approach.md) — Use the bundled `phoneNumber` plugin with a no-op `sendOTP` and a `verifyOTP` that calls MSG91's `verifyAccessToken`; calling `auth.api.verifyPhoneNumber` then handles lookup, session creation, and cookie-setting entirely through the plugin's own public surface — no custom `internalAdapter` reach-in needed, just call it from inside a `createServerFn` handler so `tanstackStartCookies` has a live request to attach cookies to.
+- [Provider settings: wire the OTP-verification toggle to `bookingVerificationMode`](tickets/08-wire-booking-verification-toggle.md) — Discovered the value was being discarded at three layers, not just the disabled form field (`normalizeUpdateInput`/`normalizeBookingInput` hardcoding `bookingVerificationMode: "no_otp"`, and `updateProviderBooking`'s DB write ignoring `input` entirely); fixed all three plus the form, so the toggle now really persists. `npx tsc --noEmit` baseline unchanged at 59 errors (verified before/after via stash).
 
 ## Not yet specified
 

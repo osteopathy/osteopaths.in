@@ -627,7 +627,7 @@ export async function updateProviderBooking(
 			.update(serviceProviderTable)
 			.set({
 				approvalMode: input.approvalMode,
-				bookingVerificationMode: "no_otp",
+				bookingVerificationMode: input.bookingVerificationMode ?? "no_otp",
 				bookingDeliveryMode: input.bookingDeliveryMode,
 				notifyVia: input.notifyVia,
 				bookingLink: input.bookingLink?.trim() || null,

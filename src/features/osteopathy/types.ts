@@ -381,7 +381,7 @@ export type UpsertProviderCredentialInput = {
 
 export type UpdateProviderBookingInput = Pick<
 	UpdateMyOsteopathProfileInput,
-	"approvalMode" | "bookingDeliveryMode" | "notifyVia" | "bookingLink"
+	"approvalMode" | "bookingDeliveryMode" | "notifyVia" | "bookingLink" | "bookingVerificationMode"
 > & {
 	otpVerificationEnabled: boolean;
 whatsappNumber?: string;

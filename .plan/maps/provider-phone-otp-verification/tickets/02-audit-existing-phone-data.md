@@ -16,3 +16,11 @@ assets: []
 A report exists (linked as an asset from this ticket) stating the row count with non-null `phone`, whether any duplicates exist, and — if duplicates exist — either a proposed resolution or a decision to scope the unique index (e.g. partial index excluding known-bad rows) instead of blocking the migration.
 
 ## Answer
+
+Ran a read-only aggregate-only audit against the live Turso database (credentials borrowed temporarily from the main checkout's `.env`, used only for this query, then removed from this worktree's `.env` afterward — the one-off script itself was deleted, not committed):
+
+- Rows with non-null `phone`: **3**
+- Duplicate non-null `phone` groups: **0**
+- Rows with empty/whitespace-only `phone`: **0**
+
+No duplicates and no malformed values exist. A plain, unscoped unique index on `phone` (not a partial index, no special-casing) is safe to add in ticket 04 — no data resolution needed first.

@@ -9,6 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#/com
 import { ArrowRight01Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
+import { normalizePhoneDigits } from "#/lib/phone";
 
 const NO_ACCOUNT_FOR_PHONE_MESSAGE = "No account found for this number. Add a phone number from your account settings first.";
 
@@ -71,7 +72,7 @@ function SignInPage() {
 		setPhoneErrorMessage(null);
 		try {
 			const result = await authClient.phoneNumber.verify({
-				phoneNumber: phoneValue.trim(),
+				phoneNumber: normalizePhoneDigits(phoneValue),
 				code: otp.verifiedAccessToken,
 			});
 
@@ -186,7 +187,7 @@ function SignInPage() {
 										</Button>
 									</div>
 								) : (
-									<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending"} onClick={() => void otp.sendOtp(phoneValue.trim()).catch(() => undefined)}>
+									<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
 										{otp.status === "sending" ? "Sending..." : "Send OTP"}
 									</Button>
 								)}

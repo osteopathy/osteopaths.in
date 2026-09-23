@@ -392,6 +392,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), ne(serviceProviderTable.visibilityType, "private")),
 		columns: { bookingVerificationMode: true },
 	});
+	let otpVerifiedPreTransaction = false;
 	if (verificationCheck?.bookingVerificationMode === "otp_required") {
 		const token = input.phoneVerificationToken?.trim();
 		if (!token) throw new BookingError("validation", "Please verify your phone number with the OTP sent to it before booking.");
@@ -399,6 +400,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		if (normalizeBookingPhone(verified.phone) !== normalized.normalizedPhone) {
 			throw new BookingError("validation", "The verified phone number does not match the phone number on this booking.");
 		}
+		otpVerifiedPreTransaction = true;
 	}
 
 	// libsql's default write transaction is BEGIN IMMEDIATE. Starting it before
@@ -410,10 +412,12 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		});
 		if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
 		// Defense in depth: the provider's mode could have flipped no_otp -> otp_required
-		// in the narrow window between the pre-check above and this read. We can't call
-		// out to MSG91 from inside this transaction, so ask the client to resubmit rather
-		// than silently accepting an unverified booking.
-		if (provider.bookingVerificationMode === "otp_required" && !input.phoneVerificationToken?.trim()) {
+		// in the narrow window between the pre-check above and this read. Trust only that
+		// verification actually SUCCEEDED pre-transaction (otpVerifiedPreTransaction), never
+		// just that a phoneVerificationToken string is present - an unverified/garbage token
+		// must never slip through here. We can't call out to MSG91 from inside this
+		// transaction, so ask the client to resubmit rather than accepting it unverified.
+		if (provider.bookingVerificationMode === "otp_required" && !otpVerifiedPreTransaction) {
 			throw new BookingError("validation", "This provider now requires phone verification. Please verify your phone number and resubmit.");
 		}
 

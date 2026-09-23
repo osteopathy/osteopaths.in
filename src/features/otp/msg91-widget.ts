@@ -60,6 +60,8 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 
 let widgetInit: Promise<Msg91Window> | null = null;
 
+const WIDGET_INIT_TIMEOUT_MS = 15_000;
+
 /**
  * Loads the script (if needed) and calls `initSendOTP` exactly once per page,
  * with `exposeMethods: true` so no verification popup ever appears - callers
@@ -70,6 +72,11 @@ let widgetInit: Promise<Msg91Window> | null = null;
  * callbacks): the top-level `success` callback is treated as "initialization
  * complete". If this widget instance also fires that callback for other
  * events, this will need revisiting once tested against real credentials.
+ *
+ * Defensively bounded: if that assumption is wrong and neither callback ever
+ * fires, this rejects after WIDGET_INIT_TIMEOUT_MS instead of hanging forever -
+ * every caller (sendOtp/verifyOtp/retryOtp on all three OTP surfaces) awaits
+ * this promise first, so an unbounded hang here would hang all of them.
  */
 export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string }): Promise<Msg91Window> {
 	if (widgetInit) return widgetInit;
@@ -78,12 +85,21 @@ export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: str
 		if (msg91Window.sendOtp) return msg91Window;
 
 		return new Promise<Msg91Window>((resolve, reject) => {
+			const timeout = setTimeout(() => {
+				reject(new Error("MSG91's OTP widget did not finish initializing in time. Please try again."));
+			}, WIDGET_INIT_TIMEOUT_MS);
 			msg91Window.initSendOTP?.({
 				widgetId: config.widgetId,
 				tokenAuth: config.tokenAuth,
 				exposeMethods: true,
-				success: () => resolve(msg91Window),
-				failure: (error: unknown) => reject(error instanceof Error ? error : new Error("Failed to initialize MSG91's OTP widget.")),
+				success: () => {
+					clearTimeout(timeout);
+					resolve(msg91Window);
+				},
+				failure: (error: unknown) => {
+					clearTimeout(timeout);
+					reject(error instanceof Error ? error : new Error("Failed to initialize MSG91's OTP widget."));
+				},
 			});
 		});
 	});

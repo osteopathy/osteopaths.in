@@ -2,6 +2,7 @@ import { useState } from "react";
 import { authClient } from "#/lib/auth-client";
 import { Button } from "#/components/ui/button";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
+import { normalizePhoneDigits } from "#/lib/phone";
 
 export function PhoneNumberPage() {
 	const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -19,7 +20,7 @@ export function PhoneNumberPage() {
 		setSaveError(null);
 		try {
 			const result = await authClient.phoneNumber.verify({
-				phoneNumber: phoneValue.trim(),
+				phoneNumber: normalizePhoneDigits(phoneValue),
 				code: otp.verifiedAccessToken,
 				updatePhoneNumber: true,
 			});
@@ -93,7 +94,7 @@ export function PhoneNumberPage() {
 								</Button>
 							</div>
 						) : (
-							<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending"} onClick={() => void otp.sendOtp(phoneValue.trim()).catch(() => undefined)}>
+							<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
 								{otp.status === "sending" ? "Sending..." : "Send OTP"}
 							</Button>
 						)}

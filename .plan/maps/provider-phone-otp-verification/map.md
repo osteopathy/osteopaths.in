@@ -23,6 +23,17 @@ The map is done when every ticket below is resolved and nothing decision-shaped 
 - MSG91 env vars introduced by this effort: `MSG91_WIDGET_ID`, `MSG91_TOKEN_AUTH` (client-facing widget config, still read server-side and handed to an already-scoped caller, per the Razorpay precedent), `MSG91_AUTH_KEY` (strictly server-only, used against `verifyAccessToken`).
 - **Security tradeoff, not a permanent fix:** MSG91's IP security is currently disabled for this account's authkey. Cloudflare Workers has no native static/fixed outbound IP on standard plans (confirmed via research: Cloudflare's only static-egress-IP feature, Dedicated Egress IPs, is Zero Trust/Enterprise-only and not available to plain Workers `fetch()`), so rather than building a static-IP proxy (self-hosted VPS/Cloudflare Tunnel, or a paid service like QuotaGuard/Fixie), IP security was turned off entirely — meaning the authkey is currently reachable from any IP, not just this app's. Anyone doing a security review of this effort should know this was a deliberate, explicit tradeoff the user made, not an oversight. Re-enabling IP security behind a static-IP proxy remains a reasonable future hardening step, not required for this map to reach its destination.
 
+## Post-implementation code review
+
+Ran `/code-review` after all 9 tickets shipped. Found 6 real bugs in this work (fixed, see below) plus 2 unrelated pre-existing issues in files this map happened to touch (Service-lifecycle status not checked in onboarding and in profile-visibility updates — out of scope, not fixed here). Fixed, all re-verified with `tsc`/full suite green:
+
+- **Phone-format sign-in mismatch**: `verifyOTP` compared normalized digits, but better-auth's own subsequent user lookup matches the *exact raw string* it was given — a provider verifying as `+919999999999` then typing `919999999999` at sign-in would get falsely told "no account found." Fixed by normalizing to digits-only (new shared `src/lib/phone.ts`) at every submission point (settings save, sign-in), so the stored value and every lookup are always canonical.
+- **Unique phone index didn't dedupe by digits** (same root cause/fix as above) — two accounts could hold the same real number in different textual forms.
+- **Toothless in-transaction OTP re-check** in `createPublicBooking`: only checked that a token string was non-empty, not that verification had actually succeeded. Fixed by threading an `otpVerifiedPreTransaction` boolean instead of trusting token presence.
+- **Resend didn't update `reqId`**: `retryOtp` discarded MSG91's response instead of capturing a possibly-new `reqId`, breaking verification of a correctly-entered resent OTP. Fixed to mirror `sendOtp`'s handling.
+- **Widget-init could hang forever** if the (already-flagged, unverified) "success callback = ready" assumption turns out wrong. Added a 15s timeout so it fails loudly instead of hanging all three OTP surfaces silently.
+- MSG91 response-shape assumption (`msg91.ts`) — already flagged in code as unverified; no code change possible without live credentials, left as a known risk.
+
 ## Decisions so far
 
 <!-- Closed tickets are added here as one-line gists with links to their detail. -->

@@ -3,7 +3,8 @@ import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { organization } from 'better-auth/plugins/organization';
 import { phoneNumber } from 'better-auth/plugins/phone-number';
-import { normalizePhoneDigits, verifyMsg91AccessToken } from '#/lib/server/msg91';
+import { verifyMsg91AccessToken } from '#/lib/server/msg91';
+import { normalizePhoneDigits } from '#/lib/phone';
 import {
 	userTable,
 	userSessionTable,

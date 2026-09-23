@@ -93,7 +93,10 @@ export function useMsg91Widget(): UseMsg91WidgetResult {
 			await new Promise<void>((resolve, reject) => {
 				widget.retryOtp?.(
 					channel,
-					() => resolve(),
+					(data: Msg91SendOtpResult) => {
+						if (typeof data?.reqId === "string") reqIdRef.current = data.reqId;
+						resolve();
+					},
 					(err: unknown) => reject(new Error(toErrorMessage(err, "Failed to resend the OTP."))),
 					reqIdRef.current,
 				);

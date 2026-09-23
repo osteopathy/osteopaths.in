@@ -59,3 +59,8 @@ export async function verifyMsg91AccessToken(accessToken: string): Promise<Msg91
 
 	return { phone: data.message };
 }
+
+/** Strips everything but digits, so phone comparisons tolerate `+`/spacing/country-code formatting differences. */
+export function normalizePhoneDigits(value: string): string {
+	return value.replace(/\D/g, "");
+}

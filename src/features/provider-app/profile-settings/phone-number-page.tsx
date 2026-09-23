@@ -6,13 +6,12 @@ import { normalizePhoneDigits } from "#/lib/phone";
 
 export function PhoneNumberPage() {
 	const { data: session, isPending: sessionPending } = authClient.useSession();
-	const otp = useMsg91Widget();
+	const verifiedPhone = session?.user?.phoneNumberVerified ? session.user.phoneNumber : null;
+	const otp = useMsg91Widget({ enabled: !sessionPending && !verifiedPhone });
 	const [phoneValue, setPhoneValue] = useState("");
 	const [otpCode, setOtpCode] = useState("");
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
-
-	const verifiedPhone = session?.user?.phoneNumberVerified ? session.user.phoneNumber : null;
 
 	async function saveVerifiedPhone() {
 		if (otp.status !== "verified" || !otp.verifiedAccessToken) return;

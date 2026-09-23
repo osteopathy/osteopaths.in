@@ -54,7 +54,7 @@ function SignInPage() {
 	const [submitting, setSubmitting] = useState(false);
 	const [errorMessage, setErrorMessage] = useState<string | null>(null);
 	const [method, setMethod] = useState<"email" | "phone">("email");
-	const otp = useMsg91Widget();
+	const otp = useMsg91Widget({ enabled: method === "phone" });
 	const [phoneValue, setPhoneValue] = useState("");
 	const [otpCode, setOtpCode] = useState("");
 	const [phoneErrorMessage, setPhoneErrorMessage] = useState<string | null>(null);

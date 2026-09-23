@@ -60,12 +60,30 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 
 let widgetInit: Promise<Msg91Window> | null = null;
 
-const WIDGET_INIT_TIMEOUT_MS = 15_000;
+// Bounded by human interaction (solving a captcha challenge if one renders),
+// not network latency - 15s was too aggressive and killed a still-in-progress
+// init while a person was looking at/solving the captcha, forcing a retry.
+const WIDGET_INIT_TIMEOUT_MS = 120_000;
 
 /**
  * Loads the script (if needed) and calls `initSendOTP` exactly once per page,
  * with `exposeMethods: true` so no verification popup ever appears - callers
  * drive `sendOtp`/`verifyOtp`/`retryOtp` on the resolved window directly.
+ *
+ * `captchaContainerId` must already exist in the DOM (rendered by the caller,
+ * inline in its own form) before this is called - MSG91's own docs example
+ * pairs `exposeMethods: true` with a `captchaRenderId` (the element a captcha
+ * challenge mounts into) but never document what happens if it's omitted;
+ * omitting it caused init to hang forever, confirmed against a live widget.
+ *
+ * NOTE, confirmed against a live widget: MSG91 runs hCaptcha in *invisible*
+ * mode here (no checkbox). When hCaptcha's risk engine decides a challenge is
+ * needed, that challenge popup always renders as hCaptcha's own separately-
+ * positioned overlay - by hCaptcha's own architecture, `container`/
+ * `captchaRenderId` only ever places an inline *checkbox*, which doesn't exist
+ * in invisible mode. This is not fixable from our side; most real users likely
+ * never see a challenge at all (it only surfaces for traffic hCaptcha flags as
+ * suspicious, e.g. repeated same-browser/IP testing).
  *
  * ASSUMPTION (unverified against a live widget - MSG91's docs don't spell out
  * a distinct "widget ready" signal separate from the top-level success/failure
@@ -76,9 +94,11 @@ const WIDGET_INIT_TIMEOUT_MS = 15_000;
  * Defensively bounded: if that assumption is wrong and neither callback ever
  * fires, this rejects after WIDGET_INIT_TIMEOUT_MS instead of hanging forever -
  * every caller (sendOtp/verifyOtp/retryOtp on all three OTP surfaces) awaits
- * this promise first, so an unbounded hang here would hang all of them.
+ * this promise first, so an unbounded hang here would hang all of them. The
+ * timeout is long (2 minutes) because it's bounded by a human solving a
+ * captcha challenge, not by network latency.
  */
-export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string }): Promise<Msg91Window> {
+export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string; captchaContainerId: string }): Promise<Msg91Window> {
 	if (widgetInit) return widgetInit;
 
 	widgetInit = loadMsg91WidgetScript().then((msg91Window) => {
@@ -92,6 +112,7 @@ export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: str
 				widgetId: config.widgetId,
 				tokenAuth: config.tokenAuth,
 				exposeMethods: true,
+				captchaRenderId: config.captchaContainerId,
 				success: () => {
 					clearTimeout(timeout);
 					resolve(msg91Window);

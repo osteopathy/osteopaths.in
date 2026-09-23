@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { getMsg91WidgetConfigFn } from "./functions";
 import { initializeMsg91Widget, type Msg91SendOtpResult } from "./msg91-widget";
 
@@ -9,6 +9,8 @@ export type UseMsg91WidgetResult = {
 	error: string | null;
 	/** The widget's access-token once `verifyOtp` succeeds - not itself proof of anything; the caller's server must re-verify it via `verifyMsg91AccessToken` before trusting it. */
 	verifiedAccessToken: string | null;
+	/** Render `<div id={captchaContainerId} />` inline in your form - MSG91 may mount a captcha challenge into it. */
+	captchaContainerId: string;
 	sendOtp: (identifier: string) => Promise<void>;
 	verifyOtp: (otp: string) => Promise<void>;
 	retryOtp: (channel?: string | null) => Promise<void>;
@@ -21,17 +23,43 @@ function toErrorMessage(error: unknown, fallback: string): string {
 	return fallback;
 }
 
+export type UseMsg91WidgetOptions = {
+	/**
+	 * Whether this instance should eagerly initialize (and render its captcha
+	 * container, if the caller mounts it) as soon as the component mounts.
+	 * Default true. Callers that only conditionally need OTP (e.g. the booking
+	 * dialog, which renders the captcha div only when the provider requires it)
+	 * must pass `false` when that condition doesn't hold - eager-initializing
+	 * against a captcha container that was never rendered would hang forever.
+	 */
+	enabled?: boolean;
+};
+
 /** Reusable MSG91 OTP widget hook - usable standalone from any React tree, unaware of sign-in vs. booking. */
-export function useMsg91Widget(): UseMsg91WidgetResult {
+export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91WidgetResult {
+	const { enabled = true } = options;
 	const [status, setStatus] = useState<Msg91WidgetStatus>("idle");
 	const [error, setError] = useState<string | null>(null);
 	const [verifiedAccessToken, setVerifiedAccessToken] = useState<string | null>(null);
 	const reqIdRef = useRef<string | undefined>(undefined);
+	const rawId = useId();
+	const captchaContainerId = `msg91-otp-captcha-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
 	const ensureWidget = useCallback(async () => {
 		const config = await getMsg91WidgetConfigFn();
-		return initializeMsg91Widget(config);
-	}, []);
+		return initializeMsg91Widget({ ...config, captchaContainerId });
+	}, [captchaContainerId]);
+
+	// Kick off widget init (script load + any captcha challenge) as soon as this
+	// component mounts, not lazily on the first "Send OTP" click - otherwise the
+	// user sees an unexplained delay/captcha appear mid-click instead of it being
+	// ready by the time they've finished typing their phone number. Failures here
+	// are swallowed silently: sendOtp/verifyOtp/retryOtp await the same cached
+	// promise and will surface the same error properly once the user acts.
+	useEffect(() => {
+		if (!enabled) return;
+		void ensureWidget().catch(() => undefined);
+	}, [ensureWidget, enabled]);
 
 	const sendOtp = useCallback(async (identifier: string) => {
 		setStatus("sending");
@@ -116,5 +144,5 @@ export function useMsg91Widget(): UseMsg91WidgetResult {
 		reqIdRef.current = undefined;
 	}, []);
 
-	return { status, error, verifiedAccessToken, sendOtp, verifyOtp, retryOtp, reset };
+	return { status, error, verifiedAccessToken, captchaContainerId, sendOtp, verifyOtp, retryOtp, reset };
 }

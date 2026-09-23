@@ -168,6 +168,8 @@ function SignInPage() {
 									/>
 								</label>
 
+								<div id={otp.captchaContainerId} />
+
 								{otp.status === "verified" ? (
 									<p className="text-sm font-medium text-emerald-700">Phone number verified.</p>
 								) : otp.status === "otp_sent" || otp.status === "verifying" ? (

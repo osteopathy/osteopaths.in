@@ -55,7 +55,7 @@ export function PublicBookingDialog({
 	supportEmail,
 }: PublicBookingDialogProps) {
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
-	const otp = useMsg91Widget();
+	const otp = useMsg91Widget({ enabled: verificationMode === "otp_required" });
 	const [phoneValue, setPhoneValue] = useState("");
 	const [otpCode, setOtpCode] = useState("");
 	const [otpVerifiedPhone, setOtpVerifiedPhone] = useState<string | null>(null);
@@ -339,6 +339,7 @@ export function PublicBookingDialog({
 						{otpRequired ? <section className="rounded-lg border border-border bg-muted/30 p-3" aria-labelledby="public-booking-otp-heading">
 							<p id="public-booking-otp-heading" className="text-sm font-semibold text-foreground">Verify your phone number</p>
 							<p className="mt-1 text-sm text-muted-foreground">{clinicName} requires phone verification before booking.</p>
+							<div id={otp.captchaContainerId} />
 							{isPhoneVerified ? (
 								<p className="mt-2 text-sm font-medium text-emerald-700">Phone number verified.</p>
 							) : (

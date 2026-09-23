@@ -109,7 +109,14 @@ export const Route = createFileRoute("/$username")({
 				{ name: "twitter:description", content: description },
 				{ name: "twitter:image", content: `${SITE_ORIGIN}/api/og/${encodeURIComponent(params.username)}` },
 			],
-			links: [{ rel: "canonical", href: canonicalUrl }],
+			links: [
+				{ rel: "canonical", href: canonicalUrl },
+				// Only when this provider requires OTP verification for booking - most
+				// profiles don't, and preconnecting elsewhere would be wasted work.
+				...(profile?.provider.bookingVerificationMode === "otp_required"
+					? [{ rel: "preconnect", href: "https://verify.msg91.com" }]
+					: []),
+			],
 			scripts: profile
 				? [
 						{ type: "application/ld+json", children: createProfileJsonLd(profile, canonicalUrl) },

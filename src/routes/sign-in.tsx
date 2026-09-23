@@ -14,6 +14,11 @@ import { normalizePhoneDigits } from "#/lib/phone";
 const NO_ACCOUNT_FOR_PHONE_MESSAGE = "No account found for this number. Add a phone number from your account settings first.";
 
 export const Route = createFileRoute("/sign-in")({
+	// Starts the DNS+TLS handshake to MSG91 as soon as this route's document is
+	// sent, rather than only once the phone tab's effect runs client-side.
+	head: () => ({
+		links: [{ rel: "preconnect", href: "https://verify.msg91.com" }],
+	}),
 	component: SignInPage
 });
 

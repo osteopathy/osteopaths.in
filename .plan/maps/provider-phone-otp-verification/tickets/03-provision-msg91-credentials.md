@@ -3,6 +3,7 @@ type: task
 blocked_by: []
 undermined_by: []
 assets: []
+claimed_by: claude-session
 ---
 
 # Provision MSG91 widget and API credentials
@@ -15,8 +16,12 @@ This is human-only setup work (HITL): sign up for / configure an MSG91 account a
 
 Needed for both a development/test MSG91 environment and production. Document the exact env var names to add to `.env.example`: `MSG91_WIDGET_ID`, `MSG91_TOKEN_AUTH`, `MSG91_AUTH_KEY`.
 
+**Progress:** `MSG91_TOKEN_AUTH` obtained and stored in local `.env` (gitignored, not committed); `.env.example` updated with all three variable names (no values). Still needed: `widgetId`, `authkey`.
+
+**Blocker discovered mid-ticket:** MSG91's account has "IP security" ON by default for the authkey, requiring server-request IPs to be whitelisted. This app deploys to Cloudflare Workers, which has no native fixed/static outbound IP on standard plans (Cloudflare's only static-egress-IP feature, Dedicated Egress IPs, is a Zero Trust/Enterprise product, not available to plain Workers `fetch()`; Cloudflare's published CDN IP ranges are inbound reverse-proxy ranges and unsuitable/unsafe to whitelist as an egress source). Decided approach: **ask MSG91 support/dashboard whether IP security can be disabled for this authkey** before building any proxy infrastructure. If MSG91 requires IP security to stay on, this ticket is blocked on standing up a static-IP proxy (self-hosted VPS/Cloudflare Tunnel, or a paid service like QuotaGuard/Fixie) and routing the `verifyAccessToken` server call through it — not yet decided, since the ask-MSG91-first path hasn't been tried.
+
 ## Done when
 
-Working MSG91 credentials exist for at least a development environment, are recorded in `.env.example` (names only, no real secrets committed), and the actual values are in the human's local `.env` / deployment secrets. The `verifyAccessToken` endpoint's exact expiry/rate-limit behavior (undocumented in MSG91's public docs as of this map's charting) is confirmed against the MSG91 dashboard's own generated integration snippet and noted in the Answer.
+Working MSG91 credentials exist for at least a development environment, are recorded in `.env.example` (names only, no real secrets committed), and the actual values are in the human's local `.env` / deployment secrets. IP security is either disabled for the authkey, or a static-IP proxy path is chosen and its egress IP is whitelisted instead. The `verifyAccessToken` endpoint's exact expiry/rate-limit behavior (undocumented in MSG91's public docs as of this map's charting) is confirmed against the MSG91 dashboard's own generated integration snippet and noted in the Answer.
 
 ## Answer

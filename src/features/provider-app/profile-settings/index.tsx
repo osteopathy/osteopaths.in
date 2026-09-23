@@ -93,6 +93,10 @@ export function SettingsPage() {
 							Notifications
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage updates about your practice.</span>
 						</Link>
+						<Link to="/osteopathy/phone-number" className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+							Phone number
+							<span className="mt-1 block text-xs font-normal text-muted-foreground">Verify a phone number to sign in with OTP.</span>
+						</Link>
 					</div>
 				</section>
 

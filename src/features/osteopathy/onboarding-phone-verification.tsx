@@ -85,7 +85,7 @@ export function OnboardingPhoneVerification({
 						) : null}
 					</label>
 
-					<div id={otp.captchaContainerId} />
+					<div ref={otp.captchaSlotRef} />
 
 					{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
 						<Msg91InitStatusMessage otp={otp} />

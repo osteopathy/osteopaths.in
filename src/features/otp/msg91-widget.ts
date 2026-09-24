@@ -63,38 +63,70 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 }
 
 let widgetInit: Promise<Msg91Window> | null = null;
-/** The exact DOM node the widget was last initialized against - identity, not just its id string. */
-let initializedContainer: HTMLElement | null = null;
 
 // Init is script load + initSendOTP bootstrapping window.sendOtp + the captcha
 // rendering into the container. Not bounded by a human (captcha challenges are
 // tied to the sendOtp/verifyOtp calls themselves, confirmed live).
 const WIDGET_INIT_TIMEOUT_MS = 30_000;
-// How long to wait for the caller's captcha container to appear in the DOM (a
-// dialog's portal content can mount a tick after the effect that asked for it).
-const CONTAINER_WAIT_MS = 3_000;
 // After initSendOTP, how long to wait for hCaptcha to render into the container
 // before treating init as ready anyway (in case captcha is off for the account).
 const CAPTCHA_RENDER_WAIT_MS = 6_000;
 const POLL_MS = 100;
 
+const CAPTCHA_CONTAINER_ID = "msg91-otp-captcha";
+const CAPTCHA_PARKING_ATTR = "data-msg91-captcha-parking";
+
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function waitForElement(id: string): Promise<HTMLElement | null> {
-	const deadline = Date.now() + CONTAINER_WAIT_MS;
-	for (;;) {
-		const el = document.getElementById(id);
-		if (el) return el;
-		if (Date.now() >= deadline) return null;
-		await sleep(POLL_MS);
+/**
+ * The ONE captcha container MSG91's widget renders its hCaptcha into. Created
+ * outside React and never destroyed: it is adopted into whichever surface's
+ * slot is on screen (see attachCaptchaSlot) and otherwise parked in a hidden
+ * holder on <body>. Looked up by id first so a hot-reloaded module re-finds the
+ * live element instead of creating a second one.
+ */
+function ensureCaptchaContainer(): HTMLElement {
+	const existing = document.getElementById(CAPTCHA_CONTAINER_ID);
+	if (existing) return existing;
+
+	let parking = document.querySelector<HTMLElement>(`[${CAPTCHA_PARKING_ATTR}]`);
+	if (!parking) {
+		parking = document.createElement("div");
+		parking.setAttribute(CAPTCHA_PARKING_ATTR, "");
+		parking.hidden = true;
+		document.body.appendChild(parking);
 	}
+	const container = document.createElement("div");
+	container.id = CAPTCHA_CONTAINER_ID;
+	parking.appendChild(container);
+	return container;
 }
 
-async function waitUntilReady(msg91Window: Msg91Window, container: HTMLElement | null): Promise<void> {
+/**
+ * Adopts the persistent captcha container into `slot` (a placeholder the
+ * calling surface renders wherever it wants the captcha to appear) and returns
+ * a cleanup that parks it again - but only if it is still in this slot, so one
+ * surface unmounting can't yank it out of another that adopted it since.
+ *
+ * Moving (rather than recreating) the container is deliberate. See
+ * initializeMsg91Widget: the widget can only ever be initialized once, so its
+ * captcha must survive every unmount of every surface.
+ */
+export function attachCaptchaSlot(slot: HTMLElement): () => void {
+	const container = ensureCaptchaContainer();
+	if (container.parentElement !== slot) slot.appendChild(container);
+	return () => {
+		if (container.parentElement !== slot) return;
+		const parking = document.querySelector<HTMLElement>(`[${CAPTCHA_PARKING_ATTR}]`) ?? document.body;
+		parking.appendChild(container);
+	};
+}
+
+async function waitUntilReady(msg91Window: Msg91Window, container: HTMLElement): Promise<void> {
 	const started = Date.now();
 	for (;;) {
 		const apiReady = typeof msg91Window.sendOtp === "function";
-		const captchaRendered = !container || container.childElementCount > 0;
+		const captchaRendered = container.childElementCount > 0;
 		if (apiReady && (captchaRendered || Date.now() - started >= CAPTCHA_RENDER_WAIT_MS)) return;
 		if (Date.now() - started >= WIDGET_INIT_TIMEOUT_MS) {
 			throw new Error("MSG91's OTP widget did not finish initializing in time. Please try again.");
@@ -104,77 +136,55 @@ async function waitUntilReady(msg91Window: Msg91Window, container: HTMLElement |
 }
 
 /**
- * Loads the script (if needed) and (re)binds MSG91's widget to the caller's
- * captcha container, with `exposeMethods: true` so no verification popup ever
- * appears - callers drive `sendOtp`/`verifyOtp`/`retryOtp` on the resolved
- * window directly.
+ * Loads MSG91's script and initializes its widget - exactly once per page -
+ * with `exposeMethods: true` so no verification popup ever appears. Callers
+ * drive `sendOtp`/`verifyOtp`/`retryOtp` on the resolved window directly.
  *
- * WHY IT RE-RUNS PER CONTAINER (confirmed against the live widget with a
- * headless browser, not inferred): MSG91 mounts its hCaptcha widget as a
- * child of the `captchaRenderId` element at `initSendOTP` time, and never
- * again. `sendOtp`/`verifyOtp`/`retryOtp` are page-global on `window`, but the
- * captcha lives inside whatever container existed at init. When that element
- * is unmounted (switching sign-in tabs, closing and reopening the booking
- * dialog, toggling "Change number") the captcha is destroyed with it, and a
- * replacement container stays empty - `sendOtp` then waits forever on a
- * captcha that no longer exists. Calling `initSendOTP` again with the NEW
- * container re-renders the captcha there (verified repeatedly), so the cache
- * is keyed on the container node itself: same live node -> reuse, any other
- * node -> re-init. (An earlier version of this comment blamed a console
- * "hCaptcha was already rendered" warning for hangs; that warning also
- * appears on a clean first load and is harmless - the real hang then was
- * waiting on the wrong callback, see below.)
+ * WHY ONCE, EVER (read from MSG91's own bundle, then confirmed in a browser):
+ * every `initSendOTP` call REMOVES the existing <msg91-otp-provider> element
+ * and creates a brand-new widget instance. But that instance's
+ * `exposeMethodsToWindow()` only defines `window.sendOtp/verifyOtp/retryOtp`
+ * if they don't already exist, and defines them non-writable and
+ * non-configurable - so they stay bound to the FIRST instance forever. A
+ * second init therefore leaves a new instance (whose captcha checkbox the user
+ * actually clicks, storing the token on itself) while `window.sendOtp` keeps
+ * talking to the dead first instance, which never sees a token: "captcha
+ * clicked, Send OTP loads forever". Earlier attempts to re-bind per container
+ * fixed how the captcha looked but caused exactly that. The only safe shape is
+ * one instance whose captcha container is never destroyed - see
+ * attachCaptchaSlot.
  *
- * `captchaContainerId` must be rendered by the caller (inline in its own
- * form); this waits briefly for it to appear. MSG91's docs pair
- * `exposeMethods: true` with `captchaRenderId` but never say what happens if
- * it is omitted - omitting it hung init forever.
+ * If a previous attempt failed, a retry re-waits for readiness but only calls
+ * `initSendOTP` again if the methods were never exposed at all.
  *
  * The top-level `success`/`failure` callbacks in this config fire on OTP
  * VERIFICATION completing (MSG91's docs: listening to both this and
  * `verifyOtp`'s own callback gives "duplicate events") - not on init - so they
- * are deliberate no-ops here. Readiness is instead `window.sendOtp` being a
- * function AND the captcha having rendered into the container (capped, in case
- * captcha is disabled for the account).
- *
- * Bounded by WIDGET_INIT_TIMEOUT_MS: every caller awaits this first, so an
- * unbounded wait here would hang all of them.
+ * are deliberate no-ops. Readiness is `window.sendOtp` being a function AND
+ * the captcha having rendered into the container (capped, in case captcha is
+ * disabled for the account).
  */
-export async function initializeMsg91Widget(config: {
-	widgetId: string;
-	tokenAuth: string;
-	captchaContainerId: string;
-}): Promise<Msg91Window> {
-	const container = typeof document === "undefined" ? null : await waitForElement(config.captchaContainerId);
+export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string }): Promise<Msg91Window> {
+	if (widgetInit) return widgetInit;
 
-	// Same live node (or no container to bind to at all) -> reuse. No await between
-	// this check and the assignment below, so concurrent callers can't double-init.
-	if (widgetInit && (!container || (container === initializedContainer && container.isConnected))) {
-		return widgetInit;
-	}
-
-	initializedContainer = container;
+	const container = ensureCaptchaContainer();
 	const attempt = loadMsg91WidgetScript().then(async (msg91Window) => {
-		msg91Window.initSendOTP?.({
-			widgetId: config.widgetId,
-			tokenAuth: config.tokenAuth,
-			exposeMethods: true,
-			captchaRenderId: config.captchaContainerId,
-			success: () => {},
-			failure: () => {},
-		});
+		if (typeof msg91Window.sendOtp !== "function") {
+			msg91Window.initSendOTP?.({
+				widgetId: config.widgetId,
+				tokenAuth: config.tokenAuth,
+				exposeMethods: true,
+				captchaRenderId: CAPTCHA_CONTAINER_ID,
+				success: () => {},
+				failure: () => {},
+			});
+		}
 		await waitUntilReady(msg91Window, container);
 		return msg91Window;
 	});
 	widgetInit = attempt;
-
-	try {
-		return await attempt;
-	} catch (error) {
-		if (widgetInit === attempt) {
-			widgetInit = null;
-			initializedContainer = null;
-		}
-		throw error;
-	}
+	attempt.catch(() => {
+		if (widgetInit === attempt) widgetInit = null;
+	});
+	return attempt;
 }

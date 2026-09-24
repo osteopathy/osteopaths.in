@@ -348,7 +348,7 @@ export function PublicBookingDialog({
 						{otpRequired ? <section className="rounded-lg border border-border bg-muted/30 p-3" aria-labelledby="public-booking-otp-heading">
 							<p id="public-booking-otp-heading" className="text-sm font-semibold text-foreground">Verify your phone number</p>
 							<p className="mt-1 text-sm text-muted-foreground">{clinicName} requires phone verification before booking.</p>
-							<div id={otp.captchaContainerId} />
+							<div ref={otp.captchaSlotRef} />
 							{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
 								<Msg91InitStatusMessage otp={otp} className="mt-2" />
 							) : isPhoneVerified ? (

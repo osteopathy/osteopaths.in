@@ -37,6 +37,29 @@ function toErrorMessage(error: unknown, fallback: string): string {
 	return fallback;
 }
 
+// Bounded by a human possibly needing to solve a captcha challenge triggered by
+// the action itself (confirmed live: MSG91's captcha ties to sendOtp/verifyOtp,
+// not to init), not by network latency - matches initializeMsg91Widget's own
+// timeout. Without this, an unsolved captcha left sendOtp/verifyOtp/retryOtp
+// waiting on callbacks that never fire, hanging indefinitely with no way out.
+const OTP_ACTION_TIMEOUT_MS = 120_000;
+
+function withTimeout<T>(promise: Promise<T>, message: string): Promise<T> {
+	return new Promise<T>((resolve, reject) => {
+		const timeout = setTimeout(() => reject(new Error(message)), OTP_ACTION_TIMEOUT_MS);
+		promise.then(
+			(value) => {
+				clearTimeout(timeout);
+				resolve(value);
+			},
+			(error: unknown) => {
+				clearTimeout(timeout);
+				reject(error);
+			},
+		);
+	});
+}
+
 export type UseMsg91WidgetOptions = {
 	/**
 	 * Whether this instance should eagerly initialize (and render its captcha
@@ -110,16 +133,19 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		setError(null);
 		try {
 			const widget = await ensureWidget();
-			await new Promise<void>((resolve, reject) => {
-				widget.sendOtp?.(
-					identifier,
-					(data: Msg91SendOtpResult) => {
-						reqIdRef.current = typeof data?.reqId === "string" ? data.reqId : undefined;
-						resolve();
-					},
-					(err: unknown) => reject(new Error(toErrorMessage(err, "Failed to send the OTP."))),
-				);
-			});
+			await withTimeout(
+				new Promise<void>((resolve, reject) => {
+					widget.sendOtp?.(
+						identifier,
+						(data: Msg91SendOtpResult) => {
+							reqIdRef.current = typeof data?.reqId === "string" ? data.reqId : undefined;
+							resolve();
+						},
+						(err: unknown) => reject(new Error(toErrorMessage(err, "Failed to send the OTP."))),
+					);
+				}),
+				"Sending the OTP is taking too long - complete the check above if one appears, or try again.",
+			);
 			setStatus("otp_sent");
 		} catch (err) {
 			setStatus("error");
@@ -133,21 +159,24 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		setError(null);
 		try {
 			const widget = await ensureWidget();
-			const accessToken = await new Promise<string>((resolve, reject) => {
-				widget.verifyOtp?.(
-					otp,
-					(data: Msg91SendOtpResult) => {
-						const token = typeof data?.message === "string" ? data.message : undefined;
-						if (!token) {
-							reject(new Error("MSG91 did not return an access-token."));
-							return;
-						}
-						resolve(token);
-					},
-					(err: unknown) => reject(new Error(toErrorMessage(err, "Incorrect OTP."))),
-					reqIdRef.current,
-				);
-			});
+			const accessToken = await withTimeout(
+				new Promise<string>((resolve, reject) => {
+					widget.verifyOtp?.(
+						otp,
+						(data: Msg91SendOtpResult) => {
+							const token = typeof data?.message === "string" ? data.message : undefined;
+							if (!token) {
+								reject(new Error("MSG91 did not return an access-token."));
+								return;
+							}
+							resolve(token);
+						},
+						(err: unknown) => reject(new Error(toErrorMessage(err, "Incorrect OTP."))),
+						reqIdRef.current,
+					);
+				}),
+				"Verifying is taking too long - complete the check above if one appears, or try again.",
+			);
 			setVerifiedAccessToken(accessToken);
 			setStatus("verified");
 		} catch (err) {
@@ -162,17 +191,20 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		setError(null);
 		try {
 			const widget = await ensureWidget();
-			await new Promise<void>((resolve, reject) => {
-				widget.retryOtp?.(
-					channel,
-					(data: Msg91SendOtpResult) => {
-						if (typeof data?.reqId === "string") reqIdRef.current = data.reqId;
-						resolve();
-					},
-					(err: unknown) => reject(new Error(toErrorMessage(err, "Failed to resend the OTP."))),
-					reqIdRef.current,
-				);
-			});
+			await withTimeout(
+				new Promise<void>((resolve, reject) => {
+					widget.retryOtp?.(
+						channel,
+						(data: Msg91SendOtpResult) => {
+							if (typeof data?.reqId === "string") reqIdRef.current = data.reqId;
+							resolve();
+						},
+						(err: unknown) => reject(new Error(toErrorMessage(err, "Failed to resend the OTP."))),
+						reqIdRef.current,
+					);
+				}),
+				"Resending the OTP is taking too long - complete the check above if one appears, or try again.",
+			);
 			setStatus("otp_sent");
 		} catch (err) {
 			setStatus("error");

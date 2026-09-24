@@ -74,7 +74,7 @@ export function PhoneNumberPage() {
 
 						<div id={otp.captchaContainerId} />
 
-						{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
+						{otp.initStatus === "initializing" || otp.initStatus === "error" || otp.status === "sending" ? (
 							<Msg91InitStatusMessage otp={otp} />
 						) : otp.status === "verified" ? (
 							<p className="text-sm font-medium text-emerald-700">Phone number verified. Save to finish.</p>
@@ -98,8 +98,8 @@ export function PhoneNumberPage() {
 								</Button>
 							</div>
 						) : (
-							<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
-								{otp.status === "sending" ? "Sending..." : "Send OTP"}
+							<Button type="button" disabled={!phoneValue.trim() || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
+								Send OTP
 							</Button>
 						)}
 

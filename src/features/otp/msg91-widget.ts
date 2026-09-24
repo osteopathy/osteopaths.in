@@ -36,8 +36,14 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 	if (widgetScript) return widgetScript;
 
 	widgetScript = new Promise((resolve, reject) => {
+		// Always create a fresh <script> element, never reuse an existing one:
+		// a <script> tag that already fired 'load' or 'error' once will never
+		// fire either event again, so re-finding a stale (especially failed)
+		// tag via querySelector and attaching new listeners on retry would hang
+		// forever - the browser doesn't re-fetch/re-fire for a settled tag.
 		const existing = document.querySelector<HTMLScriptElement>(`script[src="${WIDGET_SCRIPT_SRC}"]`);
-		const script = existing ?? document.createElement("script");
+		existing?.remove();
+		const script = document.createElement("script");
 		const onLoad = () => {
 			if (msg91Window.initSendOTP) resolve(msg91Window);
 			else reject(new Error("MSG91's OTP widget loaded without its browser API."));
@@ -45,11 +51,9 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 		const onError = () => reject(new Error("Unable to load MSG91's OTP widget."));
 		script.addEventListener("load", onLoad, { once: true });
 		script.addEventListener("error", onError, { once: true });
-		if (!existing) {
-			script.src = WIDGET_SCRIPT_SRC;
-			script.async = true;
-			document.head.appendChild(script);
-		}
+		script.src = WIDGET_SCRIPT_SRC;
+		script.async = true;
+		document.head.appendChild(script);
 	});
 
 	return widgetScript.catch((error: unknown) => {

@@ -1,9 +1,13 @@
-import { useEffect, useRef, useState } from "react"
+import { Fragment, useCallback, useEffect, useRef, useState } from "react"
 import Form from "#/components/form"
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation"
 import {
 	onboardingFields,
 } from "#/features/osteopathy/onboarding.form"
+import {
+	OnboardingPhoneVerification,
+	type VerifiedOnboardingPhone,
+} from "#/features/osteopathy/onboarding-phone-verification"
 import { submitOnboardingApplicationFn } from "#/features/osteopathy/onboarding.functions"
 import { getOnboardingStepIndex } from "#/features/osteopathy/onboarding-navigation"
 import { authClient } from "#/lib/auth-client"
@@ -28,6 +32,11 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router"
 import type { InferFormShape } from "#/components/form/schema"
 
 export const Route = createFileRoute("/osteopathy/onboarding")({
+	// Starts the DNS+TLS handshake to MSG91 as soon as the document is sent - step 1
+	// verifies the account's mobile number with its OTP widget.
+	head: () => ({
+		links: [{ rel: "preconnect", href: "https://verify.msg91.com" }],
+	}),
 	component: OsteopathyOnboardingPage,
 })
 
@@ -88,6 +97,15 @@ function OsteopathyOnboardingPage() {
 	const [accountErrorField, setAccountErrorField] = useState<"password" | "confirmPassword" | "email" | null>(null)
 	const accountPasswordRef = useRef<HTMLInputElement>(null)
 	const confirmPasswordRef = useRef<HTMLInputElement>(null)
+	const [verifiedPhone, setVerifiedPhone] = useState<VerifiedOnboardingPhone | null>(null)
+	const [phoneError, setPhoneError] = useState<string | null>(null)
+	const accountVerifiedPhone = session?.user?.phoneNumberVerified ? session.user.phoneNumber ?? null : null
+	const phoneReady = Boolean(accountVerifiedPhone) || Boolean(verifiedPhone)
+	const handlePhoneVerified = useCallback((value: VerifiedOnboardingPhone) => {
+		setVerifiedPhone(value)
+		setPhoneError(null)
+	}, [])
+	const handlePhoneCleared = useCallback(() => setVerifiedPhone(null), [])
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(
 		submitOnboardingApplicationFn,
 		{
@@ -141,6 +159,12 @@ function OsteopathyOnboardingPage() {
 		setAccountError(null)
 		setAccountErrorField(null)
 
+		if (!phoneReady) {
+			setPhoneError("Verify your official mobile number before submitting.")
+			setCurrentStep(1)
+			return
+		}
+
 		function focusAccountField(field: "password" | "confirmPassword" | "email") {
 			setAccountErrorField(field)
 			if (field === "email") {
@@ -179,6 +203,32 @@ function OsteopathyOnboardingPage() {
 			if (signup?.error) {
 				setAccountError("Unable to create this account. Please use a different email address.")
 				focusAccountField("email")
+				return
+			}
+		}
+
+		// Attach the verified mobile number to the account through better-auth's own
+		// phoneNumber plugin (writes the correct phone/phoneVerified columns and
+		// enforces uniqueness). Runs after signup so a session exists. If it fails -
+		// including the MSG91 token having expired since step 1 - force a fresh
+		// verification instead of submitting an application for an account whose
+		// login number never got attached; on retry the session already exists, so
+		// signup is skipped.
+		if (!accountVerifiedPhone && verifiedPhone) {
+			const attached = await authClient.phoneNumber.verify({
+				phoneNumber: verifiedPhone.phone,
+				code: verifiedPhone.accessToken,
+				updatePhoneNumber: true,
+			})
+
+			if (attached?.error) {
+				setVerifiedPhone(null)
+				setPhoneError(
+					attached.error.message === "Phone number already exists"
+						? "This mobile number is already registered to another account. Use a different number."
+						: "We couldn't confirm your mobile number. Please verify it again.",
+				)
+				setCurrentStep(1)
 				return
 			}
 		}
@@ -281,7 +331,18 @@ function OsteopathyOnboardingPage() {
 											</div>
 											<div className="flex flex-col gap-y-5">
 												{step.paths.map((path) => (
-													<div key={path}><Render path={path} className="flex gap-y-4" /></div>
+													<Fragment key={path}>
+														{index === 0 && path === "email" ? (
+															<OnboardingPhoneVerification
+																accountVerifiedPhone={accountVerifiedPhone}
+																verified={verifiedPhone}
+																onVerified={handlePhoneVerified}
+																onClear={handlePhoneCleared}
+																error={phoneError}
+															/>
+														) : null}
+														<div><Render path={path} className="flex gap-y-4" /></div>
+													</Fragment>
 												))}
 											</div>
 										</StepperContent>
@@ -362,7 +423,7 @@ function OsteopathyOnboardingPage() {
 												event.preventDefault()
 												setCurrentStep((prev) => Math.min(prev + 1, steps.length))
 											}}
-											disabled={isPending}
+											disabled={isPending || (currentStep === 1 && !phoneReady)}
 										>
 											<span className="inline-flex items-center gap-1 sm:hidden">
 												Next

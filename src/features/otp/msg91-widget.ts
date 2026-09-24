@@ -64,10 +64,10 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 
 let widgetInit: Promise<Msg91Window> | null = null;
 
-// Bounded by human interaction (solving a captcha challenge if one renders),
-// not network latency - 15s was too aggressive and killed a still-in-progress
-// init while a person was looking at/solving the captcha, forcing a retry.
-const WIDGET_INIT_TIMEOUT_MS = 120_000;
+// Init itself is just script load + initSendOTP bootstrapping window.sendOtp -
+// captcha challenges are tied to the actual sendOtp/verifyOtp calls, not init
+// (confirmed live), so this doesn't need to be bounded by human interaction.
+const WIDGET_INIT_TIMEOUT_MS = 30_000;
 
 /**
  * Loads the script (if needed) and calls `initSendOTP` exactly once per page,
@@ -104,9 +104,7 @@ const WIDGET_INIT_TIMEOUT_MS = 120_000;
  *
  * Bounded by WIDGET_INIT_TIMEOUT_MS instead of polling forever - every caller
  * (sendOtp/verifyOtp/retryOtp on all three OTP surfaces) awaits this promise
- * first, so an unbounded hang here would hang all of them. The timeout is long
- * (2 minutes) because it's bounded by a human solving a captcha challenge if
- * one appears, not by network latency.
+ * first, so an unbounded hang here would hang all of them.
  *
  * IMPORTANT: `sendOtp`/`verifyOtp`/`retryOtp` are attached to `window`, not
  * scoped per call - there is fundamentally one MSG91 widget instance per page.

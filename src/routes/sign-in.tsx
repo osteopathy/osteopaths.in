@@ -195,6 +195,9 @@ function SignInPage() {
 										<Button type="button" disabled={!otpCode.trim() || otp.status === "verifying"} onClick={() => void otp.verifyOtp(otpCode.trim()).catch(() => undefined)}>
 											{otp.status === "verifying" ? "Verifying..." : "Verify"}
 										</Button>
+										<Button type="button" variant="outline" onClick={() => void otp.retryOtp().catch(() => undefined)}>
+											Resend
+										</Button>
 									</div>
 								) : (
 									<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>

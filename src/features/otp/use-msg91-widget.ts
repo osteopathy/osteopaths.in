@@ -42,7 +42,7 @@ function toErrorMessage(error: unknown, fallback: string): string {
 // not to init), not by network latency - matches initializeMsg91Widget's own
 // timeout. Without this, an unsolved captcha left sendOtp/verifyOtp/retryOtp
 // waiting on callbacks that never fire, hanging indefinitely with no way out.
-const OTP_ACTION_TIMEOUT_MS = 120_000;
+const OTP_ACTION_TIMEOUT_MS = 30_000;
 
 function withTimeout<T>(promise: Promise<T>, message: string): Promise<T> {
 	return new Promise<T>((resolve, reject) => {

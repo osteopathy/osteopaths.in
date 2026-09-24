@@ -89,18 +89,24 @@ const WIDGET_INIT_TIMEOUT_MS = 120_000;
  * never see a challenge at all (it only surfaces for traffic hCaptcha flags as
  * suspicious, e.g. repeated same-browser/IP testing).
  *
- * ASSUMPTION (unverified against a live widget - MSG91's docs don't spell out
- * a distinct "widget ready" signal separate from the top-level success/failure
- * callbacks): the top-level `success` callback is treated as "initialization
- * complete". If this widget instance also fires that callback for other
- * events, this will need revisiting once tested against real credentials.
+ * CONFIRMED (not an assumption - re-read directly from MSG91's own docs text):
+ * the top-level `success`/`failure` callbacks in this config object fire on
+ * OTP VERIFICATION completing, the same event `verifyOtp`'s own callback
+ * receives - MSG91's docs say listening to both "you will receive duplicate
+ * events." They do NOT signal "widget finished initializing," and never fire
+ * from `initSendOTP` alone. An earlier version of this function waited on them
+ * to resolve/reject init, which never happened - init would hang until the
+ * timeout on every single load, unconditionally. Fixed by polling for
+ * `window.sendOtp` to actually become a function instead, which is the real
+ * thing every other call in this module depends on existing. The top-level
+ * success/failure are still passed as required config fields but are no-ops
+ * here - `sendOtp`/`verifyOtp`/`retryOtp` each get their own callbacks per call.
  *
- * Defensively bounded: if that assumption is wrong and neither callback ever
- * fires, this rejects after WIDGET_INIT_TIMEOUT_MS instead of hanging forever -
- * every caller (sendOtp/verifyOtp/retryOtp on all three OTP surfaces) awaits
- * this promise first, so an unbounded hang here would hang all of them. The
- * timeout is long (2 minutes) because it's bounded by a human solving a
- * captcha challenge, not by network latency.
+ * Bounded by WIDGET_INIT_TIMEOUT_MS instead of polling forever - every caller
+ * (sendOtp/verifyOtp/retryOtp on all three OTP surfaces) awaits this promise
+ * first, so an unbounded hang here would hang all of them. The timeout is long
+ * (2 minutes) because it's bounded by a human solving a captcha challenge if
+ * one appears, not by network latency.
  *
  * IMPORTANT: `sendOtp`/`verifyOtp`/`retryOtp` are attached to `window`, not
  * scoped per call - there is fundamentally one MSG91 widget instance per page.
@@ -124,24 +130,32 @@ export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: str
 	widgetInit = loadMsg91WidgetScript().then((msg91Window) => {
 		if (msg91Window.sendOtp) return msg91Window;
 
+		msg91Window.initSendOTP?.({
+			widgetId: config.widgetId,
+			tokenAuth: config.tokenAuth,
+			exposeMethods: true,
+			captchaRenderId: config.captchaContainerId,
+			// No-ops: these fire on OTP verification completing, not on init - see
+			// the doc comment above. verifyOtp's own per-call callback is what
+			// actually matters, passed separately when we call window.verifyOtp.
+			success: () => {},
+			failure: () => {},
+		});
+
 		return new Promise<Msg91Window>((resolve, reject) => {
-			const timeout = setTimeout(() => {
-				reject(new Error("MSG91's OTP widget did not finish initializing in time. Please try again."));
-			}, WIDGET_INIT_TIMEOUT_MS);
-			msg91Window.initSendOTP?.({
-				widgetId: config.widgetId,
-				tokenAuth: config.tokenAuth,
-				exposeMethods: true,
-				captchaRenderId: config.captchaContainerId,
-				success: () => {
-					clearTimeout(timeout);
+			const deadline = Date.now() + WIDGET_INIT_TIMEOUT_MS;
+			const poll = () => {
+				if (msg91Window.sendOtp) {
 					resolve(msg91Window);
-				},
-				failure: (error: unknown) => {
-					clearTimeout(timeout);
-					reject(error instanceof Error ? error : new Error("Failed to initialize MSG91's OTP widget."));
-				},
-			});
+					return;
+				}
+				if (Date.now() >= deadline) {
+					reject(new Error("MSG91's OTP widget did not finish initializing in time. Please try again."));
+					return;
+				}
+				setTimeout(poll, 150);
+			};
+			poll();
 		});
 	});
 

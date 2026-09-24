@@ -10,11 +10,22 @@ import { isValidPhoneNumber } from "react-phone-number-input";
 export function PhoneNumberPage() {
 	const { data: session, isPending: sessionPending } = authClient.useSession();
 	const verifiedPhone = session?.user?.phoneNumberVerified ? session.user.phoneNumber : null;
-	const otp = useMsg91Widget({ enabled: !sessionPending && !verifiedPhone });
+	const [changing, setChanging] = useState(false);
+	const showForm = !verifiedPhone || changing;
+	const otp = useMsg91Widget({ enabled: !sessionPending && showForm });
 	const [phoneValue, setPhoneValue] = useState("");
 	const [otpCode, setOtpCode] = useState("");
 	const [saveError, setSaveError] = useState<string | null>(null);
 	const [saving, setSaving] = useState(false);
+	const isCurrentNumber = Boolean(verifiedPhone) && normalizePhoneDigits(phoneValue) === normalizePhoneDigits(verifiedPhone ?? "");
+
+	function cancelChange() {
+		otp.reset();
+		setPhoneValue("");
+		setOtpCode("");
+		setSaveError(null);
+		setChanging(false);
+	}
 
 	async function saveVerifiedPhone() {
 		if (otp.status !== "verified" || !otp.verifiedAccessToken) return;
@@ -39,6 +50,7 @@ export function PhoneNumberPage() {
 			otp.reset();
 			setPhoneValue("");
 			setOtpCode("");
+			setChanging(false);
 		} catch (error) {
 			setSaveError(error instanceof Error ? error.message : "Unable to save this phone number.");
 		} finally {
@@ -55,15 +67,21 @@ export function PhoneNumberPage() {
 
 				{sessionPending ? (
 					<p className="mt-4 text-sm text-muted-foreground" role="status">Loading...</p>
-				) : verifiedPhone ? (
-					<div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
-						<p className="font-semibold">Verified: {verifiedPhone}</p>
-						<p className="mt-1 text-emerald-900">Phone sign-in is available for this account.</p>
+				) : !showForm ? (
+					<div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
+						<div>
+							<p className="font-semibold">Verified: {/^\d+$/.test(verifiedPhone ?? "") ? `+${verifiedPhone}` : verifiedPhone}</p>
+							<p className="mt-1 text-emerald-900">Phone sign-in is available for this account.</p>
+						</div>
+						<Button type="button" size="sm" variant="outline" onClick={() => setChanging(true)}>Change number</Button>
 					</div>
 				) : (
 					<div className="mt-4 space-y-4">
+						{changing ? (
+							<p className="text-sm text-muted-foreground">Enter your new number and verify it with a one-time code. Your current number keeps working until the new one is saved.</p>
+						) : null}
 						<label className="block max-w-sm text-sm">
-							<span className="mb-1 block font-medium text-foreground">Phone number</span>
+							<span className="mb-1 block font-medium text-foreground">{changing ? "New phone number" : "Phone number"}</span>
 							<PhoneInput
 								value={phoneValue}
 								onChange={(nextValue) => setPhoneValue(nextValue ?? "")}
@@ -73,6 +91,8 @@ export function PhoneNumberPage() {
 							/>
 							{phoneValue.trim() && !isValidPhoneNumber(phoneValue) ? (
 								<span className="mt-1 block text-xs text-red-700">Enter a valid phone number.</span>
+							) : isCurrentNumber ? (
+								<span className="mt-1 block text-xs text-red-700">This is already your verified number.</span>
 							) : null}
 						</label>
 
@@ -102,7 +122,7 @@ export function PhoneNumberPage() {
 								</Button>
 							</div>
 						) : (
-							<Button type="button" disabled={!isValidPhoneNumber(phoneValue || "") || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
+							<Button type="button" disabled={!isValidPhoneNumber(phoneValue || "") || isCurrentNumber || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
 								{otp.status === "sending" ? "Sending..." : "Send OTP"}
 							</Button>
 						)}
@@ -115,6 +135,10 @@ export function PhoneNumberPage() {
 							<Button type="button" onClick={() => void saveVerifiedPhone()} disabled={saving}>
 								{saving ? "Saving..." : "Save phone number"}
 							</Button>
+						) : null}
+
+						{changing ? (
+							<Button type="button" variant="ghost" onClick={cancelChange} disabled={saving}>Cancel</Button>
 						) : null}
 					</div>
 				)}

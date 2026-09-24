@@ -348,7 +348,7 @@ export function PublicBookingDialog({
 							<p id="public-booking-otp-heading" className="text-sm font-semibold text-foreground">Verify your phone number</p>
 							<p className="mt-1 text-sm text-muted-foreground">{clinicName} requires phone verification before booking.</p>
 							<div id={otp.captchaContainerId} />
-							{otp.initStatus === "initializing" || otp.initStatus === "error" || otp.status === "sending" ? (
+							{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
 								<Msg91InitStatusMessage otp={otp} className="mt-2" />
 							) : isPhoneVerified ? (
 								<p className="mt-2 text-sm font-medium text-emerald-700">Phone number verified.</p>
@@ -387,11 +387,11 @@ export function PublicBookingDialog({
 									) : (
 										<button
 											type="button"
-											disabled={!phoneValue.trim() || otp.initStatus !== "ready"}
+											disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"}
 											onClick={() => { void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined); }}
 											className="h-12 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
 										>
-											Send OTP
+											{otp.status === "sending" ? "Sending..." : "Send OTP"}
 										</button>
 									)}
 								</div>
@@ -402,7 +402,7 @@ export function PublicBookingDialog({
 							setAvailabilityStartDate(availability.nextStartDate ?? undefined);
 							setSelectedDate(undefined);
 						}}>Show later dates</button> : null}
-						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse">{(!otpRequired || isPhoneVerified) ? <button type="submit" disabled={isPending || availabilityLoading || Boolean(availabilityError) || !availability?.dates.length} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button> : null}<button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
+						<div className="flex flex-col gap-3 pt-2 sm:flex-row-reverse"><button type="submit" disabled={isPending || availabilityLoading || Boolean(availabilityError) || !availability?.dates.length || (otpRequired && !isPhoneVerified)} className="flex-1 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground transition hover:opacity-90">{isPending ? "Submitting..." : "Submit"}</button><button type="button" onClick={() => handleOpenChange(false)} className="flex-1 rounded-full border border-border px-6 py-3.5 text-sm font-semibold transition hover:bg-muted">Cancel</button></div>
 					</>
 				)}
 			</Form>}

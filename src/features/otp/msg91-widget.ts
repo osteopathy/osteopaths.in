@@ -63,7 +63,6 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 }
 
 let widgetInit: Promise<Msg91Window> | null = null;
-let widgetInitContainerId: string | null = null;
 
 // Bounded by human interaction (solving a captcha challenge if one renders),
 // not network latency - 15s was too aggressive and killed a still-in-progress
@@ -105,19 +104,26 @@ const WIDGET_INIT_TIMEOUT_MS = 120_000;
  *
  * IMPORTANT: `sendOtp`/`verifyOtp`/`retryOtp` are attached to `window`, not
  * scoped per call - there is fundamentally one MSG91 widget instance per page.
- * This app is a client-side-routed SPA (no full reload between pages), so a
- * naive "init once, cache forever" singleton would keep returning a widget
- * bound to whichever `captchaContainerId` initialized it first, even after
- * that DOM node is long gone (e.g. sign-in's phone tab initializes it, the
- * user navigates to the booking dialog, which renders a different container).
- * The cache is therefore keyed on `captchaContainerId`: a *different* id
- * always re-runs `initSendOTP` to rebind the widget to the new container.
+ * This is a deliberate "init once per page, reuse forever" singleton,
+ * regardless of `captchaContainerId` - confirmed against a live widget that
+ * hCaptcha only supports being rendered once per page load ("hCaptcha was
+ * already rendered. You may want to call 'reset()' first."), with no reset
+ * path exposed through MSG91's API. An earlier attempt keyed this cache by
+ * `captchaContainerId` (to rebind when navigating between OTP surfaces in
+ * this client-side-routed SPA without a full reload) made this *worse*: any
+ * remount - including a normal dev hot-reload - generates a new container id
+ * via `useId()`, triggering a second `initSendOTP` call that hCaptcha's
+ * already-rendered guard silently never completes, hanging forever. Accepted
+ * tradeoff: navigating between OTP surfaces without a full page reload may
+ * reuse a widget still bound to an earlier, now-unmounted container - narrower
+ * and less damaging than the alternative.
  */
 export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string; captchaContainerId: string }): Promise<Msg91Window> {
-	if (widgetInit && widgetInitContainerId === config.captchaContainerId) return widgetInit;
+	if (widgetInit) return widgetInit;
 
-	widgetInitContainerId = config.captchaContainerId;
 	widgetInit = loadMsg91WidgetScript().then((msg91Window) => {
+		if (msg91Window.sendOtp) return msg91Window;
+
 		return new Promise<Msg91Window>((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				reject(new Error("MSG91's OTP widget did not finish initializing in time. Please try again."));
@@ -141,7 +147,6 @@ export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: str
 
 	return widgetInit.catch((error: unknown) => {
 		widgetInit = null;
-		widgetInitContainerId = null;
 		throw error;
 	});
 }

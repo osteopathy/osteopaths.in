@@ -12,6 +12,7 @@ import { publicBookingSetupState } from "./public-booking-setup";
 import type { PublicBookingResult } from "./public-booking.server";
 import type { ProviderBookingDeliveryMode, ProviderBookingVerificationMode } from "./types";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
+import { normalizePhoneDigits } from "#/lib/phone";
 
 type BookingService = {
 	id: string;
@@ -342,6 +343,11 @@ export function PublicBookingDialog({
 							<div id={otp.captchaContainerId} />
 							{otp.initStatus === "initializing" ? (
 								<p className="mt-2 text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
+							) : otp.initStatus === "error" ? (
+								<div className="mt-2 flex items-center justify-between gap-3 text-sm text-red-700">
+									<span>{otp.initError}</span>
+									<button type="button" onClick={() => otp.retryInit()} className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-foreground">Retry</button>
+								</div>
 							) : isPhoneVerified ? (
 								<p className="mt-2 text-sm font-medium text-emerald-700">Phone number verified.</p>
 							) : (
@@ -380,7 +386,7 @@ export function PublicBookingDialog({
 										<button
 											type="button"
 											disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"}
-											onClick={() => { void otp.sendOtp(phoneValue.trim()).catch(() => undefined); }}
+											onClick={() => { void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined); }}
 											className="h-12 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
 										>
 											{otp.status === "sending" ? "Sending..." : "Send OTP"}
@@ -388,7 +394,7 @@ export function PublicBookingDialog({
 									)}
 								</div>
 							)}
-							{(otp.error || otp.initError) ? <p className="mt-2 text-sm text-red-700">{otp.error ?? otp.initError}</p> : null}
+							{otp.error ? <p className="mt-2 text-sm text-red-700">{otp.error}</p> : null}
 						</section> : null}
 						{availability?.nextStartDate ? <button type="button" className="text-sm font-medium text-primary underline-offset-4 hover:underline" onClick={() => {
 							setAvailabilityStartDate(availability.nextStartDate ?? undefined);

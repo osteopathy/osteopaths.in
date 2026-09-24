@@ -59,6 +59,7 @@ export function loadMsg91WidgetScript(): Promise<Msg91Window> {
 }
 
 let widgetInit: Promise<Msg91Window> | null = null;
+let widgetInitContainerId: string | null = null;
 
 // Bounded by human interaction (solving a captcha challenge if one renders),
 // not network latency - 15s was too aggressive and killed a still-in-progress
@@ -97,13 +98,22 @@ const WIDGET_INIT_TIMEOUT_MS = 120_000;
  * this promise first, so an unbounded hang here would hang all of them. The
  * timeout is long (2 minutes) because it's bounded by a human solving a
  * captcha challenge, not by network latency.
+ *
+ * IMPORTANT: `sendOtp`/`verifyOtp`/`retryOtp` are attached to `window`, not
+ * scoped per call - there is fundamentally one MSG91 widget instance per page.
+ * This app is a client-side-routed SPA (no full reload between pages), so a
+ * naive "init once, cache forever" singleton would keep returning a widget
+ * bound to whichever `captchaContainerId` initialized it first, even after
+ * that DOM node is long gone (e.g. sign-in's phone tab initializes it, the
+ * user navigates to the booking dialog, which renders a different container).
+ * The cache is therefore keyed on `captchaContainerId`: a *different* id
+ * always re-runs `initSendOTP` to rebind the widget to the new container.
  */
 export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: string; captchaContainerId: string }): Promise<Msg91Window> {
-	if (widgetInit) return widgetInit;
+	if (widgetInit && widgetInitContainerId === config.captchaContainerId) return widgetInit;
 
+	widgetInitContainerId = config.captchaContainerId;
 	widgetInit = loadMsg91WidgetScript().then((msg91Window) => {
-		if (msg91Window.sendOtp) return msg91Window;
-
 		return new Promise<Msg91Window>((resolve, reject) => {
 			const timeout = setTimeout(() => {
 				reject(new Error("MSG91's OTP widget did not finish initializing in time. Please try again."));
@@ -127,6 +137,7 @@ export function initializeMsg91Widget(config: { widgetId: string; tokenAuth: str
 
 	return widgetInit.catch((error: unknown) => {
 		widgetInit = null;
+		widgetInitContainerId = null;
 		throw error;
 	});
 }

@@ -75,6 +75,11 @@ export function PhoneNumberPage() {
 
 						{otp.initStatus === "initializing" ? (
 							<p className="text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
+						) : otp.initStatus === "error" ? (
+							<div className="flex items-center justify-between gap-3 text-sm text-red-700">
+								<span>{otp.initError}</span>
+								<Button type="button" size="sm" variant="outline" onClick={() => otp.retryInit()}>Retry</Button>
+							</div>
 						) : otp.status === "verified" ? (
 							<p className="text-sm font-medium text-emerald-700">Phone number verified. Save to finish.</p>
 						) : otp.status === "otp_sent" || otp.status === "verifying" ? (
@@ -102,8 +107,8 @@ export function PhoneNumberPage() {
 							</Button>
 						)}
 
-						{(otp.initError || otp.error || saveError) ? (
-							<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError ?? otp.error ?? otp.initError}</p>
+						{(otp.error || saveError) ? (
+							<p className="rounded-lg border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-700">{saveError ?? otp.error}</p>
 						) : null}
 
 						{otp.status === "verified" ? (

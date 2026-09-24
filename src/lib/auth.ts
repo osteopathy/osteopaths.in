@@ -68,7 +68,12 @@ export const auth = betterAuth({
 					try {
 						const { phone: confirmedPhone } = await verifyMsg91AccessToken(accessToken);
 						return normalizePhoneDigits(confirmedPhone) === normalizePhoneDigits(submittedPhone);
-					} catch {
+					} catch (error) {
+						// better-auth's verifyOTP contract is a boolean predicate, so callers always
+						// see the same "invalid code" outcome either way - but an MSG91 outage or a
+						// misconfigured MSG91_AUTH_KEY looks identical to a wrong OTP without this log,
+						// masking real outages as user error in any monitoring based on sign-in failures.
+						console.error("[phone sign-in] verifyMsg91AccessToken failed:", error);
 						return false;
 					}
 				},

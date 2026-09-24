@@ -26,6 +26,8 @@ export type UseMsg91WidgetResult = {
 	sendOtp: (identifier: string) => Promise<void>;
 	verifyOtp: (otp: string) => Promise<void>;
 	retryOtp: (channel?: string | null) => Promise<void>;
+	/** Re-attempts widget init after a failure - the init effect only runs on mount/`enabled` change, so this is the only recovery from initStatus "error" short of a full page reload. */
+	retryInit: () => void;
 	reset: () => void;
 };
 
@@ -64,6 +66,27 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		return initializeMsg91Widget({ ...config, captchaContainerId });
 	}, [captchaContainerId]);
 
+	// Each init attempt (mount, or a manual retry) gets its own generation
+	// number so a stale attempt's result can't clobber state after a newer
+	// attempt started or the component unmounted.
+	const initGeneration = useRef(0);
+
+	const runInit = useCallback(() => {
+		if (!enabled) return;
+		const generation = ++initGeneration.current;
+		setInitStatus("initializing");
+		setInitError(null);
+		ensureWidget()
+			.then(() => {
+				if (initGeneration.current === generation) setInitStatus("ready");
+			})
+			.catch((err: unknown) => {
+				if (initGeneration.current !== generation) return;
+				setInitStatus("error");
+				setInitError(toErrorMessage(err, "Failed to prepare phone verification."));
+			});
+	}, [ensureWidget, enabled]);
+
 	// Kick off widget init (script load + any captcha challenge) as soon as this
 	// component mounts, not lazily on the first "Send OTP" click - otherwise the
 	// user sees an unexplained delay/captcha appear mid-click instead of it being
@@ -72,23 +95,15 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 	// "Send OTP" and show a distinct "Preparing verification..." state instead
 	// of letting a premature click queue behind this and risk timing out.
 	useEffect(() => {
-		if (!enabled) return;
-		setInitStatus("initializing");
-		setInitError(null);
-		let cancelled = false;
-		ensureWidget()
-			.then(() => {
-				if (!cancelled) setInitStatus("ready");
-			})
-			.catch((err: unknown) => {
-				if (cancelled) return;
-				setInitStatus("error");
-				setInitError(toErrorMessage(err, "Failed to prepare phone verification."));
-			});
+		runInit();
 		return () => {
-			cancelled = true;
+			initGeneration.current += 1;
 		};
-	}, [ensureWidget, enabled]);
+	}, [runInit]);
+
+	const retryInit = useCallback(() => {
+		runInit();
+	}, [runInit]);
 
 	const sendOtp = useCallback(async (identifier: string) => {
 		setStatus("sending");
@@ -173,5 +188,5 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		reqIdRef.current = undefined;
 	}, []);
 
-	return { status, error, initStatus, initError, verifiedAccessToken, captchaContainerId, sendOtp, verifyOtp, retryOtp, reset };
+	return { status, error, initStatus, initError, verifiedAccessToken, captchaContainerId, sendOtp, verifyOtp, retryOtp, retryInit, reset };
 }

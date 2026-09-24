@@ -177,6 +177,11 @@ function SignInPage() {
 
 								{otp.initStatus === "initializing" ? (
 									<p className="text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
+								) : otp.initStatus === "error" ? (
+									<div className="flex items-center justify-between gap-3 text-sm text-destructive">
+										<span>{otp.initError}</span>
+										<Button type="button" size="sm" variant="outline" onClick={() => otp.retryInit()}>Retry</Button>
+									</div>
 								) : otp.status === "verified" ? (
 									<p className="text-sm font-medium text-emerald-700">Phone number verified.</p>
 								) : otp.status === "otp_sent" || otp.status === "verifying" ? (
@@ -201,9 +206,9 @@ function SignInPage() {
 									</Button>
 								)}
 
-								{(otp.initError || otp.error || phoneErrorMessage) ? (
+								{(otp.error || phoneErrorMessage) ? (
 									<p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-										{phoneErrorMessage ?? otp.error ?? otp.initError}
+										{phoneErrorMessage ?? otp.error}
 									</p>
 								) : null}
 

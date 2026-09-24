@@ -10,6 +10,7 @@ import { ArrowRight01Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
 import { normalizePhoneDigits } from "#/lib/phone";
+import { PhoneInput } from "#/components/reui/phone-input";
 
 const NO_ACCOUNT_FOR_PHONE_MESSAGE = "No account found for this number. Add a phone number from your account settings first.";
 
@@ -163,13 +164,12 @@ function SignInPage() {
 							<div className="space-y-4">
 								<label className="block text-sm">
 									<span className="mb-1 block font-medium text-foreground">Phone number</span>
-									<input
-										type="tel"
+									<PhoneInput
 										value={phoneValue}
-										onChange={(event) => setPhoneValue(event.target.value)}
+										onChange={(nextValue) => setPhoneValue(nextValue ?? "")}
 										disabled={otp.status === "otp_sent" || otp.status === "verifying" || otp.status === "verified"}
-										placeholder="919999999999"
-										className="h-11 w-full rounded-md border border-border bg-background px-3 disabled:opacity-60"
+										defaultCountry="IN"
+										placeholder="90000 00000"
 									/>
 								</label>
 

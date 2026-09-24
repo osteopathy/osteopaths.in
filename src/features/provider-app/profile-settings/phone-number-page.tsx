@@ -3,6 +3,7 @@ import { authClient } from "#/lib/auth-client";
 import { Button } from "#/components/ui/button";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
 import { normalizePhoneDigits } from "#/lib/phone";
+import { PhoneInput } from "#/components/reui/phone-input";
 
 export function PhoneNumberPage() {
 	const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -59,15 +60,14 @@ export function PhoneNumberPage() {
 					</div>
 				) : (
 					<div className="mt-4 space-y-4">
-						<label className="block text-sm">
+						<label className="block max-w-sm text-sm">
 							<span className="mb-1 block font-medium text-foreground">Phone number</span>
-							<input
-								type="tel"
+							<PhoneInput
 								value={phoneValue}
-								onChange={(event) => setPhoneValue(event.target.value)}
+								onChange={(nextValue) => setPhoneValue(nextValue ?? "")}
 								disabled={otp.status === "otp_sent" || otp.status === "verifying" || otp.status === "verified"}
-								placeholder="919999999999"
-								className="h-11 w-full max-w-sm rounded-md border border-border bg-background px-3 disabled:opacity-60"
+								defaultCountry="IN"
+								placeholder="90000 00000"
 							/>
 						</label>
 

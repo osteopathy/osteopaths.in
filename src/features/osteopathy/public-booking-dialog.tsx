@@ -14,6 +14,7 @@ import type { ProviderBookingDeliveryMode, ProviderBookingVerificationMode } fro
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
 import { Msg91InitStatusMessage } from "#/features/otp/msg91-init-status";
 import { normalizePhoneDigits } from "#/lib/phone";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 type BookingService = {
 	id: string;
@@ -387,7 +388,7 @@ export function PublicBookingDialog({
 									) : (
 										<button
 											type="button"
-											disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"}
+											disabled={!isValidPhoneNumber(phoneValue || "") || otp.status === "sending" || otp.initStatus !== "ready"}
 											onClick={() => { void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined); }}
 											className="h-12 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60"
 										>

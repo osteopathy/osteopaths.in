@@ -5,6 +5,7 @@ import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
 import { Msg91InitStatusMessage } from "#/features/otp/msg91-init-status";
 import { normalizePhoneDigits } from "#/lib/phone";
 import { PhoneInput } from "#/components/reui/phone-input";
+import { isValidPhoneNumber } from "react-phone-number-input";
 
 export function PhoneNumberPage() {
 	const { data: session, isPending: sessionPending } = authClient.useSession();
@@ -70,6 +71,9 @@ export function PhoneNumberPage() {
 								defaultCountry="IN"
 								placeholder="90000 00000"
 							/>
+							{phoneValue.trim() && !isValidPhoneNumber(phoneValue) ? (
+								<span className="mt-1 block text-xs text-red-700">Enter a valid phone number.</span>
+							) : null}
 						</label>
 
 						<div id={otp.captchaContainerId} />
@@ -98,7 +102,7 @@ export function PhoneNumberPage() {
 								</Button>
 							</div>
 						) : (
-							<Button type="button" disabled={!phoneValue.trim() || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
+							<Button type="button" disabled={!isValidPhoneNumber(phoneValue || "") || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
 								{otp.status === "sending" ? "Sending..." : "Send OTP"}
 							</Button>
 						)}

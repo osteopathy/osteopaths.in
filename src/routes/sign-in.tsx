@@ -208,9 +208,11 @@ function SignInPage() {
 									</p>
 								) : null}
 
-								<Button type="button" className="w-full" disabled={otp.status !== "verified" || phoneSubmitting} onClick={() => void handlePhoneSignIn()}>
-									{phoneSubmitting ? "Signing in..." : "Sign in"}
-								</Button>
+								{otp.status === "verified" ? (
+									<Button type="button" className="w-full" disabled={phoneSubmitting} onClick={() => void handlePhoneSignIn()}>
+										{phoneSubmitting ? "Signing in..." : "Sign in"}
+									</Button>
+								) : null}
 							</div>
 						)}
 

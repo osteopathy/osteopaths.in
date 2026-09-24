@@ -2,6 +2,7 @@ import { useState } from "react";
 import { authClient } from "#/lib/auth-client";
 import { Button } from "#/components/ui/button";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
+import { Msg91InitStatusMessage } from "#/features/otp/msg91-init-status";
 import { normalizePhoneDigits } from "#/lib/phone";
 import { PhoneInput } from "#/components/reui/phone-input";
 
@@ -73,13 +74,8 @@ export function PhoneNumberPage() {
 
 						<div id={otp.captchaContainerId} />
 
-						{otp.initStatus === "initializing" ? (
-							<p className="text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
-						) : otp.initStatus === "error" ? (
-							<div className="flex items-center justify-between gap-3 text-sm text-red-700">
-								<span>{otp.initError}</span>
-								<Button type="button" size="sm" variant="outline" onClick={() => otp.retryInit()}>Retry</Button>
-							</div>
+						{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
+							<Msg91InitStatusMessage otp={otp} />
 						) : otp.status === "verified" ? (
 							<p className="text-sm font-medium text-emerald-700">Phone number verified. Save to finish.</p>
 						) : otp.status === "otp_sent" || otp.status === "verifying" ? (

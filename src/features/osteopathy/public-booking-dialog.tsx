@@ -12,6 +12,7 @@ import { publicBookingSetupState } from "./public-booking-setup";
 import type { PublicBookingResult } from "./public-booking.server";
 import type { ProviderBookingDeliveryMode, ProviderBookingVerificationMode } from "./types";
 import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
+import { Msg91InitStatusMessage } from "#/features/otp/msg91-init-status";
 import { normalizePhoneDigits } from "#/lib/phone";
 
 type BookingService = {
@@ -56,7 +57,13 @@ export function PublicBookingDialog({
 	supportEmail,
 }: PublicBookingDialogProps) {
 	const { onSubmit, error, formErrors, isPending } = useFormServerMutation(createPublicBookingFn);
-	const otp = useMsg91Widget({ enabled: verificationMode === "otp_required" });
+	// Gated on `open` too, not just verificationMode: this dialog mounts
+	// unconditionally on the profile page with open initially false, and its
+	// captcha container lives inside ResponsiveFormOverlay's Dialog/Drawer
+	// content, which isn't in the DOM until the dialog actually opens -
+	// eager-initializing before then would target a container that doesn't
+	// exist yet.
+	const otp = useMsg91Widget({ enabled: open && verificationMode === "otp_required" });
 	const [phoneValue, setPhoneValue] = useState("");
 	const [otpCode, setOtpCode] = useState("");
 	const [otpVerifiedPhone, setOtpVerifiedPhone] = useState<string | null>(null);
@@ -341,13 +348,8 @@ export function PublicBookingDialog({
 							<p id="public-booking-otp-heading" className="text-sm font-semibold text-foreground">Verify your phone number</p>
 							<p className="mt-1 text-sm text-muted-foreground">{clinicName} requires phone verification before booking.</p>
 							<div id={otp.captchaContainerId} />
-							{otp.initStatus === "initializing" ? (
-								<p className="mt-2 text-sm text-muted-foreground" role="status">Preparing verification... complete the check above if one appears.</p>
-							) : otp.initStatus === "error" ? (
-								<div className="mt-2 flex items-center justify-between gap-3 text-sm text-red-700">
-									<span>{otp.initError}</span>
-									<button type="button" onClick={() => otp.retryInit()} className="rounded-full border border-border px-3 py-1 text-xs font-semibold text-foreground">Retry</button>
-								</div>
+							{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
+								<Msg91InitStatusMessage otp={otp} className="mt-2" />
 							) : isPhoneVerified ? (
 								<p className="mt-2 text-sm font-medium text-emerald-700">Phone number verified.</p>
 							) : (

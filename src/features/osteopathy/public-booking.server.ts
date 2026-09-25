@@ -25,6 +25,7 @@ import {
 } from "./booking-domain";
 import { isPaymentCollectionAvailable, resolvePaymentTiming } from "./payment-domain";
 import { verifyMsg91AccessToken } from "#/lib/server/msg91";
+import { sendAppointmentWhatsappNotification, WhatsappSendError, type AppointmentWhatsappDetails } from "#/lib/server/msg91-whatsapp";
 import { createPublicPaymentCapability } from "../payments/razorpay-route.server";
 import {
 	resolveAvailabilityLocationId,
@@ -403,10 +404,14 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		otpVerifiedPreTransaction = true;
 	}
 
+	// Filled inside the transaction, acted on only after it commits. An array
+	// (not a `let`) so TypeScript doesn't narrow it to `null` across the callback.
+	const whatsappJobs: WhatsappNotificationJob[] = [];
+
 	// libsql's default write transaction is BEGIN IMMEDIATE. Starting it before
 	// reading the provider and reservations serializes the whole booking critical
 	// section against other appointment writers.
-	return db.transaction(async (transaction) => {
+	const result: PublicBookingResult = await db.transaction(async (transaction) => {
 		const provider = await transaction.query.serviceProviderTable.findFirst({
 			where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), ne(serviceProviderTable.visibilityType, "private")),
 		});
@@ -567,6 +572,33 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		if (mode === "both") {
 			await transaction.insert(serviceProviderAppointmentDeliveryAttemptTable).values({ appointmentId: appointment.id, channel: "whatsapp", status: whatsappNumber ? "pending" : "failed", failureCategory: whatsappNumber ? null : "missing_destination" });
 		}
+		if (mode === "platform" && provider.notifyVia === "whatsapp") {
+			const destination = provider.notifyDestination?.trim() || whatsappNumber;
+			const [attempt] = await transaction.insert(serviceProviderAppointmentDeliveryAttemptTable).values({
+				appointmentId: appointment.id,
+				channel: "whatsapp",
+				status: destination ? "pending" : "failed",
+				failureCategory: destination ? null : "missing_destination",
+			}).returning({ id: serviceProviderAppointmentDeliveryAttemptTable.id });
+			if (attempt && destination) {
+				whatsappJobs.push({
+					attemptId: attempt.id,
+					destination,
+					details: {
+						headerStatus: appointmentStatusPhrase(appointment.status),
+						patientName: normalized.name,
+						patientPhone: normalized.phone,
+						patientEmail: normalized.email || null,
+						notes: normalized.notes || null,
+						serviceName: offering.name,
+						dateLabel: formatAppointmentDate(startAt, provider.timezone),
+						startTimeLabel: formatAppointmentTime(startAt, provider.timezone),
+						statusLabel: appointmentStatusLabel(appointment.status),
+						buttonPath: "osteopathy/appointments",
+					},
+				});
+			}
+		}
 
 		const deliveryStatus = mode === "both"
 			? whatsappNumber ? "pending" : "failed"
@@ -576,4 +608,55 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			: null;
 		return { mode, whatsappNumber, appointment, deliveryStatus, paymentCapability, replayed: false };
 	});
+
+	// After the commit so the MSG91 call never holds the write lock, and never
+	// lets a delivery problem undo a booking that already succeeded.
+	for (const job of whatsappJobs) await deliverWhatsappNotification(job);
+
+	return result;
+}
+
+type WhatsappNotificationJob = { attemptId: string; destination: string; details: AppointmentWhatsappDetails };
+
+const STATUS_PHRASES: Record<string, string> = {
+	requested: "requested",
+	pending: "pending approval",
+	accepted: "accepted",
+	confirmed: "confirmed",
+};
+
+function appointmentStatusPhrase(status: string) {
+	return STATUS_PHRASES[status] ?? status;
+}
+
+function appointmentStatusLabel(status: string) {
+	const phrase = appointmentStatusPhrase(status);
+	return phrase.charAt(0).toUpperCase() + phrase.slice(1);
+}
+
+function formatAppointmentDate(value: Date, timezone: string) {
+	return new Intl.DateTimeFormat("en-IN", { timeZone: timezone, weekday: "short", day: "numeric", month: "short", year: "numeric" }).format(value);
+}
+
+function formatAppointmentTime(value: Date, timezone: string) {
+	return new Intl.DateTimeFormat("en-IN", { timeZone: timezone, hour: "numeric", minute: "2-digit", hour12: true }).format(value).toUpperCase();
+}
+
+async function deliverWhatsappNotification(job: WhatsappNotificationJob) {
+	let status: "sent" | "failed" = "sent";
+	let failureCategory: string | null = null;
+	try {
+		await sendAppointmentWhatsappNotification(job.destination, job.details);
+	} catch (error) {
+		status = "failed";
+		failureCategory = error instanceof WhatsappSendError ? error.category : "unknown";
+		console.error("[booking] WhatsApp notification failed", { attemptId: job.attemptId, failureCategory, message: error instanceof Error ? error.message : String(error) });
+	}
+	try {
+		await db.update(serviceProviderAppointmentDeliveryAttemptTable)
+			.set({ status, failureCategory, attemptCount: 1 })
+			.where(eq(serviceProviderAppointmentDeliveryAttemptTable.id, job.attemptId));
+	} catch (error) {
+		console.error("[booking] Could not record WhatsApp delivery result", { attemptId: job.attemptId, message: error instanceof Error ? error.message : String(error) });
+	}
 }

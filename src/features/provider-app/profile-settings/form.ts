@@ -327,15 +327,12 @@ const appointmentBookingFields = {
 		notifyVia: {
 			type: "native-select",
 			label: "Notification channel",
-			description: "SMS, email, and provider WhatsApp notifications are planned for a later phase. Phase one keeps appointments in the platform.",
+			description: "Get a WhatsApp message with the patient's details each time an appointment is booked. It is sent to your WhatsApp number, or your public contact phone if that is empty.",
 			showIf: ["bookingDeliveryMode", "eq", "platform"],
-			disabled: true,
 			defaultValue: "none",
 			items: [
 				{ value: "none", label: "None (platform appointment listing only)" },
-				{ value: "whatsapp", label: "WhatsApp (next phase)" },
-				{ value: "sms", label: "SMS (next phase)" },
-				{ value: "email", label: "Email (next phase)" },
+				{ value: "whatsapp", label: "WhatsApp" },
 			],
 		},
 		bookingLink: {

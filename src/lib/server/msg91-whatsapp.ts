@@ -4,7 +4,9 @@ const INTEGRATED_NUMBER = "15554238081";
 const TEMPLATE_NAME = "appointment_confirmation";
 const TEMPLATE_NAMESPACE = "e00f567e_0e83_47ec_bc12_d0517b757b6d";
 const TEMPLATE_LANGUAGE = "en";
-const SEND_TIMEOUT_MS = 8_000;
+// The patient's booking response waits on this send, so keep it short: a slow
+// MSG91 costs a failed (recorded) notification, not a slow booking.
+const SEND_TIMEOUT_MS = 4_000;
 const DEFAULT_COUNTRY_CODE = "91";
 
 export type AppointmentWhatsappDetails = {

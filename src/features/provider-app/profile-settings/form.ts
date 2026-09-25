@@ -305,9 +305,8 @@ const appointmentBookingFields = {
 		otpVerificationEnabled: {
 			type: "switch",
 			label: "Enable OTP verification",
-			description: "OTP verification is coming soon. WhatsApp redirect currently works without OTP.",
+			description: "Require customers to verify their phone number with an OTP before a booking is submitted.",
 			defaultValue: false,
-			disabled: true,
 		},
 		bookingDeliveryMode: {
 			type: "native-select",
@@ -352,7 +351,7 @@ export type AppointmentBookingFormValues = (typeof appointmentBookingSchema)["~s
 export function createAppointmentBookingFields(profile: ProviderProfileSummary) {
 	return addDefaultValues(appointmentBookingFields, {
 		approvalMode: "auto_approve",
-		otpVerificationEnabled: false,
+		otpVerificationEnabled: profile.bookingVerificationMode === "otp_required",
 		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
 		whatsappNumber: profile.whatsappNumber ?? profile.supportPhone ?? "",
 		notifyVia: "none",

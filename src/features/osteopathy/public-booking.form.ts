@@ -70,6 +70,10 @@ const publicBookingSubmissionFields = {
 		label: "Submission key",
 		required: true,
 	},
+	phoneVerificationToken: {
+		type: "text",
+		label: "Phone verification token",
+	},
 } as const;
 
 export const publicBookingSchema = defineForm(publicBookingSubmissionFields);
@@ -109,8 +113,11 @@ export function createPublicBookingFields(
 		},
 		phone: {
 			type: "text",
+			variant: "phone",
 			label: "Phone",
 			required: true,
+			placeholder: "+91 90000 00000",
+			defaultCountry: "IN",
 			validator: isValidPhone,
 		},
 		email: {

@@ -2,6 +2,9 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 import { organization } from 'better-auth/plugins/organization';
+import { phoneNumber } from 'better-auth/plugins/phone-number';
+import { verifyMsg91AccessToken } from '#/lib/server/msg91';
+import { normalizePhoneDigits } from '#/lib/phone';
 import {
 	userTable,
 	userSessionTable,
@@ -55,7 +58,39 @@ export const auth = betterAuth({
 				teamMember: { modelName: 'organization_team_member' }
 			}
 		}),
-		tanstackStartCookies() // make sure this is the last plugin in the array
+		phoneNumber({
+				// MSG91's widget originates and verifies the OTP entirely client-side; better-auth never sends one.
+				sendOTP: async () => {},
+				// Round-trip the widget's access-token (passed through as `code`) through MSG91's own
+				// verifyAccessToken API before trusting it - the actual trust boundary. No stored-OTP
+				// bookkeeping needed since MSG91 is the source of truth.
+				verifyOTP: async ({ phoneNumber: submittedPhone, code: accessToken }) => {
+					try {
+						const { phone: confirmedPhone } = await verifyMsg91AccessToken(accessToken);
+						return normalizePhoneDigits(confirmedPhone) === normalizePhoneDigits(submittedPhone);
+					} catch (error) {
+						// better-auth's verifyOTP contract is a boolean predicate, so callers always
+						// see the same "invalid code" outcome either way - but an MSG91 outage or a
+						// misconfigured MSG91_AUTH_KEY looks identical to a wrong OTP without this log,
+						// masking real outages as user error in any monitoring based on sign-in failures.
+						console.error("[phone sign-in] verifyMsg91AccessToken failed:", error);
+						return false;
+					}
+				},
+				// Deliberately omitted: signUpOnVerification. Phone sign-in must never create an
+				// account - an unrecognized phone number falls through to better-auth's own
+				// "Failed to update user" rejection, which the sign-in page translates into a
+				// friendlier message.
+				schema: {
+					user: {
+						fields: {
+							phoneNumber: "phone",
+							phoneNumberVerified: "phoneVerified",
+						},
+					},
+				},
+			}),
+			tanstackStartCookies() // make sure this is the last plugin in the array
 	],
 	session: {
 		modelName: "user_session",

@@ -173,6 +173,7 @@ export async function getOsteopathProfileByUsername(
 			workingDays: serviceProviderTable.workingDays,
 			timezone: serviceProviderTable.timezone,
 			approvalMode: serviceProviderTable.approvalMode,
+			bookingVerificationMode: serviceProviderTable.bookingVerificationMode,
 			bookingDeliveryMode: serviceProviderTable.bookingDeliveryMode
 		})
 		.from(serviceProviderTable)

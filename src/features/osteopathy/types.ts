@@ -140,6 +140,7 @@ export type OsteopathProfileResponse = {
 		workingDays: string[] | null;
 		timezone: string;
 		approvalMode: ProviderApprovalMode;
+		bookingVerificationMode: ProviderBookingVerificationMode;
 		bookingDeliveryMode: ProviderBookingDeliveryMode;
 	};
 	stats: Array<{
@@ -399,7 +400,7 @@ export type UpsertProviderCredentialInput = {
 
 export type UpdateProviderBookingInput = Pick<
 	UpdateMyOsteopathProfileInput,
-	"approvalMode" | "bookingDeliveryMode" | "notifyVia" | "bookingLink"
+	"approvalMode" | "bookingDeliveryMode" | "notifyVia" | "bookingLink" | "bookingVerificationMode"
 > & {
 	otpVerificationEnabled: boolean;
 whatsappNumber?: string;

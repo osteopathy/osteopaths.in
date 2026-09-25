@@ -12,8 +12,20 @@ import { defineForm } from "#/components/form/schema";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "#/components/ui/card";
 import { ArrowRight01Icon, UserAdd01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import { useMsg91Widget } from "#/features/otp/use-msg91-widget";
+import { Msg91InitStatusMessage } from "#/features/otp/msg91-init-status";
+import { normalizePhoneDigits } from "#/lib/phone";
+import { PhoneInput } from "#/components/reui/phone-input";
+import { isValidPhoneNumber } from "react-phone-number-input";
+
+const NO_ACCOUNT_FOR_PHONE_MESSAGE = "No account found for this number. Add a phone number from your account settings first.";
 
 export const Route = createFileRoute("/sign-in")({
+	// Starts the DNS+TLS handshake to MSG91 as soon as this route's document is
+	// sent, rather than only once the phone tab's effect runs client-side.
+	head: () => ({
+		links: [{ rel: "preconnect", href: "https://verify.msg91.com" }],
+	}),
 	component: SignInPage
 });
 
@@ -59,12 +71,45 @@ function SignInPage() {
 	// applications, so only `active` ones can be applied to.
 	const applyableServices = services.filter((service) => service.status === "active");
 	const selectedService = pickedService || (applyableServices.length === 1 ? applyableServices[0].slug : "");
+	const [method, setMethod] = useState<"email" | "phone">("email");
+	const otp = useMsg91Widget({ enabled: method === "phone" });
+	const [phoneValue, setPhoneValue] = useState("");
+	const [otpCode, setOtpCode] = useState("");
+	const [phoneErrorMessage, setPhoneErrorMessage] = useState<string | null>(null);
+	const [phoneSubmitting, setPhoneSubmitting] = useState(false);
 
 	useEffect(() => {
 		if (!sessionPending && session?.user) {
 			void navigate({ to: "/$service/dashboard", params: { service: "osteopathy" } });
 		}
 	}, [navigate, session?.user, sessionPending]);
+
+	async function handlePhoneSignIn() {
+		if (otp.status !== "verified" || !otp.verifiedAccessToken) return;
+		setPhoneSubmitting(true);
+		setPhoneErrorMessage(null);
+		try {
+			const result = await authClient.phoneNumber.verify({
+				phoneNumber: normalizePhoneDigits(phoneValue),
+				code: otp.verifiedAccessToken,
+			});
+
+			if (result?.error) {
+				setPhoneErrorMessage(
+					result.error.message === "Failed to update user"
+						? NO_ACCOUNT_FOR_PHONE_MESSAGE
+						: result.error.message || "Unable to sign in.",
+				);
+				return;
+			}
+
+			await navigate({ to: "/$service/dashboard", params: { service: "osteopathy" } });
+		} catch (error) {
+			setPhoneErrorMessage(error instanceof Error ? error.message : "Unable to sign in.");
+		} finally {
+			setPhoneSubmitting(false);
+		}
+	}
 
 	async function handleSubmit(data: SignInValues) {
 		setSubmitting(true);
@@ -98,17 +143,95 @@ function SignInPage() {
 						<CardDescription>Use your account to continue.</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-6">
-						<Form fields={signInFields} onSubmit={handleSubmit} className="space-y-4">
-							{errorMessage ? (
-								<p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
-									{errorMessage}
-								</p>
-							) : null}
+						<div className="flex gap-2 rounded-xl bg-muted p-1">
+							<button
+								type="button"
+								onClick={() => setMethod("email")}
+								className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${method === "email" ? "bg-background shadow" : "text-muted-foreground"}`}
+							>
+								Email
+							</button>
+							<button
+								type="button"
+								onClick={() => setMethod("phone")}
+								className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${method === "phone" ? "bg-background shadow" : "text-muted-foreground"}`}
+							>
+								Phone
+							</button>
+						</div>
 
-							<Button type="submit" className="w-full" disabled={submitting}>
-								{submitting ? "Signing in..." : "Sign in"}
-							</Button>
-						</Form>
+						{method === "email" ? (
+							<Form fields={signInFields} onSubmit={handleSubmit} className="space-y-4">
+								{errorMessage ? (
+									<p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+										{errorMessage}
+									</p>
+								) : null}
+
+								<Button type="submit" className="w-full" disabled={submitting}>
+									{submitting ? "Signing in..." : "Sign in"}
+								</Button>
+							</Form>
+						) : (
+							<div className="space-y-4">
+								<label className="block text-sm">
+									<span className="mb-1 block font-medium text-foreground">Phone number</span>
+									<PhoneInput
+										value={phoneValue}
+										onChange={(nextValue) => setPhoneValue(nextValue ?? "")}
+										disabled={otp.status === "otp_sent" || otp.status === "verifying" || otp.status === "verified"}
+										defaultCountry="IN"
+										placeholder="90000 00000"
+									/>
+									{phoneValue.trim() && !isValidPhoneNumber(phoneValue) ? (
+										<span className="mt-1 block text-xs text-destructive">Enter a valid phone number.</span>
+									) : null}
+								</label>
+
+								<div id={otp.captchaContainerId} />
+
+								{otp.initStatus === "initializing" || otp.initStatus === "error" ? (
+									<Msg91InitStatusMessage otp={otp} />
+								) : otp.status === "verified" ? (
+									<p className="text-sm font-medium text-emerald-700">Phone number verified.</p>
+								) : otp.status === "otp_sent" || otp.status === "verifying" ? (
+									<div className="flex items-end gap-2">
+										<label className="flex-1 text-sm">
+											<span className="mb-1 block font-medium text-foreground">Enter OTP</span>
+											<input
+												type="text"
+												inputMode="numeric"
+												value={otpCode}
+												onChange={(event) => setOtpCode(event.target.value)}
+												className="h-11 w-full rounded-md border border-border bg-background px-3"
+											/>
+										</label>
+										<Button type="button" disabled={!otpCode.trim() || otp.status === "verifying"} onClick={() => void otp.verifyOtp(otpCode.trim()).catch(() => undefined)}>
+											{otp.status === "verifying" ? "Verifying..." : "Verify"}
+										</Button>
+										<Button type="button" variant="outline" onClick={() => void otp.retryOtp().catch(() => undefined)}>
+											Resend
+										</Button>
+									</div>
+								) : (
+									<Button type="button" disabled={!isValidPhoneNumber(phoneValue || "") || otp.status === "sending" || otp.initStatus !== "ready"} onClick={() => void otp.sendOtp(normalizePhoneDigits(phoneValue)).catch(() => undefined)}>
+										{otp.status === "sending" ? "Sending..." : "Send OTP"}
+									</Button>
+								)}
+
+								{(otp.error || phoneErrorMessage) ? (
+									<p className="rounded-xl border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">
+										{phoneErrorMessage ?? otp.error}
+									</p>
+								) : null}
+
+								{otp.status === "verified" ? (
+									<Button type="button" className="w-full" disabled={phoneSubmitting} onClick={() => void handlePhoneSignIn()}>
+										{phoneSubmitting ? "Signing in..." : "Sign in"}
+									</Button>
+								) : null}
+							</div>
+						)}
 
 						<div className="border-t border-border/70 pt-5">
 							<div className="flex items-start gap-3">

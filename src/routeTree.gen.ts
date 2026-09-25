@@ -40,6 +40,7 @@ import { Route as ServiceOnboardingRouteImport } from './routes/$service/onboard
 import { Route as ServiceOnboardingStatusRouteImport } from './routes/$service/onboarding-status'
 import { Route as ServicePageContentRouteImport } from './routes/$service/page-content'
 import { Route as ServicePaymentsRouteImport } from './routes/$service/payments'
+import { Route as ServicePhoneNumberRouteImport } from './routes/$service/phone-number'
 import { Route as ServicePresentationRouteImport } from './routes/$service/presentation'
 import { Route as ServicePublicDetailsRouteImport } from './routes/$service/public-details'
 import { Route as ServiceSettingsRouteImport } from './routes/$service/settings'
@@ -224,6 +225,11 @@ const ServicePaymentsRoute = ServicePaymentsRouteImport.update({
   path: '/payments',
   getParentRoute: () => ServiceRoute,
 } as any)
+const ServicePhoneNumberRoute = ServicePhoneNumberRouteImport.update({
+  id: '/phone-number',
+  path: '/phone-number',
+  getParentRoute: () => ServiceRoute,
+} as any)
 const ServicePresentationRoute = ServicePresentationRouteImport.update({
   id: '/presentation',
   path: '/presentation',
@@ -399,6 +405,7 @@ export interface FileRoutesByFullPath {
   '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
   '/$service/page-content': typeof ServicePageContentRoute
   '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/phone-number': typeof ServicePhoneNumberRoute
   '/$service/presentation': typeof ServicePresentationRoute
   '/$service/public-details': typeof ServicePublicDetailsRoute
   '/$service/settings': typeof ServiceSettingsRoute
@@ -456,6 +463,7 @@ export interface FileRoutesByTo {
   '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
   '/$service/page-content': typeof ServicePageContentRoute
   '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/phone-number': typeof ServicePhoneNumberRoute
   '/$service/presentation': typeof ServicePresentationRoute
   '/$service/public-details': typeof ServicePublicDetailsRoute
   '/$service/settings': typeof ServiceSettingsRoute
@@ -517,6 +525,7 @@ export interface FileRoutesById {
   '/$service/onboarding-status': typeof ServiceOnboardingStatusRoute
   '/$service/page-content': typeof ServicePageContentRoute
   '/$service/payments': typeof ServicePaymentsRoute
+  '/$service/phone-number': typeof ServicePhoneNumberRoute
   '/$service/presentation': typeof ServicePresentationRoute
   '/$service/public-details': typeof ServicePublicDetailsRoute
   '/$service/settings': typeof ServiceSettingsRoute
@@ -579,6 +588,7 @@ export interface FileRouteTypes {
     | '/$service/onboarding-status'
     | '/$service/page-content'
     | '/$service/payments'
+    | '/$service/phone-number'
     | '/$service/presentation'
     | '/$service/public-details'
     | '/$service/settings'
@@ -636,6 +646,7 @@ export interface FileRouteTypes {
     | '/$service/onboarding-status'
     | '/$service/page-content'
     | '/$service/payments'
+    | '/$service/phone-number'
     | '/$service/presentation'
     | '/$service/public-details'
     | '/$service/settings'
@@ -696,6 +707,7 @@ export interface FileRouteTypes {
     | '/$service/onboarding-status'
     | '/$service/page-content'
     | '/$service/payments'
+    | '/$service/phone-number'
     | '/$service/presentation'
     | '/$service/public-details'
     | '/$service/settings'
@@ -971,6 +983,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicePaymentsRouteImport
       parentRoute: typeof ServiceRoute
     }
+    '/$service/phone-number': {
+      id: '/$service/phone-number'
+      path: '/phone-number'
+      fullPath: '/$service/phone-number'
+      preLoaderRoute: typeof ServicePhoneNumberRouteImport
+      parentRoute: typeof ServiceRoute
+    }
     '/$service/presentation': {
       id: '/$service/presentation'
       path: '/presentation'
@@ -1225,6 +1244,7 @@ interface ServiceRouteChildren {
   ServiceOnboardingStatusRoute: typeof ServiceOnboardingStatusRoute
   ServicePageContentRoute: typeof ServicePageContentRoute
   ServicePaymentsRoute: typeof ServicePaymentsRoute
+  ServicePhoneNumberRoute: typeof ServicePhoneNumberRoute
   ServicePresentationRoute: typeof ServicePresentationRoute
   ServicePublicDetailsRoute: typeof ServicePublicDetailsRoute
   ServiceSettingsRoute: typeof ServiceSettingsRoute
@@ -1253,6 +1273,7 @@ const ServiceRouteChildren: ServiceRouteChildren = {
   ServiceOnboardingStatusRoute: ServiceOnboardingStatusRoute,
   ServicePageContentRoute: ServicePageContentRoute,
   ServicePaymentsRoute: ServicePaymentsRoute,
+  ServicePhoneNumberRoute: ServicePhoneNumberRoute,
   ServicePresentationRoute: ServicePresentationRoute,
   ServicePublicDetailsRoute: ServicePublicDetailsRoute,
   ServiceSettingsRoute: ServiceSettingsRoute,

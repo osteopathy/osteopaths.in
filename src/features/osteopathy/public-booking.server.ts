@@ -24,6 +24,7 @@ import {
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
 import { isPaymentCollectionAvailable, resolvePaymentTiming } from "./payment-domain";
+import { verifyMsg91AccessToken } from "#/lib/server/msg91";
 import { createPublicPaymentCapability } from "../payments/razorpay-route.server";
 import {
 	resolveAvailabilityLocationId,
@@ -43,6 +44,8 @@ export type PublicBookingInput = {
 	locationId?: string;
 	notes?: string;
 	idempotencyKey: string;
+	/** The MSG91 widget's access-token, required (and server-verified) when the provider's bookingVerificationMode is "otp_required". */
+	phoneVerificationToken?: string;
 };
 
 export type PublicBookingResult = {
@@ -381,6 +384,25 @@ function validateInput(input: PublicBookingInput) {
 
 export async function createPublicBooking(_headers: Headers, input: PublicBookingInput): Promise<PublicBookingResult> {
 	const normalized = validateInput(input);
+
+	// OTP verification is an external network call to MSG91, so it must happen
+	// *before* the write transaction opens - not inside it, which would hold the
+	// BEGIN IMMEDIATE write lock for the duration of that round-trip.
+	const verificationCheck = await db.query.serviceProviderTable.findFirst({
+		where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), ne(serviceProviderTable.visibilityType, "private")),
+		columns: { bookingVerificationMode: true },
+	});
+	let otpVerifiedPreTransaction = false;
+	if (verificationCheck?.bookingVerificationMode === "otp_required") {
+		const token = input.phoneVerificationToken?.trim();
+		if (!token) throw new BookingError("validation", "Please verify your phone number with the OTP sent to it before booking.");
+		const verified = await verifyMsg91AccessToken(token);
+		if (normalizeBookingPhone(verified.phone) !== normalized.normalizedPhone) {
+			throw new BookingError("validation", "The verified phone number does not match the phone number on this booking.");
+		}
+		otpVerifiedPreTransaction = true;
+	}
+
 	// libsql's default write transaction is BEGIN IMMEDIATE. Starting it before
 	// reading the provider and reservations serializes the whole booking critical
 	// section against other appointment writers.
@@ -389,6 +411,15 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			where: and(eq(serviceProviderTable.username, normalized.providerUsername), eq(serviceProviderTable.status, "active"), ne(serviceProviderTable.visibilityType, "private")),
 		});
 		if (!provider) throw new BookingError("provider_unavailable", "Provider not found.");
+		// Defense in depth: the provider's mode could have flipped no_otp -> otp_required
+		// in the narrow window between the pre-check above and this read. Trust only that
+		// verification actually SUCCEEDED pre-transaction (otpVerifiedPreTransaction), never
+		// just that a phoneVerificationToken string is present - an unverified/garbage token
+		// must never slip through here. We can't call out to MSG91 from inside this
+		// transaction, so ask the client to resubmit rather than accepting it unverified.
+		if (provider.bookingVerificationMode === "otp_required" && !otpVerifiedPreTransaction) {
+			throw new BookingError("validation", "This provider now requires phone verification. Please verify your phone number and resubmit.");
+		}
 
 		const mode: ProviderBookingDeliveryMode = provider.bookingDeliveryMode === "wa_redirect"
 			? "wa_redirect"

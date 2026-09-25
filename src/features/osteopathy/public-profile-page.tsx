@@ -187,7 +187,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 
 				<footer className="flex flex-col justify-between gap-4 border-t border-[#193b35]/15 py-7 text-sm text-[#4f6d63] dark:border-white/15 dark:text-[#b9d0c5] sm:flex-row sm:items-center"><p>Carepath/{provider.username}</p><div className="flex flex-wrap gap-5 font-semibold"><Link to="/$service" params={{ service: provider.serviceSlug }} className="text-[#2f8068] no-underline hover:underline">{isOsteopathy ? "Find another osteopath" : `Find another ${provider.serviceName.toLowerCase()} provider`}</Link><Link to="/$service/about" params={{ service: provider.serviceSlug }} className="text-[#2f8068] no-underline hover:underline">Learn about {provider.serviceName}</Link></div></footer>
 			</div>
-			{!provider.bookingLink && hasBookingContact ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} providerUsername={provider.username} providerTimezone={provider.timezone} deliveryMode={provider.bookingDeliveryMode} supportPhone={supportPhone} supportEmail={supportEmail} /> : null}
+			{!provider.bookingLink && hasBookingContact ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} providerUsername={provider.username} providerTimezone={provider.timezone} deliveryMode={provider.bookingDeliveryMode} verificationMode={provider.bookingVerificationMode} supportPhone={supportPhone} supportEmail={supportEmail} /> : null}
 		</main>
 	);
 }

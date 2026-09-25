@@ -14,12 +14,19 @@ import { normalizePhoneDigits } from "#/lib/phone";
 import { PhoneInput } from "#/components/reui/phone-input";
 import { isValidPhoneNumber } from "react-phone-number-input";
 
-const NO_ACCOUNT_FOR_PHONE_MESSAGE = "No account found for this number. Add a phone number from your account settings first.";
+const NO_ACCOUNT_FOR_PHONE_MESSAGE = "No account is linked to this mobile number. Sign in with your email and password first, then add this number under Settings, or create an account below.";
 
 export const Route = createFileRoute("/sign-in")({
 	// Starts the DNS+TLS handshake to MSG91 as soon as this route's document is
 	// sent, rather than only once the phone tab's effect runs client-side.
 	head: () => ({
+		meta: [
+			{ title: "Sign in to your osteopath account | Osteopaths.in" },
+			{
+				name: "description",
+				content: "Sign in to Osteopaths.in with the email and password, or the mobile number, you registered with. New here? Create your osteopath profile first.",
+			},
+		],
 		links: [{ rel: "preconnect", href: "https://verify.msg91.com" }],
 	}),
 	component: SignInPage
@@ -28,9 +35,9 @@ export const Route = createFileRoute("/sign-in")({
 const signInFields = {
 	email: {
 		type: "text",
-		label: "Email",
+		label: "Email address",
 		required: true,
-		placeholder: "you@example.com",
+		placeholder: "The email you registered with",
 		validator: (value) => {
 			const normalized = String(value ?? "").trim();
 			if (!normalized) {
@@ -129,8 +136,8 @@ function SignInPage() {
 			<section className="mx-auto w-full max-w-md">
 				<Card className="w-full border-border/70 shadow-xl shadow-black/5">
 					<CardHeader className="gap-3 pb-5">
-						<CardTitle className="text-2xl">Sign in</CardTitle>
-						<CardDescription>Use your account to continue.</CardDescription>
+						<CardTitle className="text-2xl">Sign in to your osteopath account</CardTitle>
+						<CardDescription>For osteopaths who already have an account. Use the email or mobile number you registered with.</CardDescription>
 					</CardHeader>
 					<CardContent className="space-y-6">
 						<div className="flex gap-2 rounded-xl bg-muted p-1">
@@ -139,14 +146,14 @@ function SignInPage() {
 								onClick={() => setMethod("email")}
 								className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${method === "email" ? "bg-background shadow" : "text-muted-foreground"}`}
 							>
-								Email
+								Email &amp; password
 							</button>
 							<button
 								type="button"
 								onClick={() => setMethod("phone")}
 								className={`flex-1 rounded-lg py-2 text-sm font-semibold transition ${method === "phone" ? "bg-background shadow" : "text-muted-foreground"}`}
 							>
-								Phone
+								Mobile OTP
 							</button>
 						</div>
 
@@ -165,7 +172,8 @@ function SignInPage() {
 						) : (
 							<div className="space-y-4">
 								<label className="block text-sm">
-									<span className="mb-1 block font-medium text-foreground">Phone number</span>
+									<span className="mb-1 block font-medium text-foreground">Mobile number</span>
+										<span className="mb-2 block text-xs text-muted-foreground">Use the mobile number saved on your account. We&apos;ll text you a one-time code.</span>
 									<PhoneInput
 										value={phoneValue}
 										onChange={(nextValue) => setPhoneValue(nextValue ?? "")}
@@ -187,7 +195,7 @@ function SignInPage() {
 								) : otp.status === "otp_sent" || otp.status === "verifying" ? (
 									<div className="flex items-end gap-2">
 										<label className="flex-1 text-sm">
-											<span className="mb-1 block font-medium text-foreground">Enter OTP</span>
+											<span className="mb-1 block font-medium text-foreground">One-time code (OTP) sent to your phone</span>
 											<input
 												type="text"
 												inputMode="numeric"
@@ -229,8 +237,8 @@ function SignInPage() {
 									<HugeiconsIcon icon={UserAdd01Icon} strokeWidth={2} className="size-5" />
 								</div>
 								<div className="min-w-0 flex-1">
-									<p className="font-semibold text-foreground">New to Osteopaths.in?</p>
-									<p className="mt-1 text-sm leading-relaxed text-muted-foreground">Create your osteopath profile and start your application.</p>
+									<p className="font-semibold text-foreground">Don&apos;t have an account yet?</p>
+									<p className="mt-1 text-sm leading-relaxed text-muted-foreground">You can&apos;t sign in until you&apos;ve registered. Create your osteopath profile and apply to join, it only takes a few minutes.</p>
 								</div>
 							</div>
 							<Button
@@ -240,7 +248,7 @@ function SignInPage() {
 								nativeButton={false}
 								render={<Link to="/osteopathy/onboarding" />}
 							>
-								Start osteopathy onboarding
+								Create an account
 								<HugeiconsIcon icon={ArrowRight01Icon} strokeWidth={2} className="size-4" />
 							</Button>
 						</div>

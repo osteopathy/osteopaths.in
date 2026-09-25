@@ -594,7 +594,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 						dateLabel: formatAppointmentDate(startAt, provider.timezone),
 						startTimeLabel: formatAppointmentTime(startAt, provider.timezone),
 						statusLabel: appointmentStatusLabel(appointment.status),
-						buttonPath: "osteopathy/appointments",
+						buttonPath: `osteopathy/clients/${client.id}`,
 					},
 				});
 			}

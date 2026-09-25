@@ -19,7 +19,7 @@ export type AppointmentWhatsappDetails = {
 	startTimeLabel: string;
 	/** Status shown in the body: "{{8}} is current Status". */
 	statusLabel: string;
-	/** Path after https://osteopaths.in/ that the "Visit Appointment Details" button opens. */
+	/** Path after https://osteopaths.in/ that the "Visit Appointment Details" button opens, e.g. "osteopathy/clients/<id>". */
 	buttonPath: string;
 };
 

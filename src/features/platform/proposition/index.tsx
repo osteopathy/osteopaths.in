@@ -42,6 +42,51 @@ const adminJourney = ["Create a Service", "Set applicant fields", "Review applic
 
 const services = ["Osteopathy", "Physiotherapy", "Naturopathy", "Craniosacral therapy", "Acupuncture and gua sha"] as const
 
+// The eleven areas listed on the platform's /brand page, in its order.
+const providerAreas = [
+	"Client directory",
+	"Appointments",
+	"Online booking",
+	"Offerings",
+	"Availability",
+	"Practice locations",
+	"Public profile",
+	"Inbox",
+	"Events",
+	"Articles",
+	"Analytics",
+] as const
+
+const covered = [
+	{
+		who: "For clients",
+		items: [
+			"One directory across every profession, filtered by country, state and city",
+			"Provider profiles with credentials, testimonials and articles",
+			"Choosing a location, an offering and an open time",
+			"Phone verification, where the provider asks for it",
+		],
+	},
+	{
+		who: "For administrators",
+		items: [
+			"Creating and configuring a Service",
+			"Reviewing provider applications",
+			"Moderating each Service's community chat group",
+			"Retiring or deactivating a Service",
+		],
+	},
+] as const
+
+const timeline = [
+	["20 July 2026", "First commit. Provider onboarding begins the next day."],
+	["Late July to August", "The provider workspace, public profiles with social links, and the provider inbox."],
+	["10 September", "The administrator area."],
+	["18 to 19 September", "Several professions on one platform: per-Service onboarding, the shared directory and community chat groups."],
+	["23 September", "Phone verification for booking and for sign-in."],
+	["26 September", "Country, state and city filters on the homepage."],
+] as const
+
 const upNext = [
 	"Shared locations, where several providers practise from one place and clients can book the place rather than a named person",
 	"Event registration with attendance and certificates",
@@ -138,7 +183,7 @@ function Section({ number, title, children }: { number: string; title: string; c
 export function PropositionPage() {
 	return (
 		<main className="bg-white text-neutral-900 print:bg-white">
-			<style>{`@page { size: A4; margin: 16mm 16mm 18mm; } @media print { html, body { background: #fff !important; } }`}</style>
+			<style>{`@page { size: A4; margin: 16mm 16mm 18mm; } @media print { html, body { background: #fff !important; } * { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }`}</style>
 			<article className="mx-auto max-w-3xl px-6 py-12 text-[15px] leading-7 print:max-w-none print:px-0 print:py-0 print:text-[10.5pt] print:leading-[1.55]">
 				<div className="flex items-center justify-between print:hidden">
 					<a href="/" className="text-sm text-neutral-500 underline underline-offset-4">
@@ -153,16 +198,80 @@ export function PropositionPage() {
 					</button>
 				</div>
 
-				<header className="mt-10 border-b-2 border-neutral-900 pb-6 print:mt-0">
+				<div className="print:break-after-page">
+				<header className="mt-10 border-b-2 border-neutral-900 pb-6 print:mt-0 print:pb-4">
 					<p className="text-xs font-semibold uppercase tracking-[0.2em] text-neutral-500">Proposition</p>
 					<h1 className="mt-3 font-[Georgia,serif] text-4xl leading-tight tracking-tight sm:text-5xl">Carepath</h1>
 					<p className="mt-3 max-w-xl text-lg leading-8 text-neutral-700">
 						One place for independent practitioners to be found, booked and run their practice, and for clients to find any kind of care in the same directory.
 					</p>
-					<p className="mt-5 text-sm text-neutral-500">
+					<p className="mt-5 text-sm text-neutral-500 print:mt-3">
 						Prepared by {CONTACT_NAME} · September 2026
 					</p>
 				</header>
+
+				<dl className="mt-6 grid grid-cols-3 gap-4 border-b border-neutral-300 pb-6 print:mt-4 print:pb-4">
+					<div>
+						<dt className="text-xs uppercase tracking-wide text-neutral-500">In development</dt>
+						<dd className="mt-1 font-[Georgia,serif] text-2xl leading-none">About ten weeks</dd>
+						<dd className="mt-1 text-xs text-neutral-500">since 20 July 2026</dd>
+					</div>
+					<div>
+						<dt className="text-xs uppercase tracking-wide text-neutral-500">Professions</dt>
+						<dd className="mt-1 font-[Georgia,serif] text-2xl leading-none">{services.length} on one platform</dd>
+						<dd className="mt-1 text-xs text-neutral-500">each with its own providers</dd>
+					</div>
+					<div>
+						<dt className="text-xs uppercase tracking-wide text-neutral-500">Provider workspace</dt>
+						<dd className="mt-1 font-[Georgia,serif] text-2xl leading-none">{providerAreas.length} areas</dd>
+						<dd className="mt-1 text-xs text-neutral-500">listed on the platform page</dd>
+					</div>
+				</dl>
+
+				<section className="mt-6 print:mt-4">
+					<h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">What is covered</h2>
+					<div className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-3 print:grid-cols-3">
+						<div className="break-inside-avoid">
+							<h3 className="font-semibold">For providers</h3>
+							<ul className="mt-1 space-y-0.5 text-sm text-neutral-700">
+								{providerAreas.map((area) => (
+									<li key={area}>{area}</li>
+								))}
+								<li>A community chat group for each Service</li>
+							</ul>
+						</div>
+						{covered.map((group) => (
+							<div key={group.who} className="break-inside-avoid">
+								<h3 className="font-semibold">{group.who}</h3>
+								<ul className="mt-1 space-y-1.5 text-sm text-neutral-700">
+									{group.items.map((item) => (
+										<li key={item}>{item}</li>
+									))}
+								</ul>
+							</div>
+						))}
+					</div>
+					<p className="mt-3 text-sm text-neutral-500">
+						The full provider feature list is on the platform&apos;s{" "}
+						<a href="/brand" className="underline underline-offset-4">
+							/brand
+						</a>{" "}
+						page.
+					</p>
+				</section>
+
+				<section className="mt-6 print:mt-4">
+					<h2 className="text-xs font-semibold uppercase tracking-[0.18em] text-neutral-500">How it has come together</h2>
+					<ol className="ml-1 mt-3 border-l border-neutral-300">
+						{timeline.map(([when, what]) => (
+							<li key={when} className="relative break-inside-avoid pb-2.5 pl-5 text-sm last:pb-0">
+								<span className="absolute -left-[3px] top-2 size-1.5 rounded-full bg-neutral-900" aria-hidden="true" />
+								<span className="font-semibold">{when}.</span> <span className="text-neutral-700">{what}</span>
+							</li>
+						))}
+					</ol>
+				</section>
+				</div>
 
 				<Section number="01" title="The problem">
 					<p>

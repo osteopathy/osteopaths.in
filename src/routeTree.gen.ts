@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandRouteImport } from './routes/brand'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as PropositionRouteImport } from './routes/proposition'
 import { Route as ProvidersRouteImport } from './routes/providers'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -97,6 +98,11 @@ const BrandRoute = BrandRouteImport.update({
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
   id: '/privacy-policy',
   path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PropositionRoute = PropositionRouteImport.update({
+  id: '/proposition',
+  path: '/proposition',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProvidersRoute = ProvidersRouteImport.update({
@@ -380,6 +386,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/proposition': typeof PropositionRoute
   '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
@@ -441,6 +448,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/proposition': typeof PropositionRoute
   '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
@@ -500,6 +508,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
+  '/proposition': typeof PropositionRoute
   '/providers': typeof ProvidersRoute
   '/robots.txt': typeof RobotsDottxtRoute
   '/sign-in': typeof SignInRoute
@@ -563,6 +572,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brand'
     | '/privacy-policy'
+    | '/proposition'
     | '/providers'
     | '/robots.txt'
     | '/sign-in'
@@ -624,6 +634,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brand'
     | '/privacy-policy'
+    | '/proposition'
     | '/providers'
     | '/robots.txt'
     | '/sign-in'
@@ -682,6 +693,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brand'
     | '/privacy-policy'
+    | '/proposition'
     | '/providers'
     | '/robots.txt'
     | '/sign-in'
@@ -744,6 +756,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BrandRoute: typeof BrandRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  PropositionRoute: typeof PropositionRoute
   ProvidersRoute: typeof ProvidersRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
   SignInRoute: typeof SignInRoute
@@ -806,6 +819,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy-policy'
       fullPath: '/privacy-policy'
       preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proposition': {
+      id: '/proposition'
+      path: '/proposition'
+      fullPath: '/proposition'
+      preLoaderRoute: typeof PropositionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/providers': {
@@ -1305,6 +1325,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BrandRoute: BrandRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
+  PropositionRoute: PropositionRoute,
   ProvidersRoute: ProvidersRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,
   SignInRoute: SignInRoute,

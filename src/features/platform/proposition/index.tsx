@@ -8,7 +8,7 @@ const sellingPoints = [
 	},
 	{
 		title: "Book against real availability",
-		how: "Providers set weekly hours once and override any date. Each schedule window belongs to a practice location, and every offering carries its price and duration, so a client only ever sees a time the provider can keep.",
+		how: "Providers set weekly hours once and override any date. Each schedule window belongs to a practice location, and every offering carries its price and duration, so a client only ever sees a time the provider can keep. Where a provider practises from several places, the client chooses the location first and sees the times for that place.",
 	},
 	{
 		title: "Confirm who is booking",
@@ -24,7 +24,7 @@ const sellingPoints = [
 	},
 	{
 		title: "Keep peers connected",
-		how: "Every approved provider in a Service joins that Service's community room, a place to talk with others in the same profession.",
+		how: "Each Service has its own community chat group. Approved providers are added automatically, can leave and rejoin, and administrators can mute or remove members and take down messages.",
 	},
 ] as const
 
@@ -36,7 +36,7 @@ const shifts = [
 	["Adding a new profession", "A separate product to build", "A new Service configured by an administrator"],
 ] as const
 
-const clientJourney = ["Search the directory", "Read a profile", "Pick an offering and a time", "Verify phone if required", "Booking confirmed"] as const
+const clientJourney = ["Search the directory", "Read a profile", "Choose place and time", "Verify phone if required", "Booking confirmed"] as const
 const providerJourney = ["Apply in six steps", "Application reviewed", "Profile goes live", "Confirm bookings", "Publish and connect"] as const
 const adminJourney = ["Create a Service", "Set applicant fields", "Review applications", "Watch activity", "Retire when needed"] as const
 
@@ -208,7 +208,7 @@ export function PropositionPage() {
 						</table>
 					</div>
 					<p className="mt-5 break-inside-avoid">
-						<span className="font-semibold">An illustration.</span> An osteopath sees clients on two days at one clinic and on a third day at another. Today a client has to phone to learn which day and where. On Carepath each day is a schedule window tied to its own practice location. The client sees the address, the price and the times that are genuinely open, asks for one, and the booking is confirmed either by the provider or automatically, depending on the provider&apos;s setting. The client&apos;s record is created when they ask, and matched to an earlier record if they have booked before.
+						<span className="font-semibold">An illustration.</span> An osteopath sees clients on two days at one clinic and on a third day at another. Today a client has to phone to learn which day and where. On Carepath each day is a schedule window tied to its own practice location, and the client picks the location they want. The client sees the address, the price and the times that are genuinely open, asks for one, and the booking is confirmed either by the provider or automatically, depending on the provider&apos;s setting. The client&apos;s record is created when they ask, and matched to an earlier record if they have booked before.
 					</p>
 				</Section>
 
@@ -222,14 +222,14 @@ export function PropositionPage() {
 
 				<Section number="05" title="One platform, several professions">
 					<p className="mb-4">
-						A Service is a profession on the platform. Each has its own providers, its own onboarding requirements and its own community room, and a practitioner who works in two professions holds a separate profile in each. Clients search across all of them, or within one.
+						A Service is a profession on the platform. Each has its own providers, its own onboarding requirements and its own community chat group, and a practitioner who works in two professions holds a separate profile in each. Clients search across all of them, or within one.
 					</p>
 					<PlatformDiagram />
 				</Section>
 
 				<Section number="06" title="Where it stands">
 					<p>
-						Profiles, the directory, availability and bookings, client records, articles, the community room, phone verification, and the administrator&apos;s Service management are built and in use. Online payments are connected to Razorpay and are running in test mode.
+						Profiles, the directory, availability and bookings, client records, articles, a community chat group for each Service, choosing among a provider&apos;s locations at booking, phone verification, and the administrator&apos;s Service management are built and in use. Online payments are connected to Razorpay and are running in test mode.
 					</p>
 					<p className="mt-4 font-semibold">Next</p>
 					<ul className="mt-1 list-disc space-y-1 pl-5 text-neutral-700">

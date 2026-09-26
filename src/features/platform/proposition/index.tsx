@@ -217,7 +217,7 @@ export function PropositionPage() {
 					<div>
 						<dt className="text-xs uppercase tracking-wide text-neutral-500">In development</dt>
 						<dd className="mt-1 font-[Georgia,serif] text-2xl leading-none">About ten weeks</dd>
-						<dd className="mt-1 text-xs text-neutral-500">since 20 July 2026</dd>
+						<dd className="mt-1 text-xs text-neutral-500">...</dd>
 					</div>
 					<div>
 						<dt className="text-xs uppercase tracking-wide text-neutral-500">Professions</dt>

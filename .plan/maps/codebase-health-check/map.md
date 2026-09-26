@@ -10,6 +10,7 @@ A handoff-ready assessment of the repo's current codebase health: architecture b
 - Consult `CONTEXT.md` for canonical product vocabulary and use it consistently in any health findings or follow-up tickets.
 - Keep this map focused on codebase health and decision quality; implementation work belongs in downstream tasks.
 - The route stays narrow: architectural and operational risk, not product redesign or feature expansion.
+- **Superseding note: the three remediation workstreams in [ticket 04](tickets/04-health-check-handoff-and-remediation.md) are superseded by [Canonical Codebase Patterns](../canonical-codebase-patterns/map.md) and must not be executed as written.** They predate the multi-Service migration, which parameterized the provider guard by service slug and moved every provider route under `/$service`, so workstream 1's `isProviderRoutePath`/`shouldRequireProviderSession` route shape and workstream 3's provider-auth test surface no longer describe the code. That map re-decides all three: workstream 1 (route-auth contract) in its ticket 04, workstream 2 (query keys and invalidation) in its ticket 07, and workstream 3 (contract tests) in its ticket 11. The diagnosis in tickets 01-03 of this map stands and is still worth reading; only the remediation plan moved.
 
 ## Decisions so far
 

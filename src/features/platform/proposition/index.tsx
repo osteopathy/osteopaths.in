@@ -81,12 +81,12 @@ const covered = [
 ] as const
 
 const timeline = [
-	["20 July 2026", "First commit. Provider onboarding begins the next day."],
-	["Late July to August", "The provider workspace, public profiles with social links, and the provider inbox."],
-	["10 September", "The administrator area."],
-	["18 to 19 September", "Several professions on one platform: per-Service onboarding, the shared directory and community chat groups."],
-	["23 September", "Phone verification for booking and for sign-in."],
-	["26 September", "Country, state and city filters on the homepage."],
+	["Phase one", "The project starts, with provider onboarding as the first workflow."],
+	["Phase two", "The provider workspace, public profiles with social links, and the provider inbox."],
+	["Phase three", "The administrator area."],
+	["Phase four", "Several professions on one platform: per-Service onboarding, the shared directory and community chat groups."],
+	["Phase five", "Phone verification for booking and for sign-in."],
+	["Phase six", "Country, state and city filters on the homepage."],
 ] as const
 
 const upNext = [

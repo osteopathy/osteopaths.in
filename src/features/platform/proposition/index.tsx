@@ -16,7 +16,7 @@ const sellingPoints = [
 	},
 	{
 		title: "Run the practice in one place",
-		how: "Appointments, client records, articles, testimonials and events sit in one workspace. A confirmed booking creates the client record, so nothing is copied across by hand.",
+		how: "Appointments, client records, articles, testimonials and events sit in one workspace. A booking request creates the client record, and a returning client is matched by phone number, so nothing is copied across by hand.",
 	},
 	{
 		title: "Grow beyond one profession",
@@ -36,7 +36,7 @@ const shifts = [
 	["Adding a new profession", "A separate product to build", "A new Service configured by an administrator"],
 ] as const
 
-const clientJourney = ["Search the directory", "Read a profile", "Pick an offering and a time", "Verify by phone", "Provider confirms"] as const
+const clientJourney = ["Search the directory", "Read a profile", "Pick an offering and a time", "Verify phone if required", "Booking confirmed"] as const
 const providerJourney = ["Apply in six steps", "Application reviewed", "Profile goes live", "Confirm bookings", "Publish and connect"] as const
 const adminJourney = ["Create a Service", "Set applicant fields", "Review applications", "Watch activity", "Retire when needed"] as const
 
@@ -208,7 +208,7 @@ export function PropositionPage() {
 						</table>
 					</div>
 					<p className="mt-5 break-inside-avoid">
-						<span className="font-semibold">An illustration.</span> An osteopath sees clients on two days at one clinic and on a third day at another. Today a client has to phone to learn which day and where. On Carepath each day is a schedule window tied to its own practice location. The client sees the address, the price and the times that are genuinely open, asks for one, and the provider confirms it. The client&apos;s record is created at that moment.
+						<span className="font-semibold">An illustration.</span> An osteopath sees clients on two days at one clinic and on a third day at another. Today a client has to phone to learn which day and where. On Carepath each day is a schedule window tied to its own practice location. The client sees the address, the price and the times that are genuinely open, asks for one, and the booking is confirmed either by the provider or automatically, depending on the provider&apos;s setting. The client&apos;s record is created when they ask, and matched to an earlier record if they have booked before.
 					</p>
 				</Section>
 

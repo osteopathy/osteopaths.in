@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { allProvidersSearchQueryOptions, visibleServicesQueryOptions } from "./directory.query-options"
 import type { CrossServiceProviderResult } from "./directory.server"
+import { useLocationFilters } from "./use-location-filters"
 
 function ServiceFilterTag({
 	label,
@@ -99,6 +100,9 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
 
 const ALL_PROVIDERS_PAGE_SIZE = 24
 
+const LOCATION_SELECT_CLASS =
+	"min-h-12 w-full rounded-xl border border-[#193b35]/20 bg-white px-4 py-3 text-sm text-[#193b35] outline-none transition focus:border-[#2f8068] disabled:cursor-not-allowed disabled:opacity-50 dark:border-white/15 dark:bg-[#16302a] dark:text-[#eef3e8]"
+
 /**
  * The site's neutral `/` landing page. Leads with providers, not Services:
  * a global search box (searches provider name/clinic/city across every
@@ -121,10 +125,22 @@ export function ServiceHubPage() {
 	const [selectedServiceSlug, setSelectedServiceSlug] = useState<string | null>(null)
 	const selectedService = selectedServiceSlug ? services.find((service) => service.slug === selectedServiceSlug) : undefined
 
+	const { country, setCountry, state, setState, city, setCity, countryOptions, stateOptions, cityOptions, isGeoLoading } =
+		useLocationFilters()
+	// Only the filters that are actually set are included, so an unfiltered
+	// hub keeps the exact query key the route loader preloaded.
+	const locationFilters = {
+		...(country ? { country } : {}),
+		...(state ? { state } : {}),
+		...(city ? { city } : {}),
+	}
+	const hasLocationFilter = Boolean(country)
+
 	const searchResults = useQuery({
 		...allProvidersSearchQueryOptions({
 			q: debouncedQuery,
 			serviceSlug: selectedServiceSlug ?? undefined,
+			...locationFilters,
 			pageSize: ALL_PROVIDERS_PAGE_SIZE,
 		}),
 		enabled: isSearching,
@@ -136,6 +152,7 @@ export function ServiceHubPage() {
 	const allProviders = useQuery(
 		allProvidersSearchQueryOptions({
 			serviceSlug: selectedServiceSlug ?? undefined,
+			...locationFilters,
 			pageSize: ALL_PROVIDERS_PAGE_SIZE,
 		}),
 	)
@@ -161,6 +178,62 @@ export function ServiceHubPage() {
 							className="min-h-14 w-full rounded-full border border-[#193b35]/20 bg-white px-6 py-4 text-base text-[#193b35] outline-none transition placeholder:text-[#4f6d63]/70 focus:border-[#2f8068] dark:border-white/15 dark:bg-[#16302a] dark:text-[#eef3e8]"
 						/>
 					</div>
+
+					<div className="grid max-w-3xl gap-3 sm:grid-cols-3">
+						<label className="sr-only" htmlFor="hub-country-filter">
+							Filter by country
+						</label>
+						<select
+							id="hub-country-filter"
+							value={country}
+							onChange={(event) => setCountry(event.target.value)}
+							className={LOCATION_SELECT_CLASS}
+						>
+							<option value="">All countries</option>
+							{countryOptions.map((item) => (
+								<option key={item.value} value={item.value}>
+									{item.label}
+								</option>
+							))}
+						</select>
+
+						<label className="sr-only" htmlFor="hub-state-filter">
+							Filter by state
+						</label>
+						<select
+							id="hub-state-filter"
+							value={state}
+							onChange={(event) => setState(event.target.value)}
+							disabled={!country}
+							className={LOCATION_SELECT_CLASS}
+						>
+							<option value="">All states</option>
+							{stateOptions.map((item) => (
+								<option key={item.value} value={item.value}>
+									{item.label}
+								</option>
+							))}
+						</select>
+
+						<label className="sr-only" htmlFor="hub-city-filter">
+							Filter by city
+						</label>
+						<select
+							id="hub-city-filter"
+							value={city}
+							onChange={(event) => setCity(event.target.value)}
+							disabled={!state}
+							className={LOCATION_SELECT_CLASS}
+						>
+							<option value="">All cities</option>
+							{cityOptions.map((item) => (
+								<option key={item.value} value={item.value}>
+									{item.label}
+								</option>
+							))}
+						</select>
+					</div>
+					{isGeoLoading ? <p className="text-sm text-[#4f6d63] dark:text-[#b9d0c5]">Loading location options...</p> : null}
 
 					{!isLoading && !error && services.length > 0 ? (
 						<div className="flex flex-wrap gap-3">
@@ -229,7 +302,9 @@ export function ServiceHubPage() {
 						) : null}
 						{!allProviders.isLoading && !allProviders.error && (allProviders.data?.providers.length ?? 0) === 0 ? (
 							<section className="border-l-4 border-[#d9e879] bg-[#edf3c9] p-5 dark:bg-[#2a4037]">
-								<p className="m-0 text-sm text-[#193b35] dark:text-[#eef3e8]">No providers are visible right now.</p>
+								<p className="m-0 text-sm text-[#193b35] dark:text-[#eef3e8]">
+										{hasLocationFilter ? "No providers found for this location." : "No providers are visible right now."}
+									</p>
 							</section>
 						) : null}
 						{allProviders.data && allProviders.data.providers.length > 0 ? (

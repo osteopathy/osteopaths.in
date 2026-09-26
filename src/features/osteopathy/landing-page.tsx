@@ -1,9 +1,8 @@
 import { useQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { useEffect, useMemo, useState } from "react"
-import type { SelectItem } from "#/components/form/config"
 import { osteopathDirectoryQueryOptions } from "./directory.query-options"
-import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo"
+import { useLocationFilters } from "#/features/services/use-location-filters"
 import type { PublicServiceSummary } from "#/features/services/directory.server"
 
 type ServiceDirectoryPageProps = {
@@ -39,95 +38,19 @@ export function ServiceDirectoryPage({ service }: ServiceDirectoryPageProps) {
 	const careSteps = useMemo(() => buildCareSteps(service.name), [service.name])
 	const trustNotes = useMemo(() => buildTrustNotes(service.name), [service.name])
 	const [query, setQuery] = useState("")
-	const [country, setCountry] = useState("")
-	const [state, setState] = useState("")
-	const [city, setCity] = useState("")
 	const [page, setPage] = useState(1)
-	const [countryOptions, setCountryOptions] = useState<SelectItem[]>([])
-	const [stateOptions, setStateOptions] = useState<SelectItem[]>([])
-	const [cityOptions, setCityOptions] = useState<SelectItem[]>([])
-	const [isGeoLoading, setIsGeoLoading] = useState(false)
-
-	useEffect(() => {
-		let cancelled = false
-		setIsGeoLoading(true)
-
-		void fetchCountries()
-			.then((items) => {
-				if (!cancelled) {
-					setCountryOptions(items)
-				}
-			})
-			.finally(() => {
-				if (!cancelled) {
-					setIsGeoLoading(false)
-				}
-			})
-
-		return () => {
-			cancelled = true
-		}
-	}, [])
-
-	useEffect(() => {
-		if (!country) {
-			setStateOptions([])
-			setState("")
-			setCityOptions([])
-			setCity("")
-			return
-		}
-
-		let cancelled = false
-		setIsGeoLoading(true)
-		setState("")
-		setCityOptions([])
-		setCity("")
-
-		void fetchStates(country)
-			.then((items) => {
-				if (!cancelled) {
-					setStateOptions(items)
-				}
-			})
-			.finally(() => {
-				if (!cancelled) {
-					setIsGeoLoading(false)
-				}
-			})
-
-		return () => {
-			cancelled = true
-		}
-	}, [country])
-
-	useEffect(() => {
-		if (!country || !state) {
-			setCityOptions([])
-			setCity("")
-			return
-		}
-
-		let cancelled = false
-		setIsGeoLoading(true)
-		setCity("")
-
-		void fetchCities(country, state)
-			.then((items) => {
-				if (!cancelled) {
-					setCityOptions(items)
-				}
-			})
-			.finally(() => {
-				if (!cancelled) {
-					setIsGeoLoading(false)
-				}
-			})
-
-		return () => {
-			cancelled = true
-		}
-	}, [country, state])
+	const {
+		country,
+		setCountry,
+		state,
+		setState,
+		city,
+		setCity,
+		countryOptions,
+		stateOptions,
+		cityOptions,
+		isGeoLoading,
+	} = useLocationFilters()
 
 	const filters = useMemo(() => {
 		return {

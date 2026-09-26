@@ -145,6 +145,9 @@ const ALL_PROVIDERS_MAX_PAGE_SIZE = 24;
 export type AllProvidersSearchFilters = {
 	q?: string;
 	serviceSlug?: string;
+	country?: string;
+	state?: string;
+	city?: string;
 	page?: number;
 	pageSize?: number;
 };
@@ -211,6 +214,24 @@ export async function searchAllVisibleProviders(
 
 	if (filters.serviceSlug) {
 		conditions.push(eq(serviceTable.slug, filters.serviceSlug));
+	}
+
+	// Same exact-match location filters the per-Service directory
+	// (`getOsteopathDirectory`) applies, so the hub and `/$service` narrow alike.
+	const country = (filters.country || "").trim();
+	const state = (filters.state || "").trim();
+	const city = (filters.city || "").trim();
+
+	if (country) {
+		conditions.push(eq(serviceProviderTable.country, country));
+	}
+
+	if (state) {
+		conditions.push(eq(serviceProviderTable.state, state));
+	}
+
+	if (city) {
+		conditions.push(eq(serviceProviderTable.city, city));
 	}
 
 	const total = Number(

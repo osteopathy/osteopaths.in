@@ -197,6 +197,31 @@ describe("searchAllVisibleProviders", () => {
 		expect(providerConditionParams).toEqual(expect.arrayContaining(["active", "public", "active", "retired"]));
 	});
 
+	it("narrows by country, state and city when given, and ignores blank ones", async () => {
+		const { searchAllVisibleProviders } = await import("./directory.server");
+		capturedConditions.length = 0;
+		resetQueue();
+		queueRows([{ count: 0 }]);
+		queueRows([]);
+
+		await searchAllVisibleProviders({ country: "India", state: "Maharashtra", city: "Pune" });
+
+		expect(extractSqlParamValues(capturedConditions.at(-1))).toEqual(
+			expect.arrayContaining(["India", "Maharashtra", "Pune"]),
+		);
+
+		capturedConditions.length = 0;
+		resetQueue();
+		queueRows([{ count: 0 }]);
+		queueRows([]);
+
+		await searchAllVisibleProviders({ country: "  ", state: "", city: undefined });
+
+		const blankParams = extractSqlParamValues(capturedConditions.at(-1));
+		expect(blankParams).not.toContain("India");
+		expect(blankParams).not.toContain("");
+	});
+
 	it("returns a paginated shape (page, pageSize, total, totalPages)", async () => {
 		const { searchAllVisibleProviders } = await import("./directory.server");
 		resetQueue();

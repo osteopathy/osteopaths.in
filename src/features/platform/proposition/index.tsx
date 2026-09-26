@@ -37,21 +37,23 @@ const shifts = [
 ] as const
 
 const clientJourney = ["Search the directory", "Read a profile", "Choose place and time", "Verify phone if required", "Booking confirmed"] as const
-const providerJourney = ["Apply in six steps", "Application reviewed", "Profile goes live", "Confirm bookings", "Publish and connect"] as const
+const providerJourney = ["Apply in six steps", "Application reviewed", "Profile goes live", "Manage bookings", "Publish and connect"] as const
 const adminJourney = ["Create a Service", "Set applicant fields", "Review applications", "Watch activity", "Retire when needed"] as const
 
 const services = ["Osteopathy", "Physiotherapy", "Naturopathy", "Craniosacral therapy", "Acupuncture and gua sha"] as const
 
-// The eleven areas listed on the platform's /brand page, in its order.
+// The areas listed on the platform's /brand page, in its order.
 const providerAreas = [
 	"Client directory",
 	"Appointments",
 	"Online booking",
 	"Offerings",
 	"Availability",
+	"Booking policies",
 	"Practice locations",
 	"Public profile",
 	"Inbox",
+	"Community chat group",
 	"Events",
 	"Articles",
 	"Analytics",
@@ -89,8 +91,9 @@ const timeline = [
 
 const upNext = [
 	"Shared locations, where several providers practise from one place and clients can book the place rather than a named person",
+	"Choosing how bookings are approved, and collecting payment online",
 	"Event registration with attendance and certificates",
-	"WhatsApp confirmations sent to the number a client gives when booking",
+	"Notifications by WhatsApp, SMS and email",
 ] as const
 
 function Journey({ title, steps }: { title: string; steps: readonly string[] }) {
@@ -237,7 +240,6 @@ export function PropositionPage() {
 								{providerAreas.map((area) => (
 									<li key={area}>{area}</li>
 								))}
-								<li>A community chat group for each Service</li>
 							</ul>
 						</div>
 						{covered.map((group) => (
@@ -317,7 +319,7 @@ export function PropositionPage() {
 						</table>
 					</div>
 					<p className="mt-5 break-inside-avoid">
-						<span className="font-semibold">An illustration.</span> An osteopath sees clients on two days at one clinic and on a third day at another. Today a client has to phone to learn which day and where. On Carepath each day is a schedule window tied to its own practice location, and the client picks the location they want. The client sees the address, the price and the times that are genuinely open, asks for one, and the booking is confirmed either by the provider or automatically, depending on the provider&apos;s setting. The client&apos;s record is created when they ask, and matched to an earlier record if they have booked before.
+						<span className="font-semibold">An illustration.</span> An osteopath sees clients on two days at one clinic and on a third day at another. Today a client has to phone to learn which day and where. On Carepath each day is a schedule window tied to its own practice location, and the client picks the location they want. The client sees the address, the price and the times that are genuinely open, asks for one, and the booking is confirmed automatically, with the provider free to change it afterwards. The client&apos;s record is created when they ask, and matched to an earlier record if they have booked before.
 					</p>
 				</Section>
 
@@ -338,7 +340,7 @@ export function PropositionPage() {
 
 				<Section number="06" title="Where it stands">
 					<p>
-						Profiles, the directory, availability and bookings, client records, articles, a community chat group for each Service, choosing among a provider&apos;s locations at booking, phone verification, and the administrator&apos;s Service management are built and in use. Online payments are connected to Razorpay and are running in test mode.
+						Profiles, the directory, availability and bookings, client records, articles, a community chat group for each Service, choosing among a provider&apos;s locations at booking, phone verification, and the administrator&apos;s Service management are built and in use. Online payment collection through the platform is not switched on for providers yet.
 					</p>
 					<p className="mt-4 font-semibold">Next</p>
 					<ul className="mt-1 list-disc space-y-1 pl-5 text-neutral-700">

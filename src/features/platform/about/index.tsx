@@ -12,9 +12,11 @@ const marqueeWords = [
 	"Online booking",
 	"Offerings",
 	"Availability",
+	"Booking policies",
 	"Locations",
 	"Public profile",
 	"Inbox",
+	"Community",
 	"Events",
 	"Articles",
 	"Analytics",
@@ -34,7 +36,7 @@ const liveFeatures = [
 	{
 		title: "Online booking",
 		body: "Your public profile takes booking requests while you are with a client, asleep, or on holiday.",
-		detail: "Clients pick an offering, a practice location, and a real open slot from your live availability.",
+		detail: "Clients pick an offering, a practice location, and a real open slot from your live availability. Phone verification and a WhatsApp handoff are optional.",
 	},
 	{
 		title: "Offerings",
@@ -45,6 +47,11 @@ const liveFeatures = [
 		title: "Availability",
 		body: "Set your recurring weekly hours once, then override any individual date when life happens.",
 		detail: "Simple mode for shared hours across the week, detailed mode for location-specific windows per weekday.",
+	},
+	{
+		title: "Booking policies",
+		body: "Set the rules around your calendar so online booking fits the way your practice actually works.",
+		detail: "Minimum notice before an appointment, how far ahead clients can book, and a cap on bookings per day. Turn on phone verification to confirm who is asking.",
 	},
 	{
 		title: "Practice locations",
@@ -60,6 +67,11 @@ const liveFeatures = [
 		title: "Provider inbox",
 		body: "One-to-one conversations with fellow service providers, delivered in real time.",
 		detail: "Full conversation history, unread counts, and a direct hop to anyone's public profile.",
+	},
+	{
+		title: "Community chat group",
+		body: "Every Service has its own group chat for the providers in it.",
+		detail: "Approved providers are added automatically and can leave and rejoin. Administrators can mute or remove members and take down messages.",
 	},
 	{
 		title: "Events",
@@ -81,23 +93,23 @@ const liveFeatures = [
 const roadmap = [
 	{
 		phase: "In progress",
-		title: "Notifications page",
+		title: "Notifications",
 		body: "A single feed for every booking request, cancellation, reschedule, and availability conflict, so nothing quietly slips past you.",
 		bullets: [
 			"One inbox for appointment and practice alerts",
 			"Read and unread state that survives across devices",
-			"Per-channel controls for what actually reaches you",
+			"Delivery by WhatsApp, SMS, and email, with per-channel controls",
 		],
 		accent: "bg-[#d9e879]",
 	},
 	{
 		phase: "Next up",
-		title: "Booking policies",
-		body: "Set the rules around your calendar so online booking fits the way your practice actually works.",
+		title: "Approvals and payments",
+		body: "More control over which bookings you accept, and a way to be paid without leaving the platform.",
 		bullets: [
-			"Minimum notice and advance-booking limits",
-			"Cancellation windows and slot holds",
-			"Daily capacity and overlap protection",
+			"Review every request, or only first visits",
+			"Collect payment online through the platform",
+			"Refund rules for cancellations and no-shows",
 		],
 		accent: "bg-[#8dd2ba]",
 	},
@@ -106,20 +118,21 @@ const roadmap = [
 		title: "A calmer practice",
 		body: "The next layer of tools for keeping relationships warm and your diary full without adding more admin.",
 		bullets: [
+			"Shared locations, where several providers practise from one place",
+			"Event registration with attendance and certificates",
 			"Waitlists for popular appointment slots",
 			"Recurring appointments for ongoing care",
 			"Client follow-ups and return-visit prompts",
-			"Deeper practice insights and retention trends",
 		],
 		accent: "bg-[#b9d0c5]",
 	},
 ] as const
 
 const bookingFlow = [
-	["A client finds you", "Through the directory or your username link, filtered by city, state, and experience."],
+	["A client finds you", "Through the directory or your username link, filtered by country, state, and city."],
 	["They request a slot", "Choosing your offering, your location, and a time your availability actually allows."],
-	["You decide", "Confirm or reject from the appointments list. Impact alerts warn you when a change affects a booking."],
-	["They become a client", "Create the client profile straight from the appointment and the record links itself."],
+	["It is confirmed", "Bookings are approved automatically today. You can still confirm, reject, complete, or cancel from the appointments list, and impact alerts warn you when a change affects a booking."],
+	["They are on file", "The client record is created when they ask, and matched to an earlier record if they have booked with you before."],
 ] as const
 
 const onboardingSteps = [
@@ -201,7 +214,7 @@ export function PlatformAboutPage() {
 						<div>
 							<p className="text-sm font-black uppercase tracking-[0.18em] text-[#2f8068]">01 / Live today</p>
 							<h2 className="mt-4 max-w-2xl font-[Georgia,serif] text-5xl leading-none sm:text-6xl">
-								Eleven things you stop worrying about.
+								Thirteen things you stop worrying about.
 							</h2>
 						</div>
 						<p className="max-w-sm text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">
@@ -281,7 +294,7 @@ export function PlatformAboutPage() {
 						))}
 					</div>
 					<p className="mt-6 max-w-3xl text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]">
-						Roadmap items are plans, not promises with dates attached. The <strong className="text-[#193b35] dark:text-white">Notifications page</strong> and <strong className="text-[#193b35] dark:text-white">Booking policies</strong> are the two we are actively working toward — early access goes to practitioners already onboard.
+						Roadmap items are plans, not promises with dates attached. <strong className="text-[#193b35] dark:text-white">Notifications</strong> and <strong className="text-[#193b35] dark:text-white">Approvals and payments</strong> are the two we are actively working toward — early access goes to practitioners already onboard.
 					</p>
 				</section>
 

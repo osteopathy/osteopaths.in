@@ -8,7 +8,7 @@ export const Route = createFileRoute('/brand')({
 			{
 				name: 'description',
 				content:
-					'Everything Carepath gives your practice today — clients, appointments, online booking, offerings, availability, locations, public profile, inbox, and events — plus what is coming next.',
+					'Everything Carepath gives your practice today — clients, appointments, online booking, offerings, availability, booking policies, locations, public profile, inbox, community chat, and events — plus what is coming next.',
 			},
 		],
 		links: [{ rel: 'canonical', href: 'http://localhost:3000/brand' }],

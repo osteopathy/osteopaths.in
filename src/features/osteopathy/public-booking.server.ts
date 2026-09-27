@@ -573,7 +573,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			await transaction.insert(serviceProviderAppointmentDeliveryAttemptTable).values({ appointmentId: appointment.id, channel: "whatsapp", status: whatsappNumber ? "pending" : "failed", failureCategory: whatsappNumber ? null : "missing_destination" });
 		}
 		if (mode === "platform" && provider.notifyVia === "whatsapp") {
-			const destination = provider.notifyDestination?.trim() || whatsappNumber;
+			const destination = whatsappNumber;
 			const [attempt] = await transaction.insert(serviceProviderAppointmentDeliveryAttemptTable).values({
 				appointmentId: appointment.id,
 				channel: "whatsapp",

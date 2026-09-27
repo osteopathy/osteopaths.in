@@ -106,7 +106,7 @@ function normalizeUpdateInput(data: UpdateMyOsteopathProfileInput): UpdateMyOste
 		bookingVerificationMode: data.otpVerificationEnabled ? "otp_required" : "no_otp",
 		otpVerificationEnabled: Boolean(data.otpVerificationEnabled),
 		bookingDeliveryMode: data.bookingDeliveryMode,
-		notifyVia: "none",
+		notifyVia: data.notifyVia,
 		bookingPaymentMode: data.isPaymentCollectionEnabled ? data.bookingPaymentMode : "none",
 		isPaymentCollectionEnabled: Boolean(data.isPaymentCollectionEnabled),
 	};
@@ -159,10 +159,16 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 	if (!["none", "whatsapp", "sms", "email"].includes(data.notifyVia)) {
 		throw new Error("Choose a valid notification channel.");
 	}
+	if (data.notifyVia === "whatsapp") {
+		const digits = (data.whatsappNumber ?? "").replace(/\D/g, "");
+		if (digits.length < 10 || digits.length > 15) {
+			throw new Error("Enter the WhatsApp number that should receive notifications, including the country code.");
+		}
+	}
 	return {
 		approvalMode: data.approvalMode,
 		bookingDeliveryMode: data.bookingDeliveryMode,
-		notifyVia: "none",
+		notifyVia: data.notifyVia as UpdateProviderBookingInput["notifyVia"],
 		bookingVerificationMode: data.otpVerificationEnabled ? "otp_required" : "no_otp",
 		otpVerificationEnabled: Boolean(data.otpVerificationEnabled),
 		bookingLink: data.bookingLink?.trim() || "",

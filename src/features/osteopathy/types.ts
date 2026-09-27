@@ -385,7 +385,8 @@ export type UpdateProviderBookingInput = Pick<
 	"approvalMode" | "bookingDeliveryMode" | "notifyVia" | "bookingLink" | "bookingVerificationMode"
 > & {
 	otpVerificationEnabled: boolean;
-whatsappNumber?: string;
+	/** Used for both the WhatsApp booking handoff and, when notifyVia is "whatsapp", booking notifications. */
+	whatsappNumber?: string;
 };
 
 export type UpdateProviderPaymentInput = Pick<

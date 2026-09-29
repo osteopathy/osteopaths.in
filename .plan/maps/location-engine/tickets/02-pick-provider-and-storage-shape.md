@@ -1,7 +1,7 @@
 ---
 type: grilling
 blocked_by: [01]
-claimed_by:
+claimed_by: location-engine-wayfinder-session
 ---
 # Pick the provider and canonical storage shape
 

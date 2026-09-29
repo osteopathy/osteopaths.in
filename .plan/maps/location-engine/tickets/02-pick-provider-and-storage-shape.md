@@ -54,6 +54,33 @@ clearly enough for the API-design and migration tickets to build on.
   field is **retired entirely** — the map link/embed is derived from the
   stored coordinates going forward.
 
+**Cost model, made explicit (amended after re-grilling on cost concerns)**:
+the country and state reference tables are seeded once from the static ISO
+3166 lists and served entirely from our own database — **zero Mapbox calls,
+zero ongoing cost**, for every country/state dropdown interaction. Mapbox is
+only called for (a) city search/autocomplete as the user types, and (b) the
+one `permanent=true` geocode per practice location once an address is
+confirmed. This is a deliberate in-house/paid-API hybrid, not a full
+self-hosted-geocoding alternative (which was considered and rejected in
+favor of this hybrid — see below).
+
+**Estimated cost at current scale**: at 50–500 onboardings/month (rare
+location edits thereafter), assuming ~5 debounced city-search calls plus 1
+permanent geocode per onboarding, total Mapbox usage is roughly 300–3,000
+requests/month. At Mapbox's ~$0.75/1,000 (temporary search) and $5.00/1,000
+(permanent geocode) rates, that's on the order of **$1–5/month** — well
+under LocationIQ's cheapest flat plan ($49/month regardless of usage) at
+this volume. Not independently confirmed whether Mapbox's 100k/month free
+tier extends to Permanent-mode calls; re-verify before finalizing, but the
+number stays negligible either way at this scale.
+
+**Self-hosted geocoding (e.g. Nominatim/OSM) was considered and rejected**:
+it would remove per-request billing entirely, but shifts cost to
+infrastructure the team would own (running/updating the OSM data container,
+disk/CPU capacity) for a workload cheap enough in absolute dollar terms
+that the ops burden isn't justified at current scale. Revisit if volume
+grows enough that Mapbox's per-request cost becomes material.
+
 **Open nuance for Design the server-side proxy API (ticket 04)**: unlike
 `countriesnow.space`, Mapbox has no bulk "list all cities in this state"
 enumeration endpoint — it's a search/geocode API, not a static hierarchical

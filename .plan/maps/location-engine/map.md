@@ -43,7 +43,7 @@ the decisions behind it, not an implementation.
 ## Decisions so far
 
 - [Compare candidate location-data providers](tickets/01-compare-location-data-providers.md): Mapbox (Permanent mode) and LocationIQ are the strongest fits on storage-friendly ToS; Google has the best data/SLA but restrictive caching terms; HERE's standard terms are the weakest fit (biggest storage-ToS risk).
-- [Pick the provider and canonical storage shape](tickets/02-pick-provider-and-storage-shape.md): Mapbox (permanent mode); store ISO 3166 country/state codes plus a shared, platform-wide country/state/city reference table that Practice location references by id; add lat/lng and retire `googleMapLink` entirely.
+- [Pick the provider and canonical storage shape](tickets/02-pick-provider-and-storage-shape.md): Mapbox (permanent mode) for city search + geocoding only; country/state served free from static ISO-seeded in-house reference tables; add lat/lng and retire `googleMapLink` entirely. Estimated cost at current scale (~50–500 onboardings/month): ~$1–5/month.
 
 ## Not yet specified
 

@@ -114,10 +114,11 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const serviceSlugSet = useMemo(() => new Set(serviceSlugs), [serviceSlugs])
 	const isProviderRoute = isProviderRoutePath(pathname, serviceSlugSet)
 	const publicProfileRoute = isPublicProfileRoute(pathname, serviceSlugSet)
-	// The printable proposition document is a standalone page: the site header
-	// and footer would print over it.
-	const isPrintDocumentRoute = pathname === '/proposition'
-	const showSiteChrome = !isProviderRoute && !publicProfileRoute && !isPrintDocumentRoute
+	// Standalone documents (a printable page, a page meant to be copied whole
+	// into another app) render without the site header/footer, which would
+	// otherwise print, or get copied, along with them.
+	const isStandaloneDocumentRoute = pathname === '/proposition' || pathname === '/partner-email'
+	const showSiteChrome = !isProviderRoute && !publicProfileRoute && !isStandaloneDocumentRoute
 
   return (
     <html lang="en" suppressHydrationWarning>

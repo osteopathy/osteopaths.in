@@ -42,7 +42,7 @@ the decisions behind it, not an implementation.
 
 ## Decisions so far
 
-_(none yet)_
+- [Compare candidate location-data providers](tickets/01-compare-location-data-providers.md): Mapbox (Permanent mode) and LocationIQ are the strongest fits on storage-friendly ToS; Google has the best data/SLA but restrictive caching terms; HERE's standard terms are the weakest fit (biggest storage-ToS risk).
 
 ## Not yet specified
 

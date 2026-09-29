@@ -1,6 +1,6 @@
 ---
 type: prototype
-blocked_by: [01]
+blocked_by: [01, 07]
 claimed_by:
 ---
 # Prototype the address-entry UX

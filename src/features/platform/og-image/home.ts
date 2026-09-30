@@ -1,13 +1,12 @@
 import { initWasm, Resvg } from "@resvg/resvg-wasm";
-// `?arraybuffer` inlines the font's raw bytes into the bundle at build time
-// (Vite's built-in binary-import convention) - not a runtime `fetch`, which
-// would need Workers' static-assets binding rather than the global `fetch`.
-// @ts-expect-error - no type declaration for a raw .woff2?arraybuffer import
-import INTER_VARIABLE_FONT_BUFFER from "./assets/inter-variable.woff2?arraybuffer";
+import { INTER_VARIABLE_FONT_BASE64 } from "./assets/inter-variable-base64";
 
 export const HOME_OG_CACHE_CONTROL = "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400";
 
-const interFontBuffer = new Uint8Array(INTER_VARIABLE_FONT_BUFFER as ArrayBuffer);
+// Decoded once per isolate, not per request. See the comment in
+// `inter-variable-base64.ts` for why the font is embedded as a base64
+// string rather than imported as a binary asset.
+const interFontBuffer = Uint8Array.from(atob(INTER_VARIABLE_FONT_BASE64), (char) => char.charCodeAt(0));
 
 // resvg-wasm has to be initialized once per isolate before `Resvg` can be
 // constructed. Loaded with a dynamic import, lazily inside this function,

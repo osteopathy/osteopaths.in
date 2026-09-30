@@ -63,6 +63,7 @@ import { Route as ApiInboxAuthorizeRouteImport } from './routes/api/inbox/author
 import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
 import { Route as ApiInboxMessagesRouteImport } from './routes/api/inbox/messages'
 import { Route as ApiOgUsernameRouteImport } from './routes/api/og/$username'
+import { Route as ApiOgHomeRouteImport } from './routes/api/og/home'
 import { Route as ApiServiceCommunityAuthorizeRouteImport } from './routes/api/service-community/authorize'
 import { Route as ApiServiceCommunityHistoryRouteImport } from './routes/api/service-community/history'
 import { Route as ApiServiceCommunityMessagesRouteImport } from './routes/api/service-community/messages'
@@ -343,6 +344,11 @@ const ApiOgUsernameRoute = ApiOgUsernameRouteImport.update({
   path: '/api/og/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiOgHomeRoute = ApiOgHomeRouteImport.update({
+  id: '/api/og/home',
+  path: '/api/og/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiServiceCommunityAuthorizeRoute =
   ApiServiceCommunityAuthorizeRouteImport.update({
     id: '/api/service-community/authorize',
@@ -430,6 +436,7 @@ export interface FileRoutesByFullPath {
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
+  '/api/og/home': typeof ApiOgHomeRoute
   '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
   '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
   '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
@@ -489,6 +496,7 @@ export interface FileRoutesByTo {
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
+  '/api/og/home': typeof ApiOgHomeRoute
   '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
   '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
   '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
@@ -552,6 +560,7 @@ export interface FileRoutesById {
   '/api/inbox/history': typeof ApiInboxHistoryRoute
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
+  '/api/og/home': typeof ApiOgHomeRoute
   '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
   '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
   '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
@@ -616,6 +625,7 @@ export interface FileRouteTypes {
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
+    | '/api/og/home'
     | '/api/service-community/authorize'
     | '/api/service-community/history'
     | '/api/service-community/messages'
@@ -675,6 +685,7 @@ export interface FileRouteTypes {
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
+    | '/api/og/home'
     | '/api/service-community/authorize'
     | '/api/service-community/history'
     | '/api/service-community/messages'
@@ -737,6 +748,7 @@ export interface FileRouteTypes {
     | '/api/inbox/history'
     | '/api/inbox/messages'
     | '/api/og/$username'
+    | '/api/og/home'
     | '/api/service-community/authorize'
     | '/api/service-community/history'
     | '/api/service-community/messages'
@@ -769,6 +781,7 @@ export interface RootRouteChildren {
   ApiInboxHistoryRoute: typeof ApiInboxHistoryRoute
   ApiInboxMessagesRoute: typeof ApiInboxMessagesRoute
   ApiOgUsernameRoute: typeof ApiOgUsernameRoute
+  ApiOgHomeRoute: typeof ApiOgHomeRoute
   ApiServiceCommunityAuthorizeRoute: typeof ApiServiceCommunityAuthorizeRoute
   ApiServiceCommunityHistoryRoute: typeof ApiServiceCommunityHistoryRoute
   ApiServiceCommunityMessagesRoute: typeof ApiServiceCommunityMessagesRoute
@@ -1157,6 +1170,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOgUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/og/home': {
+      id: '/api/og/home'
+      path: '/api/og/home'
+      fullPath: '/api/og/home'
+      preLoaderRoute: typeof ApiOgHomeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/service-community/authorize': {
       id: '/api/service-community/authorize'
       path: '/api/service-community/authorize'
@@ -1338,6 +1358,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInboxHistoryRoute: ApiInboxHistoryRoute,
   ApiInboxMessagesRoute: ApiInboxMessagesRoute,
   ApiOgUsernameRoute: ApiOgUsernameRoute,
+  ApiOgHomeRoute: ApiOgHomeRoute,
   ApiServiceCommunityAuthorizeRoute: ApiServiceCommunityAuthorizeRoute,
   ApiServiceCommunityHistoryRoute: ApiServiceCommunityHistoryRoute,
   ApiServiceCommunityMessagesRoute: ApiServiceCommunityMessagesRoute,

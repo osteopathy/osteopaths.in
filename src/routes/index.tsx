@@ -2,6 +2,14 @@ import { ServiceHubPage } from '#/features/services/hub-page'
 import { allProvidersSearchQueryOptions, visibleServicesQueryOptions } from '#/features/services/directory.query-options'
 import { createFileRoute } from '@tanstack/react-router'
 
+// Matches the SITE_ORIGIN convention used for og:image/canonical URLs
+// elsewhere (`__root.tsx`, `$service.tsx`, `sitemap[.]xml.ts`): a build-time
+// constant, not the request's real host, so it needs updating alongside
+// those when this deploys under its real domain.
+const SITE_ORIGIN = 'http://localhost:3000'
+const HOME_TITLE = 'Find a Service Provider Near You | Carepath'
+const HOME_DESCRIPTION = 'Browse every service on the platform and step into the directory that fits what you need.'
+
 const ALL_PROVIDERS_PRELOAD_PAGE_SIZE = 24
 
 export const Route = createFileRoute('/')({
@@ -18,11 +26,19 @@ export const Route = createFileRoute('/')({
 		]),
 	head: () => ({
 		meta: [
-			{ title: 'Find a Service Provider Near You | Carepath' },
-			{
-				name: 'description',
-				content: 'Browse every service on the platform and step into the directory that fits what you need.',
-			},
+			{ title: HOME_TITLE },
+			{ name: 'description', content: HOME_DESCRIPTION },
+			{ property: 'og:type', content: 'website' },
+			{ property: 'og:title', content: HOME_TITLE },
+			{ property: 'og:description', content: HOME_DESCRIPTION },
+			{ property: 'og:url', content: SITE_ORIGIN },
+			{ property: 'og:image', content: `${SITE_ORIGIN}/api/og/home` },
+			{ property: 'og:image:width', content: '1200' },
+			{ property: 'og:image:height', content: '630' },
+			{ name: 'twitter:card', content: 'summary_large_image' },
+			{ name: 'twitter:title', content: HOME_TITLE },
+			{ name: 'twitter:description', content: HOME_DESCRIPTION },
+			{ name: 'twitter:image', content: `${SITE_ORIGIN}/api/og/home` },
 		],
 	}),
 	component: ServiceHubPage,

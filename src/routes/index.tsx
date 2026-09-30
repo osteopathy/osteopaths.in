@@ -33,6 +33,7 @@ export const Route = createFileRoute('/')({
 			{ property: 'og:description', content: HOME_DESCRIPTION },
 			{ property: 'og:url', content: SITE_ORIGIN },
 			{ property: 'og:image', content: `${SITE_ORIGIN}/api/og/home` },
+			{ property: 'og:image:type', content: 'image/png' },
 			{ property: 'og:image:width', content: '1200' },
 			{ property: 'og:image:height', content: '630' },
 			{ name: 'twitter:card', content: 'summary_large_image' },

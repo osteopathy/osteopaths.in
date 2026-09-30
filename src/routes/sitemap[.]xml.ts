@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { getPublicOsteopathUsernames } from "#/features/osteopathy/directory.server";
 import { getPublicArticleSitemapEntries } from "#/features/osteopathy/public-articles.server";
 
-const SITE_ORIGIN = "https://wellbeing.qo1.workers.dev";
+const SITE_ORIGIN = "https://wellbeing.q1b.dev";
 
 function escapeXml(value: string): string {
 	return value

@@ -7,7 +7,7 @@ export const Route = createFileRoute('/privacy-policy')({
 			{ title: 'Privacy Policy | Carepath' },
 			{ name: 'description', content: 'How Carepath handles information across the directory, booking requests, and provider workspace.' },
 		],
-		links: [{ rel: 'canonical', href: 'https://wellbeing.qo1.workers.dev/privacy-policy' }],
+		links: [{ rel: 'canonical', href: 'https://wellbeing.q1b.dev/privacy-policy' }],
 	}),
 	component: PrivacyPolicyPage,
 })

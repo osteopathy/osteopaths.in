@@ -7,7 +7,7 @@ import type { OsteopathProfileResponse } from "#/features/osteopathy/types";
 import { visibleServiceBySlugQueryOptions } from "#/features/services/directory.query-options";
 import { ServiceDirectoryPage } from "#/features/osteopathy/landing-page";
 
-const SITE_ORIGIN = "https://wellbeing.qo1.workers.dev";
+const SITE_ORIGIN = "https://wellbeing.q1b.dev";
 const FALLBACK_TITLE = "Osteopath public profile | Carepath";
 const FALLBACK_DESCRIPTION = "Find an active osteopath public profile on Carepath.";
 

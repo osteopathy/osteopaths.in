@@ -1,6 +1,6 @@
 import type { PublicArticle, PublicArticlePage } from "./public-articles";
 
-export const SITE_ORIGIN = "http://localhost:3000";
+export const SITE_ORIGIN = "https://wellbeing.qo1.workers.dev";
 
 function truncate(value: string, maxLength: number) {
 	return value.length > maxLength ? `${value.slice(0, maxLength - 1).trimEnd()}…` : value;

@@ -5,7 +5,7 @@ import { visibleServiceBySlugQueryOptions } from '#/features/services/directory.
 import type { PublicServiceSummary } from '#/features/services/directory.server'
 import { KAAL_GYAN_SLUG, KaalGyanAboutPage } from '#/features/services/kaal-gyan-about-page'
 
-const SITE_ORIGIN = 'http://localhost:3000'
+const SITE_ORIGIN = 'https://wellbeing.qo1.workers.dev'
 
 /**
  * The rich "Osteopathy Wiki" essay below (history, historical quotes, NICE

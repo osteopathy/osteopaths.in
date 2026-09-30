@@ -6,7 +6,7 @@ import { createFileRoute } from '@tanstack/react-router'
 // elsewhere (`__root.tsx`, `$service.tsx`, `sitemap[.]xml.ts`): a build-time
 // constant, not the request's real host, so it needs updating alongside
 // those when this deploys under its real domain.
-const SITE_ORIGIN = 'http://localhost:3000'
+const SITE_ORIGIN = 'https://wellbeing.qo1.workers.dev'
 const HOME_TITLE = 'Find a Service Provider Near You | Carepath'
 const HOME_DESCRIPTION = 'Browse every service on the platform and step into the directory that fits what you need.'
 

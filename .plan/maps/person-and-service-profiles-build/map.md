@@ -11,6 +11,7 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 - Follow `docs/styleguide.md` and `docs/agents/frontend-development.md`. Use the glossary in `CONTEXT.md`.
 - **Hours, places, offerings, buffers and time zone stay per Service profile.** Nothing shared moves.
 - One ticket per session; commit per ticket.
+- **Onboarding stays as it is for now (the user, 2026-10-03).** Sign-up replacing onboarding and the account email and phone changes wait until the user says to start them. Until then new providers still use the existing onboarding form, and the settings restructure leaves out the approval bar.
 
 ## Decisions so far
 

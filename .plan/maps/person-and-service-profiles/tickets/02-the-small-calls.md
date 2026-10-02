@@ -9,7 +9,7 @@ claimed_by:
 
 Five small decisions, none of which need the others. Each has a recommended answer; this ticket confirms or overturns them, so they stop sitting open.
 
-1. **Profile photo: common or per Service?** Name, phone and email are shared, and bio is per Service. The photo is the one left undecided. Recommended: **common**, since it is the same face in every Service, with the option to override later if someone wants a clinical image in one Service and a teaching image in another. Decide, and say whether a per-Service override is wanted now.
+1. **Profile photo: common or per Service?** *Decided with the user: common.* The rest of this item is the record. Name, phone and email are shared, and bio is per Service. The photo is the one left undecided. Recommended: **common**, since it is the same face in every Service, with the option to override later if someone wants a clinical image in one Service and a teaching image in another. Decide, and say whether a per-Service override is wanted now.
 
 2. **The practice setting list under "Are you practicing?"** The settled design shows "a select as today". Confirm it is the practice setting list (solo private practice, single-location clinic, multi-location clinic or group, shared or co-working health space, hospital or medical centre, academic or research institution, other), and decide whether the per-Service admin can edit that list or it is the same for every Service.
 

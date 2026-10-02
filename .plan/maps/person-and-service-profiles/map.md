@@ -13,7 +13,8 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 
 **Sign-up and approval**
 - The onboarding form becomes **sign-up**: a sign-in page with verified email and verified mobile number. No application form.
-- The profile is built afterwards in settings, with a **live "% complete"**. Profile approval runs in the background and shows as a progress bar on the settings page. What approval waits for is ticket 01.
+- The profile is built afterwards in settings, with a **live "% complete"**. Profile approval runs in the background and shows as a progress bar on the settings page. **Decided: one bar, three stages.** *Complete your profile* (the must-haves), then *Under review*, then *Live*. Review starts only once the must-haves are done, so a profile never goes live thin. The must-have list itself is ticket 01.
+- **Email is verified after sign-up.** Phone is verified at sign-up; email later, with a banner. Sign-up does not wait on an email service. The rules for an unverified account and for changing email are ticket 03.
 - A person's Service provider profile exists from the moment they join a Service and is not public until approved. So the pending profile is the application; the separate application record has no remaining job.
 
 **Settings**
@@ -23,7 +24,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Service profile:** "Are you studying?" with the stage list; "Are you practicing?" with the practice setting list. These replace status, role, practice model and patient groups. **Specialization** is chosen from that Service's own list, optional.
 
 **Shared by the person**
-- Name, phone, email, sign-in.
+- Name, **profile photo** (one face in every Service), phone, email, sign-in.
 - **My week:** availability, days off, time zone, buffers. It is one calendar, but **each block of hours can be limited to chosen Services** (for example "only Osteopathy, 12:00 to 17:00" on most days and "only Physiotherapy" on Monday). **Each block lists its Services explicitly** (for example "Osteopathy" or "Osteopathy, Physiotherapy"); there is no "all" wildcard. New blocks pre-select the person's current Services, with a "select all" shortcut. A Service joined later is never added to existing blocks automatically, the same rule as offerings. The picker appears only with two or more Services. A Service's public profile shows only the blocks that include it. Existing hours become blocks limited to their own Service, so nothing changes for anyone today. Days off can be limited the same way.
 - **My places:** locations. A place is **its own record**, owned by the person for now, so a Shared location (several people, several Services) can add members later without moving data again.
 - **My offerings:** one list, each offering tagged with the Services it is offered under. **Several tags allowed**, and the tag picker appears only once the person has two or more Services. A price change updates every Service the offering is under; a different price means a copy.
@@ -35,6 +36,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Never shared across Services:** clients and their notes, appointment history, reviews, analytics, payments, community chat.
 
 **Rules across Services**
+- **Blocks for different Services may overlap; the first booking wins.** If Monday 12 to 17 is offered to two Services, whichever books first takes the time and it disappears from the other.
 - **One person, one moment.** A booking in any Service blocks that time in the others. Other Services see "not available", never details.
 - **The Service is the anchor.** Slots are derived from the Service outward: the Service, then the offerings that list it, then the places those offerings are enabled at, then the blocks of hours that list that Service at those places. Neither an offering nor a block decides which Services exist; each simply lists the Services it is for.
 - **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
@@ -79,7 +81,6 @@ Four decisions remain, then the handoff: what profile approval waits for, the sm
 - **The must-have list behind the % bar.** Depends on ticket 01.
 - **Adding a second Service.** Where "Add another Service" lives, and how a second profile starts already partly complete (name, week, places and offerings are shared). Today only new sign-ups can pick a Service.
 - **Which place feeds a Service's directory listing.** Defaulting to the first place is assumed; a person with places in two cities has to appear under one.
-- **Overlapping blocks for different Services.** Assumed allowed: if Monday 12 to 17 is offered to two Services, the first booking in either takes the time (one person, one moment). The alternative is refusing to save overlapping blocks. Not yet confirmed.
 - **Buffers across Services.** Whether a buffer after one Service's appointment protects the next slot in another is assumed yes and not yet specified.
 - **Invitations and sign-up.** The Shared locations plan invites an existing provider profile. Whether an invitation can also carry someone through sign-up (invited by email, no account yet) is not specified.
 - **Rebuilding the temporary `/decide` board** to this shape. It currently shows the old form-shortening design.

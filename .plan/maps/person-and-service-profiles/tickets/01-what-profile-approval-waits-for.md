@@ -7,7 +7,7 @@ claimed_by:
 
 ## Question
 
-**Decided with the user: option A (one bar, three stages).** What remains is the must-have list, what the % counts, the two review modes, the pending profile's visibility, and rejection. The text below still lays out both options for the record.
+**Decided with the user: option A (one bar, three stages).** **The must-haves are decided too: name, profile photo, place (address) and weekly hours** (contact phone defaults from the verified phone). What remains is what the % counts, the two review modes, the pending profile's visibility, and rejection. The text below still lays out both options for the record.
 
 Sign-up now creates an empty profile, and approval runs in the background with a progress bar on settings. An earlier decision was that approval makes a profile **public and bookable at once**. With no application form, a new profile has no address, hours or contact, so that only works if approval waits for them. Decide how.
 

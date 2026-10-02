@@ -13,7 +13,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 
 **Sign-up and approval**
 - The onboarding form becomes **sign-up**: a sign-in page with verified email and verified mobile number. No application form.
-- The profile is built afterwards in settings, with a **live "% complete"**. Profile approval runs in the background and shows as a progress bar on the settings page. **Decided: one bar, three stages.** *Complete your profile* (the must-haves), then *Under review*, then *Live*. Review starts only once the must-haves are done, so a profile never goes live thin. The must-have list itself is ticket 01.
+- The profile is built afterwards in settings, with a **live "% complete"**. Profile approval runs in the background and shows as a progress bar on the settings page. **Decided: one bar, three stages.** *Complete your profile* (the must-haves), then *Under review*, then *Live*. Review starts only once the must-haves are done, so a profile never goes live thin. **The must-haves are name, profile photo, place (address) and weekly hours.** Contact phone is not a separate must-have: it defaults from the phone verified at sign-up. Everything else on ticket 01 is still open.
 - **Email is verified after sign-up.** Phone is verified at sign-up; email later, with a banner. Sign-up does not wait on an email service. The rules for an unverified account and for changing email are ticket 03.
 - A person's Service provider profile exists from the moment they join a Service and is not public until approved. So the pending profile is the application; the separate application record has no remaining job.
 
@@ -40,6 +40,9 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **One person, one moment.** A booking in any Service blocks that time in the others. Other Services see "not available", never details.
 - **The Service is the anchor.** Slots are derived from the Service outward: the Service, then the offerings that list it, then the places those offerings are enabled at, then the blocks of hours that list that Service at those places. Neither an offering nor a block decides which Services exist; each simply lists the Services it is for.
 - **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
+- **Offerings are created by the provider,** as today. The Service's admin sets only the default offering.
+- **Social links, testimonials and video testimonials all get settings editors.** Onboarding was the only place they were ever entered, and the user wants all three kept. Video testimonials are not shown on any public page today, so showing them is part of keeping them (see ticket 02).
+- **"Clinic or group" means a Shared location only**, with no organisation above it.
 - **Vocabulary:** an Offering is not a "service"; "Service" is only the vertical (recorded in `CONTEXT.md`).
 
 ### Built for clinics and groups (settled 2026-10-03)
@@ -78,7 +81,7 @@ Four decisions remain, then the handoff: what profile approval waits for, the sm
 
 ## Not yet specified
 
-- **The must-have list behind the % bar.** Depends on ticket 01.
+- **What the % counts beyond the must-haves,** the pending profile's visibility, and rejection. Ticket 01.
 - **Adding a second Service.** Where "Add another Service" lives, and how a second profile starts already partly complete (name, week, places and offerings are shared). Today only new sign-ups can pick a Service.
 - **Which place feeds a Service's directory listing.** Defaulting to the first place is assumed; a person with places in two cities has to appear under one.
 - **Buffers across Services.** Whether a buffer after one Service's appointment protects the next slot in another is assumed yes and not yet specified.

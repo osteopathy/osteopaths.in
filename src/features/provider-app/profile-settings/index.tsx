@@ -74,10 +74,6 @@ export function SettingsPage() {
 				<SettingsSection title="Practice Settings">
 					<SettingsLink to="/$service/offerings" service={service} title="Therapies and sessions you offer" hint="Manage what patients can book." />
 					<SettingsLink to="/$service/appointment-booking" service={service} title="Preferences" hint="Appointment approval flow, OTP verification and patient handoff." />
-					<Link id="payment-settings" to="/$service/payments" params={{ service }} className={rowClass}>
-						Payments
-						<span className={rowHintClass}>Configure how payment handling works for your bookings.</span>
-					</Link>
 				</SettingsSection>
 
 				<SettingsSection title="Content">
@@ -85,7 +81,6 @@ export function SettingsPage() {
 					<SettingsLink to="/$service/events" service={service} title="Events" hint="Manage workshops and patient events." />
 					<SettingsLink to="/$service/testimonials" service={service} title="Testimonials" hint="Add written and video testimonials for your public profile." />
 					<SettingsLink to="/$service/credentials" service={service} title="Credentials & Certificates" hint="Add qualifications and upload evidence." />
-					<SettingsLink to="/$service/page-content" service={service} title="Page content" hint="Edit the About, Approach, and FAQ sections on your public profile." />
 				</SettingsSection>
 
 				<SettingsSection title="Insights">

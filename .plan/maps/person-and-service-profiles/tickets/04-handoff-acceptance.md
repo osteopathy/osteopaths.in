@@ -28,3 +28,40 @@ The design is mostly settled in this map's Notes. What remains is turning it int
 ## Done when
 
 The slices are named, in order, with which can run in parallel. Each slice has a runnable acceptance check. The migration of existing providers, in-flight applications and old drafts is decided. The non-goals are listed. The temporary decision board's fate is stated: rebuilt to this shape or removed.
+
+## Answer
+
+Decided with the user on 2026-10-03 (migration: silent move, by the user's "go ahead" on the recommended option).
+
+**Order**
+- **First, independent and small, can run in parallel with everything:** the renames and removals (Activity log under Insights, System Settings, Google Maps link, external booking link), removing the dead tab code, and the admin settings for the default offering, the practice setting list and specialization lists.
+- **Slice 1, move the shared things to the person** (hours, places, offerings, time zone, buffers). Must precede slices 2 and 5.
+- **Slice 2, the cross-Service booking check.** After slice 1.
+- **Slice 3, profile fields.** Independent of 1; needs the admin lists above.
+- **Slice 4, sign-up replaces onboarding** (verified phone and email, pending profile, % bar and approval status, rejected state, email OTP wiring). Needs slice 3's pending profile; email OTP wiring runs in parallel.
+- **Slice 5, the settings restructure and the four-tab bar.** After slices 1 and 3; the % bar from slice 4 slots in at the top.
+- **Slice 6, defaults carried over** (default offering, credential documents shown to reviewers). Folds into slice 4's approval.
+
+**Acceptance checks**
+1. A booking in one Service removes that time from another, which shows only "not available".
+2. A place made once can be picked by a second Service profile.
+3. A person with one Service sees no offering tag picker; with two, it appears.
+4. Every old setting has exactly one place to edit it, checked against the field-consumer asset.
+5. A new sign-up with verified phone creates a pending profile visible only to its owner; a rejected one can be edited and resubmitted.
+6. The % bar reaches 100% only with the must-haves (place, weekly hours, profile photo) plus the extras, and approval waits only on the must-haves.
+7. Group seam: a place can exist with no person owner, and a person's windows at a place are readable by the member profiles attached to it. A shape check only.
+
+**Migration**
+- The 24 providers (each with one profile) are re-keyed silently: existing hours become blocks listing their own Service, places become records owned by the person, offerings become tagged to their Service. Behaviour is unchanged.
+- The two with an external booking link move to built-in booking and get a one-time in-app notice. Google Maps links are dropped.
+- Pending or in-review applications under the old form convert to pending profiles with their values mapped; none is lost.
+- A browser holding a draft of the old form discards it and starts at sign-in; nothing in the draft is needed that the account does not already hold.
+
+**Non-goals**
+- Per-Service overrides of booking rules, or a daily cap shared across Services.
+- Building the Shared location feature (members, admins, Team booking, Location account).
+- A per-Service photo override.
+- A second workspace switcher.
+- Email sending beyond verification codes; the old-address notice on a changed email is left out of the first release unless MSG91 email sending is set up.
+
+**The decide board:** removed (revert of the temporary board).

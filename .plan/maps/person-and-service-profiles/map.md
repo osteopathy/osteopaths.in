@@ -98,6 +98,8 @@ Remaining: the handoff acceptance ticket.
 
 - [Decide When Email Is Verified](tickets/03-when-email-is-verified.md): after sign-up with a banner; unverified accounts can do everything except change email; new address verified first; sent through MSG91.
 
+- [Define Handoff Acceptance](tickets/04-handoff-acceptance.md): six slices in a stated order, a runnable check per slice, a silent migration of the 24 providers, non-goals listed, the decide board removed.
+
 ## Not yet specified
 
 - **What the % counts beyond the must-haves,** the pending profile's visibility, and rejection. Ticket 01.

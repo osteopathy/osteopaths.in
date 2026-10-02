@@ -14,6 +14,7 @@ import { Route as ServiceRouteImport } from './routes/$service'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandRouteImport } from './routes/brand'
+import { Route as DecideRouteImport } from './routes/decide'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PropositionRouteImport } from './routes/proposition'
 import { Route as ProvidersRouteImport } from './routes/providers'
@@ -94,6 +95,11 @@ const AdminRoute = AdminRouteImport.update({
 const BrandRoute = BrandRouteImport.update({
   id: '/brand',
   path: '/brand',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DecideRoute = DecideRouteImport.update({
+  id: '/decide',
+  path: '/decide',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
@@ -391,6 +397,7 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
+  '/decide': typeof DecideRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/proposition': typeof PropositionRoute
   '/providers': typeof ProvidersRoute
@@ -454,6 +461,7 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
+  '/decide': typeof DecideRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/proposition': typeof PropositionRoute
   '/providers': typeof ProvidersRoute
@@ -515,6 +523,7 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
+  '/decide': typeof DecideRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/proposition': typeof PropositionRoute
   '/providers': typeof ProvidersRoute
@@ -580,6 +589,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/brand'
+    | '/decide'
     | '/privacy-policy'
     | '/proposition'
     | '/providers'
@@ -643,6 +653,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/brand'
+    | '/decide'
     | '/privacy-policy'
     | '/proposition'
     | '/providers'
@@ -703,6 +714,7 @@ export interface FileRouteTypes {
     | '/about'
     | '/admin'
     | '/brand'
+    | '/decide'
     | '/privacy-policy'
     | '/proposition'
     | '/providers'
@@ -767,6 +779,7 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
   BrandRoute: typeof BrandRoute
+  DecideRoute: typeof DecideRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PropositionRoute: typeof PropositionRoute
   ProvidersRoute: typeof ProvidersRoute
@@ -825,6 +838,13 @@ declare module '@tanstack/react-router' {
       path: '/brand'
       fullPath: '/brand'
       preLoaderRoute: typeof BrandRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/decide': {
+      id: '/decide'
+      path: '/decide'
+      fullPath: '/decide'
+      preLoaderRoute: typeof DecideRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy-policy': {
@@ -1344,6 +1364,7 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
   BrandRoute: BrandRoute,
+  DecideRoute: DecideRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   PropositionRoute: PropositionRoute,
   ProvidersRoute: ProvidersRoute,

@@ -64,13 +64,13 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 			options?.locationMode ?? "single",
 			selectedLocationId,
 		);
+		const baseFields = mode === "edit" ? editAppointmentFields : createAppointmentFields;
+		// A provider on Single location mode has one Practice location, which the server uses on its own, so there is nothing to choose.
+		const fieldsWithLocation = options?.locationMode === "single"
+			? ({ ...baseFields, locationId: { type: "hidden", defaultValue: "none" } } as unknown as typeof baseFields)
+			: updateFormFields(baseFields, ["locationId"], "items", locationItems);
 		const fieldsWithOptions = updateFormFields(
-			updateFormFields(
-				mode === "edit" ? editAppointmentFields : createAppointmentFields,
-				["locationId"],
-				"items",
-				locationItems,
-			),
+			fieldsWithLocation,
 			["offeringId"],
 			"items",
 			[{ value: "none", label: "Select an Offering" }, ...eligibleOfferings.map((offering) => ({ value: offering.id, label: `${offering.name} (${offering.durationMinutes} min)` }))],

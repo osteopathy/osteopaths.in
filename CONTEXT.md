@@ -9,8 +9,8 @@ A platform vertical, such as osteopathy, that groups everything specific to one 
 _Avoid_: category, industry, vertical when referring to the platform record
 
 **Application**:
-A person's request to become a Service provider in one Service, filed once per Service. Each Service decides its Applications either by review, where a platform admin approves or rejects them, or automatically on submission. Approval creates the Service provider and its Public profile.
-_Avoid_: registration (that means an Event Registration), signup, onboarding when the request itself is meant (onboarding is the workflow that produces it)
+A person's request to become a Service provider in one Service, filed once per Service. Each Service decides its Applications either by review, where a platform admin approves or rejects them, or automatically. The person's Service provider profile exists from the moment they join the Service, but its Public profile is not public until the Application is approved.
+_Avoid_: registration (that means an Event Registration), onboarding when the request itself is meant
 
 ## People and Records
 

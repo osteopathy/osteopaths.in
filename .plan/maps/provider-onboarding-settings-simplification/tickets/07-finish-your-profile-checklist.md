@@ -24,3 +24,7 @@ The settled direction moves everything an application does not need into a check
 ## Done when
 
 The concept has a canonical name recorded in `CONTEXT.md`. The checklist's items and order are listed, with no required-versus-recommended split, since ticket 02 made every item optional polish. Its location and the rule for when it disappears are decided. Completion is defined, along with what completion changes. The treatment of existing providers is stated. Each item names its target settings page, and any missing page is flagged.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

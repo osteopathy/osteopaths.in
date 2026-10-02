@@ -35,3 +35,7 @@ This ticket decides *what happens*, not how an editor is built.
 ## Done when
 
 Each of the four groups has a stated outcome: kept in onboarding, given an editor and moved, or dropped, with a reason. Every group that gets an editor is named as a required item for the implementation handoff. The video-testimonial question is settled. The Testimonials page's status is agreed with ticket 03. The standing rule that checklist items need an existing editor is written down.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

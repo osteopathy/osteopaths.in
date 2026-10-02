@@ -25,3 +25,7 @@ Do not decide *how it looks*; that is for implementation, guided by the settings
 ## Done when
 
 The applicant's steps are listed in order with what each contains, drawn only from ticket 02's minimum. The opening screen's message is decided. The draft's fate is stated, including old drafts. The override mechanism's fate is stated. The post-submission path is decided for both review modes. The phone-verification step's position is settled.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

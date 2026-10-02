@@ -1,5 +1,7 @@
 # Provider Onboarding and Settings Simplification
 
+> **Superseded on 2026-10-03 by [Person and Service Profiles](../person-and-service-profiles/map.md).** The direction changed from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. Tickets 01 and 02 stay as the record (and the field table is still the reference for what each old field fed); tickets 03 to 10 are ruled out.
+
 ## Destination
 
 A handoff-ready design for a simpler provider onboarding flow and a simpler main settings panel: what an applicant is asked before submitting, what moves into a post-approval "finish your profile" checklist, what the settings panel contains and how it is grouped, and how a provider reaches every feature they own — decided clearly enough that an implementation map can build it without reopening any of it.

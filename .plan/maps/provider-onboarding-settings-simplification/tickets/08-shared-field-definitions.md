@@ -22,3 +22,7 @@ This ticket takes the form system as it is and does not redesign it.
 ## Done when
 
 The fields that live in both surfaces are listed. A single home for each shared definition is chosen, with the mechanism by which each surface draws on it. The permitted differences between surfaces are stated. The question of a mechanical check is settled either by specifying it or by explicitly handing it to the other map. The server-side validation question has an answer.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

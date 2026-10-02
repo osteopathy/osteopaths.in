@@ -1,0 +1,76 @@
+# Person and Service Profiles
+
+## Destination
+
+A handoff-ready design for sign-up, settings and the data behind them, built on one idea: **share the person, wall the Service.** One account per person; one Service provider profile for each Service they join; the things that are physically one human's (time, places, offerings) shared across their Services; everything that makes a Service its own (public face, approval, rules, clients, community) kept inside it. Decided clearly enough that an implementation map can build it without reopening any of it.
+
+## Notes
+
+- **This replaces [Provider Onboarding and Settings Simplification](../provider-onboarding-settings-simplification/map.md).** That map asked how to shorten the application form. The direction moved to removing the form altogether. Its tickets are closed as superseded; its field table (`assets/01-onboarding-field-consumers.md`) is still the reference for what each old field fed. What survives from it: credential documents are shown to reviewers; each Service's admin sets its default offering, with a fallback of "<Service name> Consultation".
+- **Plan first, build later.** This map decides; an implementation map builds.
+
+### Settled with the user (2026-10-03). Do not reopen.
+
+**Sign-up and approval**
+- The onboarding form becomes **sign-up**: a sign-in page with verified email and verified mobile number. No application form.
+- The profile is built afterwards in settings, with a **live "% complete"**. Profile approval runs in the background and shows as a progress bar on the settings page. What approval waits for is ticket 01.
+- A person's Service provider profile exists from the moment they join a Service and is not public until approved. So the pending profile is the application; the separate application record has no remaining job.
+
+**Settings**
+- **Removed:** Google Maps link and the external booking link (2 of 24 providers use each; the booking link replaces built-in booking for those 2, so they move to built-in booking).
+- **Renamed:** Notifications becomes **Activity log**, under Insights, hidden until it shows something real. Appearance becomes **System Settings** (per device, saved in the browser).
+- **Account settings:** update phone, update email, connected accounts (future, hidden until real).
+- **Service profile:** "Are you studying?" with the stage list; "Are you practicing?" with the practice setting list. These replace status, role, practice model and patient groups. **Specialization** is chosen from that Service's own list, optional.
+
+**Shared by the person**
+- Name, phone, email, sign-in.
+- **My week:** availability, days off, time zone, buffers.
+- **My places:** locations. A place is **its own record**, owned by the person for now, so a Shared location (several people, several Services) can add members later without moving data again.
+- **My offerings:** one list, each offering tagged with the Services it is offered under. **Several tags allowed**, and the tag picker appears only once the person has two or more Services. A price change updates every Service the offering is under; a different price means a copy.
+
+**Owned by each Service profile**
+- Public link and visibility, practice name, bio (prefilled from the first profile), studying and practicing, specialization, credentials, contact, years in practice.
+- **Booking rules:** appointment approval, phone verification, minimum notice, maximum advance, daily cap. The cap counts each Service's own bookings.
+- Page content, articles, events, Insights, the profile approval bar.
+- **Never shared across Services:** clients and their notes, appointment history, reviews, analytics, payments, community chat.
+
+**Rules across Services**
+- **One person, one moment.** A booking in any Service blocks that time in the others. Other Services see "not available", never details.
+- **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
+- **Vocabulary:** an Offering is not a "service"; "Service" is only the vertical (recorded in `CONTEXT.md`).
+
+### Still open (the tickets)
+Four decisions remain, then the handoff: what profile approval waits for, the small calls (photo, practice setting list, specialization, Activity log, and whether social links and testimonials get editors, since onboarding was their only entry point), when email is verified, and how providers reach everything (including the community chat group, which has no link today).
+
+### Verified evidence (2026-10-03, do not re-survey)
+
+| Finding | Measurement |
+|---|---|
+| Nobody holds two profiles yet | **0** of 24 people have 2 or more Service provider profiles |
+| Booking only checks its own profile | The double-booking and daily-cap checks read only that profile's appointments; nothing looks at the person's other profiles |
+| Hours and places are per profile today | Locations and weekly hours are keyed to one Service provider profile |
+| Offerings are per profile today | Offerings are keyed to one profile, and enabled per place through a separate link |
+| Specializations are half built | Admins can define a list per Service (physiotherapy 3, acupuncture 3, craniosacral 3, naturopathy 4, osteopathy 0, Kaal Gyan 0), but **no provider-side screen reads or writes the choice**: 0 selections, and 1 provider typed a free-text one |
+| No email can be sent | No email provider and no email verification is configured; the admin's email shows unverified. Phone verification already works |
+| Old status maps cleanly | Of 24 providers: 3 studying and practicing, 2 studying, 6 practicing (5 solo, 1 clinic), 13 blank |
+| Removals are small | 2 providers have a booking link, 2 have a Google Maps link |
+
+## Decisions so far
+
+<!-- Closed tickets are added here as one-line gists with links to their detail. -->
+
+## Not yet specified
+
+- **The must-have list behind the % bar.** Depends on ticket 01.
+- **Adding a second Service.** Where "Add another Service" lives, and how a second profile starts already partly complete (name, week, places and offerings are shared). Today only new sign-ups can pick a Service.
+- **Which place feeds a Service's directory listing.** Defaulting to the first place is assumed; a person with places in two cities has to appear under one.
+- **Buffers across Services.** Whether a buffer after one Service's appointment protects the next slot in another is assumed yes and not yet specified.
+- **Rebuilding the temporary `/decide` board** to this shape. It currently shows the old form-shortening design.
+
+## Out of scope
+
+- **Building any of it.** The implementation map builds, after ticket 04 defines what it receives.
+- **Booking-rule overrides per Service, and a daily cap shared across Services.** Both are additive later; not decided here.
+- **The Shared location feature itself** (several people managing one place). This map only keeps the seam for it: places are their own records.
+- **Choosing and building an email service.** Ticket 03 decides when email is verified and what it needs; building it is implementation.
+- **Changes to what clients see**, beyond the removals and renames above.

@@ -26,3 +26,7 @@ By the time it is takeable, tickets 01 to 08 have fixed what applicants are aske
 ## Done when
 
 The handoff names its artifacts, each with a runnable acceptance check, and an explicit non-goal list. The slices and their order are stated, with independent ones marked. The migration of old applications, drafts and existing providers is decided. The condition that reveals a hidden unfinished entry is located. The relationship to the canonical-patterns map's onboarding-route ticket is stated, so neither map's reader is misled.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

@@ -22,3 +22,7 @@ claimed_by:
 ## Done when
 
 The tab bar's slots are named, with the rule for the conditional ones. The dashboard has a stated job or is removed. The community chat group has an entry point and a visibility rule. The tab-customization code has a disposition: remove, finish, or leave, with the dependents named. Every feature a provider owns has exactly one primary way to reach it, listed in a table, so that "where do I find X" has a single answer.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

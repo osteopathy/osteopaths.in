@@ -1,0 +1,22 @@
+---
+type: grilling
+blocked_by: []
+claimed_by:
+---
+# Decide When Email Is Verified
+
+## Question
+
+Sign-up is to verify both an email address and a mobile number. Phone verification already works. **The app cannot send email today:** no email provider and no email verification is configured, and even the admin account's email shows as unverified. So verifying email is not a setting to switch on; it is a new dependency, and the question is when it has to exist.
+
+**Decide**
+- **Before sign-up completes, or after?** Requiring a verified email before the account exists means the email service must be built and reliable first. Verifying it afterwards, with a banner until it is done, lets sign-up ship on phone verification alone and adds email later. A middle path is to require one verified contact at sign-up (the phone) and the second within a set time.
+- **What the unverified state allows.** If email is verified later, what can an unverified account do: edit the profile, be reviewed, go live, take bookings? Decide whether review can start without it.
+- **Changing email.** The settled design lets a person update their email in Account settings. A change must be verified too, and the old address should be told. Decide the rule and what happens to sign-in in between.
+- **What it needs.** Gather the options during the session: an email delivery service that works from this app's runtime (it runs on Cloudflare Workers), the sign-in library's own email-verification and change-email support, whether the existing mobile-verification vendor offers email, cost and a sending domain. State a recommendation with what it costs to adopt.
+
+This ticket decides the *timing and the rule*, and what must exist before launch. It does not build the email service.
+
+## Done when
+
+The timing of email verification is decided with its reason. The unverified state's permissions are written down. The change-email rule is decided. The options for sending email are listed with a recommendation and the lead time to adopt it, so the handoff knows whether it is a launch blocker.

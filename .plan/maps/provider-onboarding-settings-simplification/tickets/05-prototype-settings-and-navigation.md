@@ -29,3 +29,7 @@ The prototype is explicitly not the deliverable and is not merged.
 ## Done when
 
 A runnable throwaway prototype exists, linked from this ticket as an asset, covering the settings panel, the tab bar, the dashboard and the community entry point. The three walk-through tasks have tap counts recorded. The reaction is written up with any changes to tickets 03 and 04's answers, made as amendments on those tickets rather than silently, and a stated verdict on whether the grouping is ready to hand off.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

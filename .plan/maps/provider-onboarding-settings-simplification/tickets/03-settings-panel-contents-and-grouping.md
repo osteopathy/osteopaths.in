@@ -24,3 +24,7 @@ This ticket decides *what goes where and what it is called*. How a provider *rea
 ## Done when
 
 Every one of the 16 current entries, plus feedback and sign-out, has a stated destination: a named group in the panel, a place outside the panel (handed to ticket 04), or removal with a reason. The groups are named and ordered. The hide-until-live rule is applied to each known unfinished item with the condition under which it returns. The decision is stated so that adding another entry later has an obvious home.
+
+## Ruled out
+
+Superseded on 2026-10-03. The direction moved from shortening the application form to replacing it with sign-up, and from per-Service hours, places and offerings to ones shared by the person. This question is answered, or no longer asked, by [Person and Service Profiles](../../person-and-service-profiles/map.md). Do not work it.

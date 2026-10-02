@@ -26,7 +26,7 @@ A handoff-ready design for a simpler provider onboarding flow and a simpler main
 
 | Finding | Measurement |
 |---|---|
-| The settings panel is one long scroll | **15** links in **7** headed sections, plus feedback and sign-out (`profile-settings/index.tsx`) |
+| The settings panel is one long scroll | **16** links in **7** headed sections, plus feedback and sign-out (`profile-settings/index.tsx`) |
 | The tab bar reaches little | **5** fixed tabs: Appointments, Clients, Inbox, Payments (only when online collection is on), Settings |
 | Most features sit behind Settings | Offerings, Availability, Events, Articles, Testimonials, Page content, Analytics, Locations and Credentials are linked only from the settings list, not from the bar or the dashboard |
 | The community chat group has no entry point | Only the route file and a navigation metadata map mention its path; nothing in the UI links to it |

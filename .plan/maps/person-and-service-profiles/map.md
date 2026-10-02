@@ -63,7 +63,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Vocabulary.** The glossary calls it a **Shared location** and avoids clinic, team, branch and chain; the interface may say "group". The glossary already uses "application" for asking to join a Shared location, so the Service-level decision is **Profile approval**, not "application".
 
 ### Still open (the tickets)
-Remaining, then the handoff: what the % counts, what a pending profile shows, and rejection (ticket 01); the practice setting list and the Activity log's first content (ticket 02); the change-email rule and the email-sending options (ticket 03); the tab bar, the home screen's job, and where the leftovers go (ticket 05).
+Remaining, then the handoff: the practice setting list and the Activity log's first content (ticket 02); the change-email rule and the email-sending options (ticket 03); the tab bar, the home screen's job, and where the leftovers go (ticket 05).
 
 ### Verified evidence (2026-10-03, do not re-survey)
 
@@ -81,6 +81,8 @@ Remaining, then the handoff: what the % counts, what a pending profile shows, an
 ## Decisions so far
 
 <!-- Closed tickets are added here as one-line gists with links to their detail. -->
+
+- [Decide What Profile Approval Waits For](tickets/01-what-profile-approval-waits-for.md): one bar with three stages; must-haves are name, photo, place and hours; the % is mostly must-haves with extras filling to 100; a pending profile is owner-only; rejection means edit and resubmit; the home screen shows the bar and status.
 
 ## Not yet specified
 

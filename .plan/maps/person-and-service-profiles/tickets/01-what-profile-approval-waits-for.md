@@ -27,3 +27,23 @@ Sign-up now creates an empty profile, and approval runs in the background with a
 ## Done when
 
 Option A or B is chosen with its reason. The must-have list is written down. The % is defined, along with what the bar shows at each stage in both review modes. The visibility of a pending profile is decided, and so is what happens on rejection. The reviewer's needs are listed.
+
+## Answer
+
+Decided with the user on 2026-10-03. Items marked *derived* follow from the decisions and were not asked.
+
+**One bar, three stages.** *Complete your profile*, then *Under review*, then *Live*. Review starts only once the must-haves are done, so a profile never goes live thin.
+
+**The must-haves:** name, profile photo, place (address) and weekly hours. Contact phone is not separate: it defaults from the phone verified at sign-up. The default offering always exists, so a bookable profile needs nothing more.
+
+**What the % counts.** The must-haves are most of the bar, about 60%, and the extras fill the rest up to 100%: bio, specialization, credentials, offerings beyond the default, social links, testimonials and video testimonials. The exact weights are for the handoff. The bar can read 60% and still be *ready for review*, so the stage label, not the number alone, says where the profile is.
+
+**Both review modes** (*derived*). Under review by hand, the profile waits in *Under review* until an admin decides. Under automatic approval the *Under review* stage is skipped, and the profile goes live the moment the must-haves are done.
+
+**A pending profile is visible to its owner only.** It is private until approved; nothing half-finished is ever visible to clients. The existing visibility states fit: a pending profile is Private, and approval makes it Public.
+
+**After a rejection:** the reviewer's reason is shown, the provider edits, and the profile goes back to review. The profile status list has no rejected value today (pending, active, inactive, suspended), so the handoff needs a state for it.
+
+**What a reviewer sees** (*derived*): the profile itself, with credential documents openable (settled earlier), instead of a form.
+
+**A second Service** (*derived*). Name and photo are already done. The place and the week exist, but nothing is inherited silently: the new Service's default offering has to be enabled at a place, and an hours block has to list the new Service. So its place and hours must-haves are met when that is done, which is a few taps and not a blank form.

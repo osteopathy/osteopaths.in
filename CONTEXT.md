@@ -161,7 +161,7 @@ A reusable named place where a service provider offers services to Clients, with
 _Avoid_: branch, office, venue
 
 **Offering**:
-What a Service provider makes available for Clients to book, with the details needed to request an Appointment, such as a 60-minute initial consultation. Each Offering belongs to one Service.
+What a Service provider makes available for Clients to book, with the details needed to request an Appointment, such as a 60-minute initial consultation. A User who works in several Services keeps one list of Offerings and chooses which Services each is offered under.
 _Avoid_: product, package, service (that word means the platform's Service, the vertical)
 
 **Schedule window**:

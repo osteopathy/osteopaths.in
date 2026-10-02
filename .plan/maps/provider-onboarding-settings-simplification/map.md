@@ -9,7 +9,7 @@ A handoff-ready design for a simpler provider onboarding flow and a simpler main
 - **Settled at charting, by the user — do not reopen:**
   - **Plan first, build later.** This map decides; it builds nothing. An implementation map (`provider-onboarding-settings-simplification-impl`) executes afterwards.
   - **Four pains, all real:** things are hard to find; onboarding is too long to start; unfinished items look like working settings; the same data is asked in two places.
-  - **Direction for onboarding:** ask only what review needs. Everything else becomes a "finish your profile" checklist after approval, linking to the same settings pages, so each thing has exactly one editor.
+  - **Direction for onboarding:** ask only what review needs. Everything else becomes a "finish your profile" checklist after approval, linking to the same settings pages, so each thing has exactly one editor. *One caveat found at ticket 01: four groups of fields have no editor, so they cannot simply move; ticket 10 decides each. The direction itself is not reopened.*
   - **Unfinished settings are hidden until they work**, not badged "coming soon".
 - **Audience:** applicants filling onboarding for the first time, and approved providers using settings day to day. "Easier to understand" must hold for both.
 - **Domain:** a Service provider applies to one Service; a person in two Services applies twice. Use the `CONTEXT.md` terms Service, Service provider, Public profile, Practice location, Offering and Schedule window. "Finish your profile" is a new term; ticket 07 names it and records it in `CONTEXT.md`.
@@ -33,13 +33,15 @@ A handoff-ready design for a simpler provider onboarding flow and a simpler main
 | Unfinished entries look live | Notifications is an empty stub ("not connected yet"); the appointment-approval selector is disabled "coming soon"; payments read "(coming soon)" and "Razorpay (not connected)"; the notification-channel selector is disabled "next phase" |
 | The workspace dashboard repeats the bar | "Your workspace" renders the same five tabs, and shows Payments even where the bar hides it |
 | An older navigation system is dead | The "choose your own 3 tabs" code (`DEFAULT_PROVIDER_APP_TABS`, `readProviderAppTabs`) is read by no screen; only the module catalogue is still used, to fill a select field and a marketing page |
-| Onboarding is long | **6** steps, roughly **70** field definitions, a draft kept in the browser per Service |
+| Onboarding is long | **6** steps and **52** answerable fields (up to about 50 for any one applicant), plus phone verification and, for a new account, a password; a draft is kept in the browser per Service. *Corrected from "roughly 70", which counted grouping containers; see [the field table](assets/01-onboarding-field-consumers.md).* |
 | One piece of data, two editors | Availability, location, credentials, services/offerings and social links are asked in onboarding and edited again on separate settings pages, from separate field definitions |
 | Auto-approve publishes on submit | Under `auto_approve` the application is approved and the provider row is created in the same transaction |
 
 ## Decisions so far
 
 <!-- Closed tickets are added here as one-line gists with links to their detail. -->
+
+- [Map What Each Onboarding Field Feeds](tickets/01-what-each-onboarding-field-feeds.md): 52 fields mapped to their consumers. Reviewers see only 10 of them (and cannot open the required credential evidence), seven fields have no consumer at all, a bookable provider needs only a name, address and hours, and four groups (social links, testimonials, video testimonials, buffers) have no editor after onboarding, which the checklist direction cannot absorb; that became a new ticket.
 
 ## Not yet specified
 
@@ -54,6 +56,7 @@ A handoff-ready design for a simpler provider onboarding flow and a simpler main
 - **Building any of it.** This map decides; the implementation map builds. Ticket 09 defines what that map receives.
 - **Building the unfinished features.** Notifications, approval modes and online payment collection are hidden until they work; making them work is separate product work.
 - **Changing review policy.** Whether a Service reviews by hand or auto-approves is Service admin work, not decided here.
-- **The admin application-review screen.** Only its inputs matter to ticket 02; redesigning it does not.
+- **Redesigning the admin application-review screen.** Showing a field the minimum says review needs, such as credential evidence, is in scope as a handoff item; restyling or restructuring the screen is not.
+- **Building the missing editors.** Whether social links, testimonials and buffers need settings editors is ticket 10's decision. Building any it calls for belongs to the implementation map.
 - **Public marketing pages** (`/brand`, `/proposition`).
 - **Reopening settled direction** (see Notes), and the decisions of the related maps.

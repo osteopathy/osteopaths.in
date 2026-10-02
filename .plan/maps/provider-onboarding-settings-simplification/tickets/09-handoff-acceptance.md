@@ -1,6 +1,6 @@
 ---
 type: grilling
-blocked_by: [01, 02, 03, 04, 05, 06, 07, 08]
+blocked_by: [01, 02, 03, 04, 05, 06, 07, 08, 10]
 claimed_by:
 ---
 # Define Handoff Acceptance for the Implementation Map
@@ -19,6 +19,8 @@ By the time it is takeable, tickets 01 to 08 have fixed what applicants are aske
 - **Acceptance checks.** For each slice, a check someone can run: for settings, that every one of the 15 entries plus the community chat group has exactly one reachable path and no unfinished entry is shown; for onboarding, that an application with only the decided minimum is accepted and one missing a required field is not; for the checklist, that each item links to the one editor for it.
 - **The unfinished-items rule.** Hiding an entry until it works needs a condition that can flip. State where that condition is read from, so that turning Notifications on later is a one-line change and not a new redesign.
 - **How this map ends up consistent with its neighbours.** The canonical-patterns map's route-ownership ticket covers the onboarding route's code shape. State whether the onboarding rebuild is the moment that ticket's decision is applied, so the two do not produce competing changes to one file.
+- **Editors that do not exist yet.** Ticket 10 decides whether social links, testimonials and buffers get settings editors. Any it does become required artifacts of the implementation map, with their own acceptance checks, and must land before the checklist item that links to them.
+- **Defects found while charting.** Ticket 01 turned up two things the implementation should fix alongside, whatever else is decided: the default offering is named "Osteopathy Consultation" for every Service, and a required credential upload that the review screen cannot show. Record where each is resolved so neither is lost.
 - **Recorded rejections.** Anything decided as "no change", and anything pushed to Not yet specified, needs a home so the question is not reopened.
 
 ## Done when

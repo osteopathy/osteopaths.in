@@ -1,6 +1,6 @@
 ---
 type: grilling
-blocked_by: [02, 03]
+blocked_by: [02, 03, 10]
 claimed_by:
 ---
 # Design the "Finish Your Profile" Checklist

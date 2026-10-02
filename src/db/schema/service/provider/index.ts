@@ -67,6 +67,9 @@ export const serviceProviderTable = createTable("service_provider", {
 	careerStatus: text("career_status", {
 		enum: ["student", "solo_practice", "clinic_or_group", "studying_and_practicing"]
 	}),
+	/** "Are you studying?" and "Are you practicing?" replace the single career status. Both can be yes. */
+	isStudying: integer("is_studying", { mode: "boolean" }).notNull().default(false),
+	isPracticing: integer("is_practicing", { mode: "boolean" }).notNull().default(false),
 	studentStage: text("student_stage", {
 		enum: ["entry_level", "midway", "final_year_internship", "postgraduate_specialization", "other"]
 	}),
@@ -81,17 +84,8 @@ export const serviceProviderTable = createTable("service_provider", {
 			"other"
 		]
 	}),
-	practiceContext: text("practice_context", {
-		enum: [
-			"solo_private_practice",
-			"single_location_clinic",
-			"multi_location_clinic_group",
-			"shared_health_space",
-			"hospital_medical_center",
-			"academic_research",
-			"other"
-		]
-	}),
+	/** The key of one option in the Service's own practice setting list (`serviceTable.practiceSettings`). */
+	practiceContext: text("practice_context"),
 	practiceModel: text("practice_model", { enum: ["solo", "team", "both"] }),
 	primarySpecialization: text("primary_specialization"),
 	patientGroups: text("patient_groups", { mode: "json" }).$type<string[]>().notNull().default([]),

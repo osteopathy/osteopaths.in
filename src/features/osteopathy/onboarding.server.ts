@@ -26,7 +26,6 @@ import type {
 	ProviderCareerStatus,
 	ProviderStudentStage,
 	ProviderProfessionalRole,
-	ProviderPracticeContext,
 	ProviderPracticeModel,
 } from "./types";
 import type { OnboardingFieldsPayload } from "./onboarding.form";
@@ -481,7 +480,7 @@ export async function createServiceProviderProfile(
 		careerStatus: input.careerStatus as ProviderCareerStatus | undefined,
 		studentStage: input.studentStage as ProviderStudentStage | undefined,
 		professionalRole: input.professionalRole as ProviderProfessionalRole | undefined,
-		practiceContext: input.practiceContext as ProviderPracticeContext | undefined,
+		practiceContext: input.practiceContext ?? undefined,
 		practiceModel: input.practiceModel as ProviderPracticeModel | undefined,
 		primarySpecialization: input.primarySpecialization ?? undefined,
 		patientGroups: input.patientGroups ?? [],

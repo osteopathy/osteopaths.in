@@ -20,6 +20,8 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 
 - [Cross-Service booking check](tickets/03-cross-service-booking-check.md): a booking in one Service blocks that time in the person's others (times only, no details); overlapping hours stay allowed; the daily cap stays per profile.
 
+- [Studying, practicing and specialization](tickets/04-profile-fields.md): the two yes/no questions with the Service's own practice list, several specializations plus other, old career status mapped on read; migration 0015 not yet applied. Content editors split into their own ticket.
+
 ## Not yet specified
 
 - Email-change notice to the old address (needs a plain email sender).

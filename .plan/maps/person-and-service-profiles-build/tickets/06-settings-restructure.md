@@ -1,6 +1,6 @@
 ---
 type: task
-blocked_by: [01, 04]
+blocked_by: [01, 04, 08]
 claimed_by:
 ---
 # Settings restructure and tabs

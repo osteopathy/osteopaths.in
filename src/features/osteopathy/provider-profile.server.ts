@@ -1,4 +1,4 @@
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	serviceProviderCredentialTable,
@@ -6,11 +6,14 @@ import {
 	serviceProviderOfferingTable,
 	serviceProviderPracticeLocationTable,
 	serviceProviderSocialLinkTable,
+	serviceProviderSpecializationTable,
 	serviceProviderStatTable,
 	serviceProviderTable,
 	serviceProviderTestimonialTable,
 	serviceProviderWeeklyHoursTable,
+	serviceSpecializationTable,
 	serviceStatDefinitionTable,
+	serviceTable,
 } from "#/db/schema";
 import { requireOsteopathyProvider } from "#/features/provider-app/provider-access.server";
 import { serviceSlugExists } from "#/lib/service-registry.server";
@@ -48,6 +51,7 @@ function normalizePaymentInput(data: PaymentFormValues): UpdateProviderPaymentIn
 	};
 }
 import { isValidMinimumBookingNotice, normalizeWeekday } from "./booking-domain";
+import { clearUnansweredFollowUps, resolveStudyingAndPracticing } from "#/features/provider-app/profile-settings/studying-practicing";
 import { validateScheduleWindows } from "#/features/provider-app/locations/validation";
 
 function sanitizeUsername(value: string): string {
@@ -68,6 +72,29 @@ async function getProvider(providerId: string) {
 	}
 
 	return provider;
+}
+
+async function getProfileChoices(provider: Awaited<ReturnType<typeof getProvider>>) {
+	const [service, specializationOptions, chosen] = await Promise.all([
+		db.query.serviceTable.findFirst({ where: eq(serviceTable.id, provider.serviceId), columns: { practiceSettings: true } }),
+		db
+			.select({ value: serviceSpecializationTable.id, label: serviceSpecializationTable.label })
+			.from(serviceSpecializationTable)
+			.where(eq(serviceSpecializationTable.serviceId, provider.serviceId))
+			.orderBy(asc(serviceSpecializationTable.sortOrder), asc(serviceSpecializationTable.label)),
+		db
+			.select({ id: serviceProviderSpecializationTable.specializationId })
+			.from(serviceProviderSpecializationTable)
+			.where(eq(serviceProviderSpecializationTable.serviceProviderId, provider.id))
+			.orderBy(asc(serviceProviderSpecializationTable.sortOrder)),
+	]);
+
+	return {
+		...resolveStudyingAndPracticing(provider),
+		practiceSettingOptions: service?.practiceSettings ?? [],
+		specializationOptions,
+		specializationIds: chosen.map((row) => row.id),
+	};
 }
 
 async function getWeeklyHours(providerId: string): Promise<ProviderWeeklyHour[]> {
@@ -166,6 +193,7 @@ export async function getMyOsteopathProfile(headers: Headers, serviceSlug: strin
 			visibilityType: provider.visibilityType,
 			placeName: provider.placeName,
 			description: provider.description,
+			...(await getProfileChoices(provider)),
 			careerStatus: provider.careerStatus,
 			studentStage: provider.studentStage,
 			professionalRole: provider.professionalRole,
@@ -432,6 +460,7 @@ export async function getProviderProfileSummary(
 		visibilityType: provider.visibilityType,
 		placeName: provider.placeName,
 		description: provider.description,
+		...(await getProfileChoices(provider)),
 		careerStatus: provider.careerStatus,
 		studentStage: provider.studentStage,
 		professionalRole: provider.professionalRole,
@@ -535,13 +564,13 @@ export async function updateProviderPublicDetails(
 			visibilityType: input.visibilityType,
 			placeName: input.placeName?.trim() || null,
 			description: input.description?.trim() || null,
-			careerStatus: input.careerStatus ?? null,
-			studentStage: input.studentStage ?? null,
-			professionalRole: input.professionalRole ?? null,
-			practiceContext: input.practiceContext ?? null,
-			practiceModel: input.practiceModel ?? null,
+			...clearUnansweredFollowUps({
+				isStudying: Boolean(input.isStudying),
+				isPracticing: Boolean(input.isPracticing),
+				studentStage: input.studentStage ?? null,
+				practiceContext: input.practiceContext ?? null,
+			}),
 			primarySpecialization: input.primarySpecialization?.trim() || null,
-			patientGroups: input.patientGroups ?? [],
 			supportPhone: input.supportPhone.trim(),
 			supportEmail: input.supportEmail.trim(),
 			yearsOfExperience: input.yearsOfExperience,
@@ -552,6 +581,23 @@ export async function updateProviderPublicDetails(
 			id: serviceProviderTable.id,
 			username: serviceProviderTable.username,
 		});
+
+	const specializationIds = [...new Set(input.specializationIds ?? [])];
+	const validSpecializations = specializationIds.length
+		? await db
+			.select({ id: serviceSpecializationTable.id })
+			.from(serviceSpecializationTable)
+			.where(and(eq(serviceSpecializationTable.serviceId, provider.serviceId), inArray(serviceSpecializationTable.id, specializationIds)))
+		: [];
+	if (validSpecializations.length !== specializationIds.length) {
+		throw new Error("Choose specializations from this Service's list.");
+	}
+	await db.delete(serviceProviderSpecializationTable).where(eq(serviceProviderSpecializationTable.serviceProviderId, providerId));
+	if (specializationIds.length) {
+		await db.insert(serviceProviderSpecializationTable).values(
+			specializationIds.map((specializationId, index) => ({ serviceProviderId: providerId, specializationId, sortOrder: index })),
+		);
+	}
 
 	const statDefinition = await db.query.serviceStatDefinitionTable.findFirst({
 		where: and(

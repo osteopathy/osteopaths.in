@@ -22,7 +22,6 @@ export type UpdateProviderBookingPolicyInput = {
 export type ProviderCareerStatus = "student" | "solo_practice" | "clinic_or_group" | "studying_and_practicing";
 export type ProviderStudentStage = "entry_level" | "midway" | "final_year_internship" | "postgraduate_specialization" | "other";
 export type ProviderProfessionalRole = "practicing_osteopath" | "clinic_owner" | "multi_location_leader" | "student" | "educator_trainer" | "retired_osteopath" | "other";
-export type ProviderPracticeContext = "solo_private_practice" | "single_location_clinic" | "multi_location_clinic_group" | "shared_health_space" | "hospital_medical_center" | "academic_research" | "other";
 export type ProviderPracticeModel = "solo" | "team" | "both";
 export type ProviderProfileVisibility = "public" | "unlisted" | "private";
 export type ProviderWeeklyHour = {
@@ -227,9 +226,16 @@ export type MyOsteopathProfileResponse = {
 		placeName: string | null;
 		description: string | null;
 		careerStatus: ProviderCareerStatus | null;
+		isStudying: boolean;
+		isPracticing: boolean;
 		studentStage: ProviderStudentStage | null;
 		professionalRole: ProviderProfessionalRole | null;
-		practiceContext: ProviderPracticeContext | null;
+		practiceContext: string | null;
+		/** The chosen specializations, from the Service's own list. */
+		specializationIds: string[];
+		/** The Service's own lists, for the profile form's choices. */
+		specializationOptions: Array<{ value: string; label: string }>;
+		practiceSettingOptions: Array<{ value: string; label: string }>;
 		practiceModel: ProviderPracticeModel | null;
 		primarySpecialization: string | null;
 		patientGroups: string[];
@@ -295,9 +301,12 @@ export type UpdateMyOsteopathProfileInput = {
 	placeName?: string;
 	description?: string;
 	careerStatus?: ProviderCareerStatus | null;
+	isStudying?: boolean;
+	isPracticing?: boolean;
 	studentStage?: ProviderStudentStage | null;
 	professionalRole?: ProviderProfessionalRole | null;
-	practiceContext?: ProviderPracticeContext | null;
+	practiceContext?: string | null;
+	specializationIds?: string[];
 	practiceModel?: ProviderPracticeModel | null;
 	primarySpecialization?: string;
 	patientGroups?: string[];

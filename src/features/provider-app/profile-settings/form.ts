@@ -1,6 +1,7 @@
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { addDefaultValues } from "#/components/form/helpers";
+import { STUDENT_STAGE_ITEMS } from "./studying-practicing";
 import type { ProviderProfileSummary, ProviderAvailabilityMode } from "#/features/osteopathy/types";
 import type { ProviderLocationSettings } from "../locations/types";
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
@@ -148,89 +149,41 @@ const publicDetailsFields = {
 				label: "Clinic name",
 			},
 		},
-		careerStatus: {
-				type: "native-select",
-				label: "Current professional status",
-				required: true,
-				items: [
-					{ value: "student", label: "I am currently studying" },
-					{ value: "solo_practice", label: "I am practicing solo" },
-					{ value: "clinic_or_group", label: "I work as part of a clinic, group, or health firm" },
-					{ value: "studying_and_practicing", label: "I am both studying and practicing" },
-				],
-			},
-			studentStage: {
-				type: "native-select",
-				label: "Stage of your training",
-				showIf: [["careerStatus", "eq", "student"], "or", ["careerStatus", "eq", "studying_and_practicing"]],
-				items: [
-					{ value: "entry_level", label: "Entry level" },
-					{ value: "midway", label: "Midway through" },
-					{ value: "final_year_internship", label: "Final year/internship" },
-					{ value: "postgraduate_specialization", label: "Postgraduate/specialization" },
-					{ value: "other", label: "Other" },
-				],
-			},
-			professionalRole: {
-				type: "native-select",
-				label: "Professional role",
-				required: true,
-				items: [
-					{ value: "practicing_osteopath", label: "Practicing professional" },
-					{ value: "clinic_owner", label: "Clinic owner" },
-					{ value: "multi_location_leader", label: "Leader of a multi-location clinic or group" },
-					{ value: "student", label: "Student" },
-					{ value: "educator_trainer", label: "Educator or trainer" },
-					{ value: "retired_osteopath", label: "Retired professional" },
-					{ value: "other", label: "Other" },
-				],
-			},
-			practiceContext: {
-				type: "native-select",
-				label: "Practice context",
-				showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
-				items: [
-					{ value: "solo_private_practice", label: "Solo private practice" },
-					{ value: "single_location_clinic", label: "Single-location clinic with multiple practitioners" },
-					{ value: "multi_location_clinic_group", label: "Multi-location clinic/group" },
-					{ value: "shared_health_space", label: "Shared/co-working health space" },
-					{ value: "hospital_medical_center", label: "Hospital/medical center" },
-					{ value: "academic_research", label: "Academic or research institution" },
-					{ value: "other", label: "Other" },
-				],
-			},
-			practiceModel: {
-				type: "radio-group",
-				label: "How do you practice?",
-				showIf: [[["careerStatus", "eq", "solo_practice"], "or", ["careerStatus", "eq", "clinic_or_group"]], "or", ["careerStatus", "eq", "studying_and_practicing"]],
-				items: [
-					{ value: "solo", label: "Solo" },
-					{ value: "team", label: "As part of a team" },
-					{ value: "both", label: "Both" },
-				],
-			},
-			primarySpecialization: {
-				type: "text",
-				label: "Primary specialization or treatment focus",
-				placeholder: "e.g. Sports injury, chronic pain, or women's health",
-			},
-			patientGroups: {
-				type: "checkbox-group",
-				label: "Clients you serve most frequently",
-				items: [
-					{ value: "infants_children", label: "Infants and children" },
-					{ value: "teens", label: "Teens" },
-					{ value: "adults", label: "Adults" },
-					{ value: "pregnant_women", label: "Pregnant women" },
-					{ value: "seniors", label: "Seniors" },
-					{ value: "athletes", label: "Athletes" },
-					{ value: "chronic_illness", label: "Chronic illness" },
-					{ value: "rehabilitation", label: "Rehabilitation" },
-					{ value: "wellness_focused", label: "Wellness-focused" },
-					{ value: "first_time_users", label: "First-time clients" },
-					{ value: "other", label: "Other" },
-				],
-			},
+		isStudying: {
+			type: "switch",
+			label: "Are you studying?",
+			defaultValue: false,
+		},
+		studentStage: {
+			type: "native-select",
+			label: "Stage of your training",
+			showIf: ["isStudying", "eq", true],
+			items: STUDENT_STAGE_ITEMS,
+		},
+		isPracticing: {
+			type: "switch",
+			label: "Are you practicing?",
+			defaultValue: false,
+		},
+		practiceContext: {
+			type: "native-select",
+			label: "Where do you practice?",
+			showIf: ["isPracticing", "eq", true],
+			// The choices are this Service's own list, filled in by createPublicDetailsFields.
+			items: [],
+		},
+		specializationIds: {
+			type: "checkbox-group",
+			label: "Specializations",
+			description: "Optional. Choose the ones that apply from this Service's list.",
+			// The choices are this Service's own list, filled in by createPublicDetailsFields.
+			items: [],
+		},
+		primarySpecialization: {
+			type: "text",
+			label: "Other specialization",
+			placeholder: "Optional, if yours is not in the list",
+		},
 		description: {
 			type: "textarea",
 			label: "Bio",
@@ -262,19 +215,23 @@ export const publicDetailsSchema = defineForm(publicDetailsFields);
 export type PublicDetailsFormValues = (typeof publicDetailsSchema)["~standard"]["types"]["output"];
 
 export function createPublicDetailsFields(profile: ProviderProfileSummary) {
-	return addDefaultValues(publicDetailsFields, {
+	const fieldsWithServiceLists = {
+		...publicDetailsFields,
+		practiceContext: { ...publicDetailsFields.practiceContext, items: profile.practiceSettingOptions },
+		specializationIds: { ...publicDetailsFields.specializationIds, items: profile.specializationOptions },
+	};
+	return addDefaultValues(fieldsWithServiceLists, {
 		visibilityType: profile.visibilityType,
 		identity: {
 			username: profile.username,
 			placeName: profile.placeName ?? "",
 		},
-		careerStatus: profile.careerStatus ?? "",
+		isStudying: profile.isStudying,
 		studentStage: profile.studentStage ?? "",
-		professionalRole: profile.professionalRole ?? "",
+		isPracticing: profile.isPracticing,
 		practiceContext: profile.practiceContext ?? "",
-		practiceModel: profile.practiceModel ?? "",
+		specializationIds: profile.specializationIds,
 		primarySpecialization: profile.primarySpecialization ?? "",
-		patientGroups: profile.patientGroups,
 		description: profile.description ?? "",
 		contact: {
 			supportPhone: profile.supportPhone,

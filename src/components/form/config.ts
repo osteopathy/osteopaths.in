@@ -74,6 +74,12 @@ export const fieldTypesRecord = {
     description: "A date picker.",
     dataType: "date" as const,
 	},
+  "calendar-date": {
+    label: "Calendar date",
+    icon: CalendarIcon,
+    description: "A calendar day as a YYYY-MM-DD string, tied to no time zone.",
+    dataType: "string" as const,
+	},
   "date-range": {
     label: "Date range",
     icon: CalendarIcon,
@@ -462,6 +468,13 @@ export type FieldType =
           : K extends "date"
           ? {
               defaultValue?: Resolvable<Date>;
+            }
+          : K extends "calendar-date"
+          ? {
+              defaultValue?: Resolvable<string>;
+              /** Earliest and latest allowed day, as YYYY-MM-DD. */
+              min?: string;
+              max?: string;
             }
           : K extends "time"
           ? {

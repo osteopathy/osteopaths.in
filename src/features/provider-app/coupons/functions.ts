@@ -22,7 +22,7 @@ export const createCouponFn = createServerFn({ method: "POST" })
 			code: data.data.code,
 			discountKind: data.data.discountKind as "fixed" | "percentage",
 			discountAmount: data.data.discountAmount,
-			expiresAt: data.data.expiresAt ? new Date(data.data.expiresAt).getTime() : null,
+			expiresOn: data.data.expiresOn || null,
 			usageLimit: data.data.usageLimit,
 		});
 	});
@@ -35,7 +35,7 @@ export const updateCouponFn = createServerFn({ method: "POST" })
 			code: data.data.code,
 			discountKind: data.data.discountKind as "fixed" | "percentage",
 			discountAmount: data.data.discountAmount,
-			expiresAt: data.data.expiresAt ? new Date(data.data.expiresAt).getTime() : null,
+			expiresOn: data.data.expiresOn || null,
 			usageLimit: data.data.usageLimit,
 		});
 	});

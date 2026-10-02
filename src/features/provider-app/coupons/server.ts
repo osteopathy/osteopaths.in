@@ -1,11 +1,13 @@
 import { asc, eq } from "drizzle-orm";
+import { calendarDateInZone, endOfDayInZone, isCalendarDate } from "#/features/osteopathy/calendar-date";
 import { requireOsteopathyProvider } from "../provider-access.server";
 
 export type CouponInput = {
 	code: string;
 	discountKind: "fixed" | "percentage";
 	discountAmount: number;
-	expiresAt?: number | null;
+	/** The last day the coupon can be used, as YYYY-MM-DD in the provider's time zone. */
+	expiresOn?: string | null;
 	usageLimit?: number | null;
 };
 
@@ -15,6 +17,8 @@ export type CouponRecord = {
 	discountKind: "fixed" | "percentage";
 	discountAmount: number;
 	expiresAt: number | null;
+	/** The day `expiresAt` falls on in the provider's time zone. */
+	expiresOn: string | null;
 	usageLimit: number | null;
 	usageCount: number;
 	isActive: boolean;
@@ -30,7 +34,17 @@ function toTimestampRequired(value: Date | number): number {
 	return value instanceof Date ? value.getTime() : value;
 }
 
-function normalizeCouponInput(input: CouponInput) {
+async function getProviderTimezone(providerId: string): Promise<string> {
+	const [{ db }, { serviceProviderTable }] = await Promise.all([import("#/db"), import("#/db/schema")]);
+	const row = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId), columns: { timezone: true } });
+	return row?.timezone ?? "Asia/Kolkata";
+}
+
+function expiryDay(value: Date | number | null, timezone: string): string | null {
+	return value == null ? null : calendarDateInZone(new Date(value), timezone);
+}
+
+function normalizeCouponInput(input: CouponInput, timezone: string) {
 	const code = input.code?.trim().toUpperCase();
 	if (!code) throw new Error("Coupon code is required.");
 	if (code.length < 3) throw new Error("Coupon code must be at least 3 characters.");
@@ -38,12 +52,14 @@ function normalizeCouponInput(input: CouponInput) {
 	if (!Number.isFinite(input.discountAmount) || input.discountAmount <= 0) throw new Error("Discount amount must be greater than zero.");
 	if (input.discountKind === "percentage" && input.discountAmount > 100) throw new Error("Percentage discount cannot exceed 100%.");
 	if (input.usageLimit != null && (!Number.isFinite(input.usageLimit) || input.usageLimit < 1)) throw new Error("Usage limit must be at least 1.");
+	if (input.expiresOn && !isCalendarDate(input.expiresOn)) throw new Error("Choose a valid expiry date.");
 
 	return {
 		code,
 		discountKind: input.discountKind,
 		discountAmount: Math.round(input.discountAmount * 100) / 100,
-		expiresAt: input.expiresAt ?? null,
+		// Usable all day on the chosen date, so it ends with that day in the provider's zone.
+		expiresAt: input.expiresOn ? endOfDayInZone(input.expiresOn, timezone).getTime() : null,
 		usageLimit: input.usageLimit ?? null,
 	};
 }
@@ -71,16 +87,19 @@ export async function listCoupons(headers: Headers, serviceSlug: string): Promis
 		.where(eq(serviceProviderCouponTable.serviceProviderId, providerId))
 		.orderBy(asc(serviceProviderCouponTable.createdAt));
 
+	const timezone = await getProviderTimezone(providerId);
 	return rows.map((row) => ({
 		...row,
 		expiresAt: toTimestamp(row.expiresAt),
+		expiresOn: expiryDay(row.expiresAt, timezone),
 		createdAt: toTimestampRequired(row.createdAt),
 	}));
 }
 
 export async function createCoupon(headers: Headers, serviceSlug: string, input: CouponInput): Promise<CouponRecord> {
 	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
-	const normalized = normalizeCouponInput(input);
+	const timezone = await getProviderTimezone(providerId);
+	const normalized = normalizeCouponInput(input, timezone);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -112,13 +131,15 @@ export async function createCoupon(headers: Headers, serviceSlug: string, input:
 	return {
 		...created,
 		expiresAt: toTimestamp(created.expiresAt),
+		expiresOn: expiryDay(created.expiresAt, timezone),
 		createdAt: toTimestampRequired(created.createdAt),
 	};
 }
 
 export async function updateCoupon(headers: Headers, serviceSlug: string, id: string, input: CouponInput): Promise<CouponRecord> {
 	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
-	const normalized = normalizeCouponInput(input);
+	const timezone = await getProviderTimezone(providerId);
+	const normalized = normalizeCouponInput(input, timezone);
 	const [{ db }, { serviceProviderCouponTable }] = await Promise.all([
 		import("#/db"),
 		import("#/db/schema"),
@@ -156,6 +177,7 @@ export async function updateCoupon(headers: Headers, serviceSlug: string, id: st
 	return {
 		...updated,
 		expiresAt: toTimestamp(updated.expiresAt),
+		expiresOn: expiryDay(updated.expiresAt, timezone),
 		createdAt: toTimestampRequired(updated.createdAt),
 	};
 }

@@ -40,20 +40,13 @@ export const findAppointmentClientFn = createServerFn({ method: "GET" })
 		return findAppointmentClient(request.headers, data.service, data.phone);
 	});
 
-function formatAppointmentDate(value: Date) {
-	const year = value.getFullYear();
-	const month = String(value.getMonth() + 1).padStart(2, "0");
-	const day = String(value.getDate()).padStart(2, "0");
-	return `${year}-${month}-${day}`;
-}
-
 function formatAppointmentTimestamps(data: {
-	date: Date;
+	date: string;
 	startAt: string;
 }) {
-	const date = formatAppointmentDate(data.date);
+	// The day is a plain YYYY-MM-DD string and the time is the provider's own, so the server reads both in the provider's zone.
 	return {
-		startAt: `${date}T${data.startAt}:00`,
+		startAt: `${data.date}T${data.startAt}:00`,
 	};
 }
 

@@ -10,6 +10,7 @@ import { authClient } from "#/lib/auth-client";
 import { createEventFn, deleteEventFn, updateEventFn } from "./functions";
 import { createEventFields, editEventFields, type CreateEventFormValues, type EditEventFormValues } from "./form";
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
+import { calendarDateInZone } from "#/features/osteopathy/calendar-date";
 import { toast } from "#/components/ui/toast";
 import { eventsQueryOptions, providerAppQueryKeys } from "../query-options";
 import { useProviderServiceParam } from "../use-provider-service-param";
@@ -30,8 +31,9 @@ export function EventsPage() {
 	const editingEvent = events.find((event) => event.id === editingId) ?? null;
 	const fields = useMemo(() => {
 		if (!editingEvent) {
-			let next = updateFormFields(createEventFields, ["schedule", "startsAt"], "defaultValue", new Date(Date.now() + 86400000));
-			next = updateFormFields(next, ["schedule", "endsAt"], "defaultValue", new Date(Date.now() + 90000000));
+			const defaultZone = createEventFields.timezone.defaultValue;
+			let next = updateFormFields(createEventFields, ["schedule", "startsAt"], "defaultValue", calendarDateInZone(new Date(Date.now() + 86400000), defaultZone));
+			next = updateFormFields(next, ["schedule", "endsAt"], "defaultValue", calendarDateInZone(new Date(Date.now() + 86400000), defaultZone));
 			return next;
 		}
 		return addDefaultValues(editEventFields, {
@@ -39,9 +41,10 @@ export function EventsPage() {
 			title: editingEvent.title,
 			description: editingEvent.description,
 			schedule: {
-				startsAt: editingEvent.startsAt,
-				endsAt: editingEvent.endsAt,
+				startsAt: calendarDateInZone(new Date(editingEvent.startsAt), editingEvent.timezone),
+				endsAt: calendarDateInZone(new Date(editingEvent.endsAt), editingEvent.timezone),
 			},
+			timezone: editingEvent.timezone,
 		});
 	}, [editingEvent]);
 

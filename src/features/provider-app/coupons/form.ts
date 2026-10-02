@@ -25,9 +25,10 @@ const couponBaseFields = {
 		required: true,
 		placeholder: "0",
 	},
-	expiresAt: {
-		type: "date",
-		label: "Expiry date",
+	expiresOn: {
+		type: "calendar-date",
+		label: "Last day it can be used",
+		description: "The coupon works all day on this date, in your time zone. Leave empty for no expiry.",
 	},
 	usageLimit: {
 		type: "number",

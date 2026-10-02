@@ -13,8 +13,8 @@ const eventBaseFields = {
 		type: "fieldset",
 		label: "Schedule",
 		fields: {
-			startsAt: { type: "date", label: "Starts", required: true },
-			endsAt: { type: "date", label: "Ends", required: true },
+			startsAt: { type: "calendar-date", label: "Starts", required: true },
+			endsAt: { type: "calendar-date", label: "Ends", required: true },
 		},
 	},
 	timezone: { type: "text", label: "Timezone", required: true, defaultValue: "Asia/Kolkata" },

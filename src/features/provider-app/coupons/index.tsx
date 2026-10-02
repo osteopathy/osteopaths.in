@@ -41,7 +41,7 @@ export function CouponsPage() {
 				code: editing.code,
 				discountKind: editing.discountKind,
 				discountAmount: editing.discountAmount,
-				expiresAt: editing.expiresAt ? new Date(editing.expiresAt) : undefined,
+				expiresOn: editing.expiresOn ?? "",
 				usageLimit: editing.usageLimit ?? undefined,
 			});
 		}

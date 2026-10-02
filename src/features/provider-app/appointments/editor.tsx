@@ -10,6 +10,7 @@ import { providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
 import type { AppointmentEditorOptions, AppointmentRecord } from "./server";
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
+import { calendarDateInZone } from "#/features/osteopathy/calendar-date";
 import { eligibleAppointmentOfferings } from "./offering-selection";
 import { useProviderServiceParam } from "../use-provider-service-param";
 
@@ -20,22 +21,6 @@ function formatTimeValue(value: Date, timezone: string) {
 	return `${part("hour")}:${part("minute")}`;
 }
 
-/** The picked calendar day as YYYY-MM-DD, read in the browser's own zone. */
-function formatDateValue(value: Date) {
-	return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
-}
-
-/**
- * The date picker gives midnight in the browser's zone, which the server would
- * read as the previous day for anyone east of UTC. Midday on the same day is
- * the same calendar date in every zone.
- */
-function atMidday(value: unknown) {
-	if (!(value instanceof Date)) return value;
-	const midday = new Date(value);
-	midday.setHours(12, 0, 0, 0);
-	return midday;
-}
 
 export function AppointmentEditor({ mode, appointment, onSaved }: {
 	mode: "create" | "edit";
@@ -76,11 +61,12 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 		queryKey: ["provider-app", "appointment-editor-options", appointment?.id],
 		queryFn: () => loadEditorOptions({ data: { service, appointmentId: appointment?.id } }) as Promise<AppointmentEditorOptions>,
 	});
-	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
 	const [selectedLocationId, setSelectedLocationId] = useState(appointment?.locationId ?? "none");
-	const [selectedDate, setSelectedDate] = useState<Date | undefined>(initialDate);
+	// null until the user changes the date; until then the appointment's own day (in the provider's zone) applies.
+	const [pickedDate, setPickedDate] = useState<string | null>(null);
+	const initialDate = appointment && options ? calendarDateInZone(new Date(appointment.startAt), options.timezone) : "";
+	const dateValue = pickedDate ?? initialDate;
 	const [selectedOfferingId, setSelectedOfferingId] = useState(appointment?.offeringId ?? "none");
-	const dateValue = selectedDate ? formatDateValue(selectedDate) : "";
 	const needsLocation = options?.locationMode === "multiple";
 	const canListTimes = Boolean(dateValue) && selectedOfferingId !== "none" && (!needsLocation || selectedLocationId !== "none");
 	const { data: availableTimes, isFetching: isLoadingTimes } = useQuery({
@@ -138,12 +124,12 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 			if (!appointment) throw new Error("Appointment is required to edit an appointment.");
 			if (!data || typeof data !== "object" || !("appointmentId" in data)) throw new Error("Appointment id is required to edit an appointment.");
 			const values = data as EditAppointmentFormValues;
-			await rescheduleAppointment.onSubmit({ service, ...values, date: atMidday(values.date) as Date });
+			await rescheduleAppointment.onSubmit({ service, ...values });
 			return;
 		}
 		if (!data || typeof data !== "object" || !("phone" in data)) throw new Error("Patient phone is required to create an appointment.");
 		const values = data as CreateAppointmentFormValues;
-		await createAppointment.onSubmit({ service, ...values, date: atMidday(values.date) as Date });
+		await createAppointment.onSubmit({ service, ...values });
 	}
 
 	const mutation = mode === "edit" ? rescheduleAppointment : createAppointment;
@@ -163,7 +149,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 					setPhone(String(values.phone ?? ""));
 					setSelectedLocationId(String(values.locationId ?? "none"));
 					setSelectedOfferingId(String(values.offeringId ?? "none"));
-					setSelectedDate(values.date instanceof Date ? values.date : undefined);
+					setPickedDate(typeof values.date === "string" ? values.date : "");
 				}} onSubmit={handleSubmit} className="space-y-4">
 					{(Render) => (
 						<>

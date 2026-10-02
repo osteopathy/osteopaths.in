@@ -134,6 +134,7 @@ export function getAvailableOperators(fieldType: string): ComparisonOperator[] {
       return ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'];
 
     case 'date':
+    case 'calendar-date':
       return ['eq', 'ne', 'gt', 'gte', 'lt', 'lte'];
 
     case 'checkbox':

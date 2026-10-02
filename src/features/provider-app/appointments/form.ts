@@ -2,7 +2,7 @@ import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 
 const appointmentScheduleFields = {
-	date: { type: "date", label: "Date", required: true },
+	date: { type: "calendar-date", label: "Date", required: true },
 	// The open times are filled in by the editor once the date and Offering are chosen.
 	startAt: {
 		type: "native-select",

@@ -830,6 +830,21 @@ export function FieldType({
 					aria-describedby={field["aria-describedby"]}
 				/>
 			);
+		case "calendar-date":
+			return (
+				<Input
+					id={field.id}
+					type="date"
+					name={field.name}
+					className={field.className}
+					min={field.min}
+					max={field.max}
+					value={normalizedTextValue}
+					onChange={(e) => onValueChange(e.currentTarget.value)}
+					onBlur={onBlur}
+					aria-describedby={field["aria-describedby"]}
+				/>
+			);
 		case "time":
 			if (field.variant !== "input") {
 				const items = timeItems ?? [];

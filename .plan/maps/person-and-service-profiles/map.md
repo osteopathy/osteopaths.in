@@ -41,7 +41,10 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **The Service is the anchor.** Slots are derived from the Service outward: the Service, then the offerings that list it, then the places those offerings are enabled at, then the blocks of hours that list that Service at those places. Neither an offering nor a block decides which Services exist; each simply lists the Services it is for.
 - **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
 - **Offerings are created by the provider,** as today. The Service's admin sets only the default offering.
-- **Social links, testimonials and video testimonials all get settings editors.** Onboarding was the only place they were ever entered, and the user wants all three kept. Video testimonials are not shown on any public page today, so showing them is part of keeping them (see ticket 02).
+- **Social links, testimonials and video testimonials all get settings editors.** Onboarding was the only place they were ever entered, and the user wants all three kept. Video testimonials are not shown on any public page today, so **they will also be shown on the public profile** next to written testimonials.
+- **An account with an unverified email can do everything except change its email.** It can edit, be reviewed, go live and take bookings; a banner keeps asking.
+- **The community chat group lives inside the Inbox**, next to one-to-one conversations. It is hidden for a profile that is still pending.
+- **Specialization:** several can be chosen from the Service's own list, plus a free "other". The Service's admin seeds osteopathy's list before launch.
 - **"Clinic or group" means a Shared location only**, with no organisation above it.
 - **Vocabulary:** an Offering is not a "service"; "Service" is only the vertical (recorded in `CONTEXT.md`).
 
@@ -60,7 +63,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Vocabulary.** The glossary calls it a **Shared location** and avoids clinic, team, branch and chain; the interface may say "group". The glossary already uses "application" for asking to join a Shared location, so the Service-level decision is **Profile approval**, not "application".
 
 ### Still open (the tickets)
-Four decisions remain, then the handoff: what profile approval waits for, the small calls (photo, practice setting list, specialization, Activity log, and whether social links and testimonials get editors, since onboarding was their only entry point), when email is verified, and how providers reach everything (including the community chat group, which has no link today).
+Remaining, then the handoff: what the % counts, what a pending profile shows, and rejection (ticket 01); the practice setting list and the Activity log's first content (ticket 02); the change-email rule and the email-sending options (ticket 03); the tab bar, the home screen's job, and where the leftovers go (ticket 05).
 
 ### Verified evidence (2026-10-03, do not re-survey)
 

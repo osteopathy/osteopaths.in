@@ -7,7 +7,7 @@ claimed_by:
 
 ## Question
 
-**Decided with the user: email is verified after sign-up** (phone at sign-up, email later with a banner). What remains is what an account with an unverified email can do, the change-email rule, and the options for sending email, which is still a launch dependency for verification itself.
+**Decided with the user: email is verified after sign-up** (phone at sign-up, email later with a banner). **An unverified account can do everything except change its email (decided).** What remains is the change-email rule, and the options for sending email, which is still a launch dependency for verification itself.
 
 Sign-up is to verify both an email address and a mobile number. Phone verification already works. **The app cannot send email today:** no email provider and no email verification is configured, and even the admin account's email shows as unverified. So verifying email is not a setting to switch on; it is a new dependency, and the question is when it has to exist.
 

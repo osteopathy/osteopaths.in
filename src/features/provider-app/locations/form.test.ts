@@ -13,7 +13,7 @@ describe("practiceLocationSchema", () => {
 		);
 	});
 
-	it("accepts optional contact fields and rejects an invalid map link", async () => {
+	it("accepts optional contact fields and has no Google Maps link field", async () => {
 		const valid = await validate({
 			id: "",
 			name: "Central clinic",
@@ -23,20 +23,11 @@ describe("practiceLocationSchema", () => {
 			postalCode: "",
 			country: "India",
 			supportPhone: "",
-			googleMapLink: "",
 			enabledOfferingIds: [],
 		});
 		expect("value" in valid).toBe(true);
 
-		const invalid = await validate({
-			name: "Central clinic",
-			street: "1 Main Street",
-			city: "Pune",
-			state: "Maharashtra",
-			country: "India",
-			googleMapLink: "not a link",
-		});
-		expect("issues" in invalid && invalid.issues?.[0]).toMatchObject({ path: ["googleMapLink"] });
+		expect(practiceLocationFields).not.toHaveProperty("googleMapLink");
 	});
 
 	it("defines an explicit, multi-select Offering availability control", () => {

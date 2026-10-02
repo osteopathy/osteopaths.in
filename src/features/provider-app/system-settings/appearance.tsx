@@ -11,7 +11,7 @@ export function AppearancePage() {
 					Back to Settings
 				</Link>
 				<p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">System Settings</p>
-				<h1 className="mt-1 text-xl font-semibold">Appearance</h1>
+				<h1 className="mt-1 text-xl font-semibold">Theme</h1>
 				<p className="mt-1 text-sm text-muted-foreground">Choose how the provider app looks on this device.</p>
 				<div className="mt-5 flex items-center justify-between gap-4 rounded-xl border border-border p-3">
 					<div>

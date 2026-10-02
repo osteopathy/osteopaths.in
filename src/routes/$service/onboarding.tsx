@@ -65,7 +65,7 @@ const allSteps = [
 	{
 		title: "Availability & appointments",
 		description: "Set when clients can book with you.",
-		paths: ["availabilityMode", "simpleAvailability", "timezone", "weekly", "bufGr", "grp5"],
+		paths: ["availabilityMode", "simpleAvailability", "timezone", "weekly", "bufGr"],
 	},
 	{
 		title: "Services & online presence",

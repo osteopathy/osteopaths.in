@@ -26,8 +26,6 @@ export const HIDEABLE_ONBOARDING_FIELDS = [
 	"whatsappNumber",
 	"yearsOfExperience",
 	"patientsTreated",
-	"bookingLink",
-	"googleMapLink",
 	"testimonials",
 	"videoTestimonials",
 	"credentials",

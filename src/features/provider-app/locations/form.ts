@@ -2,17 +2,6 @@ import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
 
-const optionalUrl = (value: unknown) => {
-	const input = String(value ?? "").trim();
-	if (!input) return true;
-	try {
-		const url = new URL(input);
-		return ["http:", "https:"].includes(url.protocol) || "Enter a valid web address.";
-	} catch {
-		return "Enter a valid web address.";
-	}
-};
-
 export const practiceLocationFields = {
 	id: { type: "hidden", defaultValue: "" },
 	name: { type: "text", label: "Location name", placeholder: "e.g. Central clinic", required: true, minLength: 2 },
@@ -48,7 +37,6 @@ export const practiceLocationFields = {
 	},
 	postalCode: { type: "text", label: "Postal code", autoComplete: "postal-code" },
 	supportPhone: { type: "text", label: "Support phone", variant: "phone", autoComplete: "tel" },
-	googleMapLink: { type: "text", label: "Google Maps link", placeholder: "https://maps.google.com/…", validator: optionalUrl },
 	enabledOfferingIds: { type: "checkbox-group", label: "Enabled offerings", items: [] },
 } satisfies FieldRecord;
 

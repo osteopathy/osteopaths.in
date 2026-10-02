@@ -5,6 +5,9 @@ import { authClient } from "#/lib/auth-client";
 import { FeedbackFormAction } from "./feedback-form";
 import { useProviderServiceParam } from "../use-provider-service-param";
 
+// The Activity log is hidden until it lists real booking requests and changes; flip this to show it.
+const ACTIVITY_LOG_ENABLED = false;
+
 export function SettingsPage() {
 	const service = useProviderServiceParam();
 	const [isSigningOut, setIsSigningOut] = useState(false);
@@ -85,15 +88,11 @@ export function SettingsPage() {
 				</section>
 
 				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">System settings</p>
+					<p className="text-sm font-semibold">Device & account</p>
 					<div className="mt-3 flex flex-col gap-2">
 						<Link to="/$service/appearance" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Appearance
+							System Settings
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Choose the app theme for this device.</span>
-						</Link>
-						<Link to="/$service/notifications" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Notifications
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage updates about your practice.</span>
 						</Link>
 						<Link to="/$service/phone-number" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
 							Phone number
@@ -109,6 +108,12 @@ export function SettingsPage() {
 							Analytics
 							<span className="mt-1 block text-xs font-normal text-muted-foreground">Review Appointment bookings, new Clients, and Completed Appointments.</span>
 						</Link>
+							{ACTIVITY_LOG_ENABLED ? (
+								<Link to="/$service/notifications" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
+									Activity log
+									<span className="mt-1 block text-xs font-normal text-muted-foreground">Booking requests and changes to your Appointments.</span>
+								</Link>
+							) : null}
 					</div>
 				</section>
 

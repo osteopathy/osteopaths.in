@@ -280,24 +280,6 @@ export const onboardingFields = {
 			]
 		}
 	},
-	grp5: {
-		bookingLink: {
-			type: "text",
-			label: "Appointment booking link (optional)",
-			placeholder: "https://calendly.com/yourname",
-			description:
-				"Send clients to your existing appointment booking service.",
-			validator: isValidUrl
-		},
-		googleMapLink: {
-			type: "text",
-			label: "Practice location on Google Maps (optional)",
-			placeholder: "https://maps.google.com/?q=...",
-			description:
-				"Help clients find your practice easily.",
-			validator: isValidUrl
-		}
-	},
 	availabilityMode: {
 		type: "radio-group",
 		label: "Availability setup",

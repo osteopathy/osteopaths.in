@@ -4,10 +4,6 @@ import { addDefaultValues } from "#/components/form/helpers";
 import type { ProviderProfileSummary, ProviderAvailabilityMode } from "#/features/osteopathy/types";
 import type { ProviderLocationSettings } from "../locations/types";
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
-import {
-	PROVIDER_APP_MODULE_CATALOGUE,
-	type ProviderAppPreference,
-} from "../navigation";
 
 const WEEK_DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const BOOKING_LIMIT_ITEMS = [
@@ -338,11 +334,6 @@ const appointmentBookingFields = {
 				{ value: "email", label: "Email (next phase)" },
 			],
 		},
-		bookingLink: {
-			type: "text",
-			label: "Booking link",
-			validator: optionalUrl,
-		},
 } satisfies FieldRecord;
 
 export const appointmentBookingSchema = defineForm(appointmentBookingFields);
@@ -355,7 +346,6 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
 		whatsappNumber: profile.whatsappNumber ?? profile.supportPhone ?? "",
 		notifyVia: "none",
-		bookingLink: profile.bookingLink ?? "",
 	});
 }
 
@@ -470,11 +460,6 @@ const locationFields = {
 				},
 			},
 		},
-		googleMapLink: {
-			type: "text",
-			label: "Google Maps link",
-			validator: optionalUrl,
-		},
 } satisfies FieldRecord;
 
 export const locationSchema = defineForm(locationFields);
@@ -493,7 +478,6 @@ export function createLocationFields(profile: ProviderProfileSummary) {
 				postalCode: profile.postalCode ?? "",
 			},
 		},
-		googleMapLink: profile.googleMapLink ?? "",
 	});
 }
 
@@ -785,14 +769,4 @@ export function createProfilePhotoFields(profilePhotoUrl: string | null) {
 	return addDefaultValues(profilePhotoFields, {
 		profilePhotoUrl: profilePhotoUrl ?? "",
 	});
-}
-
-export function createNavigationPreferenceFields(tabs: ProviderAppPreference): FieldRecord {
-	const items = PROVIDER_APP_MODULE_CATALOGUE.map(({ id, label }) => ({ value: id, label }));
-
-	return {
-		tab1: { type: "native-select", label: "Tab 1", items, defaultValue: tabs[0] },
-		tab2: { type: "native-select", label: "Tab 2", items, defaultValue: tabs[1] },
-		tab3: { type: "native-select", label: "Tab 3", items, defaultValue: tabs[2] },
-	};
 }

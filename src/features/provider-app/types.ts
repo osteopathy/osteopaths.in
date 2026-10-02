@@ -13,9 +13,3 @@ export const PROVIDER_APP_MODULES = [
 ] as const;
 
 export type ProviderAppModule = (typeof PROVIDER_APP_MODULES)[number];
-
-export type ProviderAppPreference = readonly [
-	ProviderAppModule,
-	ProviderAppModule,
-	ProviderAppModule,
-];

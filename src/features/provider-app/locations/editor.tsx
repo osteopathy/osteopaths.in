@@ -46,7 +46,6 @@ export function PracticeLocationEditor({
 		postalCode: location?.postalCode ?? "",
 		country: location?.country ?? "India",
 		supportPhone: location?.supportPhone ?? "",
-		googleMapLink: location?.googleMapLink ?? "",
 		enabledOfferingIds: location?.enabledOfferingIds ?? [],
 	}), [location]);
 	const offeringFields = useMemo(() => ({

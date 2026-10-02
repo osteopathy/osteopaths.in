@@ -53,11 +53,7 @@ function initials(name: string) {
 		.join("");
 }
 
-function ActionButton({ bookingLink, onBook, children }: { bookingLink: string | null; onBook: () => void; children: ReactNode }) {
-	if (bookingLink) {
-		return <a href={bookingLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white no-underline transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]">{children}</a>;
-	}
-
+function ActionButton({ onBook, children }: { onBook: () => void; children: ReactNode }) {
 	return <button type="button" onClick={onBook} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#193b35] px-6 py-3 text-sm font-bold text-white transition-transform hover:-translate-y-0.5 dark:bg-[#d9e879] dark:text-[#193b35]">{children}</button>;
 }
 
@@ -85,14 +81,14 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 		: [provider.street, provider.city, provider.state, provider.country].filter(Boolean).join(", ");
 	const workingDays = provider.workingDays?.join(", ") || "Hours on request";
 	const scheduleLine = provider.opensAt && provider.closesAt ? `${workingDays}: ${provider.opensAt} - ${provider.closesAt}` : workingDays;
-	const mapsHref = primaryLocation?.googleMapLink || provider.googleMapLink || `https://maps.google.com/?q=${encodeURIComponent(location)}`;
+	const mapsHref = `https://maps.google.com/?q=${encodeURIComponent(location)}`;
 	const { supportPhone, supportEmail } = resolvePublicBookingContact({
 		providerSupportPhone: provider.supportPhone,
 		primaryLocationSupportPhone: primaryLocation?.supportPhone,
 		supportEmail: provider.supportEmail,
 	});
 	const hasBookingContact = Boolean(supportPhone || supportEmail);
-	const canBookOnline = offerings.length > 0 && Boolean(provider.bookingLink || hasBookingContact);
+	const canBookOnline = offerings.length > 0 && hasBookingContact;
 	const approach =
 		pageContent?.approach?.trim() ||
 		provider.description?.trim() ||
@@ -149,7 +145,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 						<h1 className="max-w-3xl break-words font-[Georgia,serif] text-6xl leading-[0.92] tracking-[-0.045em] sm:text-8xl">{displayName}<span className="text-[#2f8068]">, {isOsteopathy ? "osteopath" : provider.serviceName.toLowerCase()}.</span></h1>
 						<p className="mt-7 max-w-xl text-lg leading-8 text-[#4f6d63] dark:text-[#b9d0c5]">{provider.description || (isOsteopathy ? `${displayName} offers thoughtful osteopathic care shaped around your body, your goals, and your day-to-day life.` : `${displayName} offers ${provider.serviceName.toLowerCase()} services shaped around your goals and your day-to-day life.`)}</p>
 						<div className="mt-8 flex flex-wrap gap-3">
-							{canBookOnline ? <ActionButton bookingLink={provider.bookingLink} onBook={() => setBookingOpen(true)}>Book an appointment</ActionButton> : null}
+							{canBookOnline ? <ActionButton onBook={() => setBookingOpen(true)}>Book an appointment</ActionButton> : null}
 							{offerings.length ? <a href="#services" className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#193b35]/20 px-6 py-3 text-sm font-bold text-[#193b35] no-underline transition-colors hover:bg-white dark:border-white/20 dark:text-[#eef3e8] dark:hover:bg-white/10">Explore services</a> : null}
 						</div>
 						{!offerings.length ? <p className="mt-5 max-w-xl text-sm leading-7 text-[#4f6d63] dark:text-[#b9d0c5]" role="status">Online appointment requests are unavailable while this practice updates its offerings. {hasBookingContact ? "Please use the practice contact details below." : "Please check back soon."}</p> : null}
@@ -187,7 +183,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 
 				<footer className="flex flex-col justify-between gap-4 border-t border-[#193b35]/15 py-7 text-sm text-[#4f6d63] dark:border-white/15 dark:text-[#b9d0c5] sm:flex-row sm:items-center"><p>Carepath/{provider.username}</p><div className="flex flex-wrap gap-5 font-semibold"><Link to="/$service" params={{ service: provider.serviceSlug }} className="text-[#2f8068] no-underline hover:underline">{isOsteopathy ? "Find another osteopath" : `Find another ${provider.serviceName.toLowerCase()} provider`}</Link><Link to="/$service/about" params={{ service: provider.serviceSlug }} className="text-[#2f8068] no-underline hover:underline">Learn about {provider.serviceName}</Link></div></footer>
 			</div>
-			{!provider.bookingLink && hasBookingContact ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} providerUsername={provider.username} providerTimezone={provider.timezone} deliveryMode={provider.bookingDeliveryMode} verificationMode={provider.bookingVerificationMode} supportPhone={supportPhone} supportEmail={supportEmail} /> : null}
+			{hasBookingContact ? <PublicBookingDialog open={bookingOpen} onOpenChange={setBookingOpen} services={offerings} practitionerName={displayName} clinicName={provider.placeName || "the clinic"} providerUsername={provider.username} providerTimezone={provider.timezone} deliveryMode={provider.bookingDeliveryMode} verificationMode={provider.bookingVerificationMode} supportPhone={supportPhone} supportEmail={supportEmail} /> : null}
 		</main>
 	);
 }

@@ -18,6 +18,7 @@ import {
 } from "#/features/osteopathy/booking-domain";
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
+import { parseAppointmentTime } from "./appointment-time";
 import { resolveAppointmentEnd } from "./offering-selection";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
@@ -97,12 +98,6 @@ export async function listAppointments(headers: Headers, serviceSlug: string, fi
 		where: and(...whereClauses),
 		orderBy: [asc(serviceProviderAppointmentTable.startAt)],
 	});
-}
-
-function appointmentTimestamp(value: string, label: string) {
-	const timestamp = Date.parse(value);
-	if (!Number.isFinite(timestamp)) throw new Error(`${label} must be a valid date and time.`);
-	return new Date(timestamp);
 }
 
 export async function findAppointmentClient(headers: Headers, serviceSlug: string, phone: string) {
@@ -309,8 +304,6 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 	if (!name) throw new Error("Patient name is required.");
 	if (!phone) throw new Error("Patient phone is required.");
 
-	const startAt = appointmentTimestamp(input.startAt, "Appointment start");
-	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
 
 	const normalizedPhone = normalizeClientPhone(phone);
 
@@ -319,6 +312,8 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 	return db.transaction(async (transaction) => {
 		const provider = await transaction.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 		if (!provider) throw new Error("Provider not found.");
+		const startAt = parseAppointmentTime(input.startAt, "Appointment start", provider.timezone);
+		const endAt = parseAppointmentTime(input.endAt, "Appointment end", provider.timezone);
 		const selection = await resolveAppointmentSelection(
 			transaction,
 			providerId,
@@ -572,14 +567,14 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 	const appointmentId = input.appointmentId?.trim();
 	if (!appointmentId) throw new Error("Appointment id is required.");
 
-	const startAt = appointmentTimestamp(input.startAt, "Appointment start");
-	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
 
 	// libsql's default write transaction is BEGIN IMMEDIATE; begin it before
 	// reading the appointment, availability, or provider reservations.
 	return db.transaction(async (transaction) => {
 		const provider = await transaction.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 		if (!provider) throw new Error("Provider not found.");
+		const startAt = parseAppointmentTime(input.startAt, "Appointment start", provider.timezone);
+		const endAt = parseAppointmentTime(input.endAt, "Appointment end", provider.timezone);
 		const appointment = await transaction.query.serviceProviderAppointmentTable.findFirst({
 			where: and(
 				eq(serviceProviderAppointmentTable.id, appointmentId),

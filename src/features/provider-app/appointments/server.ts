@@ -18,6 +18,7 @@ import {
 } from "#/features/osteopathy/booking-domain";
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
+import { resolveAppointmentEnd } from "./offering-selection";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
@@ -310,7 +311,6 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 
 	const startAt = appointmentTimestamp(input.startAt, "Appointment start");
 	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
-	if (startAt >= endAt) throw new Error("Appointment end must be after the start.");
 
 	const normalizedPhone = normalizeClientPhone(phone);
 
@@ -326,9 +326,7 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 			input,
 		);
 		const offeringId = selection.offeringId;
-		const calculatedEndAt = selection.offering
-			? new Date(startAt.getTime() + selection.offering.durationMinutes * 60_000)
-			: endAt;
+		const calculatedEndAt = resolveAppointmentEnd(startAt, endAt, selection.offering);
 		const localDateParts = new Intl.DateTimeFormat("en-US", { timeZone: provider.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(startAt);
 		const localDateValues = Object.fromEntries(localDateParts.map((part) => [part.type, part.value]));
 		const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
@@ -576,7 +574,6 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 
 	const startAt = appointmentTimestamp(input.startAt, "Appointment start");
 	const endAt = appointmentTimestamp(input.endAt, "Appointment end");
-	if (startAt >= endAt) throw new Error("Appointment end must be after the start.");
 
 	// libsql's default write transaction is BEGIN IMMEDIATE; begin it before
 	// reading the appointment, availability, or provider reservations.
@@ -601,9 +598,7 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 			appointment.locationId,
 			appointment.offeringId,
 		);
-		const calculatedEndAt = selection.offering
-			? new Date(startAt.getTime() + selection.offering.durationMinutes * 60_000)
-			: endAt;
+		const calculatedEndAt = resolveAppointmentEnd(startAt, endAt, selection.offering);
 
 		const localDateParts = new Intl.DateTimeFormat("en-US", {
 			timeZone: provider.timezone,

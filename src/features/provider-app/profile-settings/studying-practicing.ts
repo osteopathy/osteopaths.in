@@ -7,23 +7,26 @@ export const STUDENT_STAGE_ITEMS = [
 	{ value: "other", label: "Other" },
 ];
 
-const STUDYING_STATUSES = ["student", "studying_and_practicing"];
-const PRACTICING_STATUSES = ["solo_practice", "clinic_or_group", "studying_and_practicing"];
+type CareerStatus = "student" | "solo_practice" | "clinic_or_group" | "studying_and_practicing";
 
 /**
- * "Are you studying?" and "Are you practicing?" replace the single career
- * status. Profiles saved before the change carry only the old career status,
- * so it is read as the answer until the provider saves the new questions.
+ * "Are you studying?" and "Are you practicing?" are stored in the existing
+ * career status, so no new columns are needed. Both can be yes.
  */
-export function resolveStudyingAndPracticing(row: {
-	isStudying: boolean;
-	isPracticing: boolean;
-	careerStatus: string | null;
-}) {
+export function resolveStudyingAndPracticing(row: { careerStatus: string | null }) {
+	const status = row.careerStatus;
 	return {
-		isStudying: row.isStudying || (row.careerStatus !== null && STUDYING_STATUSES.includes(row.careerStatus)),
-		isPracticing: row.isPracticing || (row.careerStatus !== null && PRACTICING_STATUSES.includes(row.careerStatus)),
+		isStudying: status === "student" || status === "studying_and_practicing",
+		isPracticing: status === "solo_practice" || status === "clinic_or_group" || status === "studying_and_practicing",
 	};
+}
+
+/** The career status that stores the two answers. Practicing in a solo setting is `solo_practice`; any other setting is `clinic_or_group`. */
+export function careerStatusFromAnswers(values: { isStudying: boolean; isPracticing: boolean; practiceContext: string | null }): CareerStatus | null {
+	if (values.isStudying && values.isPracticing) return "studying_and_practicing";
+	if (values.isStudying) return "student";
+	if (values.isPracticing) return values.practiceContext === "solo_private_practice" ? "solo_practice" : "clinic_or_group";
+	return null;
 }
 
 /** The stage and practice setting only mean something while their question is answered yes. */

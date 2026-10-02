@@ -50,13 +50,6 @@
       "when": 1790934637336,
       "tag": "0014_service_defaults",
       "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "6",
-      "when": 1790935012471,
-      "tag": "0015_studying_and_practicing",
-      "breakpoints": true
     }
   ]
 }

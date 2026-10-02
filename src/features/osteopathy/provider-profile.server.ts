@@ -51,7 +51,7 @@ function normalizePaymentInput(data: PaymentFormValues): UpdateProviderPaymentIn
 	};
 }
 import { isValidMinimumBookingNotice, normalizeWeekday } from "./booking-domain";
-import { clearUnansweredFollowUps, resolveStudyingAndPracticing } from "#/features/provider-app/profile-settings/studying-practicing";
+import { careerStatusFromAnswers, clearUnansweredFollowUps, resolveStudyingAndPracticing } from "#/features/provider-app/profile-settings/studying-practicing";
 import { validateScheduleWindows } from "#/features/provider-app/locations/validation";
 
 function sanitizeUsername(value: string): string {
@@ -557,6 +557,13 @@ export async function updateProviderPublicDetails(
 		throw new Error("Username is already taken.");
 	}
 
+	const answers = clearUnansweredFollowUps({
+		isStudying: Boolean(input.isStudying),
+		isPracticing: Boolean(input.isPracticing),
+		studentStage: input.studentStage ?? null,
+		practiceContext: input.practiceContext ?? null,
+	});
+
 	const [updated] = await db
 		.update(serviceProviderTable)
 		.set({
@@ -564,12 +571,8 @@ export async function updateProviderPublicDetails(
 			visibilityType: input.visibilityType,
 			placeName: input.placeName?.trim() || null,
 			description: input.description?.trim() || null,
-			...clearUnansweredFollowUps({
-				isStudying: Boolean(input.isStudying),
-				isPracticing: Boolean(input.isPracticing),
-				studentStage: input.studentStage ?? null,
-				practiceContext: input.practiceContext ?? null,
-			}),
+			...answers,
+			careerStatus: careerStatusFromAnswers(answers),
 			primarySpecialization: input.primarySpecialization?.trim() || null,
 			supportPhone: input.supportPhone.trim(),
 			supportEmail: input.supportEmail.trim(),

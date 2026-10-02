@@ -67,9 +67,6 @@ export const serviceProviderTable = createTable("service_provider", {
 	careerStatus: text("career_status", {
 		enum: ["student", "solo_practice", "clinic_or_group", "studying_and_practicing"]
 	}),
-	/** "Are you studying?" and "Are you practicing?" replace the single career status. Both can be yes. */
-	isStudying: integer("is_studying", { mode: "boolean" }).notNull().default(false),
-	isPracticing: integer("is_practicing", { mode: "boolean" }).notNull().default(false),
 	studentStage: text("student_stage", {
 		enum: ["entry_level", "midway", "final_year_internship", "postgraduate_specialization", "other"]
 	}),

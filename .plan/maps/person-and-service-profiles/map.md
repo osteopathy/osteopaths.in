@@ -48,7 +48,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **The workspace page is removed.** The profile % bar and approval status show at the top of Settings only.
 - **Sign out, feedback and Sponsor the platform sit at the bottom of Account Settings.** System Settings stays its own section.
 - **The Service switcher sits at the top of Settings** and appears only with two or more spaces. The Shared locations plan extends this same switcher.
-- **Email is sent through MSG91**, kept behind one send function so Cloudflare Email Sending can replace it after it leaves beta. Verifying the sending domain is a launch dependency.
+- **Email is verified with a MSG91 email OTP** through the same widget as phone (decided with the user: it is already configured for email). Code today only passes phone numbers to it. Plain emails, such as telling the old address about a change, still need a sender; MSG91 email first, Cloudflare Email Sending after it leaves beta.
 - **Changing email:** the new address is verified first. The old one keeps working for sign-in until the new one is confirmed, and the old address is told about the change.
 - **The practice setting list is per Service,** edited by that Service's admin and seeded from today's seven options (solo private practice, single-location clinic, multi-location clinic or group, shared or co-working health space, hospital or medical centre, academic or research institution, other). The stage-of-training list stays fixed.
 - **The Activity log shows booking requests and changes** (new requests, confirmations, cancellations, reschedules), under Insights, and appears once there is something to show.

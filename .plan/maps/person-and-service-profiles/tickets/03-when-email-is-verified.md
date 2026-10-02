@@ -31,4 +31,5 @@ Decided with the user on 2026-10-03.
 - **Unverified state:** can do everything except change its email.
 - **Change email:** the new address is verified first; the old one keeps working for sign-in until then, and is told.
 - **Sender:** MSG91 email (already the OTP vendor). The free plan allows 5,000 emails a month; Starter is ₹2,000 a month for 100,000. Cloudflare Email Sending (public beta since April 2026, $0.35 per 1,000 after 3,000 free, needs the $5 Workers Paid plan) is revisited after general availability. The sender sits behind one send function so switching is small.
-- **Launch dependency:** yes. The sending domain must be verified in MSG91 (DNS records plus approval) before email verification can ship, and the sign-in library's email verification and change-email hooks must be wired to it. Phone-only sign-up could ship first.
+- **Verification code:** the user confirmed MSG91's OTP widget is already configured for email, so verifying an email reuses the phone flow with an email identifier. The code today only drives it with phone numbers, so the work is wiring, not a new vendor, and email verification is not blocked on a sending domain.
+- **Still needs a real sender:** the notice to the old address when email changes. That is a plain email; use MSG91 email, which needs its sending domain verified, or leave the notice out of the first release.

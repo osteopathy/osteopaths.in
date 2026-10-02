@@ -2,7 +2,7 @@
 
 ## Destination
 
-A handoff-ready design for sign-up, settings and the data behind them, built on one idea: **share the person, wall the Service.** One account per person; one Service provider profile for each Service they join; the things that are physically one human's (time, places, offerings) shared across their Services; everything that makes a Service its own (public face, approval, rules, clients, community) kept inside it. Decided clearly enough that an implementation map can build it without reopening any of it.
+A handoff-ready design for sign-up, settings and the data behind them, built on one idea: **share the person, wall the Service.** One account per person; one Service provider profile for each Service they join; only the person's identity shared (name, photo, phone, email, sign-in) and one human's time protected by a cross-Service booking check; everything else, including hours, places and offerings, kept inside each Service profile. Decided clearly enough that an implementation map can build it without reopening any of it.
 
 ## Notes
 
@@ -24,11 +24,8 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Service profile:** "Are you studying?" with the stage list; "Are you practicing?" with the practice setting list. These replace status, role, practice model and patient groups. **Specialization** is chosen from that Service's own list, optional.
 
 **Shared by the person**
-- Name, **profile photo** (one face in every Service), phone, email, sign-in.
-- **My week:** availability, days off, time zone, buffers. It is one calendar, but **each block of hours can be limited to chosen Services** (for example "only Osteopathy, 12:00 to 17:00" on most days and "only Physiotherapy" on Monday). **Each block lists its Services explicitly** (for example "Osteopathy" or "Osteopathy, Physiotherapy"); there is no "all" wildcard. New blocks pre-select the person's current Services, with a "select all" shortcut. A Service joined later is never added to existing blocks automatically, the same rule as offerings. The picker appears only with two or more Services. A Service's public profile shows only the blocks that include it. Existing hours become blocks limited to their own Service, so nothing changes for anyone today. Days off can be limited the same way.
-- **My places:** locations. A place is **its own record**, owned by the person for now, so a Shared location (several people, several Services) can add members later without moving data again.
-- **My offerings:** one list, each offering tagged with the Services it is offered under. **Several tags allowed**, and the tag picker appears only once the person has two or more Services. A price change updates every Service the offering is under; a different price means a copy.
-
+- Only identity: name, **profile photo** (one face in every Service), phone, email, sign-in. Plus the cross-Service booking check below.
+- *Revised:* an earlier version also shared hours, places and offerings across Services with Service tags. That is dropped; see the rules below.
 **Owned by each Service profile**
 - Public link and visibility, practice name, bio (prefilled from the first profile), studying and practicing, specialization, credentials, contact, years in practice.
 - **Booking rules:** appointment approval, phone verification, minimum notice, maximum advance, daily cap. The cap counts each Service's own bookings.
@@ -38,8 +35,8 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 **Rules across Services**
 - **Blocks for different Services may overlap; the first booking wins.** If Monday 12 to 17 is offered to two Services, whichever books first takes the time and it disappears from the other.
 - **One person, one moment.** A booking in any Service blocks that time in the others. Other Services see "not available", never details.
-- **The Service is the anchor.** Slots are derived from the Service outward: the Service, then the offerings that list it, then the places those offerings are enabled at, then the blocks of hours that list that Service at those places. Neither an offering nor a block decides which Services exist; each simply lists the Services it is for.
-- **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
+- **Hours, places, offerings, buffers and time zone belong to each Service profile.** A person who joins a second Service sets those up for it; the second Service starts with only its default offering, and settings may offer to copy from the first.
+- **No tag pickers.** Hours and offerings are not tagged with Services, because each already belongs to one.
 - **Offerings are created by the provider,** as today. The Service's admin sets only the default offering.
 - **Social links, testimonials and video testimonials all get settings editors.** Onboarding was the only place they were ever entered, and the user wants all three kept. Video testimonials are not shown on any public page today, so **they will also be shown on the public profile** next to written testimonials.
 - **An account with an unverified email can do everything except change its email.** It can edit, be reviewed, go live and take bookings; a banner keeps asking.
@@ -59,15 +56,13 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 ### Built for clinics and groups (settled 2026-10-03)
 
 - **"Clinic or group" means a Shared location**, as already specified in the Shared locations and team booking map: a place managed jointly by several providers, with admins and members, Team booking, and a Group workspace. That map is currently an uncommitted folder in the main checkout; the glossary carries its terms. Nothing sits above a Shared location; chains and owner entities were ruled out there, and stay out here.
-- **Solo is not a special case.** A personal place and a Shared location are the same record with a different owner: a person, or a group with no person owner. The launch is narrowed to single individuals; the model is not.
-- **What this changes in our design, so groups are additive later**
-  1. A place's owner is the **person**, not a Service profile, and the owner can later be a group.
-  2. Schedule windows belong to the **person and a place** (plus an optional Service limit), not to a Service profile. Members of a Shared location author their own windows there, bounded by the group's opening hours; one person, one moment still holds.
-  3. **Membership stays with the Service provider profile**, as the Shared locations plan has it. A group's Team pool stays scoped to one Service, so the boundary holds, and a person can be a member for one Service and not another.
-  4. **Offerings:** personal offerings are the person's, tagged with Services (settled above). A group's Offering catalog belongs to the place and members opt in. The two coexist.
-  5. **One switcher.** The person's own spaces (one per Service profile) first, then Group workspaces, as in the Shared locations plan. The existing switcher is extended; no second one is added.
-  6. **Privacy:** other members see only "busy" for a person's bookings unless they opt in, the same rule used across Services.
-- **Progressive reveal.** Group controls, members and admins appear only once a group exists, like the Service tag picker.
+- **Solo is not a special case.** A personal place and a Shared location are the same kind of record with a different owner. The launch is narrowed to single individuals; the model is not.
+- **Revised 2026-10-03: hours, places, offerings, buffers and time zone stay on each Service profile.** The earlier plan to lift them to the person is dropped. Overlap is allowed and the cross-Service check settles it, so nothing needs to move. What this means for groups, so they stay additive later:
+  1. **Membership stays with the Service provider profile**, as the Shared locations plan has it. A group's Team pool stays scoped to one Service, so the boundary holds.
+  2. A Service profile's places and windows are already that profile's, which is what a Shared location member needs. Whether a Shared location's place must be its own record with no person owner is that plan's concern; the implementation map should confirm it can add a group owner without reshaping this design.
+  3. **One switcher.** The person's own spaces (one per Service profile) first, then Group workspaces. The existing switcher is extended; no second one is added.
+  4. **Privacy:** other members see only "busy" for a person's bookings unless they opt in, the same rule used across Services.
+- **Progressive reveal.** Group controls, members and admins appear only once a group exists.
 - **Vocabulary.** The glossary calls it a **Shared location** and avoids clinic, team, branch and chain; the interface may say "group". The glossary already uses "application" for asking to join a Shared location, so the Service-level decision is **Profile approval**, not "application".
 
 ### Still open (the tickets)
@@ -98,7 +93,7 @@ Remaining: the handoff acceptance ticket.
 
 - [Decide When Email Is Verified](tickets/03-when-email-is-verified.md): after sign-up with a banner; unverified accounts can do everything except change email; new address verified first; sent through MSG91.
 
-- [Define Handoff Acceptance](tickets/04-handoff-acceptance.md): six slices in a stated order, a runnable check per slice, a silent migration of the 24 providers, non-goals listed, the decide board removed.
+- [Define Handoff Acceptance](tickets/04-handoff-acceptance.md): five slices in a stated order, a runnable check each, no shared data moves (hours, places and offerings stay per Service profile), non-goals listed, the decide board removed.
 
 ## Not yet specified
 

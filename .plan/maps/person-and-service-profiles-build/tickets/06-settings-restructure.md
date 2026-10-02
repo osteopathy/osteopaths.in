@@ -38,3 +38,5 @@ Built on 2026-10-03.
 | Theme | Settings > System Settings |
 | Phone number, Sponsor, Feedback, Sign out | Settings > Account Settings |
 | Switch or join a Service | Top of Settings |
+
+**Revised by the user on 2026-10-03, after this was built:** Settings is now General (Profile, Locations, Availability), Practice Settings (Therapies and sessions you offer, Preferences), Content (Articles, Events, Testimonials, Credentials & Certificates), Insights (Analytics, Activity Log), System Settings (Account, Appearance), then Sponsor the platform, Give Feedback and Sign out as plain rows. The user's list omitted **Payments** and **Page content**, so both were kept (under Practice Settings and Content) rather than losing their only way in; the user can say if they should go. "Account" opens the phone number page for now, where the phone number change lives. The Activity log is always shown, so its on/off flag was removed.

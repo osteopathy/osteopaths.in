@@ -1,6 +1,10 @@
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { db } from "#/db";
-import { serviceProviderAppointmentImpactAlertTable, serviceProviderAppointmentTable } from "#/db/schema";
+import {
+	serviceProviderAppointmentEventTable,
+	serviceProviderAppointmentImpactAlertTable,
+	serviceProviderAppointmentTable,
+} from "#/db/schema";
 import { requireOsteopathyProvider } from "../provider-access.server";
 import { buildActivityLog, type ActivityEntry } from "./build";
 
@@ -35,5 +39,22 @@ export async function getActivityLog(headers: Headers, serviceSlug: string): Pro
 			.orderBy(desc(serviceProviderAppointmentImpactAlertTable.createdAt))
 			.limit(RECENT_ROWS),
 	]);
-	return buildActivityLog(appointments, alerts);
+	// Events for exactly the Appointments in view, so an older Appointment never shows a stale derived entry.
+	const events = appointments.length
+		? await db
+			.select({
+				id: serviceProviderAppointmentEventTable.id,
+				appointmentId: serviceProviderAppointmentEventTable.appointmentId,
+				type: serviceProviderAppointmentEventTable.type,
+				patientName: serviceProviderAppointmentEventTable.patientName,
+				toStatus: serviceProviderAppointmentEventTable.toStatus,
+				fromStartAt: serviceProviderAppointmentEventTable.fromStartAt,
+				toStartAt: serviceProviderAppointmentEventTable.toStartAt,
+				reason: serviceProviderAppointmentEventTable.reason,
+				createdAt: serviceProviderAppointmentEventTable.createdAt,
+			})
+			.from(serviceProviderAppointmentEventTable)
+			.where(inArray(serviceProviderAppointmentEventTable.appointmentId, appointments.map((appointment) => appointment.id)))
+		: [];
+	return buildActivityLog(appointments, alerts, events);
 }

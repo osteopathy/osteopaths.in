@@ -24,6 +24,7 @@ import {
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
 import { withBusyElsewhere } from "./person-busy.server";
+import { recordAppointmentEvent } from "#/features/provider-app/appointments/events.server";
 import { isPaymentCollectionAvailable, resolvePaymentTiming } from "./payment-domain";
 import { verifyMsg91AccessToken } from "#/lib/server/msg91";
 import { createPublicPaymentCapability } from "../payments/razorpay-route.server";
@@ -563,6 +564,14 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			endAt,
 		}).returning();
 		if (!appointment) throw new BookingError("persistence", "Unable to create the appointment.");
+		await recordAppointmentEvent(transaction, {
+			serviceProviderId: provider.id,
+			appointmentId: appointment.id,
+			type: "requested",
+			patientName: appointment.patientName,
+			toStatus: appointment.status,
+			toStartAt: appointment.startAt,
+		});
 
 		await transaction.insert(serviceProviderBookingSubmissionTable).values({ serviceProviderId: provider.id, idempotencyKey: normalized.idempotencyKey, appointmentId: appointment.id });
 		if (mode === "both") {

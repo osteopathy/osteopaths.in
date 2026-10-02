@@ -17,6 +17,7 @@ import {
 	isWithinAvailability,
 } from "#/features/osteopathy/booking-domain";
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
+import { recordAppointmentEvent } from "./events.server";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
@@ -416,6 +417,14 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 		}).returning();
 
 		if (!created) throw new Error("Unable to create appointment.");
+		await recordAppointmentEvent(transaction, {
+			serviceProviderId: providerId,
+			appointmentId: created.id,
+			type: "created",
+			patientName: created.patientName,
+			toStatus: created.status,
+			toStartAt: created.startAt,
+		});
 		return created;
 	});
 }
@@ -445,12 +454,25 @@ export async function transitionAppointment(headers: Headers, serviceSlug: strin
 		throw new Error(`Cannot change ${appointment.status} appointment to ${input.status}.`);
 	}
 
-	const [updated] = await db
-		.update(serviceProviderAppointmentTable)
-		.set(await terminalSnapshotUpdate(appointment, input.status, input.reason))
-		.where(and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)))
-		.returning();
-	if (!updated) throw new Error("Unable to update appointment.");
+	const snapshotUpdate = await terminalSnapshotUpdate(appointment, input.status, input.reason);
+	const updated = await db.transaction(async (transaction) => {
+		const [row] = await transaction
+			.update(serviceProviderAppointmentTable)
+			.set(snapshotUpdate)
+			.where(and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)))
+			.returning();
+		if (!row) throw new Error("Unable to update appointment.");
+		await recordAppointmentEvent(transaction, {
+			serviceProviderId: providerId,
+			appointmentId,
+			type: "status_changed",
+			patientName: appointment.patientName,
+			fromStatus: appointment.status,
+			toStatus: input.status,
+			reason: input.reason,
+		});
+		return row;
+	});
 
 	// Process refund for cancellations and no-shows
 	if (input.status === "cancelled" || input.status === "no-show") {
@@ -641,6 +663,14 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 			.where(and(eq(serviceProviderAppointmentTable.id, appointmentId), eq(serviceProviderAppointmentTable.serviceProviderId, providerId)))
 			.returning();
 		if (!updated) throw new Error("Unable to reschedule appointment.");
+		await recordAppointmentEvent(transaction, {
+			serviceProviderId: providerId,
+			appointmentId,
+			type: "rescheduled",
+			patientName: updated.patientName,
+			fromStartAt: appointment.startAt,
+			toStartAt: updated.startAt,
+		});
 		return updated;
 	});
 }

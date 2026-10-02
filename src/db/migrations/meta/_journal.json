@@ -50,6 +50,13 @@
       "when": 1790934637336,
       "tag": "0014_service_defaults",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1790937064518,
+      "tag": "0015_appointment_events",
+      "breakpoints": true
     }
   ]
 }

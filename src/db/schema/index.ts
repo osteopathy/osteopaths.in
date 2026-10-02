@@ -15,6 +15,7 @@ export * from "./student";
 
 export * from "./service/provider/appointment/index";
 export * from "./service/provider/appointment/impact-alert";
+export * from "./service/provider/appointment/event";
 export * from "./service/provider/appointment/booking-submission";
 export * from "./service/provider/appointment/delivery-attempt";
 export * from "./service/provider/date_wise_schedule";

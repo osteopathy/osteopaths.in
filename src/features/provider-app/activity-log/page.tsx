@@ -37,6 +37,11 @@ export function ActivityLogPage() {
 									</time>
 								</div>
 								{entry.detail ? <p className="mt-1 text-sm text-muted-foreground">{entry.detail}</p> : null}
+								{entry.kind === "reschedule" && entry.fromStartAt && entry.toStartAt ? (
+									<p className="mt-1 text-sm text-muted-foreground">
+										{timeFormat.format(new Date(entry.fromStartAt))} &rarr; {timeFormat.format(new Date(entry.toStartAt))}
+									</p>
+								) : null}
 							</li>
 						))}
 					</ul>

@@ -7,8 +7,8 @@ import { authClient } from "#/lib/auth-client";
 import { FeedbackFormAction } from "./feedback-form";
 import { useProviderServiceParam } from "../use-provider-service-param";
 
-// The Activity log is hidden until it lists real booking requests and changes; flip this to show it.
-const ACTIVITY_LOG_ENABLED = false;
+// Shows the Activity log link under Insights; set to false to hide it again.
+const ACTIVITY_LOG_ENABLED = true;
 
 const rowClass = "rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted";
 const rowHintClass = "mt-1 block text-xs font-normal text-muted-foreground";

@@ -1,7 +1,6 @@
 import {
 	Calendar03Icon,
 	ChattingIcon,
-	CreditCardIcon,
 	Clock01Icon,
 	CommentIcon,
 	IdIcon,
@@ -22,7 +21,6 @@ export const PHASE_ONE_PROVIDER_TABS = [
 	"appointments",
 	"clients",
 	"inbox",
-	"payments",
 	"settings",
 ] as const;
 
@@ -35,7 +33,6 @@ export const PHASE_ONE_PROVIDER_TAB_META: Record<
 	appointments: { label: "Appointments", to: "/$service/appointments", icon: Calendar03Icon },
 	clients: { label: "Clients", to: "/$service/clients", icon: UserMultiple02Icon },
 	inbox: { label: "Inbox", to: "/$service/inbox", icon: InboxIcon },
-	payments: { label: "Payments", to: "/$service/payments", icon: CreditCardIcon },
 	settings: { label: "Settings", to: "/$service/settings", icon: Settings02Icon },
 };
 

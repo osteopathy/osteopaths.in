@@ -1,7 +1,6 @@
 
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Link } from "@tanstack/react-router";
-import { useProviderProfileSummary } from "#/features/provider-app/profile-settings/use-profile-summary";
 import {
 	PHASE_ONE_PROVIDER_TAB_META,
 	PHASE_ONE_PROVIDER_TABS,
@@ -14,20 +13,13 @@ const activeTabClass = "text-foreground";
 
 export function BottomAppBar() {
 	const service = useProviderServiceParam();
-	const { data: profile } = useProviderProfileSummary(true);
-	const paymentOptedIn = profile?.isPaymentCollectionEnabled === true
-		&& profile.bookingPaymentMode === "platform_collect"
-		&& profile.paymentSettings?.activeProvider === "razorpay"
-		&& profile.paymentSettings?.providerConnected === true;
-	const tabs = PHASE_ONE_PROVIDER_TABS.filter((tabId) => tabId !== "payments" || paymentOptedIn);
-
 	return (
 		<nav
 			aria-label="App navigation"
 			className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
 		>
 			<div className="mx-auto flex max-w-md items-stretch justify-between px-2 pt-1">
-				{tabs.map((tabId) => {
+				{PHASE_ONE_PROVIDER_TABS.map((tabId) => {
 					const meta = PHASE_ONE_PROVIDER_TAB_META[tabId];
 					return (
 						<Link

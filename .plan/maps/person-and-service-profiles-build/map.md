@@ -25,6 +25,8 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 
 - [Content editors](tickets/08-content-editors.md): testimonials page (written and video) and an online-presence section with reordering; only the three platforms the public profile shows can be added; video testimonials now show publicly.
 
+- [Settings restructure](tickets/06-settings-restructure.md): four tabs, workspace page redirects to Appointments, switcher at the top of Settings for everyone (departs from the plan), Settings reorganised with Account Settings, chat group in the Inbox; approval bar left out.
+
 ## Not yet specified
 
 - Email-change notice to the old address (needs a plain email sender).

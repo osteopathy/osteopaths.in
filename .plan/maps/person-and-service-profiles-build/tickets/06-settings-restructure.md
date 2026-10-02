@@ -12,3 +12,29 @@ Tabs become Appointments, Clients, Inbox, Settings; remove the workspace page. S
 ## Done when
 
 Acceptance checks 3 and 6; every provider feature has exactly one primary way in, listed in a table. Committed with tests; the styleguide is followed.
+
+## Answer
+
+Built on 2026-10-03.
+
+- **Tab bar:** Appointments, Clients, Inbox, Settings. No Payments tab (reached from Settings) and no workspace page: `/$service/dashboard` now redirects to Appointments, so sign-in and old links still work.
+- **Service switcher:** moved from the top of every screen to the top of Settings. **Departure from the plan, chosen by the user:** it is shown for everyone, not only with two or more spaces, so a one-Service provider can still join another Service from it. The switcher's Service entries now open Appointments.
+- **Settings page:** switcher, then Profile, Contents, Practice settings, Insights, System Settings (Theme), Account Settings (phone number, Sponsor the platform, feedback, Sign out). The Activity log stays hidden behind its flag. **The approval bar is not included**; it belongs to the deferred sign-up ticket.
+- **Community chat group:** a "Community chat" row at the top of the Inbox, hidden while the profile is pending.
+- **Not done:** the plan's "connected accounts" and "update email" rows in Account Settings, which belong to the deferred account ticket.
+- **Checked:** 333 tests pass; typecheck is clean in every file touched. Not opened in a browser.
+
+**Where to find each provider feature (one primary way in):**
+
+| Feature | Primary way in |
+|---|---|
+| Appointments, Clients, Inbox | Tab bar |
+| Community chat group | Inbox, top row (not for pending profiles) |
+| Public profile, online links | Settings > Profile > Public profile |
+| Locations, Credentials, Testimonials | Settings > Profile |
+| Page content, Articles, Events | Settings > Contents |
+| Offerings, Availability, Appointment booking, Payments | Settings > Practice settings |
+| Analytics, Activity log (hidden) | Settings > Insights |
+| Theme | Settings > System Settings |
+| Phone number, Sponsor, Feedback, Sign out | Settings > Account Settings |
+| Switch or join a Service | Top of Settings |

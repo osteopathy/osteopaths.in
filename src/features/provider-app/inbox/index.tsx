@@ -90,6 +90,17 @@ export function ConversationView({ conversation, currentUserId, onSend, isSendin
 	);
 }
 
+function CommunityChatRow({ service }: { service: string }) {
+	return (
+		<Link to="/$service/community" params={{ service }} className="flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3 shadow-sm transition-colors hover:bg-muted">
+			<span className="min-w-0 flex-1">
+				<strong className="block text-sm">Community chat</strong>
+				<span className="block text-xs text-muted-foreground">The group chat for every provider in this Service.</span>
+			</span>
+		</Link>
+	);
+}
+
 export function InboxListPage() {
 	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
@@ -105,6 +116,7 @@ export function InboxListPage() {
 				<p className="mt-1 text-sm text-muted-foreground">Keep one-to-one conversations with your professional network.</p>
 			</header>
 			<OwnProfileCompact profile={profile} fallbackName={session.user.name || "Your practice"} />
+			{profile && profile.status !== "pending" ? <CommunityChatRow service={service} /> : null}
 			{error ? <div className="flex items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"><span>{error instanceof Error ? error.message : "Unable to load inbox."}</span><Button type="button" size="sm" variant="outline" onClick={() => void refetch()}>Retry</Button></div> : null}
 			{isFetching && !isLoading ? <p className="text-xs text-muted-foreground">Updating inbox...</p> : null}
 			<section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">

@@ -1,5 +1,7 @@
 import { Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { useState } from "react";
+import { ServiceSwitcher } from "#/components/provider-app/service-switcher";
 import { Button } from "#/components/ui/button";
 import { authClient } from "#/lib/auth-client";
 import { FeedbackFormAction } from "./feedback-form";
@@ -8,8 +10,48 @@ import { useProviderServiceParam } from "../use-provider-service-param";
 // The Activity log is hidden until it lists real booking requests and changes; flip this to show it.
 const ACTIVITY_LOG_ENABLED = false;
 
+const rowClass = "rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted";
+const rowHintClass = "mt-1 block text-xs font-normal text-muted-foreground";
+
+function SettingsSection({ title, children }: { title: string; children: ReactNode }) {
+	return (
+		<section className="mt-6 border-t border-border pt-4">
+			<p className="text-sm font-semibold">{title}</p>
+			<div className="mt-3 flex flex-col gap-2">{children}</div>
+		</section>
+	);
+}
+
+type SettingsRouteTo =
+	| "/$service/public-details"
+	| "/$service/location"
+	| "/$service/credentials"
+	| "/$service/testimonials"
+	| "/$service/page-content"
+	| "/$service/articles"
+	| "/$service/events"
+	| "/$service/offerings"
+	| "/$service/availability"
+	| "/$service/appointment-booking"
+	| "/$service/payments"
+	| "/$service/analytics"
+	| "/$service/notifications"
+	| "/$service/appearance"
+	| "/$service/phone-number"
+	| "/$service/sponsorship";
+
+function SettingsLink({ to, service, title, hint }: { to: SettingsRouteTo; service: string; title: string; hint: string }) {
+	return (
+		<Link to={to} params={{ service }} className={rowClass}>
+			{title}
+			<span className={rowHintClass}>{hint}</span>
+		</Link>
+	);
+}
+
 export function SettingsPage() {
 	const service = useProviderServiceParam();
+	const { data: session } = authClient.useSession();
 	const [isSigningOut, setIsSigningOut] = useState(false);
 
 	async function signOut() {
@@ -21,126 +63,59 @@ export function SettingsPage() {
 	return (
 		<main className="space-y-4">
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
-				<p className="text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Profile & Settings</p>
-				<h1 className="mt-1 text-xl font-semibold">Manage your provider account</h1>
-				<p className="mt-1 text-sm text-muted-foreground">Update your profile and account preferences.</p>
+				<ServiceSwitcher service={service} userId={session?.user?.id ?? null} />
+				<p className="mt-5 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">Settings</p>
+				<h1 className="mt-1 text-xl font-semibold">Your profile and practice</h1>
+				<p className="mt-1 text-sm text-muted-foreground">Everything here applies to the Service shown above, except Account Settings.</p>
 
-				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">Profile</p>
-					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/$service/public-details" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Public profile
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the profile details and visibility patients see.</span>
-						</Link>
-						<Link to="/$service/location" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Locations
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage your appointment address or Practice locations.</span>
-						</Link>
-						<Link to="/$service/credentials" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Credentials & certifications
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Add qualifications and upload evidence.</span>
-						</Link>
-					</div>
-				</section>
+				<SettingsSection title="Profile">
+					<SettingsLink to="/$service/public-details" service={service} title="Public profile" hint="Edit the profile details, online links and visibility patients see." />
+					<SettingsLink to="/$service/location" service={service} title="Locations" hint="Manage your appointment address or Practice locations." />
+					<SettingsLink to="/$service/credentials" service={service} title="Credentials & certifications" hint="Add qualifications and upload evidence." />
+					<SettingsLink to="/$service/testimonials" service={service} title="Client testimonials" hint="Add written and video testimonials for your public profile." />
+				</SettingsSection>
 
-				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">Contents</p>
-					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/$service/page-content" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Page content
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Edit the About, Approach, and FAQ sections on your public profile.</span>
-						</Link>
-						<Link to="/$service/articles" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Articles
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Share educational content with patients.</span>
-						</Link>
-						<Link to="/$service/events" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Events
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage workshops and patient events.</span>
-						</Link>
-						<Link to="/$service/testimonials" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Client testimonials
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Collect and publish patient feedback.</span>
-						</Link>
-					</div>
-				</section>
+				<SettingsSection title="Contents">
+					<SettingsLink to="/$service/page-content" service={service} title="Page content" hint="Edit the About, Approach, and FAQ sections on your public profile." />
+					<SettingsLink to="/$service/articles" service={service} title="Articles" hint="Share educational content with patients." />
+					<SettingsLink to="/$service/events" service={service} title="Events" hint="Manage workshops and patient events." />
+				</SettingsSection>
 
-				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">Practice settings</p>
-					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/$service/offerings" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Offerings
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage the services patients can view.</span>
-						</Link>
-						<Link to="/$service/availability" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Availability
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Set weekly hours and date-specific Schedule windows.</span>
-						</Link>
-						<Link to="/$service/appointment-booking" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Appointment booking
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Manage approval, booking links, and patient handoff.</span>
-						</Link>
-						<Link id="payment-settings" to="/$service/payments" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Payments
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Configure how payment handling works for your bookings.</span>
-						</Link>
-					</div>
-				</section>
+				<SettingsSection title="Practice settings">
+					<SettingsLink to="/$service/offerings" service={service} title="Offerings" hint="Manage what patients can book." />
+					<SettingsLink to="/$service/availability" service={service} title="Availability" hint="Set weekly hours and date-specific Schedule windows." />
+					<SettingsLink to="/$service/appointment-booking" service={service} title="Appointment booking" hint="Manage approval and patient handoff." />
+					<Link id="payment-settings" to="/$service/payments" params={{ service }} className={rowClass}>
+						Payments
+						<span className={rowHintClass}>Configure how payment handling works for your bookings.</span>
+					</Link>
+				</SettingsSection>
 
-				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">Device & account</p>
-					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/$service/appearance" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							System Settings
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Choose the app theme for this device.</span>
-						</Link>
-						<Link to="/$service/phone-number" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Phone number
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Verify a phone number to sign in with OTP.</span>
-						</Link>
-					</div>
-				</section>
+				<SettingsSection title="Insights">
+					<SettingsLink to="/$service/analytics" service={service} title="Analytics" hint="Review Appointment bookings, new Clients, and Completed Appointments." />
+					{ACTIVITY_LOG_ENABLED ? (
+						<SettingsLink to="/$service/notifications" service={service} title="Activity log" hint="Booking requests and changes to your Appointments." />
+					) : null}
+				</SettingsSection>
 
-				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">Insights</p>
-					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/$service/analytics" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Analytics
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Review Appointment bookings, new Clients, and Completed Appointments.</span>
-						</Link>
-							{ACTIVITY_LOG_ENABLED ? (
-								<Link to="/$service/notifications" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-									Activity log
-									<span className="mt-1 block text-xs font-normal text-muted-foreground">Booking requests and changes to your Appointments.</span>
-								</Link>
-							) : null}
-					</div>
-				</section>
+				<SettingsSection title="System Settings">
+					<SettingsLink to="/$service/appearance" service={service} title="Theme" hint="Choose the app theme for this device." />
+				</SettingsSection>
 
-				<section className="mt-6 border-t border-border pt-4">
-					<p className="text-sm font-semibold">Support</p>
-					<div className="mt-3 flex flex-col gap-2">
-						<Link to="/$service/sponsorship" params={{ service }} className="rounded-lg border border-border px-3 py-3 text-sm font-semibold hover:bg-muted">
-							Sponsor the platform
-							<span className="mt-1 block text-xs font-normal text-muted-foreground">Make a one-time contribution of any amount.</span>
-						</Link>
-					</div>
-				</section>
-
-				<div className="border-t mt-6 border-border pt-4 gap-y-4">
+				<SettingsSection title="Account Settings">
+					<SettingsLink to="/$service/phone-number" service={service} title="Phone number" hint="Verify a phone number to sign in with OTP." />
+					<SettingsLink to="/$service/sponsorship" service={service} title="Sponsor the platform" hint="Make a one-time contribution of any amount." />
 					<FeedbackFormAction />
-				</div>
-				<div className="border-t mt-6 border-border pt-4 gap-y-4">
-					<div className="flex items-center justify-between gap-4">
-					<div>
-						<p className="text-sm font-semibold">Account</p>
-						<p className="text-sm text-muted-foreground">Sign out of this provider account.</p>
+					<div className="flex items-center justify-between gap-4 rounded-lg border border-border px-3 py-3">
+						<div>
+							<p className="text-sm font-semibold">Sign out</p>
+							<p className="text-xs text-muted-foreground">Sign out of this provider account.</p>
+						</div>
+						<Button type="button" variant="outline" onClick={() => void signOut()} disabled={isSigningOut}>
+							{isSigningOut ? "Signing out..." : "Sign out"}
+						</Button>
 					</div>
-					<Button type="button" variant="outline" onClick={() => void signOut()} disabled={isSigningOut}>
-						{isSigningOut ? "Signing out..." : "Sign out"}
-					</Button>
-					</div>
-				</div>
+				</SettingsSection>
 			</section>
 		</main>
 	);

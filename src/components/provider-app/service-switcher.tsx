@@ -31,7 +31,7 @@ export function ServiceSwitcher({ service, userId }: { service: string; userId: 
 
 	function go(entry: MyServiceEntry) {
 		if (entry.membership === "provider") {
-			void navigate({ to: "/$service/dashboard", params: { service: entry.slug } });
+			void navigate({ to: "/$service/appointments", params: { service: entry.slug } });
 		} else if (entry.membership === "available") {
 			void navigate({ to: "/$service/onboarding", params: { service: entry.slug } });
 		} else {

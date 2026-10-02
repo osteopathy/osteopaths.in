@@ -18,6 +18,8 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 
 - [Admin-edited lists](tickets/02-admin-lists.md): default offering and practice setting list are per-Service admin settings (migration 0014, not yet applied); specializations need seeding through the existing admin editor.
 
+- [Cross-Service booking check](tickets/03-cross-service-booking-check.md): a booking in one Service blocks that time in the person's others (times only, no details); overlapping hours stay allowed; the daily cap stays per profile.
+
 ## Not yet specified
 
 - Email-change notice to the old address (needs a plain email sender).

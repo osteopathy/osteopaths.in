@@ -16,6 +16,7 @@ import {
 	bookingPolicyViolation,
 	isWithinAvailability,
 } from "#/features/osteopathy/booking-domain";
+import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
@@ -341,7 +342,7 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 		const policyViolation = bookingPolicyViolation(
 			{ startAt, endAt: calculatedEndAt },
 			existingAppointments,
-			bookingPolicyFromProvider(provider),
+			await withBusyElsewhere(transaction, provider, bookingPolicyFromProvider(provider)),
 			provider.timezone,
 		);
 		if (policyViolation) {
@@ -388,7 +389,7 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 		const finalPolicyViolation = bookingPolicyViolation(
 			{ startAt, endAt: calculatedEndAt },
 			finalAppointments,
-			bookingPolicyFromProvider(provider),
+			await withBusyElsewhere(transaction, provider, bookingPolicyFromProvider(provider)),
 			provider.timezone,
 		);
 		if (finalPolicyViolation) {
@@ -602,7 +603,7 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 		const policyViolation = bookingPolicyViolation(
 			{ startAt, endAt: calculatedEndAt },
 			existingAppointments.filter((candidate) => candidate.id !== appointmentId),
-			bookingPolicyFromProvider(provider),
+			await withBusyElsewhere(transaction, provider, bookingPolicyFromProvider(provider)),
 			provider.timezone,
 		);
 		if (policyViolation) {
@@ -622,7 +623,7 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 		const finalPolicyViolation = bookingPolicyViolation(
 			{ startAt, endAt: calculatedEndAt },
 			finalAppointments.filter((candidate) => candidate.id !== appointmentId),
-			bookingPolicyFromProvider(provider),
+			await withBusyElsewhere(transaction, provider, bookingPolicyFromProvider(provider)),
 			provider.timezone,
 		);
 		if (finalPolicyViolation) {

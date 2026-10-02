@@ -115,4 +115,33 @@ describe("booking domain", () => {
 		expect(bookingPolicyViolation(candidate, [appointment], { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: 1 }, "Asia/Kolkata", now)).toBe("daily_limit");
 		expect(bookingPolicyViolation(candidate, [appointment], { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: null }, "Asia/Kolkata", now)).toBeNull();
 	});
+
+	describe("one person, one moment across Service profiles", () => {
+		const now = new Date("2026-08-10T04:00:00.000Z");
+		const policy = { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: 1 };
+		const candidate = {
+			startAt: new Date("2026-08-11T04:00:00.000Z"),
+			endAt: new Date("2026-08-11T04:30:00.000Z"),
+		};
+		const bookedElsewhere = {
+			startAt: new Date("2026-08-11T04:15:00.000Z"),
+			endAt: new Date("2026-08-11T05:00:00.000Z"),
+			status: "confirmed" as const,
+		};
+
+		it("blocks a slot the same person is booked into through another profile", () => {
+			expect(bookingPolicyViolation(candidate, [], { ...policy, busyElsewhere: [bookedElsewhere] }, "Asia/Kolkata", now)).toBe("overlap");
+		});
+
+		it("does not block a slot that only touches the other booking, or a cancelled one", () => {
+			const adjacent = { ...bookedElsewhere, startAt: candidate.endAt, endAt: new Date("2026-08-11T05:00:00.000Z") };
+			expect(bookingPolicyViolation(candidate, [], { ...policy, busyElsewhere: [adjacent] }, "Asia/Kolkata", now)).toBeNull();
+			expect(bookingPolicyViolation(candidate, [], { ...policy, busyElsewhere: [{ ...bookedElsewhere, status: "cancelled" }] }, "Asia/Kolkata", now)).toBeNull();
+		});
+
+		it("does not count the other profile's bookings toward this profile's daily cap", () => {
+			const sameDayElsewhere = { ...bookedElsewhere, startAt: new Date("2026-08-11T09:00:00.000Z"), endAt: new Date("2026-08-11T09:30:00.000Z") };
+			expect(bookingPolicyViolation(candidate, [], { ...policy, busyElsewhere: [sameDayElsewhere] }, "Asia/Kolkata", now)).toBeNull();
+		});
+	});
 });

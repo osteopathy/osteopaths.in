@@ -23,6 +23,7 @@ import {
 	resolveInitialAppointmentStatus,
 	resolveProviderLocalDateTime,
 } from "./booking-domain";
+import { withBusyElsewhere } from "./person-busy.server";
 import { isPaymentCollectionAvailable, resolvePaymentTiming } from "./payment-domain";
 import { verifyMsg91AccessToken } from "#/lib/server/msg91";
 import { createPublicPaymentCapability } from "../payments/razorpay-route.server";
@@ -225,7 +226,7 @@ export async function getPublicBookingAvailability(
 		where: eq(serviceProviderAppointmentTable.serviceProviderId, provider.id),
 		columns: { startAt: true, endAt: true, status: true },
 	});
-	const policy = bookingPolicyFromProvider(provider);
+	const policy = await withBusyElsewhere(db, provider, bookingPolicyFromProvider(provider));
 	const firstDate = localDateNow(provider.timezone, now);
 	const page = resolveBookingAvailabilityPage(firstDate, policy.maxAdvanceBookingDays, startDate);
 	const [weeklyHours, dateWiseSchedules] = await Promise.all([
@@ -488,7 +489,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		const policyViolation = bookingPolicyViolation(
 			{ startAt, endAt },
 			appointments,
-			bookingPolicyFromProvider(provider),
+			await withBusyElsewhere(transaction, provider, bookingPolicyFromProvider(provider)),
 			provider.timezone,
 		);
 		if (policyViolation) {
@@ -520,7 +521,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		const finalPolicyViolation = bookingPolicyViolation(
 			{ startAt, endAt },
 			finalAppointments,
-			bookingPolicyFromProvider(provider),
+			await withBusyElsewhere(transaction, provider, bookingPolicyFromProvider(provider)),
 			provider.timezone,
 		);
 		if (finalPolicyViolation) {

@@ -21,6 +21,12 @@ export type BookingPolicy = {
 	maxAdvanceBookingDays: number | null;
 	minimumBookingNoticeMinutes: number;
 	maxBookingsPerDay: number | null;
+	/**
+	 * Times the same person is already booked through their other Service
+	 * profiles. They block overlapping slots here but never count toward this
+	 * profile's daily cap, and carry no details: busy, not who or what.
+	 */
+	busyElsewhere?: AppointmentInterval[];
 };
 
 export type BookingPolicyViolation =
@@ -233,6 +239,7 @@ export function bookingPolicyViolation(
 	}
 
 	if (hasAppointmentOverlap(candidate, appointments)) return "overlap";
+	if (policy.busyElsewhere && hasAppointmentOverlap(candidate, policy.busyElsewhere)) return "overlap";
 
 	const dailyLimit = policy.maxBookingsPerDay;
 	if (dailyLimit != null && Number.isFinite(dailyLimit) && dailyLimit > 0) {

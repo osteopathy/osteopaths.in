@@ -45,6 +45,9 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **An account with an unverified email can do everything except change its email.** It can edit, be reviewed, go live and take bookings; a banner keeps asking.
 - **The community chat group lives inside the Inbox**, next to one-to-one conversations. It is hidden for a profile that is still pending.
 - **The tab bar is Appointments, Clients, Inbox and Settings.** No Home tab, and no Payments tab until it works.
+- **The workspace page is removed.** The profile % bar and approval status show at the top of Settings only.
+- **Sign out, feedback and Sponsor the platform sit at the bottom of Account Settings.** System Settings stays its own section.
+- **The Service switcher sits at the top of Settings** and appears only with two or more spaces. The Shared locations plan extends this same switcher.
 - **Changing email:** the new address is verified first. The old one keeps working for sign-in until the new one is confirmed, and the old address is told about the change.
 - **The practice setting list is per Service,** edited by that Service's admin and seeded from today's seven options (solo private practice, single-location clinic, multi-location clinic or group, shared or co-working health space, hospital or medical centre, academic or research institution, other). The stage-of-training list stays fixed.
 - **The Activity log shows booking requests and changes** (new requests, confirmations, cancellations, reschedules), under Insights, and appears once there is something to show.
@@ -67,7 +70,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Vocabulary.** The glossary calls it a **Shared location** and avoids clinic, team, branch and chain; the interface may say "group". The glossary already uses "application" for asking to join a Shared location, so the Service-level decision is **Profile approval**, not "application".
 
 ### Still open (the tickets)
-Remaining, then the handoff: the email-sending options (ticket 03); and what becomes of the home screen now there is no Home tab, the workspace switcher's placement, and where the leftovers go (ticket 05).
+Remaining, then the handoff: the email-sending options (ticket 03).
 
 ### Verified evidence (2026-10-03, do not re-survey)
 
@@ -89,6 +92,8 @@ Remaining, then the handoff: the email-sending options (ticket 03); and what bec
 - [Decide What Profile Approval Waits For](tickets/01-what-profile-approval-waits-for.md): one bar with three stages; must-haves are name, photo, place and hours; the % is mostly must-haves with extras filling to 100; a pending profile is owner-only; rejection means edit and resubmit; the home screen shows the bar and status.
 
 - [Settle the Small Calls](tickets/02-the-small-calls.md): photo is shared; the practice setting list is per Service and admin-edited; specialization is several plus a free other; the Activity log shows booking requests and changes; social links, testimonials and video testimonials all get editors, and video is shown publicly.
+
+- [Decide How Providers Reach Everything](tickets/05-how-providers-reach-everything.md): four tabs (Appointments, Clients, Inbox, Settings); workspace page removed; chat group inside the Inbox; switcher at the top of Settings; leftovers in Account Settings; dead tab code removed.
 
 ## Not yet specified
 

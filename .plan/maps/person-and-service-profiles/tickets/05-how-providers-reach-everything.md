@@ -28,3 +28,15 @@ The settled design says what the settings pages are called and which scope each 
 ## Done when
 
 The tab bar's slots are named, with the rule for any conditional one. The single workspace switcher's placement and visibility rule are stated, with room for Group workspaces later. The dashboard has one job or is removed. The community chat group has an entry point and a visibility rule that excludes pending profiles. Sign out, feedback, Sponsor and System Settings each have a stated home. The tab-customization code has a disposition. Every feature a provider owns has exactly one primary way to reach it, listed in a table, so "where do I find X" has one answer.
+
+## Answer
+
+Decided with the user on 2026-10-03.
+
+- **Tab bar:** Appointments, Clients, Inbox, Settings. No Home and no Payments tab; Payments returns as a tab only when online collection works.
+- **Workspace page:** removed. The % bar and approval status show at the top of Settings only.
+- **Workspace switcher:** the existing one, at the top of Settings, shown only with two or more spaces. No second switcher; Group workspaces extend it later.
+- **Community chat group:** inside the Inbox beside one-to-one conversations, hidden for a pending profile.
+- **Leftovers:** Sign out, feedback and Sponsor the platform sit at the bottom of Account Settings. System Settings stays its own section.
+- **Settings shape:** the approval bar and status first, then shared sections once, then Service sections under the switcher.
+- **Dead tab-customization code** (`DEFAULT_PROVIDER_APP_TABS`, `readProviderAppTabs`): removed, along with the module-catalogue select in settings. The marketing page that reads the catalogue needs its own copy or a check before removal.

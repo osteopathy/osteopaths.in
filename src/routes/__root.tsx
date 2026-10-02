@@ -116,7 +116,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
 	const publicProfileRoute = isPublicProfileRoute(pathname, serviceSlugSet)
 	// The printable proposition document is a standalone page: the site header
 	// and footer would print over it.
-	const isPrintDocumentRoute = pathname === '/proposition' || pathname === '/decide' // /decide is TEMP
+	const isPrintDocumentRoute = pathname === '/proposition'
 	const showSiteChrome = !isProviderRoute && !publicProfileRoute && !isPrintDocumentRoute
 
   return (

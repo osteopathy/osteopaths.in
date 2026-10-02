@@ -161,8 +161,8 @@ A reusable named place where a service provider offers services to Clients, with
 _Avoid_: branch, office, venue
 
 **Offering**:
-A service that a service provider makes available to Clients, with the details needed to request an Appointment.
-_Avoid_: product, package
+What a Service provider makes available for Clients to book, with the details needed to request an Appointment, such as a 60-minute initial consultation. Each Offering belongs to one Service.
+_Avoid_: product, package, service (that word means the platform's Service, the vertical)
 
 **Schedule window**:
 A provider's bookable day-and-time interval assigned to one Practice location, either as part of the recurring weekly schedule or as a date-specific override.

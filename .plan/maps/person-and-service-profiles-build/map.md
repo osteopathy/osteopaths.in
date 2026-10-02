@@ -16,6 +16,8 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 
 - [Renames and removals](tickets/01-renames-and-removals.md): Activity log and System Settings renamed, Maps and booking links removed, dead tab code removed; the booking-link notice moves to the sign-up ticket.
 
+- [Admin-edited lists](tickets/02-admin-lists.md): default offering and practice setting list are per-Service admin settings (migration 0014, not yet applied); specializations need seeding through the existing admin editor.
+
 ## Not yet specified
 
 - Email-change notice to the old address (needs a plain email sender).

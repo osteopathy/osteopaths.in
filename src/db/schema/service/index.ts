@@ -43,6 +43,23 @@ export type ApplicationReviewMode = (typeof applicationReviewModes)[number];
  */
 export type OnboardingFieldOverrides = Record<string, { defaultValue?: string | string[] }>;
 
+/** A Service's default first Offering, set by its admin. Null means the fallback "<Service name> Consultation". */
+export type DefaultOffering = { name: string; durationMinutes: number; price: number };
+
+/** One option in a Service's practice setting list ("Are you practicing?"), edited by that Service's admin. */
+export type PracticeSettingOption = { value: string; label: string };
+
+/** The practice setting list every Service starts with. */
+export const SEEDED_PRACTICE_SETTINGS: PracticeSettingOption[] = [
+	{ value: "solo_private_practice", label: "Solo private practice" },
+	{ value: "single_location_clinic", label: "Single-location clinic" },
+	{ value: "multi_location_clinic_group", label: "Multi-location clinic or group" },
+	{ value: "shared_health_space", label: "Shared or co-working health space" },
+	{ value: "hospital_medical_center", label: "Hospital or medical centre" },
+	{ value: "academic_research", label: "Academic or research institution" },
+	{ value: "other", label: "Other" }
+];
+
 export const serviceTable = createTable("service", {
 	id,
 	name: text("name").notNull(),
@@ -72,6 +89,13 @@ export const serviceTable = createTable("service", {
 		.$type<OnboardingFieldOverrides>()
 		.notNull()
 		.default({}),
+	/** The first Offering a new provider gets. Null = "<Service name> Consultation", 60 minutes, free. */
+	defaultOffering: text("default_offering", { mode: "json" }).$type<DefaultOffering>(),
+	/** This Service's practice setting list, edited by its admin. */
+	practiceSettings: text("practice_settings", { mode: "json" })
+		.$type<PracticeSettingOption[]>()
+		.notNull()
+		.default(SEEDED_PRACTICE_SETTINGS),
 	...timestamps
 });
 

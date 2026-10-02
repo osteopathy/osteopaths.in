@@ -14,6 +14,8 @@ const baseService = {
 	applicationReviewMode: "auto_approve" as const,
 	organizationId: "org1",
 	onboardingFieldOverrides: {},
+	defaultOffering: null,
+	practiceSettings: [],
 	providerCount: 0,
 	applicationCount: 0,
 	specializationCount: 0,

@@ -44,7 +44,7 @@ const { fakeDb } = vi.hoisted(() => {
 
 	const db: any = {
 		query: {
-			serviceTable: makeQueryTable({ id: "service-1", organizationId: "org-1" }),
+			serviceTable: makeQueryTable({ id: "service-1", organizationId: "org-1", name: "Osteopathy", defaultOffering: null }),
 			organizationTeamTable: makeQueryTable({ id: "team-1" }),
 			organizationMemberTable: makeQueryTable({ id: "member-1" }),
 			organizationTeamMemberTable: makeQueryTable({ id: "team-member-1" }),

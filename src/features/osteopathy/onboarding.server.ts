@@ -32,6 +32,7 @@ import type {
 import type { OnboardingFieldsPayload } from "./onboarding.form";
 import { normalizeOverrides, parseOnboardingPayload } from "./onboarding-overrides";
 import { buildOnboardingOfferings } from "./onboarding-offerings";
+import { resolveDefaultOffering } from "#/features/admin/services/service-settings";
 
 type DatabaseExecutor = Pick<typeof db, "query" | "insert" | "update">;
 
@@ -528,9 +529,13 @@ export async function createServiceProviderProfile(
 	// no existing membership row can be present to conflict with.
 	await tx.insert(serviceCommunityMembershipTable).values({ serviceId: input.serviceId, userId: input.userId, status: "active" });
 
+	const service = await tx.query.serviceTable.findFirst({ where: eq(serviceTable.id, input.serviceId) });
+	if (!service) throw new Error("Service not found.");
+
 	const offerings = buildOnboardingOfferings(
 		provider.id,
 		input.servicesOffered.map((offering) => ({ ...offering, description: offering.description ?? undefined })),
+		resolveDefaultOffering(service),
 	);
 
 	const [primaryLocation] = await tx

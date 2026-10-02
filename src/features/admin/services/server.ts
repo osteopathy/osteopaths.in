@@ -14,7 +14,15 @@ import {
 	userApplicationTable,
 	userTable,
 } from "#/db/schema";
-import type { ApplicationReviewMode, OnboardingFieldOverrides, ServiceAuditAction, ServiceStatus } from "#/db/schema";
+import type {
+	ApplicationReviewMode,
+	DefaultOffering,
+	OnboardingFieldOverrides,
+	PracticeSettingOption,
+	ServiceAuditAction,
+	ServiceStatus,
+} from "#/db/schema";
+import { validateDefaultOffering, validatePracticeSettings } from "./service-settings";
 import { normalizeOverrides, validateOverrides } from "#/features/osteopathy/onboarding-overrides";
 import { requireAdmin } from "../access.server";
 import { canHardDelete, resolveTransition, requiresReason, slugify, type LifecycleAction } from "./lifecycle";
@@ -30,6 +38,8 @@ export type AdminServiceRow = {
 	applicationReviewMode: ApplicationReviewMode;
 	organizationId: string | null;
 	onboardingFieldOverrides: OnboardingFieldOverrides;
+	defaultOffering: DefaultOffering | null;
+	practiceSettings: PracticeSettingOption[];
 	providerCount: number;
 	applicationCount: number;
 	specializationCount: number;
@@ -266,6 +276,38 @@ export async function updateServiceOnboardingFields(
 		const [updated] = await tx
 			.update(serviceTable)
 			.set({ onboardingFieldOverrides: overrides })
+			.where(eq(serviceTable.id, data.serviceId))
+			.returning();
+
+		await writeAuditLog(tx, {
+			actorUserId: admin.id,
+			serviceId: service.id,
+			action: "update",
+			reason: data.reason,
+		});
+
+		return updated;
+	});
+}
+
+export async function updateServiceDefaults(
+	headers: Headers,
+	data: { serviceId: string; defaultOffering: DefaultOffering | null; practiceSettings: PracticeSettingOption[]; reason?: string },
+) {
+	const admin = await requireAdmin(headers);
+	const problem = validateDefaultOffering(data.defaultOffering) ?? validatePracticeSettings(data.practiceSettings);
+	if (problem) throw new Error(problem);
+
+	return db.transaction(async (tx) => {
+		const service = await tx.query.serviceTable.findFirst({ where: eq(serviceTable.id, data.serviceId) });
+		if (!service) throw new Error("Service not found.");
+
+		const [updated] = await tx
+			.update(serviceTable)
+			.set({
+				defaultOffering: data.defaultOffering && { ...data.defaultOffering, name: data.defaultOffering.name.trim() },
+				practiceSettings: data.practiceSettings.map(({ value, label }) => ({ value, label: label.trim() })),
+			})
 			.where(eq(serviceTable.id, data.serviceId))
 			.returning();
 

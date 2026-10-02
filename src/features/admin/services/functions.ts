@@ -22,6 +22,7 @@ import {
 	transitionServiceStatus,
 	updateService,
 	updateServiceOnboardingFields,
+	updateServiceDefaults,
 	updateServiceSpecialization,
 	updateServiceStatDefinition,
 } from "./server";
@@ -72,6 +73,18 @@ export const updateServiceOnboardingFieldsSchema = z.object({
 export const updateServiceOnboardingFieldsFn = createServerFn({ method: "POST" })
 	.validator(updateServiceOnboardingFieldsSchema)
 	.handler(async ({ data }) => updateServiceOnboardingFields(getRequest().headers, data));
+
+export const updateServiceDefaultsSchema = z.object({
+	serviceId: z.string().trim().min(1),
+	// Ranges and key rules live in validateDefaultOffering / validatePracticeSettings (server).
+	defaultOffering: z.object({ name: z.string(), durationMinutes: z.number(), price: z.number() }).nullable(),
+	practiceSettings: z.array(z.object({ value: z.string(), label: z.string() })),
+	reason: z.string().trim().max(2000).optional(),
+});
+
+export const updateServiceDefaultsFn = createServerFn({ method: "POST" })
+	.validator(updateServiceDefaultsSchema)
+	.handler(async ({ data }) => updateServiceDefaults(getRequest().headers, data));
 
 export const transitionServiceSchema = z
 	.object({

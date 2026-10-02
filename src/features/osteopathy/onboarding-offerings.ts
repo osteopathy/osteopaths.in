@@ -16,14 +16,19 @@ type OnboardingService = {
 	currency: string;
 };
 
+type DefaultOfferingInput = { name: string; durationMinutes: number; price: number };
+
+/** `defaultOffering` is the Service's own (see resolveDefaultOffering); without it, the legacy osteopathy default is used. */
 export function buildOnboardingOfferings(
 	serviceProviderId: string,
 	services: OnboardingService[],
+	defaultOffering?: DefaultOfferingInput,
 ) {
 	return [
 		{
 			serviceProviderId,
 			...DEFAULT_ONBOARDING_OFFERING,
+			...defaultOffering,
 		},
 		...services.map((service, index) => ({
 			serviceProviderId,

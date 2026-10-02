@@ -32,4 +32,9 @@ describe("buildOnboardingOfferings", () => {
 			},
 		]);
 	});
+
+	it("uses the Service's default offering for the first Offering when given one", () => {
+		const [first] = buildOnboardingOfferings("provider-1", [], { name: "Physiotherapy Consultation", durationMinutes: 45, price: 500 });
+		expect(first).toMatchObject({ name: "Physiotherapy Consultation", durationMinutes: 45, price: 500, sortOrder: 0 });
+	});
 });

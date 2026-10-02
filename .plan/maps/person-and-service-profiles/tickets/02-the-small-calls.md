@@ -22,3 +22,13 @@ Five small decisions, none of which need the others. Each has a recommended answ
 ## Done when
 
 Each of the five has a stated answer. The photo's override question is answered. The practice setting list's ownership is decided. Specialization choice rules and the seeding task are written down. The Activity log's first content and the condition that reveals it are named. Social links, testimonials and video testimonials each have an outcome, build or drop, and the Testimonials page's stub is settled.
+
+## Answer
+
+Decided with the user on 2026-10-03.
+
+1. **Profile photo:** common across Services. A per-Service override is left out for now.
+2. **Practice setting list:** each Service's **admin edits it**, seeded from today's seven options. The stage-of-training list (entry level, midway, final year or internship, postgraduate or specialization, other) stays fixed. This is a new admin setting for the handoff.
+3. **Specialization:** several can be chosen from the Service's own list, plus a free "other". The admin seeds osteopathy's list before launch; physiotherapy, acupuncture, craniosacral therapy and naturopathy already have three or four each, and Kaal Gyan has none.
+4. **Activity log:** it shows booking requests and changes: new requests, confirmations, cancellations and reschedules. It sits under Insights and is hidden until there is something to show, so turning it on is a one-line change.
+5. **Social links, testimonials and video testimonials:** all three get settings editors, because onboarding was their only way in. Video testimonials are also shown on the public profile, which they never were.

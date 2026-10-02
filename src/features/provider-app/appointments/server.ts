@@ -18,6 +18,7 @@ import {
 } from "#/features/osteopathy/booking-domain";
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
+import { listAvailableStartTimes } from "./available-times";
 import { parseAppointmentTime } from "./appointment-time";
 import { resolveAppointmentEnd } from "./offering-selection";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
@@ -63,6 +64,7 @@ export type RescheduleAppointmentInput = {
 
 export type AppointmentEditorOptions = {
 	locationMode: "single" | "multiple";
+	timezone: string;
 	locations: Array<{ id: string; name: string }>;
 	offerings: Array<{ id: string; name: string; durationMinutes: number; locationIds: string[] }>;
 };
@@ -108,7 +110,7 @@ export async function getAppointmentEditorOptions(headers: Headers, serviceSlug:
 	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const provider = await db.query.serviceProviderTable.findFirst({
 		where: eq(serviceProviderTable.id, providerId),
-		columns: { appointmentLocationMode: true },
+		columns: { appointmentLocationMode: true, timezone: true },
 	});
 	if (!provider) throw new Error("Provider not found.");
 	const [locations, offerings, availability, appointment, primaryLocation] = await Promise.all([
@@ -152,6 +154,7 @@ export async function getAppointmentEditorOptions(headers: Headers, serviceSlug:
 	if (appointmentId && !appointment) throw new Error("Appointment not found.");
 	return {
 		locationMode: provider.appointmentLocationMode,
+		timezone: provider.timezone,
 		locations,
 		offerings: offerings.filter((offering) =>
 			availability.some((row) =>
@@ -662,5 +665,46 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 			toStartAt: updated.startAt,
 		});
 		return updated;
+	});
+}
+
+/**
+ * The start times open for an Appointment on `date` with the chosen Offering
+ * (and Practice location, in Multiple location mode). `appointmentId` is the
+ * Appointment being rescheduled, so its own slot is not counted against it.
+ */
+export async function getAvailableAppointmentTimes(
+	headers: Headers,
+	serviceSlug: string,
+	input: { date: string; offeringId?: string; locationId?: string; appointmentId?: string },
+): Promise<string[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
+	if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || !input.offeringId) return [];
+
+	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+	if (!provider) throw new Error("Provider not found.");
+	if (provider.appointmentLocationMode === "multiple" && !input.locationId) return [];
+
+	const selection = await resolveAppointmentSelection(db, providerId, provider.appointmentLocationMode, input);
+	if (!selection.offering) return [];
+
+	const [intervals, appointments, policy] = await Promise.all([
+		availabilityIntervals(db, providerId, input.date, provider.timezone, selection.location.id, provider.appointmentLocationMode),
+		db.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			columns: { id: true, startAt: true, endAt: true, status: true },
+		}),
+		withBusyElsewhere(db, provider, bookingPolicyFromProvider(provider)),
+	]);
+
+	return listAvailableStartTimes({
+		date: input.date,
+		timezone: provider.timezone,
+		intervals,
+		durationMinutes: selection.offering.durationMinutes,
+		bufferBeforeMinutes: provider.bufferBeforeMinutes,
+		bufferAfterMinutes: provider.bufferAfterMinutes,
+		appointments: appointments.filter((appointment) => appointment.id !== input.appointmentId),
+		policy,
 	});
 }

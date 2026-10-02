@@ -3,7 +3,15 @@ import { defineForm } from "#/components/form/schema";
 
 const appointmentScheduleFields = {
 	date: { type: "date", label: "Date", required: true },
-	startAt: { type: "time", label: "Starts at", required: true, defaultValue: "09:00" },
+	// The open times are filled in by the editor once the date and Offering are chosen.
+	startAt: {
+		type: "native-select",
+		label: "Starts at",
+		required: true,
+		validator: (value) => Boolean(value) || "Choose a start time.",
+		items: [{ value: "", label: "Choose a date and Offering first" }],
+		defaultValue: "",
+	},
 } satisfies FieldRecord;
 
 export const createAppointmentFields = {

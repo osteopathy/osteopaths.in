@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
-import { appointmentEditorOptionsFn, createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
+import { appointmentEditorOptionsFn, availableAppointmentTimesFn, createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
 import { createAppointmentFields, editAppointmentFields, type CreateAppointmentFormValues, type EditAppointmentFormValues } from "./form";
 import { providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
@@ -13,8 +13,28 @@ import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 import { eligibleAppointmentOfferings } from "./offering-selection";
 import { useProviderServiceParam } from "../use-provider-service-param";
 
-function formatTimeValue(value: Date) {
-	return `${String(value.getHours()).padStart(2, "0")}:${String(value.getMinutes()).padStart(2, "0")}`;
+/** The time of day in the provider's own time zone, as HH:mm. */
+function formatTimeValue(value: Date, timezone: string) {
+	const parts = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).formatToParts(value);
+	const part = (type: string) => parts.find((item) => item.type === type)?.value ?? "00";
+	return `${part("hour")}:${part("minute")}`;
+}
+
+/** The picked calendar day as YYYY-MM-DD, read in the browser's own zone. */
+function formatDateValue(value: Date) {
+	return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}`;
+}
+
+/**
+ * The date picker gives midnight in the browser's zone, which the server would
+ * read as the previous day for anyone east of UTC. Midday on the same day is
+ * the same calendar date in every zone.
+ */
+function atMidday(value: unknown) {
+	if (!(value instanceof Date)) return value;
+	const midday = new Date(value);
+	midday.setHours(12, 0, 0, 0);
+	return midday;
 }
 
 export function AppointmentEditor({ mode, appointment, onSaved }: {
@@ -28,6 +48,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 	const [debouncedPhone, setDebouncedPhone] = useState("");
 	const lookupClient = useServerFn(findAppointmentClientFn);
 	const loadEditorOptions = useServerFn(appointmentEditorOptionsFn);
+	const loadAvailableTimes = useServerFn(availableAppointmentTimesFn);
 	const createAppointment = useFormServerMutation(createAppointmentFn, {
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
@@ -57,6 +78,24 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 	});
 	const initialDate = appointment ? new Date(appointment.startAt) : undefined;
 	const [selectedLocationId, setSelectedLocationId] = useState(appointment?.locationId ?? "none");
+	const [selectedDate, setSelectedDate] = useState<Date | undefined>(initialDate);
+	const [selectedOfferingId, setSelectedOfferingId] = useState(appointment?.offeringId ?? "none");
+	const dateValue = selectedDate ? formatDateValue(selectedDate) : "";
+	const needsLocation = options?.locationMode === "multiple";
+	const canListTimes = Boolean(dateValue) && selectedOfferingId !== "none" && (!needsLocation || selectedLocationId !== "none");
+	const { data: availableTimes, isFetching: isLoadingTimes } = useQuery({
+		queryKey: ["provider-app", "appointment-times", dateValue, selectedOfferingId, needsLocation ? selectedLocationId : "single", appointment?.id],
+		queryFn: () => loadAvailableTimes({
+			data: {
+				service,
+				date: dateValue,
+				offeringId: selectedOfferingId,
+				locationId: needsLocation ? selectedLocationId : undefined,
+				appointmentId: appointment?.id,
+			},
+		}) as Promise<string[]>,
+		enabled: canListTimes,
+	});
 	const fields = useMemo(() => {
 		const locationItems = [{ value: "none", label: "Select a location" }, ...(options?.locations ?? []).map((location) => ({ value: location.id, label: location.name }))];
 		const eligibleOfferings = eligibleAppointmentOfferings(
@@ -75,26 +114,36 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 			"items",
 			[{ value: "none", label: "Select an Offering" }, ...eligibleOfferings.map((offering) => ({ value: offering.id, label: `${offering.name} (${offering.durationMinutes} min)` }))],
 		);
+		const timeItems = !canListTimes
+			? [{ value: "", label: "Choose a date and Offering first" }]
+			: isLoadingTimes && !availableTimes
+				? [{ value: "", label: "Loading open times..." }]
+				: availableTimes?.length
+					? [{ value: "", label: "Choose a start time" }, ...availableTimes.map((time) => ({ value: time, label: time }))]
+					: [{ value: "", label: "No open times on this day" }];
+		const fieldsWithTimes = updateFormFields(fieldsWithOptions, ["startAt"], "items", timeItems);
 		return mode === "edit"
-			? addDefaultValues(fieldsWithOptions, {
+			? addDefaultValues(fieldsWithTimes, {
 				appointmentId: appointment?.id ?? "",
 				date: initialDate,
-				startAt: appointment ? formatTimeValue(new Date(appointment.startAt)) : "09:00",
+				startAt: appointment && options ? formatTimeValue(new Date(appointment.startAt), options.timezone) : "",
 				locationId: appointment?.locationId ?? "none",
 				offeringId: appointment?.offeringId ?? "none",
 			})
-			: fieldsWithOptions;
-	}, [appointment, initialDate, mode, options, selectedLocationId]);
+			: fieldsWithTimes;
+	}, [appointment, availableTimes, canListTimes, initialDate, isLoadingTimes, mode, options, selectedLocationId]);
 
 	async function handleSubmit(data: unknown) {
 		if (mode === "edit") {
 			if (!appointment) throw new Error("Appointment is required to edit an appointment.");
 			if (!data || typeof data !== "object" || !("appointmentId" in data)) throw new Error("Appointment id is required to edit an appointment.");
-			await rescheduleAppointment.onSubmit({ service, ...(data as EditAppointmentFormValues) });
+			const values = data as EditAppointmentFormValues;
+			await rescheduleAppointment.onSubmit({ service, ...values, date: atMidday(values.date) as Date });
 			return;
 		}
 		if (!data || typeof data !== "object" || !("phone" in data)) throw new Error("Patient phone is required to create an appointment.");
-		await createAppointment.onSubmit({ service, ...(data as CreateAppointmentFormValues) });
+		const values = data as CreateAppointmentFormValues;
+		await createAppointment.onSubmit({ service, ...values, date: atMidday(values.date) as Date });
 	}
 
 	const mutation = mode === "edit" ? rescheduleAppointment : createAppointment;
@@ -113,6 +162,8 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 				<Form fields={fields} errors={mutation.formErrors ?? undefined} onValuesChange={(values) => {
 					setPhone(String(values.phone ?? ""));
 					setSelectedLocationId(String(values.locationId ?? "none"));
+					setSelectedOfferingId(String(values.offeringId ?? "none"));
+					setSelectedDate(values.date instanceof Date ? values.date : undefined);
 				}} onSubmit={handleSubmit} className="space-y-4">
 					{(Render) => (
 						<>

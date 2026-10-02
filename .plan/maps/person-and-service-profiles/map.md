@@ -24,7 +24,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 
 **Shared by the person**
 - Name, phone, email, sign-in.
-- **My week:** availability, days off, time zone, buffers. It is one calendar, but **each block of hours can be limited to chosen Services** (for example "only Osteopathy, 12:00 to 17:00" on most days and "only Physiotherapy" on Monday). The default is all of the person's Services, and the picker appears only with two or more Services. A Service's public profile shows only the blocks that include it. Existing hours become blocks limited to their own Service, so nothing changes for anyone today. Days off can be limited the same way.
+- **My week:** availability, days off, time zone, buffers. It is one calendar, but **each block of hours can be limited to chosen Services** (for example "only Osteopathy, 12:00 to 17:00" on most days and "only Physiotherapy" on Monday). **Each block lists its Services explicitly** (for example "Osteopathy" or "Osteopathy, Physiotherapy"); there is no "all" wildcard. New blocks pre-select the person's current Services, with a "select all" shortcut. A Service joined later is never added to existing blocks automatically, the same rule as offerings. The picker appears only with two or more Services. A Service's public profile shows only the blocks that include it. Existing hours become blocks limited to their own Service, so nothing changes for anyone today. Days off can be limited the same way.
 - **My places:** locations. A place is **its own record**, owned by the person for now, so a Shared location (several people, several Services) can add members later without moving data again.
 - **My offerings:** one list, each offering tagged with the Services it is offered under. **Several tags allowed**, and the tag picker appears only once the person has two or more Services. A price change updates every Service the offering is under; a different price means a copy.
 
@@ -36,6 +36,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 
 **Rules across Services**
 - **One person, one moment.** A booking in any Service blocks that time in the others. Other Services see "not available", never details.
+- **The Service is the anchor.** Slots are derived from the Service outward: the Service, then the offerings that list it, then the places those offerings are enabled at, then the blocks of hours that list that Service at those places. Neither an offering nor a block decides which Services exist; each simply lists the Services it is for.
 - **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
 - **Vocabulary:** an Offering is not a "service"; "Service" is only the vertical (recorded in `CONTEXT.md`).
 

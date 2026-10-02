@@ -39,6 +39,20 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Offerings are not copied automatically** when someone joins a second Service. The new Service starts with only its default offering; the person ticks "also offer under" for each one they want to share.
 - **Vocabulary:** an Offering is not a "service"; "Service" is only the vertical (recorded in `CONTEXT.md`).
 
+### Built for clinics and groups (settled 2026-10-03)
+
+- **"Clinic or group" means a Shared location**, as already specified in the Shared locations and team booking map: a place managed jointly by several providers, with admins and members, Team booking, and a Group workspace. That map is currently an uncommitted folder in the main checkout; the glossary carries its terms. Nothing sits above a Shared location; chains and owner entities were ruled out there, and stay out here.
+- **Solo is not a special case.** A personal place and a Shared location are the same record with a different owner: a person, or a group with no person owner. The launch is narrowed to single individuals; the model is not.
+- **What this changes in our design, so groups are additive later**
+  1. A place's owner is the **person**, not a Service profile, and the owner can later be a group.
+  2. Schedule windows belong to the **person and a place**, not to a Service profile. Members of a Shared location author their own windows there, bounded by the group's opening hours; one person, one moment still holds.
+  3. **Membership stays with the Service provider profile**, as the Shared locations plan has it. A group's Team pool stays scoped to one Service, so the boundary holds, and a person can be a member for one Service and not another.
+  4. **Offerings:** personal offerings are the person's, tagged with Services (settled above). A group's Offering catalog belongs to the place and members opt in. The two coexist.
+  5. **One switcher.** The person's own spaces (one per Service profile) first, then Group workspaces, as in the Shared locations plan. The existing switcher is extended; no second one is added.
+  6. **Privacy:** other members see only "busy" for a person's bookings unless they opt in, the same rule used across Services.
+- **Progressive reveal.** Group controls, members and admins appear only once a group exists, like the Service tag picker.
+- **Vocabulary.** The glossary calls it a **Shared location** and avoids clinic, team, branch and chain; the interface may say "group". The glossary already uses "application" for asking to join a Shared location, so the Service-level decision is **Profile approval**, not "application".
+
 ### Still open (the tickets)
 Four decisions remain, then the handoff: what profile approval waits for, the small calls (photo, practice setting list, specialization, Activity log, and whether social links and testimonials get editors, since onboarding was their only entry point), when email is verified, and how providers reach everything (including the community chat group, which has no link today).
 
@@ -65,6 +79,7 @@ Four decisions remain, then the handoff: what profile approval waits for, the sm
 - **Adding a second Service.** Where "Add another Service" lives, and how a second profile starts already partly complete (name, week, places and offerings are shared). Today only new sign-ups can pick a Service.
 - **Which place feeds a Service's directory listing.** Defaulting to the first place is assumed; a person with places in two cities has to appear under one.
 - **Buffers across Services.** Whether a buffer after one Service's appointment protects the next slot in another is assumed yes and not yet specified.
+- **Invitations and sign-up.** The Shared locations plan invites an existing provider profile. Whether an invitation can also carry someone through sign-up (invited by email, no account yet) is not specified.
 - **Rebuilding the temporary `/decide` board** to this shape. It currently shows the old form-shortening design.
 
 ## Out of scope

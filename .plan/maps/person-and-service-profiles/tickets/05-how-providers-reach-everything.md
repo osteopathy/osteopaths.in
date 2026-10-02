@@ -17,7 +17,7 @@ The settled design says what the settings pages are called and which scope each 
 
 **Decide**
 - **The tab bar.** Which destinations earn a permanent slot now that availability, places and offerings are shared and the Service sections sit under a Service switcher. Whether the conditional Payments tab stays, since online collection is hidden until it works.
-- **The Service switcher.** Where it lives and when it appears: only for someone with two or more Services, as the offering tag picker does.
+- **The one workspace switcher.** The app already has a switcher (Services, pending profiles, joinable Services). The Shared locations plan extends it: the person's own spaces, one per Service profile, then Group workspaces, then ways to join. Do not add a second switcher. Decide where it lives and when it appears: with two or more spaces, as the offering tag picker does.
 - **The dashboard.** What it is for now: it can host the profile % bar and approval status, a today's-appointments summary, or nothing. Decide its single job or remove it.
 - **The community chat group's entry point.** It is per Service and only for approved providers, so the entry must not appear for a pending profile. Choose where it lives.
 - **Where the leftovers go.** Sign out, the feedback form, Sponsor the platform, and System Settings, now that Account Settings holds phone, email and connected accounts.
@@ -26,4 +26,4 @@ The settled design says what the settings pages are called and which scope each 
 
 ## Done when
 
-The tab bar's slots are named, with the rule for any conditional one. The Service switcher's placement and visibility rule are stated. The dashboard has one job or is removed. The community chat group has an entry point and a visibility rule that excludes pending profiles. Sign out, feedback, Sponsor and System Settings each have a stated home. The tab-customization code has a disposition. Every feature a provider owns has exactly one primary way to reach it, listed in a table, so "where do I find X" has one answer.
+The tab bar's slots are named, with the rule for any conditional one. The single workspace switcher's placement and visibility rule are stated, with room for Group workspaces later. The dashboard has one job or is removed. The community chat group has an entry point and a visibility rule that excludes pending profiles. Sign out, feedback, Sponsor and System Settings each have a stated home. The tab-customization code has a disposition. Every feature a provider owns has exactly one primary way to reach it, listed in a table, so "where do I find X" has one answer.

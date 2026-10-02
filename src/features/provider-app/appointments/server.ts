@@ -18,6 +18,7 @@ import {
 } from "#/features/osteopathy/booking-domain";
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
+import { dayRangeInZone } from "#/features/osteopathy/calendar-date";
 import { listAvailableStartTimes } from "./available-times";
 import { parseAppointmentTime } from "./appointment-time";
 import { resolveAppointmentEnd } from "./offering-selection";
@@ -69,15 +70,6 @@ export type AppointmentEditorOptions = {
 	offerings: Array<{ id: string; name: string; durationMinutes: number; locationIds: string[] }>;
 };
 
-function dateBoundary(value: string | undefined, endOfDay = false) {
-	if (!value) return undefined;
-	const timestamp = Date.parse(`${value}T00:00:00.000Z`);
-	if (!Number.isFinite(timestamp)) {
-		throw new Error("Appointment dates must use YYYY-MM-DD format.");
-	}
-	return endOfDay ? timestamp + 24 * 60 * 60 * 1000 : timestamp;
-}
-
 export async function listAppointments(headers: Headers, serviceSlug: string, filters: AppointmentListFilters = {}) {
 	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
 	const [{ db }, { serviceProviderAppointmentTable }] = await Promise.all([
@@ -86,14 +78,11 @@ export async function listAppointments(headers: Headers, serviceSlug: string, fi
 	]);
 
 	const whereClauses = [eq(serviceProviderAppointmentTable.serviceProviderId, providerId)];
-	const from = dateBoundary(filters.from);
-	const to = dateBoundary(filters.to, true);
-	if (from !== undefined && to !== undefined && from >= to) {
-		throw new Error("The appointment start date must be before the end date.");
-	}
+	// Days are the provider's days, in the provider's own time zone.
+	const { from, to } = dayRangeInZone(filters, await getProviderTimezone(providerId), "Appointment");
 
-	if (from !== undefined) whereClauses.push(gte(serviceProviderAppointmentTable.startAt, new Date(from)));
-	if (to !== undefined) whereClauses.push(lt(serviceProviderAppointmentTable.startAt, new Date(to)));
+	if (from) whereClauses.push(gte(serviceProviderAppointmentTable.startAt, from));
+	if (to) whereClauses.push(lt(serviceProviderAppointmentTable.startAt, to));
 	if (filters.status) whereClauses.push(eq(serviceProviderAppointmentTable.status, filters.status));
 
 	return db.query.serviceProviderAppointmentTable.findMany({
@@ -707,4 +696,10 @@ export async function getAvailableAppointmentTimes(
 		appointments: appointments.filter((appointment) => appointment.id !== input.appointmentId),
 		policy,
 	});
+}
+
+async function getProviderTimezone(providerId: string) {
+	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId), columns: { timezone: true } });
+	if (!provider) throw new Error("Provider not found.");
+	return provider.timezone;
 }

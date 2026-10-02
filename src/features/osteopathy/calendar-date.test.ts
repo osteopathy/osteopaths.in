@@ -4,6 +4,7 @@ import {
 	calendarDateInZone,
 	endOfDayInZone,
 	isCalendarDate,
+	dayRangeInZone,
 	isValidTimezone,
 	startOfDayInZone,
 } from "./calendar-date";
@@ -60,5 +61,24 @@ describe("isValidTimezone", () => {
 		expect(isValidTimezone("Mars/Olympus")).toBe(false);
 		expect(isValidTimezone("")).toBe(false);
 		expect(isValidTimezone(undefined)).toBe(false);
+	});
+});
+
+describe("dayRangeInZone", () => {
+	it("filters by the provider's days: an India appointment at 02:00 on the 12th is inside the 12th", () => {
+		const { from, to } = dayRangeInZone({ from: "2026-10-12", to: "2026-10-12" }, "Asia/Kolkata", "Appointment");
+		const appointment = new Date("2026-10-12T02:00:00+05:30"); // 20:30Z on the 11th
+		expect(appointment >= from! && appointment < to!).toBe(true);
+	});
+
+	it("excludes the first moment of the next day", () => {
+		const { to } = dayRangeInZone({ from: "2026-10-12", to: "2026-10-12" }, "Asia/Kolkata", "Appointment");
+		expect(new Date("2026-10-13T00:00:00+05:30") < to!).toBe(false);
+	});
+
+	it("allows either end to be open, and rejects bad or reversed ranges", () => {
+		expect(dayRangeInZone({}, "Asia/Kolkata", "Payment")).toEqual({ from: undefined, to: undefined });
+		expect(() => dayRangeInZone({ from: "tomorrow" }, "Asia/Kolkata", "Payment")).toThrow(/YYYY-MM-DD/);
+		expect(() => dayRangeInZone({ from: "2026-10-13", to: "2026-10-12" }, "Asia/Kolkata", "Payment")).toThrow(/start date must be before/);
 	});
 });

@@ -50,3 +50,22 @@ export function isValidTimezone(timezone: unknown): timezone is string {
 		return false;
 	}
 }
+
+/**
+ * The moments a "from this day to that day" filter covers in `timezone`: from
+ * the start of the first day up to, but not including, the start of the day
+ * after the last. Either end may be left out.
+ */
+export function dayRangeInZone(
+	range: { from?: string; to?: string },
+	timezone: string,
+	label: string,
+): { from?: Date; to?: Date } {
+	for (const value of [range.from, range.to]) {
+		if (value !== undefined && !isCalendarDate(value)) throw new Error(`${label} dates must use YYYY-MM-DD format.`);
+	}
+	const from = range.from ? startOfDayInZone(range.from, timezone) : undefined;
+	const to = range.to ? startOfDayInZone(addDaysToCalendarDate(range.to, 1), timezone) : undefined;
+	if (from && to && from >= to) throw new Error(`The ${label.toLowerCase()} start date must be before the end date.`);
+	return { from, to };
+}

@@ -15,6 +15,8 @@ import { AppointmentEditor } from "./editor";
 import type { AppointmentRecord, AppointmentStatus } from "./server";
 import { ClientEditor } from "../clients/editor";
 import { useProviderServiceParam } from "../use-provider-service-param";
+import { formatDateTimeInZone } from "../format-in-zone";
+import { useProviderTimezone } from "../use-provider-timezone";
 
 const STATUS_OPTIONS: Array<{ value: AppointmentStatus | "all"; label: string }> = [
 	{ value: "all", label: "All statuses" },
@@ -30,11 +32,9 @@ const appointmentFilterFields = {
 } as const;
 export const appointmentFilterSchema = defineForm(appointmentFilterFields);
 
-function formatAppointmentDate(value: Date | number) {
-	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-}
-
 export function AppointmentsPage() {
+	const providerTimezone = useProviderTimezone();
+	const formatAppointmentDate = (value: Date | number | string) => formatDateTimeInZone(value, providerTimezone);
 	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	const [dateRange, setDateRange] = useState<DateRangeValue>({});

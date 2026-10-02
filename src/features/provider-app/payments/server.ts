@@ -1,6 +1,7 @@
 import { and, asc, eq, gte, like, lt } from "drizzle-orm";
 import { db } from "#/db";
-import { serviceProviderAppointmentTable, serviceProviderPaymentTable } from "#/db/schema";
+import { serviceProviderAppointmentTable, serviceProviderPaymentTable, serviceProviderTable } from "#/db/schema";
+import { dayRangeInZone } from "#/features/osteopathy/calendar-date";
 import { requireOsteopathyProvider } from "../provider-access.server";
 
 export type PaymentStatus = "pending" | "captured" | "failed" | "refunded";
@@ -32,18 +33,12 @@ export type PaymentRecord = {
 	createdAt: Date;
 };
 
-function dateBoundary(value: string | undefined, endOfDay = false) {
-	if (!value) return undefined;
-	const timestamp = Date.parse(`${value}T00:00:00.000Z`);
-	if (!Number.isFinite(timestamp)) throw new Error("Payment dates must use YYYY-MM-DD format.");
-	return new Date(timestamp + (endOfDay ? 24 * 60 * 60 * 1000 : 0));
-}
-
 export async function listPayments(headers: Headers, serviceSlug: string, filters: PaymentListFilters = {}): Promise<PaymentRecord[]> {
 	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
-	const from = dateBoundary(filters.from);
-	const to = dateBoundary(filters.to, true);
-	if (from && to && from >= to) throw new Error("The payment start date must be before the end date.");
+	// Days are the provider's days, in the provider's own time zone.
+	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId), columns: { timezone: true } });
+	if (!provider) throw new Error("Provider not found.");
+	const { from, to } = dayRangeInZone(filters, provider.timezone, "Payment");
 
 	const conditions = [eq(serviceProviderPaymentTable.serviceProviderId, providerId)];
 	if (filters.status) conditions.push(eq(serviceProviderPaymentTable.status, filters.status));

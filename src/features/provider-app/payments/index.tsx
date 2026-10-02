@@ -10,17 +10,20 @@ import { PaymentDetail } from "./payment-detail";
 import { RazorpayRouteConnection } from "./razorpay-connection";
 import { usePayments, type PaymentStatus } from "./use-payments";
 import { useProviderServiceParam } from "../use-provider-service-param";
+import { formatDateTimeInZone } from "../format-in-zone";
+import { useProviderTimezone } from "../use-provider-timezone";
 
 const filterFields = { dateRange: { type: "date-range", label: "Date range" } } as const;
 const statuses: Array<{ value: PaymentStatus | "all"; label: string }> = [
 	{ value: "all", label: "All statuses" }, { value: "pending", label: "Pending" }, { value: "captured", label: "Captured" }, { value: "failed", label: "Failed" }, { value: "refunded", label: "Refunded" },
 ];
 
-function formatDate(value: Date) { return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value)); }
 function formatMoney(amount: number, currency: string) { return new Intl.NumberFormat("en-IN", { style: "currency", currency }).format(amount); }
 function day(value?: Date) { return value ? `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, "0")}-${String(value.getDate()).padStart(2, "0")}` : undefined; }
 
 export function PaymentsPage() {
+	const providerTimezone = useProviderTimezone();
+	const formatDate = (value: Date | number | string) => formatDateTimeInZone(value, providerTimezone);
 	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	const [dateRange, setDateRange] = useState<DateRangeValue>({});

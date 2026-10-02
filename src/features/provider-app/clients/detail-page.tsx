@@ -12,6 +12,8 @@ import { listClientMergeTargetsFn, mergeClientProfilesFn, previewClientMergeFn }
 import type { ClientAppointmentSummary, ClientAppointmentView, ClientMergeField, ClientProfile, ClientMergePreview } from "./server";
 import { clientAppointmentsQueryOptions, clientQueryOptions, providerAppQueryKeys } from "../query-options";
 import { useProviderServiceParam } from "../use-provider-service-param";
+import { formatDateTimeInZone } from "../format-in-zone";
+import { useProviderTimezone } from "../use-provider-timezone";
 
 const views: Array<{ value: ClientAppointmentView; label: string }> = [
 	{ value: "upcoming", label: "Upcoming" },
@@ -20,11 +22,9 @@ const views: Array<{ value: ClientAppointmentView; label: string }> = [
 	{ value: "all", label: "All" },
 ];
 
-function formatDate(value: Date | string) {
-	return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
-}
-
 export function ClientDetailPage({ clientId }: { clientId: string }) {
+	const providerTimezone = useProviderTimezone();
+	const formatDate = (value: Date | number | string) => formatDateTimeInZone(value, providerTimezone);
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const service = useProviderServiceParam();

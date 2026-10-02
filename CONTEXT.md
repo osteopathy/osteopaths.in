@@ -8,6 +8,10 @@ This context defines the language for the phase-one client booking journey and t
 A platform vertical, such as osteopathy, that groups everything specific to one kind of practice: its Service providers, their predefined Specializations, and its own onboarding and verification workflow. Platform admins create and configure Services.
 _Avoid_: category, industry, vertical when referring to the platform record
 
+**Application**:
+A person's request to become a Service provider in one Service, filed once per Service. Each Service decides its Applications either by review, where a platform admin approves or rejects them, or automatically on submission. Approval creates the Service provider and its Public profile.
+_Avoid_: registration (that means an Event Registration), signup, onboarding when the request itself is meant (onboarding is the workflow that produces it)
+
 ## People and Records
 
 **Service provider**:

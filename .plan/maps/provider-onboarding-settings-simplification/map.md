@@ -42,12 +42,13 @@ A handoff-ready design for a simpler provider onboarding flow and a simpler main
 <!-- Closed tickets are added here as one-line gists with links to their detail. -->
 
 - [Map What Each Onboarding Field Feeds](tickets/01-what-each-onboarding-field-feeds.md): 52 fields mapped to their consumers. Reviewers see only 10 of them (and cannot open the required credential evidence), seven fields have no consumer at all, a bookable provider needs only a name, address and hours, and four groups (social links, testimonials, video testimonials, buffers) have no editor after onboarding, which the checklist direction cannot absorb; that became a new ticket.
+- [Decide the Minimum an Application Must Contain](tickets/02-minimum-an-application-must-contain.md): one gate (approval makes the profile Public and bookable at once, so the checklist gates nothing); the first run drops from 52 fields to 11 required plus optional credentials; evidence is shown to reviewers; each Service's admin sets its default offering; Services can only hide optional fields. Adds the term Application to `CONTEXT.md`.
 
 ## Not yet specified
 
 - **A wording pass.** The label and description of every settings entry and every onboarding step, so "easier to understand" holds sentence by sentence. It cannot be written until tickets 03 and 06 fix the structure.
 - **What existing providers see.** Providers who already completed the long onboarding should not be shown a checklist of things they have done. How the checklist treats them depends on ticket 07's definition of "complete".
-- **Per-Service differences in the checklist.** Whether a Service that hides a field also drops its checklist item. Depends on tickets 02 and 07.
+- **Per-Service differences in the checklist.** Whether a Service that hides a field also drops its checklist item. Ticket 02 settled that Services can only hide optional fields and that only years in practice and credentials remain hideable in the first run, so this now depends on ticket 07 alone.
 - **Reminders to finish.** Nudging providers who stop part-way through the checklist needs notification delivery, which does not exist yet. It cannot be specified until that does.
 - **Larger screens.** Whether the settings hub lays out differently on tablet and desktop. The panel is built mobile-first today, and nothing here has shown it matters yet.
 

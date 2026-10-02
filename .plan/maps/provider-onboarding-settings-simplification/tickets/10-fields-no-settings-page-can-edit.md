@@ -18,7 +18,7 @@ The settled direction moves everything an application does not strictly need int
 
 A checklist item for any of these would link to a page that does not exist, and a field removed from onboarding without a replacement editor becomes impossible to set at all. So each group needs its own answer. The options, per group:
 
-1. **Keep it in onboarding.** It stays in the first run, at the cost of the very length this map is trying to remove, but nothing is lost.
+1. **Keep it in onboarding.** It stays in the first run, at the cost of the very length this map is trying to remove, but nothing is lost. [Decide the Minimum an Application Must Contain](02-minimum-an-application-must-contain.md) has since cut the first run to 11 required fields plus optional credentials, so adding a group back needs a stronger reason than it did when this ticket was written.
 2. **Build the editor, then move it to the checklist.** The direction holds in full, but the editor is new implementation work that the handoff must include, and this map does not build it.
 3. **Drop it for now.** Remove it from onboarding and leave the capability absent until someone wants it. Cheapest, and right only where the field earns nothing today.
 

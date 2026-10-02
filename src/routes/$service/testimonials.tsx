@@ -1,11 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ModuleEmptyState } from "#/components/provider-app/module-empty-state";
+import { TestimonialsPage } from "#/features/provider-app/content/testimonials-page";
 
 export const Route = createFileRoute("/$service/testimonials")({
-	component: () => (
-		<ModuleEmptyState
-			title="Testimonials"
-			description="Collect and review patient feedback here. Testimonial management is not available yet."
-		/>
-	),
+	component: TestimonialsPage,
 });

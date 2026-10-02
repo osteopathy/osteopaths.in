@@ -3,6 +3,7 @@ import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
 import { updateProviderProfilePhotoFn, updateProviderPublicDetailsFn } from "#/features/osteopathy/provider-profile.functions";
+import { SocialLinksSection } from "../content/social-links-section";
 import { createProfilePhotoFields, createPublicDetailsFields } from "./form";
 import { useProviderProfileSummary } from "./use-profile-summary";
 import { toast } from "#/components/ui/toast";
@@ -79,6 +80,7 @@ export function PublicDetailsPage() {
 					</Form>
 				) : null}
 			</section>
+			<SocialLinksSection />
 		</main>
 	);
 }

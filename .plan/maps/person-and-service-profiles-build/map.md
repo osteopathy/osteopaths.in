@@ -23,6 +23,8 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 
 - [Studying, practicing and specialization](tickets/04-profile-fields.md): the two yes/no questions with the Service's own practice list, several specializations plus other, old career status mapped on read; migration 0015 not yet applied. Content editors split into their own ticket.
 
+- [Content editors](tickets/08-content-editors.md): testimonials page (written and video) and an online-presence section with reordering; only the three platforms the public profile shows can be added; video testimonials now show publicly.
+
 ## Not yet specified
 
 - Email-change notice to the old address (needs a plain email sender).

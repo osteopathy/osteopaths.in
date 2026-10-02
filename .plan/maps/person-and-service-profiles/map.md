@@ -48,6 +48,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **The workspace page is removed.** The profile % bar and approval status show at the top of Settings only.
 - **Sign out, feedback and Sponsor the platform sit at the bottom of Account Settings.** System Settings stays its own section.
 - **The Service switcher sits at the top of Settings** and appears only with two or more spaces. The Shared locations plan extends this same switcher.
+- **Email is sent through MSG91**, kept behind one send function so Cloudflare Email Sending can replace it after it leaves beta. Verifying the sending domain is a launch dependency.
 - **Changing email:** the new address is verified first. The old one keeps working for sign-in until the new one is confirmed, and the old address is told about the change.
 - **The practice setting list is per Service,** edited by that Service's admin and seeded from today's seven options (solo private practice, single-location clinic, multi-location clinic or group, shared or co-working health space, hospital or medical centre, academic or research institution, other). The stage-of-training list stays fixed.
 - **The Activity log shows booking requests and changes** (new requests, confirmations, cancellations, reschedules), under Insights, and appears once there is something to show.
@@ -70,7 +71,7 @@ A handoff-ready design for sign-up, settings and the data behind them, built on 
 - **Vocabulary.** The glossary calls it a **Shared location** and avoids clinic, team, branch and chain; the interface may say "group". The glossary already uses "application" for asking to join a Shared location, so the Service-level decision is **Profile approval**, not "application".
 
 ### Still open (the tickets)
-Remaining, then the handoff: the email-sending options (ticket 03).
+Remaining: the handoff acceptance ticket.
 
 ### Verified evidence (2026-10-03, do not re-survey)
 
@@ -94,6 +95,8 @@ Remaining, then the handoff: the email-sending options (ticket 03).
 - [Settle the Small Calls](tickets/02-the-small-calls.md): photo is shared; the practice setting list is per Service and admin-edited; specialization is several plus a free other; the Activity log shows booking requests and changes; social links, testimonials and video testimonials all get editors, and video is shown publicly.
 
 - [Decide How Providers Reach Everything](tickets/05-how-providers-reach-everything.md): four tabs (Appointments, Clients, Inbox, Settings); workspace page removed; chat group inside the Inbox; switcher at the top of Settings; leftovers in Account Settings; dead tab code removed.
+
+- [Decide When Email Is Verified](tickets/03-when-email-is-verified.md): after sign-up with a banner; unverified accounts can do everything except change email; new address verified first; sent through MSG91.
 
 ## Not yet specified
 

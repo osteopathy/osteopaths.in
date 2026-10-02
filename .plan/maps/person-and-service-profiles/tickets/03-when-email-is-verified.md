@@ -22,3 +22,13 @@ This ticket decides the *timing and the rule*, and what must exist before launch
 ## Done when
 
 The timing of email verification is decided with its reason. The unverified state's permissions are written down. The change-email rule is decided. The options for sending email are listed with a recommendation and the lead time to adopt it, so the handoff knows whether it is a launch blocker.
+
+## Answer
+
+Decided with the user on 2026-10-03.
+
+- **Timing:** phone is verified at sign-up; email afterwards, with a banner until done.
+- **Unverified state:** can do everything except change its email.
+- **Change email:** the new address is verified first; the old one keeps working for sign-in until then, and is told.
+- **Sender:** MSG91 email (already the OTP vendor). The free plan allows 5,000 emails a month; Starter is ₹2,000 a month for 100,000. Cloudflare Email Sending (public beta since April 2026, $0.35 per 1,000 after 3,000 free, needs the $5 Workers Paid plan) is revisited after general availability. The sender sits behind one send function so switching is small.
+- **Launch dependency:** yes. The sending domain must be verified in MSG91 (DNS records plus approval) before email verification can ship, and the sign-in library's email verification and change-email hooks must be wired to it. Phone-only sign-up could ship first.

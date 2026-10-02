@@ -14,6 +14,8 @@ The design in [Person and Service Profiles](../person-and-service-profiles/map.m
 
 ## Decisions so far
 
+- [Renames and removals](tickets/01-renames-and-removals.md): Activity log and System Settings renamed, Maps and booking links removed, dead tab code removed; the booking-link notice moves to the sign-up ticket.
+
 ## Not yet specified
 
 - Email-change notice to the old address (needs a plain email sender).

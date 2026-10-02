@@ -1,0 +1,24 @@
+# Build: Person and Service Profiles
+
+## Destination
+
+The design in [Person and Service Profiles](../person-and-service-profiles/map.md) is built and live: sign-up replaces onboarding, approval is a background % bar, Settings is restructured under four tabs, and a booking in one Service blocks the person's time in the others. Every slice passes its acceptance check from the plan's handoff ticket.
+
+## Notes
+
+- **This map executes.** Unlike the planning maps, its tickets are build tasks. The design is settled in [Person and Service Profiles](../person-and-service-profiles/map.md); do not reopen it. If a build finds the design wrong, stop and raise it with the user.
+- Acceptance checks and the migration live in `../person-and-service-profiles/tickets/04-handoff-acceptance.md` (`## Answer`). The field-to-consumer reference is `../provider-onboarding-settings-simplification/assets/01-onboarding-field-consumers.md`.
+- Follow `docs/styleguide.md` and `docs/agents/frontend-development.md`. Use the glossary in `CONTEXT.md`.
+- **Hours, places, offerings, buffers and time zone stay per Service profile.** Nothing shared moves.
+- One ticket per session; commit per ticket.
+
+## Decisions so far
+
+## Not yet specified
+
+- Email-change notice to the old address (needs a plain email sender).
+- Group (Shared location) screens, owned by their own plan.
+
+## Out of scope
+
+- Sharing hours, places or offerings across Services; per-Service photo override; a second switcher; per-Service booking-rule overrides; a shared daily cap.

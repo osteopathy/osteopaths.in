@@ -15,6 +15,7 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as BrandRouteImport } from './routes/brand'
 import { Route as LaunchPlanRouteImport } from './routes/launch-plan'
+import { Route as LaunchRisksRouteImport } from './routes/launch-risks'
 import { Route as NotificationsPlanRouteImport } from './routes/notifications-plan'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as PropositionRouteImport } from './routes/proposition'
@@ -101,6 +102,11 @@ const BrandRoute = BrandRouteImport.update({
 const LaunchPlanRoute = LaunchPlanRouteImport.update({
   id: '/launch-plan',
   path: '/launch-plan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LaunchRisksRoute = LaunchRisksRouteImport.update({
+  id: '/launch-risks',
+  path: '/launch-risks',
   getParentRoute: () => rootRouteImport,
 } as any)
 const NotificationsPlanRoute = NotificationsPlanRouteImport.update({
@@ -404,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
   '/launch-plan': typeof LaunchPlanRoute
+  '/launch-risks': typeof LaunchRisksRoute
   '/notifications-plan': typeof NotificationsPlanRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/proposition': typeof PropositionRoute
@@ -469,6 +476,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
   '/launch-plan': typeof LaunchPlanRoute
+  '/launch-risks': typeof LaunchRisksRoute
   '/notifications-plan': typeof NotificationsPlanRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/proposition': typeof PropositionRoute
@@ -532,6 +540,7 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/brand': typeof BrandRoute
   '/launch-plan': typeof LaunchPlanRoute
+  '/launch-risks': typeof LaunchRisksRoute
   '/notifications-plan': typeof NotificationsPlanRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/proposition': typeof PropositionRoute
@@ -599,6 +608,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brand'
     | '/launch-plan'
+    | '/launch-risks'
     | '/notifications-plan'
     | '/privacy-policy'
     | '/proposition'
@@ -664,6 +674,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brand'
     | '/launch-plan'
+    | '/launch-risks'
     | '/notifications-plan'
     | '/privacy-policy'
     | '/proposition'
@@ -726,6 +737,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/brand'
     | '/launch-plan'
+    | '/launch-risks'
     | '/notifications-plan'
     | '/privacy-policy'
     | '/proposition'
@@ -792,6 +804,7 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   BrandRoute: typeof BrandRoute
   LaunchPlanRoute: typeof LaunchPlanRoute
+  LaunchRisksRoute: typeof LaunchRisksRoute
   NotificationsPlanRoute: typeof NotificationsPlanRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   PropositionRoute: typeof PropositionRoute
@@ -858,6 +871,13 @@ declare module '@tanstack/react-router' {
       path: '/launch-plan'
       fullPath: '/launch-plan'
       preLoaderRoute: typeof LaunchPlanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/launch-risks': {
+      id: '/launch-risks'
+      path: '/launch-risks'
+      fullPath: '/launch-risks'
+      preLoaderRoute: typeof LaunchRisksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/notifications-plan': {
@@ -1385,6 +1405,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   BrandRoute: BrandRoute,
   LaunchPlanRoute: LaunchPlanRoute,
+  LaunchRisksRoute: LaunchRisksRoute,
   NotificationsPlanRoute: NotificationsPlanRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   PropositionRoute: PropositionRoute,

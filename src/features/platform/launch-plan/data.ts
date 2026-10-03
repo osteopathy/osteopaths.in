@@ -275,7 +275,7 @@ export const TASKS: Task[] = [
 	task(3, "providers", "must", "Finish the clean-up: all 24 providers ready", "Photo, bio, at least one Offering, weekly hours, a location. This is milestone 1.", { prep: true }),
 	task(3, "content", "must", "Seed the site with content", "Five useful articles or guides from your providers. Today there are 2. Ask 5 providers for a short testimonial each, with written consent to publish it.", { prep: true }),
 	task(3, "social", "must", "Write a four-week content bank of 12 posts and film the first batch", "Use the plan in the Social tab. One 30-minute filming session can give you five pieces.", { prep: true }),
-	task(3, "product", "should", "Decide whether to launch with online payments or pay at the clinic", "Payments are in test mode. Going live needs verification with the payment provider and a tested refund. Pay-at-clinic is safe for launch.", { prep: true }),
+	task(4, "product", "should", "Decide whether to launch with online payments or pay at the clinic", "Payments are in test mode. Going live needs verification with the payment provider and a tested refund. Pay-at-clinic is safe for launch.", {}),
 	task(3, "launch", "must", "Hold the milestone 1 review", "Go through every criterion. Anything missing becomes a task for week 4.", { prep: true }),
 
 	// ------------------------------------------------------------ week 4
@@ -365,6 +365,17 @@ export const TASKS: Task[] = [
 	task(15, "launch", "must", "Choose the next city and the next 15 weeks", "Plan it the same way, using the numbers you now have.", {}),
 	task(15, "social", "should", "Publish the launch story", "A post and a short video thanking providers and early patients, with the first results.", {}),
 ];
+
+// Added after the first version, from the launch risks page. They are appended so the ids of the tasks above stay the same
+// and anything already ticked in a browser still points at the right task.
+TASKS.push(
+	task(1, "trust", "must", "Decide which kinds of provider you will list at launch", "Read the launch risks page at /launch-risks. Medical doctors face the strictest advertising rules and the medical council does not favour aggregators. Osteopathy has no national register, and acupuncture is narrowly allowed. Choose, in writing, which professions you accept at launch and which you wait on.", { prep: true }),
+	task(2, "trust", "must", "Write the provider agreement and patient terms with a lawyer", "Provider terms: accurate details, valid registration, permission from any employer, consent for testimonials, no medicines or product sales, removal rights and an indemnity. Patient terms: your role as a listing and booking platform, cancellations and refunds, and how to complain.", { prep: true }),
+	task(3, "trust", "must", "Add consent and content rules to the testimonials editor", "A tick that the provider holds the patient's written consent, a plain list of what is not allowed (cure or guarantee claims, named diseases, before and after), and a review step before a new testimonial goes public.", { prep: true }),
+	task(3, "trust", "must", "Publish a complaints contact and a takedown process", "One named person, one address, and a written process: pause a profile the same day, tell the provider, keep a log. Ask your lawyer for the exact response times the technology rules require.", { prep: true }),
+	task(3, "trust", "must", "Write what \"verified\" means on the site", "Say only what you did, for example: a reviewer saw this qualification certificate on this date. Never say licensed or registered unless you have seen a registration and name it.", { prep: true }),
+	task(3, "trust", "should", "Send the lawyer the questions from the launch risks page", "The page copies every open question, highest risk first, with your notes. Book the conversation early, because some answers (acupuncture by state, doctors, testimonials) decide who you can list.", { prep: true }),
+);
 
 export const PREP_CATEGORIES: Category[] = ["product", "trust", "ops", "analytics", "brand", "content", "providers", "launch"];
 

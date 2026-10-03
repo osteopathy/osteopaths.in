@@ -6,6 +6,7 @@ export const READY_CHECKLIST = [
 	"Weekly hours set, and a location with a real address",
 	"Qualification evidence uploaded and accepted by a reviewer",
 	"Verified phone number, and a contact number patients can use",
+	"Confirmed they have checked their employment contract and their professional council's rules",
 	"Profile is public",
 ];
 

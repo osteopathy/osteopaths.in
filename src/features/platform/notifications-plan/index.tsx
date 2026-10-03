@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
 import { NOTIFICATIONS, VARIABLE_EXAMPLES, fillExamples, type Audience, type Notification, type Readiness, type Tier } from "./data";
+import { NOTES_STORAGE_KEY, VIEW_STORAGE_KEY, MAX_NOTE_LENGTH, defaultView, normalizeNotes, normalizeView, withNote, type Notes, type View } from "./storage";
 import {
 	countsFor,
 	defaultSelection,
@@ -38,17 +39,18 @@ const READINESS: Record<Readiness, { label: string; className: string }> = {
 	conditional: { label: "Only if payments are on", className: "bg-sky-500/15 text-sky-800 dark:text-sky-300" },
 };
 
-function loadSelection(): Selection {
+/** Reads one saved value from this browser, or null when there is none or storage is blocked. */
+function readSaved(key: string): unknown {
 	try {
-		return normalizeSelection(JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null"));
+		return JSON.parse(window.localStorage.getItem(key) ?? "null");
 	} catch {
-		return defaultSelection();
+		return null;
 	}
 }
 
-function saveSelection(selection: Selection) {
+function writeSaved(key: string, value: unknown) {
 	try {
-		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(selection));
+		window.localStorage.setItem(key, JSON.stringify(value));
 	} catch {
 		// storage can be blocked (private window); the page still works for this visit
 	}
@@ -93,6 +95,8 @@ function NotificationCard({
 	onChoice,
 	onCopy,
 	copied,
+	note,
+	onNote,
 }: {
 	notification: Notification;
 	choice: Choice;
@@ -102,6 +106,8 @@ function NotificationCard({
 	onChoice: (patch: Partial<Choice>) => void;
 	onCopy: (key: string, text: string) => void;
 	copied: string | null;
+	note: string;
+	onNote: (text: string) => void;
 }) {
 	const readiness = READINESS[notification.readiness];
 	const whatsappKey = `${notification.id}:whatsapp`;
@@ -114,6 +120,7 @@ function NotificationCard({
 					<p className="mt-1 text-sm text-muted-foreground">{notification.trigger}</p>
 				</div>
 				<div className="flex flex-wrap gap-1.5">
+					{note ? <Badge variant="secondary">Has notes</Badge> : null}
 					<Badge variant="outline">{TIER_LABELS[notification.tier]}</Badge>
 					<Badge variant="secondary" className={readiness.className}>{readiness.label}</Badge>
 				</div>
@@ -160,6 +167,19 @@ function NotificationCard({
 						</Button>
 					</section>
 				</div>
+				<div className="mt-3">
+					<label htmlFor={`note-${notification.id}`} className="text-sm font-medium">
+						Your notes
+					</label>
+					<textarea
+						id={`note-${notification.id}`}
+						className="mt-1 min-h-16 w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+						placeholder="Anything to change, check or decide. Saved in this browser and included in the JSON export."
+						maxLength={MAX_NOTE_LENGTH}
+						value={note}
+						onChange={(event) => onNote(event.target.value)}
+					/>
+				</div>
 				<dl className="mt-3 space-y-1 text-sm">
 					<div className="flex flex-wrap gap-x-2">
 						<dt className="font-medium">Where it fires:</dt>
@@ -185,21 +205,30 @@ function NotificationCard({
 export function NotificationsPlanPage() {
 	const [selection, setSelection] = useState<Selection>(() => defaultSelection());
 	const [loaded, setLoaded] = useState(false);
-	const [audience, setAudience] = useState<Audience | "all">("all");
-	const [onlyIncluded, setOnlyIncluded] = useState(false);
-	const [examples, setExamples] = useState(true);
-	const [openCards, setOpenCards] = useState<Record<string, boolean>>({});
+	const [view, setView] = useState<View>(() => defaultView());
+	const [notes, setNotes] = useState<Notes>({});
 	const [copied, setCopied] = useState<string | null>(null);
+	const { audience, onlyIncluded, examples, open: openCards } = view;
 
-	// Read the saved choices after the page is on screen, so the server and browser render the same first.
+	// Read what was saved after the page is on screen, so the server and browser render the same first.
 	useEffect(() => {
-		setSelection(loadSelection());
+		setSelection(normalizeSelection(readSaved(STORAGE_KEY)));
+		setView(normalizeView(readSaved(VIEW_STORAGE_KEY)));
+		setNotes(normalizeNotes(readSaved(NOTES_STORAGE_KEY)));
 		setLoaded(true);
 	}, []);
 
 	useEffect(() => {
-		if (loaded) saveSelection(selection);
+		if (loaded) writeSaved(STORAGE_KEY, selection);
 	}, [loaded, selection]);
+
+	useEffect(() => {
+		if (loaded) writeSaved(VIEW_STORAGE_KEY, view);
+	}, [loaded, view]);
+
+	useEffect(() => {
+		if (loaded) writeSaved(NOTES_STORAGE_KEY, notes);
+	}, [loaded, notes]);
 
 	useEffect(() => {
 		if (!copied) return;
@@ -230,7 +259,7 @@ export function NotificationsPlanPage() {
 	}
 
 	function download() {
-		const blob = new Blob([jsonExport(selection)], { type: "application/json" });
+		const blob = new Blob([jsonExport(selection, notes)], { type: "application/json" });
 		const url = URL.createObjectURL(blob);
 		const link = document.createElement("a");
 		link.href = url;
@@ -261,23 +290,23 @@ export function NotificationsPlanPage() {
 				<div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-3">
 					<div className="flex flex-wrap items-center gap-2" role="group" aria-label="Show messages for">
 						{AUDIENCES.map((item) => (
-							<Button key={item.value} type="button" size="sm" variant={audience === item.value ? "default" : "outline"} onClick={() => setAudience(item.value)}>
+							<Button key={item.value} type="button" size="sm" variant={audience === item.value ? "default" : "outline"} onClick={() => setView((previous) => ({ ...previous, audience: item.value }))}>
 								{item.label}
 							</Button>
 						))}
 						<span className="mx-1 hidden h-5 w-px bg-border sm:block" />
-						<ChannelToggle label="Only the first release" checked={onlyIncluded} onChange={setOnlyIncluded} />
-						<ChannelToggle label="Show example values" checked={examples} onChange={setExamples} />
+						<ChannelToggle label="Only the first release" checked={onlyIncluded} onChange={(value) => setView((previous) => ({ ...previous, onlyIncluded: value }))} />
+						<ChannelToggle label="Show example values" checked={examples} onChange={(value) => setView((previous) => ({ ...previous, examples: value }))} />
 					</div>
 					<div className="flex flex-wrap items-center justify-between gap-2 text-sm">
 						<p aria-live="polite">
 							<strong>{counts.included}</strong> in the first release · <strong>{counts.whatsapp}</strong> WhatsApp · <strong>{counts.email}</strong> email
 						</p>
 						<div className="flex flex-wrap gap-2">
-							<Button type="button" size="sm" variant="outline" onClick={() => setOpenCards(Object.fromEntries(visible.map((n) => [n.id, true])))}>
+							<Button type="button" size="sm" variant="outline" onClick={() => setView((previous) => ({ ...previous, open: Object.fromEntries(visible.map((n) => [n.id, true])) }))}>
 								Expand all
 							</Button>
-							<Button type="button" size="sm" variant="outline" onClick={() => setOpenCards({})}>
+							<Button type="button" size="sm" variant="outline" onClick={() => setView((previous) => ({ ...previous, open: {} }))}>
 								Collapse all
 							</Button>
 							<Button type="button" size="sm" variant="outline" onClick={() => setSelection(defaultSelection())}>
@@ -305,7 +334,16 @@ export function NotificationsPlanPage() {
 										choice={selection[notification.id]}
 										examples={examples}
 										open={Boolean(openCards[notification.id])}
-										onOpenChange={(open) => setOpenCards((previous) => ({ ...previous, [notification.id]: open }))}
+										onOpenChange={(open) =>
+											setView((previous) => {
+												const next = { ...previous.open };
+												if (open) next[notification.id] = true;
+												else delete next[notification.id];
+												return { ...previous, open: next };
+											})
+										}
+										note={notes[notification.id] ?? ""}
+										onNote={(text) => setNotes((previous) => withNote(previous, notification.id, text))}
 										onChoice={(patch) => setChoice(notification.id, patch)}
 										onCopy={copy}
 										copied={copied}

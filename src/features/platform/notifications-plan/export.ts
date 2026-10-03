@@ -1,4 +1,5 @@
 import { NOTIFICATIONS, type Notification } from "./data";
+import type { Notes } from "./storage";
 
 /** What the reader has chosen for one notification. */
 export type Choice = { included: boolean; whatsapp: boolean; email: boolean };
@@ -53,8 +54,8 @@ export function emailExport(selection: Selection, notifications: Notification[] 
 		.join("\n\n---\n\n");
 }
 
-/** Everything an implementer needs, as JSON: only what is included, and only the channels switched on. */
-export function jsonExport(selection: Selection, notifications: Notification[] = NOTIFICATIONS): string {
+/** Everything an implementer needs, as JSON: only what is included, and only the channels switched on, with any notes written about each. */
+export function jsonExport(selection: Selection, notes: Notes = {}, notifications: Notification[] = NOTIFICATIONS): string {
 	const items = notifications
 		.filter((n) => selection[n.id]?.included && (selection[n.id].whatsapp || selection[n.id].email))
 		.map((n) => ({
@@ -65,6 +66,7 @@ export function jsonExport(selection: Selection, notifications: Notification[] =
 			readiness: n.readiness,
 			implementation: n.implementation,
 			variables: n.variables,
+			...(notes[n.id] ? { notes: notes[n.id] } : {}),
 			...(selection[n.id].whatsapp ? { whatsapp: n.whatsapp } : {}),
 			...(selection[n.id].email ? { email: n.email } : {}),
 		}));

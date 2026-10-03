@@ -56,4 +56,13 @@ describe("exports", () => {
 		expect(whatsappExport(selection)).toBe("");
 		expect(JSON.parse(jsonExport(selection))).toEqual([]);
 	});
+
+	it("includes the notes written about a message in the JSON, and only for included messages", () => {
+		const selection = defaultSelection();
+		const notes = { "patient-booking-confirmed": "Add the clinic map link.", "patient-no-show": "Not in release 1." };
+		const parsed = JSON.parse(jsonExport(selection, notes)) as Array<Record<string, unknown>>;
+		expect(parsed.find((entry) => entry.id === "patient-booking-confirmed")?.notes).toBe("Add the clinic map link.");
+		expect(parsed.find((entry) => entry.id === "patient-no-show")).toBeUndefined();
+		expect(parsed.find((entry) => entry.id === "patient-request-received")).not.toHaveProperty("notes");
+	});
 });

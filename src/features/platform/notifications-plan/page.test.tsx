@@ -90,4 +90,39 @@ describe("notifications plan page", () => {
 		expect(screen.queryByRole("heading", { name: "Marked as a no-show", level: 3 })).toBeNull();
 		expect(screen.getByRole("heading", { name: "Booking confirmed", level: 3 })).toBeTruthy();
 	});
+
+	it("remembers the filters and view settings after a reload", async () => {
+		const first = render(<NotificationsPlanPage />);
+		fireEvent.click(screen.getByRole("button", { name: "Providers" }));
+		fireEvent.click(screen.getByLabelText("Show example values"));
+		fireEvent.click(screen.getByLabelText("Only the first release"));
+		fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+		await waitFor(() => expect(window.localStorage.getItem("carepath:notifications-plan:view:v1")).toContain("provider"));
+		first.unmount();
+
+		render(<NotificationsPlanPage />);
+		await waitFor(() => expect(screen.queryByRole("heading", { name: "To the patient", level: 2 })).toBeNull());
+		expect(screen.getByRole("heading", { name: "To the provider", level: 2 })).toBeTruthy();
+		expect((screen.getByLabelText("Show example values") as HTMLInputElement).checked).toBe(false);
+		expect((screen.getByLabelText("Only the first release") as HTMLInputElement).checked).toBe(true);
+		expect(screen.getAllByText("{{provider_name}}").length).toBeGreaterThan(0);
+	});
+
+	it("saves a note per message, shows it after a reload, and drops it when emptied", async () => {
+		const first = render(<NotificationsPlanPage />);
+		fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+		const confirmed = within(card("Booking confirmed"));
+		fireEvent.change(confirmed.getByLabelText("Your notes"), { target: { value: "Add the clinic map link." } });
+		expect(confirmed.getByText("Has notes")).toBeTruthy();
+		await waitFor(() => expect(window.localStorage.getItem("carepath:notifications-plan:notes:v1")).toContain("Add the clinic map link."));
+		first.unmount();
+
+		render(<NotificationsPlanPage />);
+		await waitFor(() => expect(within(card("Booking confirmed")).getByText("Has notes")).toBeTruthy());
+		expect(within(card("Marked as a no-show")).queryByText("Has notes")).toBeNull();
+
+		fireEvent.click(screen.getByRole("button", { name: "Expand all" }));
+		fireEvent.change(within(card("Booking confirmed")).getByLabelText("Your notes"), { target: { value: "" } });
+		await waitFor(() => expect(window.localStorage.getItem("carepath:notifications-plan:notes:v1")).toBe("{}"));
+	});
 });

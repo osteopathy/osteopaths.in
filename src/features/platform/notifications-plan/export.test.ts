@@ -65,4 +65,11 @@ describe("exports", () => {
 		expect(parsed.find((entry) => entry.id === "patient-no-show")).toBeUndefined();
 		expect(parsed.find((entry) => entry.id === "patient-request-received")).not.toHaveProperty("notes");
 	});
+
+	it("says in the JSON who each message is about", () => {
+		const parsed = JSON.parse(jsonExport(defaultSelection())) as Array<{ id: string; scope: string }>;
+		expect(parsed.find((entry) => entry.id === "provider-agenda-today" || entry.id === "provider-requests-waiting")?.scope).toBe("person");
+		expect(parsed.find((entry) => entry.id === "admin-application-waiting")?.scope).toBe("service-admins");
+		expect(parsed.every((entry) => typeof entry.scope === "string")).toBe(true);
+	});
 });

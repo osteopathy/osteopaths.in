@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Badge } from "#/components/ui/badge";
 import { Button } from "#/components/ui/button";
-import { NOTIFICATIONS, VARIABLE_EXAMPLES, fillExamples, type Audience, type Notification, type Readiness, type Tier } from "./data";
+import { NOTIFICATIONS, SCOPE_LABELS, VARIABLE_EXAMPLES, fillExamples, type Audience, type Notification, type Readiness, type Tier } from "./data";
 import { NOTES_STORAGE_KEY, VIEW_STORAGE_KEY, MAX_NOTE_LENGTH, defaultView, normalizeNotes, normalizeView, withNote, type Notes, type View } from "./storage";
 import {
 	countsFor,
@@ -121,6 +121,9 @@ function NotificationCard({
 				</div>
 				<div className="flex flex-wrap gap-1.5">
 					{note ? <Badge variant="secondary">Has notes</Badge> : null}
+					<Badge variant="outline" title={SCOPE_LABELS[notification.scope].hint}>
+						{SCOPE_LABELS[notification.scope].label}
+					</Badge>
 					<Badge variant="outline">{TIER_LABELS[notification.tier]}</Badge>
 					<Badge variant="secondary" className={readiness.className}>{readiness.label}</Badge>
 				</div>
@@ -283,6 +286,31 @@ export function NotificationsPlanPage() {
 						which channels each message uses, read or copy the text, then export it for building and for WhatsApp template approval.
 						Your choices are saved in this browser. Nothing here sends a message.
 					</p>
+					<details className="mt-4 max-w-2xl rounded-xl border border-border bg-card p-3 text-sm">
+						<summary className="cursor-pointer font-medium">How this works when a person is in several Services</summary>
+						<ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted-foreground">
+							<li>
+								<strong className="text-foreground">One per Service:</strong> a message about one booking, application or event names the Service, for example
+								"Dr. Rishi Raj Singh (Osteopathy)", so a person in two Services can tell which profile it is about.
+							</li>
+							<li>
+								<strong className="text-foreground">One per person:</strong> the morning agenda, the weekly summary, the unanswered-requests nudge, the Inbox digest and login
+								codes are sent once to the person and list all their Services. They are never sent once per profile.
+							</li>
+							<li>
+								<strong className="text-foreground">Admins:</strong> "new application waiting" goes to the admins of the Service it is for. Feedback and delivery
+								failures go to the platform owners.
+							</li>
+							<li>
+								<strong className="text-foreground">Shared:</strong> WhatsApp templates and the sending number are shared by every Service, so Service-specific wording comes from
+								variables such as the Service name, not from separate templates.
+							</li>
+							<li>
+								<strong className="text-foreground">Open question:</strong> if a person's Services use different time zones, which zone does a one-per-person morning
+								message use? Suggested: the zone of their first appointment that day.
+							</li>
+						</ul>
+					</details>
 				</div>
 			</header>
 

@@ -61,6 +61,7 @@ export function jsonExport(selection: Selection, notes: Notes = {}, notification
 		.map((n) => ({
 			id: n.id,
 			audience: n.audience,
+			scope: n.scope,
 			title: n.title,
 			trigger: n.trigger,
 			readiness: n.readiness,

@@ -26,8 +26,10 @@ export type ProviderLocationSettings = {
 	impactAlerts: { id: string; message: string; appointmentIds: string[]; hasConflicts: boolean; createdAt: Date }[];
 };
 
-export type PracticeLocationInput = Omit<PracticeLocation, "id" | "isPrimary" | "isActive" | "enabledOfferingIds"> & {
+export type PracticeLocationInput = Omit<PracticeLocation, "id" | "isPrimary" | "isActive" | "enabledOfferingIds" | "googleMapLink"> & {
 	id?: string;
+	/** No longer asked for in the form; a saved location may still carry one. */
+	googleMapLink?: string | null;
 	enabledOfferingIds: string[];
 };
 import type { ProviderScheduleWindow } from "#/features/osteopathy/types";

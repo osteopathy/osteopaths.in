@@ -4,8 +4,8 @@ import ThemeToggle from '#/components/ThemeToggle'
 import { visibleServiceBySlugQueryOptions } from '#/features/services/directory.query-options'
 import type { PublicServiceSummary } from '#/features/services/directory.server'
 import { KAAL_GYAN_SLUG, KaalGyanAboutPage } from '#/features/services/kaal-gyan-about-page'
+import { SITE_ORIGIN } from '#/lib/site'
 
-const SITE_ORIGIN = 'https://wellbeing.q1b.dev'
 
 /**
  * The rich "Osteopathy Wiki" essay below (history, historical quotes, NICE

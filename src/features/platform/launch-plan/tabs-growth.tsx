@@ -1,4 +1,5 @@
 import { Badge } from "#/components/ui/badge";
+import { SITE_ORIGIN } from "#/lib/site";
 import { FUNNEL_RATES, TARGETS, TRAFFIC_SOURCES, VISITOR_FUNNEL, expectedBookings, monthlyVisitors, targetsForWeek } from "./data";
 import { DEFAULT_OUTREACH, normalizeOutreach, outreachMath, weekRangeLabel, type OutreachInputs } from "./math";
 import { Card, CopyButton, Stat, type PlanContext } from "./parts";
@@ -31,7 +32,7 @@ function Bar({ value, max, label }: { value: number; max: number; label: string 
 export function TrafficTab({ ctx }: { ctx: PlanContext }) {
 	const last = targetsForWeek(15);
 	const maxVisitors = Math.max(...TARGETS.map((target) => target.weeklyVisitors));
-	const tagExample = "https://wellbeing.q1b.dev/?utm_source=instagram&utm_medium=social&utm_campaign=launch-week";
+	const tagExample = `${SITE_ORIGIN}/?utm_source=instagram&utm_medium=social&utm_campaign=launch-week`;
 	return (
 		<div className="space-y-4">
 			<Card title="Week by week targets" hint={`Visitors build slowly, then faster once providers start sharing. Five thousand visitors in the last four weeks is ${monthlyVisitors(15).toLocaleString("en-IN")} here.`}>

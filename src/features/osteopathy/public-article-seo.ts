@@ -1,6 +1,8 @@
 import type { PublicArticle, PublicArticlePage } from "./public-articles";
 
-export const SITE_ORIGIN = "https://wellbeing.q1b.dev";
+import { SITE_ORIGIN } from "#/lib/site";
+
+export { SITE_ORIGIN };
 
 function truncate(value: string, maxLength: number) {
 	return value.length > maxLength ? `${value.slice(0, maxLength - 1).trimEnd()}…` : value;

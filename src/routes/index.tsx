@@ -1,12 +1,12 @@
 import { ServiceHubPage } from '#/features/services/hub-page'
 import { allProvidersSearchQueryOptions, visibleServicesQueryOptions } from '#/features/services/directory.query-options'
 import { createFileRoute } from '@tanstack/react-router'
+import { SITE_ORIGIN } from '#/lib/site'
 
 // Matches the SITE_ORIGIN convention used for og:image/canonical URLs
 // elsewhere (`__root.tsx`, `$service.tsx`, `sitemap[.]xml.ts`): a build-time
 // constant, not the request's real host, so it needs updating alongside
 // those when this deploys under its real domain.
-const SITE_ORIGIN = 'https://wellbeing.q1b.dev'
 const HOME_TITLE = 'Find a Service Provider Near You | Carepath'
 const HOME_DESCRIPTION = 'Browse every service on the platform and step into the directory that fits what you need.'
 

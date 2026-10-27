@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { getPublicOsteopathUsernames } from "#/features/osteopathy/directory.server";
 import { getPublicArticleSitemapEntries } from "#/features/osteopathy/public-articles.server";
+import { SITE_ORIGIN } from "#/lib/site";
 
-const SITE_ORIGIN = "https://wellbeing.q1b.dev";
 
 function escapeXml(value: string): string {
 	return value

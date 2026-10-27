@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { createAppointment, findAppointmentClient, getAppointmentDefaultRange, getAppointmentEditorOptions, getAvailableAppointmentTimes, listAppointmentImpactAlerts, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
+import { createAppointment, findAppointmentClient, getAppointmentDefaultRange, getAppointmentEditorOptions, getAvailableAppointmentDates, getAvailableAppointmentTimes, listAppointmentImpactAlerts, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
 import { createAppointmentSchema, editAppointmentSchema } from "./form";
 import { withServiceSlug } from "../with-service-slug";
 
@@ -69,6 +69,18 @@ export const availableAppointmentTimesFn = createServerFn({ method: "GET" })
 	.handler(async ({ data }) => {
 		const { service, ...input } = data;
 		return getAvailableAppointmentTimes(getRequest().headers, service, input);
+	});
+
+export const availableAppointmentDatesFn = createServerFn({ method: "GET" })
+	.validator(z.object({
+		service: serviceSlugSchema,
+		offeringId: z.string().trim().optional(),
+		locationId: z.string().trim().optional(),
+		appointmentId: z.string().trim().optional(),
+	}))
+	.handler(async ({ data }) => {
+		const { service, ...input } = data;
+		return getAvailableAppointmentDates(getRequest().headers, service, input);
 	});
 
 export const listAppointmentImpactAlertsFn = createServerFn({ method: "GET" })

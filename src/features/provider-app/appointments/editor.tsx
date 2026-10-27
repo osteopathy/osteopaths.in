@@ -4,13 +4,14 @@ import { useServerFn } from "@tanstack/react-start";
 import Form from "#/components/form";
 import { useFormServerMutation } from "#/components/form/use-form-server-mutation";
 import { Button } from "#/components/ui/button";
-import { appointmentEditorOptionsFn, availableAppointmentTimesFn, createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
+import { appointmentEditorOptionsFn, availableAppointmentDatesFn, createAppointmentFn, findAppointmentClientFn, rescheduleAppointmentFn } from "./functions";
 import { createAppointmentFields, editAppointmentFields, type CreateAppointmentFormValues, type EditAppointmentFormValues } from "./form";
 import { providerAppQueryKeys } from "../query-options";
 import type { ClientRecord } from "../clients/server";
 import type { AppointmentEditorOptions, AppointmentRecord } from "./server";
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 import { calendarDateInZone } from "#/features/osteopathy/calendar-date";
+import type { AppointmentDateOption } from "./appointment-dates";
 import { DEFAULT_APPOINTMENT_MINUTES, eligibleAppointmentOfferings } from "./offering-selection";
 import { useProviderServiceParam } from "../use-provider-service-param";
 
@@ -35,7 +36,7 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 	const [debouncedPhone, setDebouncedPhone] = useState("");
 	const lookupClient = useServerFn(findAppointmentClientFn);
 	const loadEditorOptions = useServerFn(appointmentEditorOptionsFn);
-	const loadAvailableTimes = useServerFn(availableAppointmentTimesFn);
+	const loadAvailableDates = useServerFn(availableAppointmentDatesFn);
 	const createAppointment = useFormServerMutation(createAppointmentFn, {
 		onSuccess: async () => {
 			await queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.appointments });
@@ -70,19 +71,19 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 	const dateValue = pickedDate ?? initialDate;
 	const [selectedOfferingId, setSelectedOfferingId] = useState(appointment?.offeringId ?? "none");
 	const needsLocation = options?.locationMode === "multiple";
-	const canListTimes = Boolean(dateValue) && selectedOfferingId !== "none" && (!needsLocation || selectedLocationId !== "none");
-	const { data: availableTimes, isFetching: isLoadingTimes } = useQuery({
-		queryKey: ["provider-app", "appointment-times", dateValue, selectedOfferingId, needsLocation ? selectedLocationId : "single", appointment?.id],
-		queryFn: () => loadAvailableTimes({
+	const canListDates = selectedOfferingId !== "none" && (!needsLocation || selectedLocationId !== "none");
+	// The days that have open times for this Offering and location, as on the public booking page.
+	const { data: availableDates, isFetching: isLoadingDates } = useQuery({
+		queryKey: ["provider-app", "appointment-dates", selectedOfferingId, needsLocation ? selectedLocationId : "single", appointment?.id],
+		queryFn: () => loadAvailableDates({
 			data: {
 				service,
-				date: dateValue,
 				offeringId: selectedOfferingId,
 				locationId: needsLocation ? selectedLocationId : undefined,
 				appointmentId: appointment?.id,
 			},
-		}) as Promise<string[]>,
-		enabled: canListTimes,
+		}) as Promise<AppointmentDateOption[]>,
+		enabled: canListDates,
 	});
 	const fields = useMemo(() => {
 		const locationItems = [{ value: "none", label: "Select a location" }, ...(options?.locations ?? []).map((location) => ({ value: location.id, label: location.name }))];
@@ -120,14 +121,21 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 				},
 			},
 		} as unknown as typeof fieldsWithOptions;
-		const timeItems = !canListTimes
-			? [{ value: "", label: "Choose a date and Offering first" }]
-			: isLoadingTimes && !availableTimes
-				? [{ value: "", label: "Loading open times..." }]
-				: availableTimes?.length
-					? [{ value: "", label: "Choose a start time" }, ...availableTimes.map((time) => ({ value: time, label: time }))]
-					: [{ value: "", label: "No open times on this day" }];
-		const fieldsWithTimes = updateFormFields(fieldsWithDuration, ["startAt"], "items", timeItems);
+		const dateItems = !canListDates
+			? [{ value: "", label: selectedOfferingId === "none" ? "Choose an Offering first" : "Choose a Practice location first" }]
+			: isLoadingDates && !availableDates
+				? [{ value: "", label: "Loading open dates..." }]
+				: availableDates?.length
+					? [{ value: "", label: "Choose a date" }, ...availableDates.map((date) => ({ value: date.value, label: date.label }))]
+					: [{ value: "", label: "No open dates. Check your hours in Availability" }];
+		const times = availableDates?.find((date) => date.value === dateValue)?.times;
+		const timeItems = !dateValue || !canListDates
+			? [{ value: "", label: "Choose a date first" }]
+			: times?.length
+				? [{ value: "", label: "Choose a start time" }, ...times.map((time) => ({ value: time, label: time }))]
+				: [{ value: "", label: "No open times on this day" }];
+		const fieldsWithDates = updateFormFields(fieldsWithDuration, ["date"], "items", dateItems);
+		const fieldsWithTimes = updateFormFields(fieldsWithDates, ["startAt"], "items", timeItems);
 		return mode === "edit"
 			? addDefaultValues(fieldsWithTimes, {
 				appointmentId: appointment?.id ?? "",
@@ -140,7 +148,7 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 			: knownClient
 				? addDefaultValues(fieldsWithTimes, { phone: knownClient.phone ?? "", name: knownClient.name, email: knownClient.email ?? "" })
 				: fieldsWithTimes;
-	}, [appointment, knownClient, availableTimes, canListTimes, initialDate, isLoadingTimes, mode, options, selectedLocationId]);
+	}, [appointment, knownClient, availableDates, canListDates, dateValue, initialDate, isLoadingDates, mode, options, selectedLocationId]);
 
 	async function handleSubmit(data: unknown) {
 		if (mode === "edit") {

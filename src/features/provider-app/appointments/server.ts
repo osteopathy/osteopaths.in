@@ -8,6 +8,8 @@ import {
 	serviceProviderOfferingTable,
 	serviceProviderPracticeLocationTable,
 	serviceProviderTable,
+	serviceProviderWeeklyHoursTable,
+	serviceProviderDateWiseScheduleTable,
 } from "#/db/schema";
 import {
 	BookingPolicyError,
@@ -19,9 +21,11 @@ import {
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
 import { listAvailableStartTimes } from "./available-times";
+import { listAvailableDates, withCurrentSlot, type AppointmentDateOption } from "./appointment-dates";
 import { appointmentListRange, defaultAppointmentRange, INACTIVE_STATUSES } from "./appointment-list";
 import { parseAppointmentTime } from "./appointment-time";
 import { resolveAppointmentEnd } from "./offering-selection";
+import { calendarDateInZone } from "#/features/osteopathy/calendar-date";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
 import { availabilityIntervals } from "#/features/osteopathy/public-booking.server";
 import { requireOsteopathyProvider } from "../provider-access.server";
@@ -715,6 +719,71 @@ export async function getAvailableAppointmentTimes(
 		appointments: appointments.filter((appointment) => appointment.id !== input.appointmentId),
 		policy,
 	});
+}
+
+/** How far ahead the date list reaches when the provider sets no limit. */
+const DEFAULT_DAYS_AHEAD = 60;
+
+/**
+ * The days an Appointment can be added on, each with its open start times, for
+ * an Offering and Practice location. Built from the same hours, notice, buffers
+ * and bookings as the public booking page, so a day shows here when it shows there.
+ */
+export async function getAvailableAppointmentDates(
+	headers: Headers,
+	serviceSlug: string,
+	input: { offeringId?: string; locationId?: string; appointmentId?: string },
+): Promise<AppointmentDateOption[]> {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
+	if (!input.offeringId) return [];
+
+	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
+	if (!provider) throw new Error("Provider not found.");
+	if (provider.appointmentLocationMode === "multiple" && !input.locationId) return [];
+
+	const selection = await resolveAppointmentSelection(db, providerId, provider.appointmentLocationMode, input);
+	if (!selection.offering) return [];
+
+	const [weeklyWindows, dateOverrides, appointments, policy] = await Promise.all([
+		db.select({
+			weekday: serviceProviderWeeklyHoursTable.weekday,
+			locationId: serviceProviderWeeklyHoursTable.locationId,
+			start: serviceProviderWeeklyHoursTable.startTime,
+			end: serviceProviderWeeklyHoursTable.endTime,
+		}).from(serviceProviderWeeklyHoursTable).where(eq(serviceProviderWeeklyHoursTable.serviceProviderId, providerId)),
+		db.select({
+			date: serviceProviderDateWiseScheduleTable.date,
+			locationId: serviceProviderDateWiseScheduleTable.locationId,
+			start: serviceProviderDateWiseScheduleTable.startTime,
+			end: serviceProviderDateWiseScheduleTable.endTime,
+			disabled: serviceProviderDateWiseScheduleTable.disabled,
+		}).from(serviceProviderDateWiseScheduleTable).where(eq(serviceProviderDateWiseScheduleTable.serviceProviderId, providerId)),
+		db.query.serviceProviderAppointmentTable.findMany({
+			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			columns: { id: true, startAt: true, endAt: true, status: true },
+		}),
+		withBusyElsewhere(db, provider, bookingPolicyFromProvider(provider)),
+	]);
+
+	const dates = listAvailableDates({
+		timezone: provider.timezone,
+		daysAhead: Math.min(policy.maxAdvanceBookingDays ?? DEFAULT_DAYS_AHEAD, 90),
+		locationId: selection.location.id,
+		locationMode: provider.appointmentLocationMode,
+		weeklyWindows,
+		dateOverrides,
+		durationMinutes: selection.offering.durationMinutes,
+		bufferBeforeMinutes: provider.bufferBeforeMinutes,
+		bufferAfterMinutes: provider.bufferAfterMinutes,
+		appointments: appointments.filter((appointment) => appointment.id !== input.appointmentId),
+		policy,
+	});
+
+	// When editing, the day and time the appointment already has stay choosable.
+	const own = input.appointmentId ? appointments.find((appointment) => appointment.id === input.appointmentId) : undefined;
+	if (!own) return dates;
+	const time = new Intl.DateTimeFormat("en-GB", { timeZone: provider.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(own.startAt);
+	return withCurrentSlot(dates, { date: calendarDateInZone(own.startAt, provider.timezone), time }, provider.timezone);
 }
 
 async function getProviderTimezone(providerId: string) {

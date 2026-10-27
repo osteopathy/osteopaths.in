@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from "#/lib/time-zone";
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { addDefaultValues } from "#/components/form/helpers";
@@ -594,14 +595,8 @@ export function createAvailabilityFields(
 			type: "native-select",
 			label: "Timezone",
 			required: true,
-			defaultValue: profile.timezone,
-			items: () => {
-				try {
-					return Intl.supportedValuesOf("timeZone").map((timezone) => ({ value: timezone, label: timezone }));
-				} catch {
-					return [{ value: "Asia/Kolkata", label: "Asia/Kolkata" }, { value: "UTC", label: "UTC" }];
-				}
-			},
+			defaultValue: profile.timezone || DEFAULT_TIME_ZONE,
+			items: () => timeZoneOptions(),
 		},
 		maxAdvanceBookingDays: {
 			type: "number",

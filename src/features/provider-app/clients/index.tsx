@@ -15,7 +15,7 @@ import {
 } from "#/components/ui/alert-dialog";
 import { Button, buttonVariants } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "#/components/ui/native-select";
 import { ClientEditor } from "./editor";
 import { ClientStatusPill } from "./client-status-pill";
 import type { ClientRecord } from "./server";
@@ -89,15 +89,12 @@ export function ClientsPage() {
 				) : null}
 				<div className="mt-4 grid gap-3 sm:grid-cols-[1.5fr_180px]">
 					<Input placeholder="Search by name or phone" value={search} onChange={(event) => setSearch(event.target.value)} />
-					<Select value={statusFilter} onValueChange={(value) => setStatusFilter(value as ClientStatusFilter)}>
-						<SelectTrigger><SelectValue placeholder="All statuses" /></SelectTrigger>
-						<SelectContent>
-							<SelectItem value="all">All</SelectItem>
-							<SelectItem value="active">Active</SelectItem>
-							<SelectItem value="archived">Archived</SelectItem>
-							<SelectItem value="blocked">Blocked</SelectItem>
-						</SelectContent>
-					</Select>
+					<NativeSelect className="w-full" aria-label="Status" value={statusFilter} onChange={(event) => setStatusFilter(event.currentTarget.value as ClientStatusFilter)}>
+						<NativeSelectOption value="all">All statuses</NativeSelectOption>
+						<NativeSelectOption value="active">Active</NativeSelectOption>
+						<NativeSelectOption value="archived">Archived</NativeSelectOption>
+						<NativeSelectOption value="blocked">Blocked</NativeSelectOption>
+					</NativeSelect>
 				</div>
 			</section>
 

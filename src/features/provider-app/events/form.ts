@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "#/lib/time-zone";
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 
@@ -17,7 +18,7 @@ const eventBaseFields = {
 			endsAt: { type: "calendar-date", label: "Ends", required: true },
 		},
 	},
-	timezone: { type: "text", label: "Timezone", required: true, defaultValue: "Asia/Kolkata" },
+	timezone: { type: "text", label: "Timezone", required: true, defaultValue: DEFAULT_TIME_ZONE },
 	venueName: { type: "text", label: "Venue name" },
 	virtualMeetingLink: { type: "text", label: "Virtual meeting link" },
 	maxCapacity: { type: "number", label: "Maximum capacity" },

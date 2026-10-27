@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "#/lib/time-zone";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -5,8 +6,8 @@ import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay
 import { Button } from "#/components/ui/button";
 import { Checkbox } from "#/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#/components/ui/dialog";
+import { NativeSelect, NativeSelectOption } from "#/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { AppointmentEditor } from "../appointments/editor";
 import { appointmentMinutes, formatAppointmentTimeRange, groupAppointmentsByDay } from "../appointments/appointment-list";
 import { AppointmentStatusPill } from "../appointments/status-pill";
@@ -27,7 +28,7 @@ const views: Array<{ value: ClientAppointmentView; label: string }> = [
 
 export function ClientDetailPage({ clientId }: { clientId: string }) {
 	const providerTimezone = useProviderTimezone();
-	const zone = providerTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
+	const zone = providerTimezone || DEFAULT_TIME_ZONE;
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const service = useProviderServiceParam();
@@ -202,10 +203,9 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 				<div className="flex flex-wrap items-center justify-between gap-3">
 					<div><h2 className="font-semibold">Appointments</h2><p className="text-sm text-muted-foreground">Add an appointment for this client, or open Appointments to change one.</p></div>
 					{client ? <Button type="button" onClick={() => setAddingAppointment(true)}>Add appointment</Button> : null}
-					<Select value={view} onValueChange={(value) => setView(value as ClientAppointmentView)}>
-						<SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
-						<SelectContent>{views.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
-					</Select>
+					<NativeSelect className="w-40" aria-label="Show appointments" value={view} onChange={(event) => setView(event.currentTarget.value as ClientAppointmentView)}>
+						{views.map((item) => <NativeSelectOption key={item.value} value={item.value}>{item.label}</NativeSelectOption>)}
+					</NativeSelect>
 				</div>
 				{appointmentsQuery.isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading {view} appointments...</p> : null}
 				{appointmentsQuery.isFetching && !appointmentsQuery.isLoading ? <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">Updating appointments...</p> : null}
@@ -258,10 +258,10 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 						<DialogDescription>Choose a provider-owned target, review every difference, acknowledge one-sided data, and confirm the target as canonical. Nothing changes until you confirm.</DialogDescription>
 					</DialogHeader>
 					{targetsQuery.isLoading ? <p role="status" aria-live="polite">Loading eligible clients...</p> : (
-						<Select value={targetId} onValueChange={(value) => selectMergeTarget(value ?? "")}>
-							<SelectTrigger><SelectValue placeholder="Choose target client" /></SelectTrigger>
-							<SelectContent>{targetOptions.map((target) => <SelectItem key={target.id} value={target.id}>{target.name}</SelectItem>)}</SelectContent>
-						</Select>
+						<NativeSelect className="w-full" aria-label="Target client" value={targetId} onChange={(event) => selectMergeTarget(event.currentTarget.value)}>
+							<NativeSelectOption value="" disabled>Choose target client</NativeSelectOption>
+							{targetOptions.map((target) => <NativeSelectOption key={target.id} value={target.id}>{target.name}</NativeSelectOption>)}
+						</NativeSelect>
 					)}
 					{previewQuery.isLoading ? <p role="status" aria-live="polite">Preparing comparison...</p> : null}
 					{preview ? (

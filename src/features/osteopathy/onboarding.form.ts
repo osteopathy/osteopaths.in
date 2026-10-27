@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE, timeZoneOptions } from "#/lib/time-zone";
 import type { FieldRecord, FieldType } from "#/components/form/config";
 import { fetchCities, fetchCountries, fetchStates } from "#/lib/geo";
 import { defineForm } from "#/components/form/schema";
@@ -321,20 +322,8 @@ export const onboardingFields = {
 	timezone: {
 		type: 'native-select',
 		label: "Time zone",
-		items: () => {
-			try {
-				return Intl.supportedValuesOf('timeZone').map(timeZone => ({ value: timeZone, label: timeZone }))
-			} catch {
-				return [{ value: 'Asia/Kolkata', label: 'Asia/Kolkata' }, { value: 'UTC', label: 'UTC' }];
-			}
-		},
-		defaultValue: () => {
-			try {
-				return Intl.DateTimeFormat().resolvedOptions().timeZone;
-			} catch {
-				return 'Asia/Kolkata';
-			}
-		}
+		items: () => timeZoneOptions(),
+		defaultValue: DEFAULT_TIME_ZONE,
 	},
 	weekly: {
 		type: 'fieldset',

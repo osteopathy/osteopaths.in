@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "#/lib/time-zone";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "#/db";
 import { eventOrganizerTable, eventTable } from "#/db/schema";
@@ -42,7 +43,7 @@ function normalizeEventInput(input: EventInput) {
 		format: input.format,
 		startsAt: new Date(input.startsAt),
 		endsAt: new Date(input.endsAt),
-		timezone: input.timezone?.trim() || "Asia/Kolkata",
+		timezone: input.timezone?.trim() || DEFAULT_TIME_ZONE,
 		venueName: input.venueName?.trim() || null,
 		virtualMeetingLink: input.virtualMeetingLink?.trim() || null,
 		maxCapacity: input.maxCapacity == null || !Number.isFinite(input.maxCapacity) ? null : input.maxCapacity,

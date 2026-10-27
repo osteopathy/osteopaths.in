@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "#/lib/time-zone";
 import { asc, eq } from "drizzle-orm";
 import { calendarDateInZone, endOfDayInZone, isCalendarDate } from "#/features/osteopathy/calendar-date";
 import { requireOsteopathyProvider } from "../provider-access.server";
@@ -37,7 +38,7 @@ function toTimestampRequired(value: Date | number): number {
 async function getProviderTimezone(providerId: string): Promise<string> {
 	const [{ db }, { serviceProviderTable }] = await Promise.all([import("#/db"), import("#/db/schema")]);
 	const row = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId), columns: { timezone: true } });
-	return row?.timezone ?? "Asia/Kolkata";
+	return row?.timezone ?? DEFAULT_TIME_ZONE;
 }
 
 function expiryDay(value: Date | number | null, timezone: string): string | null {

@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "#/lib/time-zone";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "#/db";
 import {
@@ -500,7 +501,7 @@ export async function createServiceProviderProfile(
 		// Payment opt-in is deliberately a post-onboarding provider decision.
 		bookingPaymentMode: "none",
 		isPaymentCollectionEnabled: false,
-		timezone: input.timezone || "Asia/Kolkata",
+		timezone: input.timezone || DEFAULT_TIME_ZONE,
 		bufferBeforeMinutes: input.bufferBeforeMinutes,
 		bufferAfterMinutes: input.bufferAfterMinutes,
 		opensAt,

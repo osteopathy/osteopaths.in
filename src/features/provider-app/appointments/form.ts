@@ -26,7 +26,15 @@ const durationField = {
 	defaultValue: "30",
 } satisfies FieldType;
 
-const dateField = { type: "calendar-date", label: "Date", required: true } satisfies FieldType;
+// The bookable days are filled in by the editor once the Offering (and location) are chosen, as on the public booking page.
+const dateField = {
+	type: "native-select",
+	label: "Date",
+	required: true,
+	validator: (value) => Boolean(value) || "Choose a date.",
+	items: [{ value: "", label: "Choose an Offering first" }],
+	defaultValue: "",
+} satisfies FieldType;
 
 // The open times are filled in by the editor once the date and Offering are chosen.
 const startAtField = {

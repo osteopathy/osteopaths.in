@@ -1,3 +1,4 @@
+import { DEFAULT_TIME_ZONE } from "#/lib/time-zone";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -8,7 +9,7 @@ import type { DateRangeValue } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { ResponsiveFormOverlay } from "#/components/form/responsive-form-overlay";
 import { Button, buttonVariants } from "#/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
+import { NativeSelect, NativeSelectOption } from "#/components/ui/native-select";
 import { appointmentDefaultRangeQueryOptions } from "../query-options";
 import { useAppointments } from "./use-appointments";
 import { appointmentMinutes, emptyAppointmentsMessage, formatAppointmentTimeRange, groupAppointmentsByDay } from "./appointment-list";
@@ -51,7 +52,7 @@ const formatFilterDate = (value?: Date) => {
 };
 
 export function AppointmentsPage() {
-	const providerTimezone = useProviderTimezone() || Intl.DateTimeFormat().resolvedOptions().timeZone;
+	const providerTimezone = useProviderTimezone() || DEFAULT_TIME_ZONE;
 	const service = useProviderServiceParam();
 	const { data: session } = authClient.useSession();
 	// null until the provider picks a range; until then the filter shows today through the last booked day.
@@ -126,10 +127,9 @@ export function AppointmentsPage() {
 						</Form>
 					) : <div className="h-12 animate-pulse rounded-lg bg-muted" aria-label="Loading date range" />}
 					<label className="space-y-1 text-sm font-medium">Status
-						<Select value={status} onValueChange={(value) => setStatus(value as AppointmentStatus | "all")} items={STATUS_OPTIONS}>
-							<SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
-							<SelectContent>{STATUS_OPTIONS.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
-						</Select>
+						<NativeSelect className="w-full" value={status} onChange={(event) => setStatus(event.currentTarget.value as AppointmentStatus | "all")}>
+							{STATUS_OPTIONS.map((option) => <NativeSelectOption key={option.value} value={option.value}>{option.label}</NativeSelectOption>)}
+						</NativeSelect>
 					</label>
 				</div>
 			</section>

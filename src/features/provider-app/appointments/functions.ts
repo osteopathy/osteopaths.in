@@ -77,6 +77,8 @@ export const availableAppointmentDatesFn = createServerFn({ method: "GET" })
 		offeringId: z.string().trim().optional(),
 		locationId: z.string().trim().optional(),
 		appointmentId: z.string().trim().optional(),
+		durationMinutes: z.number().int().positive().max(480).optional(),
+		pages: z.number().int().min(1).max(7).optional(),
 	}))
 	.handler(async ({ data }) => {
 		const { service, ...input } = data;

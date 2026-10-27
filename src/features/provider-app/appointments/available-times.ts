@@ -41,43 +41,46 @@ export function listAvailableStartTimes(input: {
 
 	// Each interval's edges as instants, read once for the day. Turning a local time into an
 	// instant is slow, so it is done for the edges and not for every start time between them.
-	const edges: Array<{ interval: { start: string; end: string }; start: number; end: number }> = [];
-	for (const interval of input.intervals) {
+	// An edge that cannot be read (a time that does not exist, or occurs twice, on a clock-change
+	// day) is left empty and that interval is read start time by start time instead.
+	const edges = input.intervals.map((interval) => {
 		try {
-			edges.push({
+			return {
 				interval,
 				start: resolveProviderLocalDateTime(input.date, interval.start, input.timezone).getTime(),
 				end: resolveProviderLocalDateTime(input.date, interval.end, input.timezone).getTime(),
-			});
+			};
 		} catch {
-			continue; // a local time that does not exist, around a clock change
+			return { interval, start: null, end: null };
 		}
-	}
+	});
+	const readableEdges = edges.filter((edge): edge is { interval: typeof edge.interval; start: number; end: number } => edge.start !== null && edge.end !== null);
 
 	for (const edge of edges) {
 		const startMinutes = toMinutes(edge.interval.start);
 		const endMinutes = toMinutes(edge.interval.end);
 		// With no clock change inside the hours, a start time is the interval's start plus its offset.
-		const steady = edge.end - edge.start === (endMinutes - startMinutes) * 60_000;
+		const steady = edge.start !== null && edge.end !== null && edge.end - edge.start === (endMinutes - startMinutes) * 60_000;
 
 		for (let minutes = startMinutes; minutes + input.durationMinutes <= endMinutes; minutes += STEP_MINUTES) {
 			const time = formatMinutes(minutes);
 			let startAt: Date;
+			let fits: boolean;
 			if (steady) {
-				startAt = new Date(edge.start + (minutes - startMinutes) * 60_000);
+				startAt = new Date((edge.start as number) + (minutes - startMinutes) * 60_000);
+				const endsAt = startAt.getTime() + input.durationMinutes * 60_000;
+				fits = readableEdges.some((other) => startAt.getTime() - bufferBefore >= other.start && endsAt + bufferAfter <= other.end);
 			} else {
 				try {
 					startAt = resolveProviderLocalDateTime(input.date, time, input.timezone);
+					const endAt = new Date(startAt.getTime() + input.durationMinutes * 60_000);
+					fits = isWithinAvailability(startAt, endAt, input.intervals, input.timezone, input.bufferBeforeMinutes, input.bufferAfterMinutes);
 				} catch {
-					continue; // a local time that does not exist, around a clock change
+					continue; // a local time that does not exist, or is ambiguous, around a clock change
 				}
 			}
-			const endAt = new Date(startAt.getTime() + input.durationMinutes * 60_000);
-
-			const fits = steady
-				? edges.some((other) => startAt.getTime() - bufferBefore >= other.start && endAt.getTime() + bufferAfter <= other.end)
-				: isWithinAvailability(startAt, endAt, input.intervals, input.timezone, input.bufferBeforeMinutes, input.bufferAfterMinutes);
 			if (!fits) continue;
+			const endAt = new Date(startAt.getTime() + input.durationMinutes * 60_000);
 			if (bookingPolicyViolation({ startAt, endAt }, input.appointments, input.policy, input.timezone, input.now)) continue;
 			times.add(time);
 		}

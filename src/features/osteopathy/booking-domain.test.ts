@@ -144,4 +144,26 @@ describe("booking domain", () => {
 			expect(bookingPolicyViolation(candidate, [], { ...policy, busyElsewhere: [sameDayElsewhere] }, "Asia/Kolkata", now)).toBeNull();
 		});
 	});
+
+	describe("saving can never double-book a slot", () => {
+		const policy = { maxAdvanceBookingDays: null, minimumBookingNoticeMinutes: 0, maxBookingsPerDay: null };
+		const now = new Date("2026-08-01T00:00:00.000Z");
+		const candidate = { startAt: new Date("2026-08-10T04:30:00.000Z"), endAt: new Date("2026-08-10T05:00:00.000Z") };
+		const booked = (status: "requested" | "pending" | "accepted" | "confirmed" | "cancelled" | "completed", start: string, end: string) =>
+			({ startAt: new Date(start), endAt: new Date(end), status });
+
+		it.each(["requested", "pending", "accepted", "confirmed"] as const)("rejects a start inside a %s appointment", (status) => {
+			expect(bookingPolicyViolation(candidate, [booked(status, "2026-08-10T04:15:00.000Z", "2026-08-10T04:45:00.000Z")], policy, "Asia/Kolkata", now)).toBe("overlap");
+		});
+
+		it("rejects the same slot exactly", () => {
+			expect(bookingPolicyViolation(candidate, [booked("confirmed", "2026-08-10T04:30:00.000Z", "2026-08-10T05:00:00.000Z")], policy, "Asia/Kolkata", now)).toBe("overlap");
+		});
+
+		it("accepts back-to-back appointments and slots freed by cancellation or completion", () => {
+			expect(bookingPolicyViolation(candidate, [booked("confirmed", "2026-08-10T04:00:00.000Z", "2026-08-10T04:30:00.000Z")], policy, "Asia/Kolkata", now)).toBeNull();
+			expect(bookingPolicyViolation(candidate, [booked("cancelled", "2026-08-10T04:30:00.000Z", "2026-08-10T05:00:00.000Z")], policy, "Asia/Kolkata", now)).toBeNull();
+			expect(bookingPolicyViolation(candidate, [booked("completed", "2026-08-10T04:30:00.000Z", "2026-08-10T05:00:00.000Z")], policy, "Asia/Kolkata", now)).toBeNull();
+		});
+	});
 });

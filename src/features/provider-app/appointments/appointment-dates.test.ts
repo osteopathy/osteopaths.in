@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appointmentDateLabel, listAvailableDates, withCurrentSlot } from "./appointment-dates";
+import { appointmentDateLabel, datesPageWindow, listAvailableDates, withCurrentSlot } from "./appointment-dates";
 
 // Tuesday 27 Oct 2026, 17:15 in India (11:45 UTC), after the day's hours.
 const now = new Date("2026-10-27T11:45:00.000Z");
@@ -65,5 +65,43 @@ describe("appointmentDateLabel", () => {
 	it("names today and tomorrow", () => {
 		expect(appointmentDateLabel("2026-10-27", "Asia/Kolkata", now)).toBe("Today, 27 Oct");
 		expect(appointmentDateLabel("2026-10-28", "Asia/Kolkata", now)).toBe("Tomorrow, 28 Oct");
+	});
+});
+
+describe("never offers a time that is already taken", () => {
+	// Wed 28 Oct 2026, 09:00 to 09:30 India, as instants.
+	const taken = (status: string) => ({ startAt: new Date("2026-10-28T03:30:00.000Z"), endAt: new Date("2026-10-28T04:00:00.000Z"), status: status as never });
+	const timesOn28 = (status: string) => listAvailableDates({ ...base, weeklyWindows: weekly, appointments: [taken(status)] })[0].times;
+
+	it.each(["requested", "pending", "accepted", "confirmed"])("blocks the slot while an appointment is %s", (status) => {
+		const times = timesOn28(status);
+		expect(times).not.toContain("09:00");
+		expect(times).not.toContain("09:15");
+	});
+
+	it.each(["cancelled", "rejected", "withdrawn", "completed", "no-show"])("frees the slot once an appointment is %s", (status) => {
+		expect(timesOn28(status)).toContain("09:00");
+	});
+
+	it("still offers the time an appointment ends at", () => {
+		expect(timesOn28("confirmed")).toContain("09:30");
+	});
+});
+
+describe("datesPageWindow", () => {
+	it("starts with a fortnight and has more to load", () => {
+		expect(datesPageWindow(undefined, null)).toEqual({ days: 14, hasMore: true });
+		expect(datesPageWindow(2, null)).toEqual({ days: 28, hasMore: true });
+	});
+
+	it("stops at the provider's advance limit", () => {
+		expect(datesPageWindow(1, 30)).toEqual({ days: 14, hasMore: true });
+		expect(datesPageWindow(3, 30)).toEqual({ days: 31, hasMore: false });
+		expect(datesPageWindow(1, 7)).toEqual({ days: 8, hasMore: false });
+	});
+
+	it("never goes beyond 90 days", () => {
+		expect(datesPageWindow(7, null)).toEqual({ days: 90, hasMore: false });
+		expect(datesPageWindow(7, 365)).toEqual({ days: 90, hasMore: false });
 	});
 });

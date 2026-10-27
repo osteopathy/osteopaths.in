@@ -21,7 +21,7 @@ import {
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
 import { listAvailableStartTimes } from "./available-times";
-import { listAvailableDates, withCurrentSlot, type AppointmentDateOption } from "./appointment-dates";
+import { datesPageWindow, listAvailableDates, withCurrentSlot, type AppointmentDateOption } from "./appointment-dates";
 import { appointmentListRange, defaultAppointmentRange, INACTIVE_STATUSES } from "./appointment-list";
 import { parseAppointmentTime } from "./appointment-time";
 import { resolveAppointmentEnd } from "./offering-selection";
@@ -721,8 +721,6 @@ export async function getAvailableAppointmentTimes(
 	});
 }
 
-/** How far ahead the date list reaches when the provider sets no limit. */
-const DEFAULT_DAYS_AHEAD = 60;
 
 /**
  * The days an Appointment can be added on, each with its open start times, for
@@ -732,18 +730,21 @@ const DEFAULT_DAYS_AHEAD = 60;
 export async function getAvailableAppointmentDates(
 	headers: Headers,
 	serviceSlug: string,
-	input: { offeringId?: string; locationId?: string; appointmentId?: string },
-): Promise<AppointmentDateOption[]> {
+	input: { offeringId?: string; locationId?: string; appointmentId?: string; durationMinutes?: number; pages?: number },
+): Promise<{ dates: AppointmentDateOption[]; hasMore: boolean }> {
 	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
-	if (!input.offeringId) return [];
+	const empty = { dates: [], hasMore: false };
+	if (!input.offeringId) return empty;
 
 	const provider = await db.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 	if (!provider) throw new Error("Provider not found.");
-	if (provider.appointmentLocationMode === "multiple" && !input.locationId) return [];
+	if (provider.appointmentLocationMode === "multiple" && !input.locationId) return empty;
 
 	const selection = await resolveAppointmentSelection(db, providerId, provider.appointmentLocationMode, input);
-	if (!selection.offering) return [];
+	if (!selection.offering) return empty;
 
+	// Only bookings near the days offered can clash, so older history is not read.
+	const windowStart = new Date(Date.now() - 2 * 24 * 60 * 60_000);
 	const [weeklyWindows, dateOverrides, appointments, policy] = await Promise.all([
 		db.select({
 			weekday: serviceProviderWeeklyHoursTable.weekday,
@@ -759,20 +760,22 @@ export async function getAvailableAppointmentDates(
 			disabled: serviceProviderDateWiseScheduleTable.disabled,
 		}).from(serviceProviderDateWiseScheduleTable).where(eq(serviceProviderDateWiseScheduleTable.serviceProviderId, providerId)),
 		db.query.serviceProviderAppointmentTable.findMany({
-			where: eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			where: and(eq(serviceProviderAppointmentTable.serviceProviderId, providerId), gte(serviceProviderAppointmentTable.startAt, windowStart)),
 			columns: { id: true, startAt: true, endAt: true, status: true },
 		}),
 		withBusyElsewhere(db, provider, bookingPolicyFromProvider(provider)),
 	]);
 
+	const { days: requestedDays, hasMore } = datesPageWindow(input.pages, policy.maxAdvanceBookingDays);
 	const dates = listAvailableDates({
 		timezone: provider.timezone,
-		daysAhead: Math.min(policy.maxAdvanceBookingDays ?? DEFAULT_DAYS_AHEAD, 90),
+		daysAhead: requestedDays - 1,
 		locationId: selection.location.id,
 		locationMode: provider.appointmentLocationMode,
 		weeklyWindows,
 		dateOverrides,
-		durationMinutes: selection.offering.durationMinutes,
+		// A length the provider changed on the form decides which times fit, as it does when saving.
+		durationMinutes: input.durationMinutes && input.durationMinutes > 0 ? input.durationMinutes : selection.offering.durationMinutes,
 		bufferBeforeMinutes: provider.bufferBeforeMinutes,
 		bufferAfterMinutes: provider.bufferAfterMinutes,
 		appointments: appointments.filter((appointment) => appointment.id !== input.appointmentId),
@@ -781,9 +784,9 @@ export async function getAvailableAppointmentDates(
 
 	// When editing, the day and time the appointment already has stay choosable.
 	const own = input.appointmentId ? appointments.find((appointment) => appointment.id === input.appointmentId) : undefined;
-	if (!own) return dates;
+	if (!own) return { dates, hasMore };
 	const time = new Intl.DateTimeFormat("en-GB", { timeZone: provider.timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(own.startAt);
-	return withCurrentSlot(dates, { date: calendarDateInZone(own.startAt, provider.timezone), time }, provider.timezone);
+	return { dates: withCurrentSlot(dates, { date: calendarDateInZone(own.startAt, provider.timezone), time }, provider.timezone), hasMore };
 }
 
 async function getProviderTimezone(providerId: string) {

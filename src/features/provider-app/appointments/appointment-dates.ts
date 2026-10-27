@@ -59,3 +59,17 @@ export function withCurrentSlot(dates: AppointmentDateOption[], current: { date:
 	if (existing.times.includes(current.time)) return dates;
 	return dates.map((option) => (option === existing ? { ...option, times: [...option.times, current.time].sort() } : option));
 }
+
+/** Days are offered a fortnight at a time, as on the public booking page; later ones load on request. */
+export const DATES_PAGE_DAYS = 14;
+const MAX_DAYS_AHEAD = 90;
+
+/**
+ * How many days to build for `pages` fortnights, bounded by the provider's own
+ * advance limit (or 90 days), and whether later days are still to load.
+ */
+export function datesPageWindow(pages: number | undefined, maxAdvanceBookingDays: number | null | undefined) {
+	const reachableDays = Math.min((maxAdvanceBookingDays ?? MAX_DAYS_AHEAD) + 1, MAX_DAYS_AHEAD);
+	const days = Math.min(Math.max(pages ?? 1, 1) * DATES_PAGE_DAYS, reachableDays);
+	return { days, hasMore: days < reachableDays };
+}

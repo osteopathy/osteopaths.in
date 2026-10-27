@@ -1,4 +1,4 @@
-import { DEFAULT_TIME_ZONE, timeZoneOptions } from "#/lib/time-zone";
+import { normalizeTimeZone, timeZoneOptions } from "#/lib/time-zone";
 import type { FieldRecord } from "#/components/form/config";
 import { defineForm } from "#/components/form/schema";
 import { addDefaultValues } from "#/components/form/helpers";
@@ -595,8 +595,8 @@ export function createAvailabilityFields(
 			type: "native-select",
 			label: "Timezone",
 			required: true,
-			defaultValue: profile.timezone || DEFAULT_TIME_ZONE,
-			items: () => timeZoneOptions(),
+			defaultValue: normalizeTimeZone(profile.timezone),
+			items: () => timeZoneOptions(profile.timezone),
 		},
 		maxAdvanceBookingDays: {
 			type: "number",

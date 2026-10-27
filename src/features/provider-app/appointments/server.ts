@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, lt } from "drizzle-orm";
+import { and, asc, desc, eq, gte, lt, notInArray } from "drizzle-orm";
 import { db } from "#/db";
 import {
 	serviceProviderAppointmentTable,
@@ -18,8 +18,8 @@ import {
 } from "#/features/osteopathy/booking-domain";
 import { withBusyElsewhere } from "#/features/osteopathy/person-busy.server";
 import { recordAppointmentEvent } from "./events.server";
-import { dayRangeInZone } from "#/features/osteopathy/calendar-date";
 import { listAvailableStartTimes } from "./available-times";
+import { appointmentListRange, defaultAppointmentRange, INACTIVE_STATUSES } from "./appointment-list";
 import { parseAppointmentTime } from "./appointment-time";
 import { resolveAppointmentEnd } from "./offering-selection";
 import { resolveAvailabilityLocationId } from "#/features/osteopathy/availability-location";
@@ -43,7 +43,7 @@ export type CreateAppointmentInput = {
 	email?: string;
 	phone: string;
 	startAt: string;
-	endAt: string;
+	durationMinutes?: number;
 	offeringId?: string;
 	locationId?: string;
 	notes?: string;
@@ -58,7 +58,7 @@ export type AppointmentTransitionInput = {
 export type RescheduleAppointmentInput = {
 	appointmentId: string;
 	startAt: string;
-	endAt: string;
+	durationMinutes?: number;
 	offeringId?: string;
 	locationId?: string;
 };
@@ -79,7 +79,7 @@ export async function listAppointments(headers: Headers, serviceSlug: string, fi
 
 	const whereClauses = [eq(serviceProviderAppointmentTable.serviceProviderId, providerId)];
 	// Days are the provider's days, in the provider's own time zone.
-	const { from, to } = dayRangeInZone(filters, await getProviderTimezone(providerId), "Appointment");
+	const { from, to } = appointmentListRange(filters, await getProviderTimezone(providerId));
 
 	if (from) whereClauses.push(gte(serviceProviderAppointmentTable.startAt, from));
 	if (to) whereClauses.push(lt(serviceProviderAppointmentTable.startAt, to));
@@ -89,6 +89,27 @@ export async function listAppointments(headers: Headers, serviceSlug: string, fi
 		where: and(...whereClauses),
 		orderBy: [asc(serviceProviderAppointmentTable.startAt)],
 	});
+}
+
+/** The range the Appointments filter opens with: today through the last day a client has booked. */
+export async function getAppointmentDefaultRange(headers: Headers, serviceSlug: string) {
+	const { providerId } = await requireOsteopathyProvider(headers, serviceSlug);
+	const [{ db }, { serviceProviderAppointmentTable }] = await Promise.all([
+		import("#/db"),
+		import("#/db/schema"),
+	]);
+	const timezone = await getProviderTimezone(providerId);
+	const { from } = appointmentListRange({}, timezone);
+	const last = await db.query.serviceProviderAppointmentTable.findFirst({
+		where: and(
+			eq(serviceProviderAppointmentTable.serviceProviderId, providerId),
+			from ? gte(serviceProviderAppointmentTable.startAt, from) : undefined,
+			notInArray(serviceProviderAppointmentTable.status, [...INACTIVE_STATUSES]),
+		),
+		orderBy: [desc(serviceProviderAppointmentTable.startAt)],
+		columns: { startAt: true },
+	});
+	return defaultAppointmentRange(last?.startAt, timezone);
 }
 
 export async function findAppointmentClient(headers: Headers, serviceSlug: string, phone: string) {
@@ -305,7 +326,6 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 		const provider = await transaction.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 		if (!provider) throw new Error("Provider not found.");
 		const startAt = parseAppointmentTime(input.startAt, "Appointment start", provider.timezone);
-		const endAt = parseAppointmentTime(input.endAt, "Appointment end", provider.timezone);
 		const selection = await resolveAppointmentSelection(
 			transaction,
 			providerId,
@@ -313,7 +333,7 @@ export async function createAppointment(headers: Headers, serviceSlug: string, i
 			input,
 		);
 		const offeringId = selection.offeringId;
-		const calculatedEndAt = resolveAppointmentEnd(startAt, endAt, selection.offering);
+		const calculatedEndAt = resolveAppointmentEnd(startAt, input.durationMinutes, selection.offering);
 		const localDateParts = new Intl.DateTimeFormat("en-US", { timeZone: provider.timezone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(startAt);
 		const localDateValues = Object.fromEntries(localDateParts.map((part) => [part.type, part.value]));
 		const localDate = `${localDateValues.year}-${localDateValues.month}-${localDateValues.day}`;
@@ -566,7 +586,6 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 		const provider = await transaction.query.serviceProviderTable.findFirst({ where: eq(serviceProviderTable.id, providerId) });
 		if (!provider) throw new Error("Provider not found.");
 		const startAt = parseAppointmentTime(input.startAt, "Appointment start", provider.timezone);
-		const endAt = parseAppointmentTime(input.endAt, "Appointment end", provider.timezone);
 		const appointment = await transaction.query.serviceProviderAppointmentTable.findFirst({
 			where: and(
 				eq(serviceProviderAppointmentTable.id, appointmentId),
@@ -585,7 +604,7 @@ export async function rescheduleAppointment(headers: Headers, serviceSlug: strin
 			appointment.locationId,
 			appointment.offeringId,
 		);
-		const calculatedEndAt = resolveAppointmentEnd(startAt, endAt, selection.offering);
+		const calculatedEndAt = resolveAppointmentEnd(startAt, input.durationMinutes, selection.offering);
 
 		const localDateParts = new Intl.DateTimeFormat("en-US", {
 			timeZone: provider.timezone,

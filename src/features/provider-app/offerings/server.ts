@@ -48,6 +48,9 @@ export function normalizeOfferingInput(input: OfferingInput) {
 	}
 
 	const durationMinutes = Number(input.durationMinutes ?? 0);
+	if (!Number.isFinite(durationMinutes) || durationMinutes <= 0) {
+		throw new Error("Offering duration must be more than 0 minutes.");
+	}
 	const price = Number(input.price ?? 0);
 	const currency = (input.currency ?? "INR").trim().toUpperCase();
 	const sortOrder = Number(input.sortOrder ?? 0);
@@ -56,7 +59,7 @@ export function normalizeOfferingInput(input: OfferingInput) {
 	return {
 		name,
 		description: input.description?.trim() || null,
-		durationMinutes: Number.isFinite(durationMinutes) ? durationMinutes : 0,
+		durationMinutes,
 		price: Number.isFinite(price) ? price : 0,
 		isPriceSharedByProvider: Boolean(input.isPriceSharedByProvider),
 		currency: currency || "INR",

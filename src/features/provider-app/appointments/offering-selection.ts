@@ -13,16 +13,16 @@ export function eligibleAppointmentOfferings<T extends AppointmentOfferingOption
 		: offerings;
 }
 
+export const DEFAULT_APPOINTMENT_MINUTES = 30;
+
 /**
- * When an Appointment ends. An Offering's duration decides it; without an
- * Offering the submitted end is used. Throws when the result would not end
- * after it starts, so a form that sends the start as the end still works
- * whenever an Offering is chosen.
+ * When an Appointment ends. The length the provider confirmed in the form
+ * decides it; failing that the Offering's own duration; failing that
+ * 30 minutes, so an Offering saved with no length
+ * still books.
  */
-export function resolveAppointmentEnd(startAt: Date, submittedEndAt: Date, offering: { durationMinutes: number } | null | undefined) {
-	const endAt = offering ? new Date(startAt.getTime() + offering.durationMinutes * 60_000) : submittedEndAt;
-	if (startAt >= endAt) {
-		throw new Error(offering ? "Appointment end must be after the start." : "Choose an Offering so the Appointment has a length.");
-	}
-	return endAt;
+export function resolveAppointmentEnd(startAt: Date, submittedMinutes: number | undefined, offering: { durationMinutes: number } | null | undefined) {
+	const isLength = (minutes: number | undefined): minutes is number => Number.isFinite(minutes) && (minutes as number) > 0;
+	const minutes = isLength(submittedMinutes) ? submittedMinutes : isLength(offering?.durationMinutes) ? offering.durationMinutes : DEFAULT_APPOINTMENT_MINUTES;
+	return new Date(startAt.getTime() + minutes * 60_000);
 }

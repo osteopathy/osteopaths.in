@@ -311,7 +311,7 @@ function ResolvableNativeSelect({ field, value, onValueChange, onBlur, formValue
 			onBlur={onBlur}
 			aria-describedby={field["aria-describedby"]}
 		>
-			{!selectedValue || !field.required ? (
+			{(!selectedValue || !field.required) && !items?.some((item: FormSelectItem) => item.value === "" || item.value === "none") ? (
 				<NativeSelectOption value="" disabled={Boolean(field.required)}>
 					{field.placeholder ?? "Select an option"}
 				</NativeSelectOption>

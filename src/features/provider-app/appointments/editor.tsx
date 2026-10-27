@@ -11,7 +11,7 @@ import type { ClientRecord } from "../clients/server";
 import type { AppointmentEditorOptions, AppointmentRecord } from "./server";
 import { addDefaultValues, updateFormFields } from "#/components/form/helpers";
 import { calendarDateInZone } from "#/features/osteopathy/calendar-date";
-import { eligibleAppointmentOfferings } from "./offering-selection";
+import { DEFAULT_APPOINTMENT_MINUTES, eligibleAppointmentOfferings } from "./offering-selection";
 import { useProviderServiceParam } from "../use-provider-service-param";
 
 /** The time of day in the provider's own time zone, as HH:mm. */
@@ -22,14 +22,16 @@ function formatTimeValue(value: Date, timezone: string) {
 }
 
 
-export function AppointmentEditor({ mode, appointment, onSaved }: {
+export function AppointmentEditor({ mode, appointment, client: knownClient, onSaved }: {
 	mode: "create" | "edit";
 	appointment?: AppointmentRecord;
+	/** A client already chosen (from their profile), so the patient fields start filled in. */
+	client?: { name: string; phone: string | null; email: string | null };
 	onSaved: () => void;
 }) {
 	const service = useProviderServiceParam();
 	const queryClient = useQueryClient();
-	const [phone, setPhone] = useState(appointment?.patientPhone ?? "");
+	const [phone, setPhone] = useState(appointment?.patientPhone ?? knownClient?.phone ?? "");
 	const [debouncedPhone, setDebouncedPhone] = useState("");
 	const lookupClient = useServerFn(findAppointmentClientFn);
 	const loadEditorOptions = useServerFn(appointmentEditorOptionsFn);
@@ -100,6 +102,24 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 			"items",
 			[{ value: "none", label: "Select an Offering" }, ...eligibleOfferings.map((offering) => ({ value: offering.id, label: `${offering.name} (${offering.durationMinutes} min)` }))],
 		);
+		// Standard lengths, plus any length already in use, so a saved value always has a choice to match.
+		const currentMinutes = appointment
+			? Math.round((new Date(appointment.endAt).getTime() - new Date(appointment.startAt).getTime()) / 60_000) || DEFAULT_APPOINTMENT_MINUTES
+			: DEFAULT_APPOINTMENT_MINUTES;
+		const durationItems = [...new Set([15, 30, 45, 60, currentMinutes, ...eligibleOfferings.map((offering) => offering.durationMinutes)].filter((minutes) => minutes > 0))]
+			.sort((a, b) => a - b)
+			.map((minutes) => ({ value: String(minutes), label: `${minutes} minutes` }));
+		// Choosing an Offering prefills the length from it (30 minutes when it has none); the provider can still edit it.
+		const fieldsWithDuration = {
+			...updateFormFields(fieldsWithOptions, ["durationMinutes"], "items", durationItems),
+			offeringId: {
+				...(fieldsWithOptions.offeringId as object),
+				linked: ({ value }: { value: unknown }) => {
+					const minutes = eligibleOfferings.find((offering) => offering.id === value)?.durationMinutes;
+					return { path: "durationMinutes", value: String(minutes && minutes > 0 ? minutes : DEFAULT_APPOINTMENT_MINUTES) };
+				},
+			},
+		} as unknown as typeof fieldsWithOptions;
 		const timeItems = !canListTimes
 			? [{ value: "", label: "Choose a date and Offering first" }]
 			: isLoadingTimes && !availableTimes
@@ -107,7 +127,7 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 				: availableTimes?.length
 					? [{ value: "", label: "Choose a start time" }, ...availableTimes.map((time) => ({ value: time, label: time }))]
 					: [{ value: "", label: "No open times on this day" }];
-		const fieldsWithTimes = updateFormFields(fieldsWithOptions, ["startAt"], "items", timeItems);
+		const fieldsWithTimes = updateFormFields(fieldsWithDuration, ["startAt"], "items", timeItems);
 		return mode === "edit"
 			? addDefaultValues(fieldsWithTimes, {
 				appointmentId: appointment?.id ?? "",
@@ -115,9 +135,12 @@ export function AppointmentEditor({ mode, appointment, onSaved }: {
 				startAt: appointment && options ? formatTimeValue(new Date(appointment.startAt), options.timezone) : "",
 				locationId: appointment?.locationId ?? "none",
 				offeringId: appointment?.offeringId ?? "none",
+				durationMinutes: String(currentMinutes),
 			})
-			: fieldsWithTimes;
-	}, [appointment, availableTimes, canListTimes, initialDate, isLoadingTimes, mode, options, selectedLocationId]);
+			: knownClient
+				? addDefaultValues(fieldsWithTimes, { phone: knownClient.phone ?? "", name: knownClient.name, email: knownClient.email ?? "" })
+				: fieldsWithTimes;
+	}, [appointment, knownClient, availableTimes, canListTimes, initialDate, isLoadingTimes, mode, options, selectedLocationId]);
 
 	async function handleSubmit(data: unknown) {
 		if (mode === "edit") {

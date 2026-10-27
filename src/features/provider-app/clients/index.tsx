@@ -17,6 +17,7 @@ import { Button, buttonVariants } from "#/components/ui/button";
 import { Input } from "#/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
 import { ClientEditor } from "./editor";
+import { ClientStatusPill } from "./client-status-pill";
 import type { ClientRecord } from "./server";
 import { useClientsManagement } from "./use-clients-management";
 import { useProviderServiceParam } from "../use-provider-service-param";
@@ -108,38 +109,47 @@ export function ClientsPage() {
 						{clients.map((client) => (
 							<li key={client.id} className="rounded-xl border border-border bg-background p-3">
 								<div className="flex items-start justify-between gap-3">
-									<div>
-										<p className="font-semibold text-foreground">{client.name}</p>
-										<p className="text-sm text-muted-foreground">{client.email || client.phone || "No contact details"}</p>
-										<p className="mt-1 text-xs uppercase tracking-[0.2em] text-muted-foreground">{client.status}</p>
+									<div className="min-w-0">
+										<p className="truncate font-semibold text-foreground">{client.name}</p>
+										{client.phone ? <a href={`tel:${client.phone}`} className="block text-sm text-muted-foreground underline-offset-2 hover:underline">{client.phone}</a> : null}
+										{client.email ? <p className="truncate text-sm text-muted-foreground">{client.email}</p> : null}
+										{!client.phone && !client.email ? <p className="text-sm text-muted-foreground">No contact details</p> : null}
 									</div>
-									<div className="flex flex-wrap items-center gap-2">
-										<Link
-											to="/$service/clients/$clientId"
-											params={{ service, clientId: client.id }}
-											className={buttonVariants({ variant: "outline", size: "sm" })}
-										>
-											View
-										</Link>
-										<Button type="button" variant="outline" size="sm" onClick={() => startEdit(client)}>Edit</Button>
-										{client.status === "archived" ? (
-											<Button size="sm" variant="secondary" onClick={() => void restore(client.id)} disabled={isRestoring}>Restore</Button>
-										) : (
-											<AlertDialog>
-													<AlertDialogTrigger render={<Button size="sm" variant="outline" disabled={isArchiving} />}>Archive</AlertDialogTrigger>
-												<AlertDialogContent>
-													<AlertDialogHeader><AlertDialogTitle>Archive this client?</AlertDialogTitle><AlertDialogDescription>This keeps the client record but removes them from the active directory.</AlertDialogDescription></AlertDialogHeader>
-													<AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void archive(client.id)}>Archive</AlertDialogAction></AlertDialogFooter>
-												</AlertDialogContent>
-											</AlertDialog>
-										)}
-									</div>
+									<ClientStatusPill status={client.status} />
+								</div>
+								<div className="mt-3 flex flex-wrap items-center gap-2">
+									<Link
+										to="/$service/clients/$clientId"
+										params={{ service, clientId: client.id }}
+										className={buttonVariants({ variant: "outline", size: "sm" })}
+									>
+										View
+									</Link>
+									<Button type="button" variant="outline" size="sm" onClick={() => startEdit(client)}>Edit</Button>
+									{client.status === "archived" ? (
+										<Button size="sm" variant="secondary" onClick={() => void restore(client.id)} disabled={isRestoring}>Restore</Button>
+									) : (
+										<AlertDialog>
+											<AlertDialogTrigger render={<Button size="sm" variant="ghost" disabled={isArchiving} />}>Archive</AlertDialogTrigger>
+											<AlertDialogContent>
+												<AlertDialogHeader><AlertDialogTitle>Archive this client?</AlertDialogTitle><AlertDialogDescription>This keeps the client record but removes them from the active directory.</AlertDialogDescription></AlertDialogHeader>
+												<AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => void archive(client.id)}>Archive</AlertDialogAction></AlertDialogFooter>
+											</AlertDialogContent>
+										</AlertDialog>
+									)}
 								</div>
 							</li>
 						))}
 					</ul>
 				) : !isLoading && !error ? (
-					<p className="text-sm text-muted-foreground">No clients match the current filters.</p>
+					<div className="rounded-xl border border-dashed border-border px-4 py-8 text-center">
+						<p className="text-sm text-muted-foreground">{search.trim() || statusFilter !== "active" ? `No ${statusFilter === "all" ? "" : `${statusFilter} `}clients${search.trim() ? ` match "${search.trim()}"` : ""}.` : "No clients yet. Add your first client, or they appear here when someone books."}</p>
+						<div className="mt-3 flex justify-center gap-2">
+							{search.trim() || statusFilter !== "active"
+								? <Button type="button" size="sm" variant="outline" onClick={() => { setSearch(""); setStatusFilter("active"); }}>Clear filters</Button>
+								: <Button type="button" size="sm" onClick={startCreate}>Add client</Button>}
+						</div>
+					</div>
 				) : null}
 			</section>
 

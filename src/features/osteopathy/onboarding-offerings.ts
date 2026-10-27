@@ -18,6 +18,12 @@ type OnboardingService = {
 
 type DefaultOfferingInput = { name: string; durationMinutes: number; price: number };
 
+/** A blank, zero or non-numeric duration would give an Offering no length, so it falls back to the default. */
+function positiveMinutes(value: string | number) {
+	const minutes = Number(value);
+	return Number.isFinite(minutes) && minutes > 0 ? minutes : DEFAULT_ONBOARDING_OFFERING.durationMinutes;
+}
+
 /** `defaultOffering` is the Service's own (see resolveDefaultOffering); without it, the legacy osteopathy default is used. */
 export function buildOnboardingOfferings(
 	serviceProviderId: string,
@@ -34,7 +40,7 @@ export function buildOnboardingOfferings(
 			serviceProviderId,
 			name: service.name,
 			description: service.description,
-			durationMinutes: +`${service.duration}`,
+			durationMinutes: positiveMinutes(service.duration),
 			price: +`${service.price}`,
 			isPriceSharedByProvider: false,
 			currency: service.currency,

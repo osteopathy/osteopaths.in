@@ -4,7 +4,7 @@ import {
 	type QueryClient,
 	type QueryKey,
 } from "@tanstack/react-query";
-import { listAppointmentsFn } from "./appointments/functions";
+import { appointmentDefaultRangeFn, listAppointmentsFn } from "./appointments/functions";
 import { listPaymentsFn } from "./payments/functions";
 import type { AppointmentListFilters, AppointmentRecord } from "./appointments/server";
 import type { PaymentListFilters, PaymentRecord } from "./payments/server";
@@ -38,6 +38,7 @@ export const communityMessagesQueryKey = (service: string) => ["provider-app", "
 export const providerAppQueryKeys = {
 	appointments: ["provider-app", "appointments"] as const,
 	appointmentsWithFilters: (service: string, filters: AppointmentListFilters) => ["provider-app", "appointments", service, filters] as const,
+	appointmentDefaultRange: (service: string) => ["provider-app", "appointments", "default-range", service] as const,
 	payments: ["provider-app", "payments"] as const,
 	paymentsWithFilters: (service: string, filters: PaymentListFilters) => ["provider-app", "payments", service, filters] as const,
 	clients: ["provider-app", "clients"] as const,
@@ -79,6 +80,14 @@ export function preloadProviderQuery<
 			return undefined;
 		}
 		throw error;
+	});
+}
+
+export function appointmentDefaultRangeQueryOptions(service: string) {
+	return queryOptions<{ from: string; to: string }>({
+		queryKey: providerAppQueryKeys.appointmentDefaultRange(service),
+		queryFn: () => appointmentDefaultRangeFn({ data: { service } }),
+		staleTime: 15_000,
 	});
 }
 

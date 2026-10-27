@@ -7,12 +7,15 @@ import { Checkbox } from "#/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "#/components/ui/dialog";
 import { RadioGroup, RadioGroupItem } from "#/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/components/ui/select";
+import { AppointmentEditor } from "../appointments/editor";
+import { appointmentMinutes, formatAppointmentTimeRange, groupAppointmentsByDay } from "../appointments/appointment-list";
+import { AppointmentStatusPill } from "../appointments/status-pill";
+import { ClientStatusPill } from "./client-status-pill";
 import { ClientEditor } from "./editor";
 import { listClientMergeTargetsFn, mergeClientProfilesFn, previewClientMergeFn } from "./functions";
 import type { ClientAppointmentSummary, ClientAppointmentView, ClientMergeField, ClientProfile, ClientMergePreview } from "./server";
 import { clientAppointmentsQueryOptions, clientQueryOptions, providerAppQueryKeys } from "../query-options";
 import { useProviderServiceParam } from "../use-provider-service-param";
-import { formatDateTimeInZone } from "../format-in-zone";
 import { useProviderTimezone } from "../use-provider-timezone";
 
 const views: Array<{ value: ClientAppointmentView; label: string }> = [
@@ -24,13 +27,14 @@ const views: Array<{ value: ClientAppointmentView; label: string }> = [
 
 export function ClientDetailPage({ clientId }: { clientId: string }) {
 	const providerTimezone = useProviderTimezone();
-	const formatDate = (value: Date | number | string) => formatDateTimeInZone(value, providerTimezone);
+	const zone = providerTimezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
 	const queryClient = useQueryClient();
 	const navigate = useNavigate();
 	const service = useProviderServiceParam();
 	const [view, setView] = useState<ClientAppointmentView>("upcoming");
 	const [cursor, setCursor] = useState<string | undefined>();
 	const [editorOpen, setEditorOpen] = useState(false);
+	const [addingAppointment, setAddingAppointment] = useState(false);
 	const [editingClient, setEditingClient] = useState<ClientProfile | null>(null);
 	const [mergeOpen, setMergeOpen] = useState(false);
 	const [targetId, setTargetId] = useState("");
@@ -188,7 +192,7 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 					<dl className="mt-5 grid gap-4 sm:grid-cols-2">
 						<div><dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Email</dt><dd className="mt-1">{client.email || "Not provided"}</dd></div>
 						<div><dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Phone</dt><dd className="mt-1">{client.phone || "Not provided"}</dd></div>
-						<div><dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd className="mt-1 capitalize">{client.status}</dd></div>
+						<div><dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Status</dt><dd className="mt-1"><ClientStatusPill status={client.status} /></dd></div>
 						<div className="sm:col-span-2"><dt className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">Internal notes</dt><dd className="mt-1 whitespace-pre-wrap">{client.internalNotes || "No internal notes"}</dd></div>
 					</dl>
 				) : !clientQuery.isLoading && !clientQuery.error ? <p className="mt-4 text-sm text-muted-foreground">Client not found.</p> : null}
@@ -196,7 +200,8 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 
 			<section className="rounded-2xl border border-border bg-card p-4 shadow-sm">
 				<div className="flex flex-wrap items-center justify-between gap-3">
-					<div><h2 className="font-semibold">Appointments</h2><p className="text-sm text-muted-foreground">Linked appointment history is read-only here.</p></div>
+					<div><h2 className="font-semibold">Appointments</h2><p className="text-sm text-muted-foreground">Add an appointment for this client, or open Appointments to change one.</p></div>
+					{client ? <Button type="button" onClick={() => setAddingAppointment(true)}>Add appointment</Button> : null}
 					<Select value={view} onValueChange={(value) => setView(value as ClientAppointmentView)}>
 						<SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
 						<SelectContent>{views.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
@@ -205,11 +210,43 @@ export function ClientDetailPage({ clientId }: { clientId: string }) {
 				{appointmentsQuery.isLoading ? <p className="mt-4 text-sm text-muted-foreground" role="status" aria-live="polite">Loading {view} appointments...</p> : null}
 				{appointmentsQuery.isFetching && !appointmentsQuery.isLoading ? <p className="mt-2 text-xs text-muted-foreground" aria-live="polite">Updating appointments...</p> : null}
 				{appointmentsQuery.error ? <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive" role="alert"><span>{appointmentsQuery.error instanceof Error ? appointmentsQuery.error.message : "Unable to load appointments."}</span><Button type="button" size="sm" variant="outline" onClick={() => void appointmentsQuery.refetch()}>Retry</Button></div> : null}
-				{appointments.length > 0 ? <ul className="mt-4 space-y-3">{appointments.map((appointment) => <li key={appointment.id} className="rounded-xl border border-border bg-background p-3"><div className="flex items-start justify-between gap-3"><div><p className="font-semibold">{formatDate(appointment.startAt)} to {formatDate(appointment.endAt)}</p><p className="text-sm text-muted-foreground">{appointment.offering?.name ?? "No offering"}</p>{appointment.notes ? <p className="mt-1 text-sm text-muted-foreground">{appointment.notes}</p> : null}</div><span className="text-xs font-semibold uppercase tracking-[0.15em] text-muted-foreground">{appointment.status}</span></div><Button nativeButton={false} render={<Link to="/$service/appointments" params={{ service }} />} type="button" size="sm" variant="ghost" className="mt-2">Open appointments</Button></li>)}</ul> : null}
-				{!appointmentsQuery.isLoading && !appointmentsQuery.error && appointments.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No {view} appointments.</p> : null}
+				{appointments.length > 0 ? <div className="mt-4 space-y-5">{groupAppointmentsByDay(appointments, zone).map((group) => <section key={group.day} aria-label={group.heading} className="space-y-3"><h3 className="text-sm font-semibold text-muted-foreground">{group.heading}</h3><ul className="space-y-3">{group.appointments.map((appointment) => {
+					const minutes = appointmentMinutes(appointment.startAt, appointment.endAt);
+					return <li key={appointment.id} className="rounded-xl border border-border bg-background p-3">
+						<div className="flex items-start justify-between gap-3">
+							<div className="min-w-0">
+								<p className="text-base font-semibold">{formatAppointmentTimeRange(appointment.startAt, appointment.endAt, zone)}</p>
+								<p className="text-sm text-muted-foreground">{[appointment.offering?.name ?? "No offering", minutes > 0 ? `${minutes} min` : null].filter(Boolean).join(" · ")}</p>
+								{appointment.notes ? <p className="mt-1 text-sm text-muted-foreground">{appointment.notes}</p> : null}
+							</div>
+							<AppointmentStatusPill status={appointment.status} />
+						</div>
+						<Button nativeButton={false} render={<Link to="/$service/appointments" params={{ service }} />} type="button" size="sm" variant="ghost" className="mt-2">Open appointments</Button>
+					</li>;
+				})}</ul></section>)}</div> : null}
+				{!appointmentsQuery.isLoading && !appointmentsQuery.error && appointments.length === 0 ? (
+					<div className="mt-4 rounded-xl border border-dashed border-border px-4 py-8 text-center">
+						<p className="text-sm text-muted-foreground">{view === "all" ? `No appointments for ${client?.name ?? "this client"} yet.` : `No ${view} appointments for ${client?.name ?? "this client"}.`}</p>
+						<div className="mt-3 flex justify-center gap-2">
+							{client ? <Button type="button" size="sm" onClick={() => setAddingAppointment(true)}>Add appointment</Button> : null}
+							{view !== "all" ? <Button type="button" size="sm" variant="outline" onClick={() => setView("all")}>Show all</Button> : null}
+						</div>
+					</div>
+				) : null}
 				{appointmentsQuery.data?.nextCursor ? <Button type="button" variant="outline" className="mt-4" onClick={() => setCursor(appointmentsQuery.data?.nextCursor ?? undefined)} disabled={appointmentsQuery.isFetching}>Load more</Button> : null}
 			</section>
 
+			<ResponsiveFormOverlay description="Add an appointment for this client." onOpenChange={setAddingAppointment} open={addingAppointment} title="Add appointment">
+				<AppointmentEditor
+					mode="create"
+					client={client ? { name: client.name, phone: client.phone, email: client.email } : undefined}
+					onSaved={() => {
+						setAddingAppointment(false);
+						setCursor(undefined);
+						void queryClient.invalidateQueries({ queryKey: providerAppQueryKeys.clientAppointments(clientId) });
+					}}
+				/>
+			</ResponsiveFormOverlay>
 			<ResponsiveFormOverlay description="Update this client record and your private notes." onOpenChange={(open) => { if (!open) closeEditor(); }} open={editorOpen} title="Edit client">
 				<ClientEditor key={editingClient?.id ?? "new"} mode="edit" initialValues={editingClient ?? undefined} onSaved={closeEditor} />
 			</ResponsiveFormOverlay>

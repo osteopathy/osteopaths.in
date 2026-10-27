@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { createAppointment, findAppointmentClient, getAppointmentEditorOptions, getAvailableAppointmentTimes, listAppointmentImpactAlerts, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
+import { createAppointment, findAppointmentClient, getAppointmentDefaultRange, getAppointmentEditorOptions, getAvailableAppointmentTimes, listAppointmentImpactAlerts, listAppointments, rescheduleAppointment, transitionAppointment } from "./server";
 import { createAppointmentSchema, editAppointmentSchema } from "./form";
 import { withServiceSlug } from "../with-service-slug";
 
@@ -30,6 +30,10 @@ export const listAppointmentsFn = createServerFn({ method: "GET" })
 		const request = getRequest();
 		return listAppointments(request.headers, data.service, data);
 	});
+
+export const appointmentDefaultRangeFn = createServerFn({ method: "GET" })
+	.validator(z.object({ service: serviceSlugSchema }))
+	.handler(async ({ data }) => getAppointmentDefaultRange(getRequest().headers, data.service));
 
 const appointmentClientLookupSchema = z.object({ service: serviceSlugSchema, phone: z.string().trim().max(40) });
 
@@ -81,7 +85,7 @@ export const createAppointmentFn = createServerFn({ method: "POST" })
 			email: data.data.email,
 			phone: data.data.phone,
 			startAt: timestamps.startAt,
-			endAt: timestamps.startAt,
+			durationMinutes: Number(data.data.durationMinutes),
 			offeringId: data.data.offeringId === "none" ? undefined : data.data.offeringId,
 			locationId: data.data.locationId === "none" ? undefined : data.data.locationId,
 			notes: data.data.notes,
@@ -110,7 +114,7 @@ export const rescheduleAppointmentFn = createServerFn({ method: "POST" })
 		return rescheduleAppointment(request.headers, data.service, {
 			appointmentId: data.data.appointmentId,
 			startAt: timestamps.startAt,
-			endAt: timestamps.startAt,
+			durationMinutes: Number(data.data.durationMinutes),
 			offeringId: data.data.offeringId === "none" ? undefined : data.data.offeringId,
 			locationId: data.data.locationId === "none" ? undefined : data.data.locationId,
 		});

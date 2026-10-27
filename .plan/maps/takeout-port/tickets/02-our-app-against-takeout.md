@@ -16,3 +16,16 @@ For each give: our implementation (files and libraries), the Takeout equivalent,
 ## Done when
 
 A mapping table and a sizing summary in `assets/`, and a list of the unknowns that other tickets must settle. Every route under the Appointments, Clients, Inbox and Settings tabs is accounted for.
+
+## Answer
+
+Full mapping, sizing and unknowns: [assets/02-our-app-against-takeout.md](../assets/02-our-app-against-takeout.md).
+
+- **Size:** 72,920 lines of TS and TSX (6,539 are tests), 65 route modules (30 under the provider app, all accounted for), 30 server-function files, 4,237 `className` hits. The provider app is 11,774 lines: about 3,800 lines of screen TSX in 38 files, about 4,100 lines of server code, 710 of tests. Roughly 25 real screens: 11 lists, 4 details, 8 forms and settings pages, 1 chart, 2 flows.
+- **Class uses:** 41% (1,722) sit in shared components, 59% in routes and features; only 713 are provider screens. Provider scope is about 740 one-off plus about 750 shared uses, so styling is a rewrite, and about half of it is ported once through shared pieces.
+- **Carries over:** Drizzle table definitions, server domain logic and tests (booking, clients, Razorpay ledger and webhook, MSG91 token check), form config and validation (about 2,000 lines), pure helpers, the four-tab structure.
+- **Replaced:** routing, data fetching (TanStack Query to Zero), file upload (UploadThing to R2), icons, theme, dialogs and sheets, toasts, tab shell, tooling.
+- **Rebuilt:** every screen's JSX and styling, form renderers (about 2,600 lines, 37 screens), date-range, time-slot, phone and image inputs, the one bar chart, the MSG91 OTP flow on native.
+- **Not a provider-app problem:** the data table (admin only), Razorpay checkout script (public booking only), OG images and planning pages.
+- **Top unknowns:** native rich-text article editing (Tiptap, one screen, no RN build); how booking's serialised transactions map onto Zero mutators; chat transport (PartyKit or Zero); phone OTP without the MSG91 web widget; routing for the shared `/$service` segment; moving data and existing uploads.
+- Two settings routes (`/payments`, `/page-content`) exist but are not linked from Settings; release scope must decide on them.

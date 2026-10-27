@@ -21,3 +21,16 @@ Find, and mark each as confirmed or unknown:
 ## Done when
 
 A findings file in `assets/` answers each item or says it is unknown, with source links, version numbers and the date read, and ends with a short list of risks ranked by how much they could hurt this port.
+
+## Answer
+
+Read 2026-10-27 from the repo, One/Zero/Cloudflare docs and npm. Full detail, sources and confirmed/unknown tags: [assets/01-what-takeout-is-and-assumes.md](../assets/01-what-takeout-is-and-assumes.md).
+
+- **Adoption:** MIT, clone and own. No upstream sync or update bot found. We would own `takeout-ui` (0.1.0, inside the repo, not on npm), the patches, CI and every dependency bump.
+- **Maturity:** very fast churn (One 2.7.2 to 2.11.4 and Tamagui 3.0.13 to 3.1.5 in about 12 days). Essentially one maintainer. Lime Sync (`orez-lite` 0.16.x, since Feb 2026) is pre-1.0 with no outside production users found.
+- **Native:** React Native with bound SwiftUI/Compose components, not a Swift/Kotlin rewrite. Android Compose set is small. Signing and native CI are undocumented; the template's CI builds no native app. OTA updates exist (JS and assets only, runtime-version gated).
+- **Toolchain:** Node 24.16+ (ours 24.21 fine), Bun 1.4.2+ (ours 1.3.14), Vite 8, Drizzle beta. No hard conflict with Workers.
+- **Cost and limits:** no paid parts found. One SQLite Durable Object holds the whole app: 10 GB, about 1,000 requests per second soft limit. A monthly cost at our size is unknown.
+- **Sync model:** ZQL has no aggregates, group-by, full-text search or column projection; permissions are query filters and mutator checks; Zero has no offline writes. Whether it can host our booking transaction is unknown.
+
+Top risks: (1) the data layer gaps hit admin, analytics, search and booking; (2) a young single-maintainer sync engine; (3) undocumented native signing, CI and release as a one-person team; (4) version churn; (5) UI rewrite size.

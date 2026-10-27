@@ -17,6 +17,8 @@ Sources: https://takeout.tamagui.dev/docs/intro, https://takeout.tamagui.dev/doc
 
 ## What our app is
 
+> **Corrections from ticket 02 (counted again with `find` and `wc`, 2026-10-27):** `src/` is 72,920 lines of TypeScript and TSX including 6,539 lines of tests; the 66,000 below excluded tests, generated route code and migrations, so the two are not the same measure. There are 65 route modules (66 files, one a test). The provider app is about 11,800 lines in total. Full counts and method are in [02-our-app-against-takeout.md](02-our-app-against-takeout.md).
+
 Measured from the repository on 2026-10-27.
 
 - About 66,000 lines of TypeScript and TSX in `src/`. 269 TSX files, 281 other TypeScript files. 64 route files. 30 files hold `createServerFn` server functions.

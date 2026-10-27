@@ -122,16 +122,29 @@ export function normalizeBookingPhone(value: string) {
 	return value.replace(/\D/g, "");
 }
 
+// Building an Intl.DateTimeFormat is far slower than using one, and a day's start times
+// read the local time hundreds of times, so one formatter is kept for each zone.
+const localPartsFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function localPartsFormatter(timezone: string) {
+	let formatter = localPartsFormatters.get(timezone);
+	if (!formatter) {
+		formatter = new Intl.DateTimeFormat("en-US", {
+			timeZone: timezone,
+			year: "numeric",
+			month: "2-digit",
+			day: "2-digit",
+			hour: "2-digit",
+			minute: "2-digit",
+			hourCycle: "h23",
+		});
+		localPartsFormatters.set(timezone, formatter);
+	}
+	return formatter;
+}
+
 function localParts(value: Date, timezone: string) {
-	const parts = new Intl.DateTimeFormat("en-US", {
-		timeZone: timezone,
-		year: "numeric",
-		month: "2-digit",
-		day: "2-digit",
-		hour: "2-digit",
-		minute: "2-digit",
-		hourCycle: "h23",
-	}).formatToParts(value);
+	const parts = localPartsFormatter(timezone).formatToParts(value);
 
 	return Object.fromEntries(parts.map((part) => [part.type, part.value]));
 }

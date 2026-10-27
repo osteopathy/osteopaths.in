@@ -73,7 +73,7 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 	const needsLocation = options?.locationMode === "multiple";
 	const canListDates = selectedOfferingId !== "none" && (!needsLocation || selectedLocationId !== "none");
 	// The days that have open times for this Offering and location, as on the public booking page.
-	const { data: availableDates, isFetching: isLoadingDates } = useQuery({
+	const { data: availableDates, isFetching: isLoadingDates, isError: datesFailed } = useQuery({
 		queryKey: ["provider-app", "appointment-dates", selectedOfferingId, needsLocation ? selectedLocationId : "single", appointment?.id],
 		queryFn: () => loadAvailableDates({
 			data: {
@@ -125,7 +125,9 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 			? [{ value: "", label: selectedOfferingId === "none" ? "Choose an Offering first" : "Choose a Practice location first" }]
 			: isLoadingDates && !availableDates
 				? [{ value: "", label: "Loading open dates..." }]
-				: availableDates?.length
+				: datesFailed
+					? [{ value: "", label: "Could not load open dates. Close and try again" }]
+					: availableDates?.length
 					? [{ value: "", label: "Choose a date" }, ...availableDates.map((date) => ({ value: date.value, label: date.label }))]
 					: [{ value: "", label: "No open dates. Check your hours in Availability" }];
 		const times = availableDates?.find((date) => date.value === dateValue)?.times;
@@ -148,7 +150,7 @@ export function AppointmentEditor({ mode, appointment, client: knownClient, onSa
 			: knownClient
 				? addDefaultValues(fieldsWithTimes, { phone: knownClient.phone ?? "", name: knownClient.name, email: knownClient.email ?? "" })
 				: fieldsWithTimes;
-	}, [appointment, knownClient, availableDates, canListDates, dateValue, initialDate, isLoadingDates, mode, options, selectedLocationId]);
+	}, [appointment, knownClient, availableDates, canListDates, datesFailed, dateValue, initialDate, isLoadingDates, mode, options, selectedLocationId]);
 
 	async function handleSubmit(data: unknown) {
 		if (mode === "edit") {

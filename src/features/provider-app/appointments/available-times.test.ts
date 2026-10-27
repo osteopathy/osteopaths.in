@@ -57,4 +57,18 @@ describe("listAvailableStartTimes", () => {
 		const times = listAvailableStartTimes({ ...base, intervals: [{ start: "09:00", end: "09:45" }, { start: "09:30", end: "10:15" }] });
 		expect(times).toEqual(["09:00", "09:15", "09:30", "09:45"]);
 	});
+
+	it("skips local times that do not exist on a clock-change day", () => {
+		// New York springs forward on 2026-03-08: 02:00 becomes 03:00.
+		const times = listAvailableStartTimes({
+			...base,
+			date: "2026-03-08",
+			timezone: "America/New_York",
+			intervals: [{ start: "01:00", end: "05:00" }],
+			now: new Date("2026-03-01T00:00:00.000Z"),
+		});
+		expect(times).toContain("01:30");
+		expect(times).toContain("03:00");
+		expect(times).not.toContain("02:15");
+	});
 });

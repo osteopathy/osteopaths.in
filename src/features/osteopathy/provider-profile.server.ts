@@ -681,7 +681,7 @@ export async function updateProviderBooking(
 				bookingDeliveryMode: input.bookingDeliveryMode,
 				notifyVia: input.notifyVia,
 				bookingLink: input.bookingLink?.trim() || null,
-				...(input.bookingDeliveryMode === "wa_redirect" || input.bookingDeliveryMode === "both"
+				...(input.bookingDeliveryMode === "wa_redirect" || input.bookingDeliveryMode === "both" || input.notifyVia === "whatsapp"
 					? { whatsappNumber: input.whatsappNumber?.trim() || null }
 					: {}),
 			})

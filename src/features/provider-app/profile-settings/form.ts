@@ -274,21 +274,29 @@ const appointmentBookingFields = {
 		whatsappNumber: {
 			type: "text",
 			label: "WhatsApp number",
-			description: "The number used for WhatsApp booking handoff.",
-			showIf: [["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
+			description: "Used for the WhatsApp booking handoff and for WhatsApp booking notifications. Include the country code, for example +91 98765 43210.",
+			placeholder: "+91 98765 43210",
+			showIf: [
+				[["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
+				"or",
+				["notifyVia", "eq", "whatsapp"],
+			],
+			validator: (value) => {
+				const digits = String(value ?? "").replace(/\D/g, "");
+				if (!digits) return true;
+				return digits.length >= 10 && digits.length <= 15 ? true : "Enter a valid WhatsApp number with the country code.";
+			},
+			validateOn: ["blur", "submit"],
 		},
 		notifyVia: {
 			type: "native-select",
 			label: "Notification channel",
-			description: "SMS, email, and provider WhatsApp notifications are planned for a later phase. Phase one keeps appointments in the platform.",
+			description: "Get a WhatsApp message with the patient's details each time an appointment is booked.",
 			showIf: ["bookingDeliveryMode", "eq", "platform"],
-			disabled: true,
 			defaultValue: "none",
 			items: [
 				{ value: "none", label: "None (platform appointment listing only)" },
-				{ value: "whatsapp", label: "WhatsApp (next phase)" },
-				{ value: "sms", label: "SMS (next phase)" },
-				{ value: "email", label: "Email (next phase)" },
+				{ value: "whatsapp", label: "WhatsApp" },
 			],
 		},
 } satisfies FieldRecord;
@@ -302,7 +310,7 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 		otpVerificationEnabled: profile.bookingVerificationMode === "otp_required",
 		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
 		whatsappNumber: profile.whatsappNumber ?? profile.supportPhone ?? "",
-		notifyVia: "none",
+		notifyVia: profile.notifyVia === "whatsapp" ? "whatsapp" : "none",
 	});
 }
 

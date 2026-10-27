@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getMsg91WidgetConfigFn } from "./functions";
-import { initializeMsg91Widget, type Msg91SendOtpResult } from "./msg91-widget";
+import { attachCaptchaSlot, initializeMsg91Widget, type Msg91SendOtpResult } from "./msg91-widget";
 
 export type Msg91WidgetStatus = "idle" | "sending" | "otp_sent" | "verifying" | "verified" | "error";
 
@@ -21,8 +21,15 @@ export type UseMsg91WidgetResult = {
 	initError: string | null;
 	/** The widget's access-token once `verifyOtp` succeeds - not itself proof of anything; the caller's server must re-verify it via `verifyMsg91AccessToken` before trusting it. */
 	verifiedAccessToken: string | null;
-	/** Render `<div id={captchaContainerId} />` inline in your form - MSG91 may mount a captcha challenge into it. */
-	captchaContainerId: string;
+	/**
+	 * Render `<div ref={captchaSlotRef} />` wherever the captcha should appear in
+	 * your form. MSG91's widget can only be initialized once per page and renders
+	 * its captcha into one persistent container that is *moved* into whichever
+	 * slot is mounted (and parked when none is) - so the captcha survives tab
+	 * switches, dialog reopens and navigation instead of being destroyed with
+	 * the surface that first showed it.
+	 */
+	captchaSlotRef: (node: HTMLDivElement | null) => (() => void) | void;
 	sendOtp: (identifier: string) => Promise<void>;
 	verifyOtp: (otp: string) => Promise<void>;
 	retryOtp: (channel?: string | null) => Promise<void>;
@@ -81,13 +88,18 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 	const [initError, setInitError] = useState<string | null>(null);
 	const [verifiedAccessToken, setVerifiedAccessToken] = useState<string | null>(null);
 	const reqIdRef = useRef<string | undefined>(undefined);
-	const rawId = useId();
-	const captchaContainerId = `msg91-otp-captcha-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
+	// React 19 ref callback with cleanup: adopt the persistent captcha container
+	// into this slot on mount, park it again on unmount.
+	const captchaSlotRef = useCallback((node: HTMLDivElement | null) => {
+		if (!node) return;
+		return attachCaptchaSlot(node);
+	}, []);
 
 	const ensureWidget = useCallback(async () => {
 		const config = await getMsg91WidgetConfigFn();
-		return initializeMsg91Widget({ ...config, captchaContainerId });
-	}, [captchaContainerId]);
+		return initializeMsg91Widget(config);
+	}, []);
 
 	// Each init attempt (mount, or a manual retry) gets its own generation
 	// number so a stale attempt's result can't clobber state after a newer
@@ -220,5 +232,5 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 		reqIdRef.current = undefined;
 	}, []);
 
-	return { status, error, initStatus, initError, verifiedAccessToken, captchaContainerId, sendOtp, verifyOtp, retryOtp, retryInit, reset };
+	return { status, error, initStatus, initError, verifiedAccessToken, captchaSlotRef, sendOtp, verifyOtp, retryOtp, retryInit, reset };
 }

@@ -22,6 +22,7 @@ A decided, sequenced, implementation-ready plan to rebuild Carepath's **provider
 - [What Takeout is and what adopting it commits us to](tickets/01-what-takeout-is-and-assumes.md): MIT and clone-and-own with no upstream update path, so we would own the UI package and every dependency bump. The stack moves very fast and is close to one maintainer, and the sync engine is young with no outside production users found. Native means React Native with bound SwiftUI and Compose pieces; signing and native CI are undocumented. The whole app lives in one SQLite Durable Object (10 GB), with no aggregates, group-by, full-text search or offline writes in the query model.
 - [Our app, part by part, against Takeout's stack](tickets/02-our-app-against-takeout.md): the provider app is about 11,800 lines and about 25 screens. Drizzle tables, server domain logic with its tests, and the form config and validation carry over; every screen's JSX and styling, the form renderers, and the OTP flow are rebuilt. Fifteen unknowns are listed, led by booking transactions on Zero, native rich text and phone OTP.
 - [What a native provider app needs that the web app never did](tickets/03-native-gaps-and-store-rules.md): most capabilities already have native modules (push, pickers, secure storage, sharing). Razorpay's React Native SDK is the riskiest gap and needs a one to two day trial. Both stores want a legal entity or organization account for health apps, in-app account deletion, and a demo login. Roughly 19 to 28 developer days for the technical gaps and 6 to 10 for store work, by the agent's own estimate.
+- [Which data layer](tickets/05-which-data-layer.md): full move to Takeout's synced database, one Durable Object per deployment, booking as a `ctx.tx` mutator, plain SQL endpoints for reports, chat as synced rows, public site through server endpoints, scripted copy then delete Turso, nightly R2 export plus 30-day recovery. Recommendation was to keep Turso; the user chose the move.
 
 ## Not yet specified
 
@@ -35,6 +36,7 @@ A decided, sequenced, implementation-ready plan to rebuild Carepath's **provider
 - **Razorpay Route eligibility.** A turnover requirement and a written use case; whether we qualify decides how marketplace payments work in the app.
 - **In-app purchases.** Whether selling events or provider subscriptions inside the app triggers Apple or Google billing rules.
 - **Chat transport.** Whether the community chat stays on PartyKit or moves to synced rows.
+- **How the public site's separate Worker reaches the database.** Service binding to the app's `+api` routes versus a direct Durable Object binding; settled by the switch-over ticket.
 - **The planning pages.** Whether `/launch-plan`, `/launch-risks`, `/notifications-plan` and `/proposition` move or stay.
 - **Languages and accessibility on native.**
 

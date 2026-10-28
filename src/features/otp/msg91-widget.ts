@@ -122,6 +122,22 @@ export function attachCaptchaSlot(slot: HTMLElement): () => void {
 	};
 }
 
+/**
+ * Clears a used or expired human check so its checkbox shows unticked again,
+ * and brings it into view. MSG91 only asks for the check when a code is sent,
+ * so after the wrong-code limit the person has to tick it again before asking
+ * for a new code. The check is the only hCaptcha on the page, so it needs no id.
+ */
+export function showCaptchaAgain() {
+	if (typeof window === "undefined") return;
+	try {
+		(window as unknown as { hcaptcha?: { reset: () => void } }).hcaptcha?.reset();
+	} catch {
+		// the check is not on the page; nothing to reset
+	}
+	document.getElementById(CAPTCHA_CONTAINER_ID)?.scrollIntoView?.({ block: "center", behavior: "smooth" });
+}
+
 async function waitUntilReady(msg91Window: Msg91Window, container: HTMLElement): Promise<void> {
 	const started = Date.now();
 	for (;;) {

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getMsg91WidgetConfigFn } from "./functions";
-import { attachCaptchaSlot, initializeMsg91Widget, type Msg91SendOtpResult } from "./msg91-widget";
+import { describeMsg91Failure, isVerifyLimitReached } from "./msg91-errors";
+import { attachCaptchaSlot, initializeMsg91Widget, showCaptchaAgain, type Msg91SendOtpResult } from "./msg91-widget";
 
 export type Msg91WidgetStatus = "idle" | "sending" | "otp_sent" | "verifying" | "verified" | "error";
 
@@ -39,10 +40,10 @@ export type UseMsg91WidgetResult = {
 };
 
 function toErrorMessage(error: unknown, fallback: string): string {
-	if (error instanceof Error) return error.message;
-	if (typeof error === "string") return error;
-	return fallback;
+	return describeMsg91Failure(error).message ?? fallback;
 }
+
+const LIMIT_REACHED_MESSAGE = "Too many incorrect codes. Tick the human verification check, then send a new code.";
 
 // Bounded by a human possibly needing to solve a captcha challenge triggered by
 // the action itself (confirmed live: MSG91's captcha ties to sendOtp/verifyOtp,
@@ -187,13 +188,21 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 						reqIdRef.current,
 					);
 				}),
-				"Verifying is taking too long - complete the check above if one appears, or try again.",
+				"Verifying is taking too long. Please try again.",
 			);
 			setVerifiedAccessToken(accessToken);
 			setStatus("verified");
 		} catch (err) {
 			setStatus("error");
-			setError(toErrorMessage(err, "Incorrect OTP."));
+			if (isVerifyLimitReached(describeMsg91Failure(err))) {
+				// MSG91 takes no more codes for this request. Start over at "send": forget the request and
+				// bring the human check back, since asking for a new code needs it ticked again.
+				reqIdRef.current = undefined;
+				setError(LIMIT_REACHED_MESSAGE);
+				showCaptchaAgain();
+			} else {
+				setError(toErrorMessage(err, "Incorrect OTP."));
+			}
 			throw err;
 		}
 	}, [ensureWidget]);
@@ -220,7 +229,13 @@ export function useMsg91Widget(options: UseMsg91WidgetOptions = {}): UseMsg91Wid
 			setStatus("otp_sent");
 		} catch (err) {
 			setStatus("error");
-			setError(toErrorMessage(err, "Failed to resend the OTP."));
+			if (isVerifyLimitReached(describeMsg91Failure(err))) {
+				reqIdRef.current = undefined;
+				setError(LIMIT_REACHED_MESSAGE);
+				showCaptchaAgain();
+			} else {
+				setError(toErrorMessage(err, "Failed to resend the OTP."));
+			}
 			throw err;
 		}
 	}, [ensureWidget]);

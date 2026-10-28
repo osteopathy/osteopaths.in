@@ -3,6 +3,7 @@ import { Link, useParams } from "@tanstack/react-router";
 import { Facebook01Icon, InstagramIcon, Linkedin01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useState, type ReactNode } from "react";
+import { authClient } from "#/lib/auth-client";
 import ThemeToggle from "#/components/ThemeToggle";
 import { publicProfileQueryOptions } from "./directory.query-options";
 import { PublicBookingDialog } from "./public-booking-dialog";
@@ -61,6 +62,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 	const { username: routeUsername } = useParams({ strict: false });
 	const username = usernameOverride ?? routeUsername ?? "";
 	const [copied, setCopied] = useState(false);
+	const { data: session } = authClient.useSession();
 	const [bookingOpen, setBookingOpen] = useState(false);
 	const { data, isLoading, error } = useQuery(publicProfileQueryOptions(username));
 
@@ -120,7 +122,7 @@ export function OsteopathPublicProfilePage({ username: usernameOverride }: { use
 		<main className="min-h-screen overflow-hidden bg-[#f5f7ef] text-[#193b35] dark:bg-[#10231d] dark:text-[#eef3e8]">
 			<div className="mx-auto max-w-7xl px-4 py-5 sm:px-8 sm:py-8">
 				<header className="flex items-center justify-between gap-3 border-b border-[#193b35]/15 pb-5 dark:border-white/15">
-					<Link to="/" className="flex min-w-0 items-center gap-3 no-underline">
+					<Link {...(session?.user ? { to: "/$service/dashboard", params: { service: provider.serviceSlug } } : { to: "/" })} className="flex min-w-0 items-center gap-3 no-underline">
 						{provider.profilePhotoUrl ? <img src={provider.profilePhotoUrl} alt={`${displayName} avatar`} className="size-10 shrink-0 rounded-full object-cover" /> : <span className="grid size-10 shrink-0 place-items-center rounded-full bg-[#d9e879] text-lg font-black text-[#193b35]">{initials(displayName)}</span>}
 						<span className="truncate text-sm font-bold uppercase tracking-[0.14em]">{provider.username}</span>
 					</Link>

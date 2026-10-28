@@ -139,7 +139,7 @@ export async function getPublicBookingAvailability(
 					eq(serviceProviderPracticeLocationTable.isPrimary, true),
 					eq(serviceProviderPracticeLocationTable.isActive, true),
 				),
-				columns: { id: true },
+				columns: { id: true, name: true, street: true, city: true, state: true, postalCode: true, country: true },
 			})
 			: Promise.resolve(undefined),
 	]);
@@ -320,11 +320,11 @@ export async function getPublicBookingAvailability(
 		dates,
 		nextStartDate: page.nextStartDate,
 		locationMode,
-		locations: selectedLocation
+		locations: (selectedLocation ?? (locationMode === "single" ? primaryLocation : undefined))
 			? [{
-				id: selectedLocation.id,
-				name: selectedLocation.name,
-				address: [selectedLocation.street, selectedLocation.city, selectedLocation.state, selectedLocation.postalCode, selectedLocation.country].filter(Boolean).join(", "),
+				id: (selectedLocation ?? primaryLocation)!.id,
+				name: (selectedLocation ?? primaryLocation)!.name,
+				address: [(selectedLocation ?? primaryLocation)!.street, (selectedLocation ?? primaryLocation)!.city, (selectedLocation ?? primaryLocation)!.state, (selectedLocation ?? primaryLocation)!.postalCode, (selectedLocation ?? primaryLocation)!.country].filter(Boolean).join(", "),
 			}]
 			: [],
 		offerings,

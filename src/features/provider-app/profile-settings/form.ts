@@ -275,8 +275,8 @@ const appointmentBookingFields = {
 		},
 		whatsappNumber: {
 			type: "text",
-			label: "WhatsApp number",
-			description: "Used for the WhatsApp booking handoff and for WhatsApp booking notifications. Include the country code, for example +91 98765 43210.",
+			label: "WhatsApp number for booking notifications",
+			description: "Each new booking is sent to this number on WhatsApp, and the WhatsApp handoff opens a chat with it. We started it from your support phone; change it if you want bookings on another number. Include the country code, for example +91 98765 43210.",
 			placeholder: "+91 98765 43210",
 			showIf: [
 				[["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
@@ -293,7 +293,7 @@ const appointmentBookingFields = {
 		notifyVia: {
 			type: "native-select",
 			label: "Notification channel",
-			description: "Get a WhatsApp message with the patient's details each time an appointment is booked. WhatsApp is the channel supported today; SMS and email are not available yet.",
+			description: "Get a WhatsApp message with the patient's details each time an appointment is booked, sent to the WhatsApp number below. WhatsApp is the channel supported today; SMS and email are not available yet.",
 			showIf: ["bookingDeliveryMode", "eq", "platform"],
 			defaultValue: "whatsapp",
 			items: [

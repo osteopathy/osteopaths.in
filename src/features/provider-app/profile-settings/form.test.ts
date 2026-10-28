@@ -115,6 +115,14 @@ describe("createAppointmentBookingFields", () => {
 		expect(field({ notifyVia: "email" }, "notifyVia").defaultValue).toBe("none");
 	});
 
+	it("says plainly which number the notifications go to", () => {
+		const number = field({}, "whatsappNumber") as unknown as { label: string; description: string };
+		expect(number.label).toMatch(/for booking notifications/i);
+		expect(number.description).toMatch(/Each new booking is sent to this number on WhatsApp/);
+		expect(number.description).toMatch(/support phone/);
+		expect((field({}, "notifyVia") as unknown as { description: string }).description).toMatch(/WhatsApp number below/);
+	});
+
 	it("starts the WhatsApp number from the saved number, then the support phone", () => {
 		expect(field({ whatsappNumber: "+919876543210", supportPhone: "+911111111111" }, "whatsappNumber").defaultValue).toBe("+919876543210");
 		expect(field({ whatsappNumber: null, supportPhone: "+911111111111" }, "whatsappNumber").defaultValue).toBe("+911111111111");

@@ -92,12 +92,16 @@ describe("createAppointmentBookingFields", () => {
 	const field = (profile: Partial<ProviderProfileSummary>, name: string) =>
 		(createAppointmentBookingFields({ bookingVerificationMode: "no_otp", ...profile } as ProviderProfileSummary) as unknown as Record<string, { defaultValue?: unknown; items?: Array<{ value: string }>; disabled?: boolean }>)[name];
 
-	it("records bookings on the platform only, whatever was saved before", () => {
+	it("defaults to platform recording and keeps the WhatsApp handoff options", () => {
+		const delivery = field({ bookingDeliveryMode: "platform" }, "bookingDeliveryMode");
+		expect(delivery.defaultValue).toBe("platform");
+		expect(delivery.items?.map((item) => item.value)).toEqual(["platform", "wa_redirect", "both"]);
+		expect(delivery.disabled).toBeUndefined();
+	});
+
+	it("keeps the mode a provider already chose", () => {
 		for (const bookingDeliveryMode of ["platform", "wa_redirect", "both"] as const) {
-			const delivery = field({ bookingDeliveryMode }, "bookingDeliveryMode");
-			expect(delivery.defaultValue).toBe("platform");
-			expect(delivery.items?.map((item) => item.value)).toEqual(["platform"]);
-			expect(delivery.disabled).toBe(true);
+			expect(field({ bookingDeliveryMode }, "bookingDeliveryMode").defaultValue).toBe(bookingDeliveryMode);
 		}
 	});
 

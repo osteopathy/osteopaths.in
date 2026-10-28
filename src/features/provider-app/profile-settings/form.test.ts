@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ProviderProfileSummary } from "#/features/osteopathy/types";
-import { createAvailabilityFields } from "./form";
+import { createAppointmentBookingFields, createAvailabilityFields } from "./form";
 import type { ProviderLocationSettings } from "../locations/types";
 
 describe("createAvailabilityFields", () => {
@@ -85,5 +85,34 @@ describe("createAvailabilityFields", () => {
 
 		expect(weeklyFields.mon.defaultValue).toHaveLength(1);
 		expect(weeklyFields.tue.defaultValue).toHaveLength(0);
+	});
+});
+
+describe("createAppointmentBookingFields", () => {
+	const field = (profile: Partial<ProviderProfileSummary>, name: string) =>
+		(createAppointmentBookingFields({ bookingVerificationMode: "no_otp", ...profile } as ProviderProfileSummary) as unknown as Record<string, { defaultValue?: unknown; items?: Array<{ value: string }>; disabled?: boolean }>)[name];
+
+	it("records bookings on the platform only, whatever was saved before", () => {
+		for (const bookingDeliveryMode of ["platform", "wa_redirect", "both"] as const) {
+			const delivery = field({ bookingDeliveryMode }, "bookingDeliveryMode");
+			expect(delivery.defaultValue).toBe("platform");
+			expect(delivery.items?.map((item) => item.value)).toEqual(["platform"]);
+			expect(delivery.disabled).toBe(true);
+		}
+	});
+
+	it("offers only the notification channels that are sent today", () => {
+		expect(field({ notifyVia: "whatsapp" }, "notifyVia").items?.map((item) => item.value)).toEqual(["whatsapp", "none"]);
+	});
+
+	it("keeps WhatsApp when it was chosen and reads an unsupported channel as none", () => {
+		expect(field({ notifyVia: "whatsapp" }, "notifyVia").defaultValue).toBe("whatsapp");
+		expect(field({ notifyVia: "sms" }, "notifyVia").defaultValue).toBe("none");
+		expect(field({ notifyVia: "email" }, "notifyVia").defaultValue).toBe("none");
+	});
+
+	it("starts the WhatsApp number from the saved number, then the support phone", () => {
+		expect(field({ whatsappNumber: "+919876543210", supportPhone: "+911111111111" }, "whatsappNumber").defaultValue).toBe("+919876543210");
+		expect(field({ whatsappNumber: null, supportPhone: "+911111111111" }, "whatsappNumber").defaultValue).toBe("+911111111111");
 	});
 });

@@ -492,7 +492,10 @@ export async function createServiceProviderProfile(
 		postalCode: input.postalCode ?? undefined,
 		country: input.country || "India",
 		supportPhone: input.supportPhone,
-		whatsappNumber: input.whatsappNumber?.trim() || null,
+		whatsappNumber: input.whatsappNumber?.trim() || input.supportPhone?.trim() || null,
+		// New providers are told about bookings on WhatsApp, and bookings are always recorded on the platform.
+		bookingDeliveryMode: "platform",
+		notifyVia: (input.whatsappNumber?.trim() || input.supportPhone?.trim()) ? ("whatsapp" as const) : ("none" as const),
 		supportEmail: input.supportEmail,
 		profilePhotoUrl: input.profilePhotoUrl ?? undefined,
 		yearsOfExperience: input.yearsOfExperience,

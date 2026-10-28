@@ -428,9 +428,8 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			throw new BookingError("validation", "This provider now requires phone verification. Please verify your phone number and resubmit.");
 		}
 
-		const mode: ProviderBookingDeliveryMode = provider.bookingDeliveryMode === "wa_redirect"
-			? "wa_redirect"
-			: provider.bookingDeliveryMode === "both" ? "both" : "platform";
+		// Bookings are always recorded on the platform; the WhatsApp handoff modes are retired.
+		const mode: ProviderBookingDeliveryMode = "platform";
 		const whatsappNumber = provider.whatsappNumber?.trim() || provider.supportPhone?.trim() || null;
 
 		const existingSubmission = await transaction
@@ -441,9 +440,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		if (existingSubmission[0]) {
 			const appointment = await transaction.query.serviceProviderAppointmentTable.findFirst({ where: eq(serviceProviderAppointmentTable.id, existingSubmission[0].appointmentId) });
 			if (!appointment) throw new BookingError("persistence", "The original booking could not be recovered.");
-			const deliveryStatus = mode === "both"
-				? whatsappNumber ? "pending" : "failed"
-				: appointment.notificationStatus as PublicBookingResult["deliveryStatus"];
+			const deliveryStatus = appointment.notificationStatus as PublicBookingResult["deliveryStatus"];
 			return { mode, whatsappNumber, appointment, deliveryStatus, paymentCapability: appointment.paymentStatus === "pending" && appointment.paymentTiming === "before_session" ? await createPublicPaymentCapability(appointment.id) : null, replayed: true };
 		}
 
@@ -501,10 +498,6 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		if (policyViolation) {
 			throw new BookingError("slot_unavailable", bookingPolicyMessage(policyViolation), policyViolation);
 		}
-		if (mode === "wa_redirect") {
-			return { mode, whatsappNumber, appointment: null, deliveryStatus: whatsappNumber ? "pending" : "failed", paymentCapability: null, replayed: false };
-		}
-
 		const existingClient = await transaction.query.serviceProviderClientTable.findFirst({
 			where: and(eq(serviceProviderClientTable.serviceProviderId, provider.id), eq(serviceProviderClientTable.normalizedPhone, normalized.normalizedPhone)),
 		});
@@ -579,10 +572,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 		});
 
 		await transaction.insert(serviceProviderBookingSubmissionTable).values({ serviceProviderId: provider.id, idempotencyKey: normalized.idempotencyKey, appointmentId: appointment.id });
-		if (mode === "both") {
-			await transaction.insert(serviceProviderAppointmentDeliveryAttemptTable).values({ appointmentId: appointment.id, channel: "whatsapp", status: whatsappNumber ? "pending" : "failed", failureCategory: whatsappNumber ? null : "missing_destination" });
-		}
-		if (mode === "platform" && provider.notifyVia === "whatsapp") {
+		if (provider.notifyVia === "whatsapp") {
 			const destination = whatsappNumber;
 			const [attempt] = await transaction.insert(serviceProviderAppointmentDeliveryAttemptTable).values({
 				appointmentId: appointment.id,
@@ -610,9 +600,7 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 			}
 		}
 
-		const deliveryStatus = mode === "both"
-			? whatsappNumber ? "pending" : "failed"
-			: appointment.notificationStatus as PublicBookingResult["deliveryStatus"];
+		const deliveryStatus = appointment.notificationStatus as PublicBookingResult["deliveryStatus"];
 		const paymentCapability = appointment.paymentStatus === "pending" && appointment.paymentTiming === "before_session"
 			? await createPublicPaymentCapability(appointment.id)
 			: null;

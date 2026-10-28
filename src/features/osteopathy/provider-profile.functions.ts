@@ -161,14 +161,12 @@ function normalizeLocationInput(data: UpdateProviderLocationInput): UpdateProvid
 }
 
 function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProviderBookingInput {
-	if (!data?.approvalMode || !data?.bookingDeliveryMode || !data?.notifyVia) {
+	if (!data?.approvalMode || !data?.notifyVia) {
 		throw new Error("Complete the appointment booking settings.");
 	}
-	if (!["platform", "wa_redirect", "both"].includes(data.bookingDeliveryMode)) {
-		throw new Error("Choose a valid booking delivery mode.");
-	}
-	if (!["none", "whatsapp", "sms", "email"].includes(data.notifyVia)) {
-		throw new Error("Choose a valid notification channel.");
+	// Bookings are always recorded on the platform; the WhatsApp handoff modes are no longer offered.
+	if (!["none", "whatsapp"].includes(data.notifyVia)) {
+		throw new Error("Choose a notification channel that is supported: WhatsApp or none.");
 	}
 	if (data.notifyVia === "whatsapp") {
 		const digits = (data.whatsappNumber ?? "").replace(/\D/g, "");
@@ -178,7 +176,7 @@ function normalizeBookingInput(data: UpdateProviderBookingInput): UpdateProvider
 	}
 	return {
 		approvalMode: data.approvalMode,
-		bookingDeliveryMode: data.bookingDeliveryMode,
+		bookingDeliveryMode: "platform",
 		notifyVia: data.notifyVia as UpdateProviderBookingInput["notifyVia"],
 		bookingVerificationMode: data.otpVerificationEnabled ? "otp_required" : "no_otp",
 		otpVerificationEnabled: Boolean(data.otpVerificationEnabled),

@@ -678,12 +678,10 @@ export async function updateProviderBooking(
 			.set({
 				approvalMode: input.approvalMode,
 				bookingVerificationMode: input.bookingVerificationMode ?? "no_otp",
-				bookingDeliveryMode: input.bookingDeliveryMode,
+				bookingDeliveryMode: "platform",
 				notifyVia: input.notifyVia,
 				bookingLink: input.bookingLink?.trim() || null,
-				...(input.bookingDeliveryMode === "wa_redirect" || input.bookingDeliveryMode === "both" || input.notifyVia === "whatsapp"
-					? { whatsappNumber: input.whatsappNumber?.trim() || null }
-					: {}),
+				...(input.notifyVia === "whatsapp" ? { whatsappNumber: input.whatsappNumber?.trim() || null } : {}),
 			})
 			.where(eq(serviceProviderTable.id, providerId))
 			.returning({ id: serviceProviderTable.id, username: serviceProviderTable.username })

@@ -265,40 +265,33 @@ const appointmentBookingFields = {
 		bookingDeliveryMode: {
 			type: "native-select",
 			label: "Where should booking requests be recorded?",
-			description: "Platform saves the appointment. WhatsApp options open a browser handoff after a successful booking; they do not send provider notifications.",
+			description: "Bookings are always saved on the platform, where you can manage them in Appointments.",
+			defaultValue: "platform",
+			disabled: true,
+			items: [{ value: "platform", label: "Platform" }],
+		},
+		notifyVia: {
+			type: "native-select",
+			label: "Notification channel",
+			description: "How you are told when someone books. WhatsApp is the channel supported today; SMS and email are not available yet.",
+			defaultValue: "whatsapp",
 			items: [
-				{ value: "platform", label: "Platform only" },
-				{ value: "wa_redirect", label: "WhatsApp browser handoff only" },
-				{ value: "both", label: "Platform and WhatsApp browser handoff" },
+				{ value: "whatsapp", label: "WhatsApp" },
+				{ value: "none", label: "None (check Appointments yourself)" },
 			],
 		},
 		whatsappNumber: {
 			type: "text",
 			label: "WhatsApp number",
-			description: "Used for the WhatsApp booking handoff and for WhatsApp booking notifications. Include the country code, for example +91 98765 43210.",
+			description: "Booking notifications are sent to this number on WhatsApp. Include the country code, for example +91 98765 43210.",
 			placeholder: "+91 98765 43210",
-			showIf: [
-				[["bookingDeliveryMode", "eq", "wa_redirect"], "or", ["bookingDeliveryMode", "eq", "both"]],
-				"or",
-				["notifyVia", "eq", "whatsapp"],
-			],
+			showIf: ["notifyVia", "eq", "whatsapp"],
 			validator: (value) => {
 				const digits = String(value ?? "").replace(/\D/g, "");
 				if (!digits) return true;
 				return digits.length >= 10 && digits.length <= 15 ? true : "Enter a valid WhatsApp number with the country code.";
 			},
 			validateOn: ["blur", "submit"],
-		},
-		notifyVia: {
-			type: "native-select",
-			label: "Notification channel",
-			description: "Get a WhatsApp message with the patient's details each time an appointment is booked.",
-			showIf: ["bookingDeliveryMode", "eq", "platform"],
-			defaultValue: "none",
-			items: [
-				{ value: "none", label: "None (platform appointment listing only)" },
-				{ value: "whatsapp", label: "WhatsApp" },
-			],
 		},
 } satisfies FieldRecord;
 
@@ -309,8 +302,9 @@ export function createAppointmentBookingFields(profile: ProviderProfileSummary) 
 	return addDefaultValues(appointmentBookingFields, {
 		approvalMode: "auto_approve",
 		otpVerificationEnabled: profile.bookingVerificationMode === "otp_required",
-		bookingDeliveryMode: profile.bookingDeliveryMode === "wa_redirect" ? "wa_redirect" : profile.bookingDeliveryMode === "both" ? "both" : "platform",
+		bookingDeliveryMode: "platform",
 		whatsappNumber: profile.whatsappNumber ?? profile.supportPhone ?? "",
+		// Only WhatsApp is sent today, so a saved SMS or email choice reads as none.
 		notifyVia: profile.notifyVia === "whatsapp" ? "whatsapp" : "none",
 	});
 }

@@ -44,6 +44,8 @@ export function PhoneNumberPage() {
 						? "This phone number is already verified on a different account."
 						: result.error.message || "Unable to save this phone number.",
 				);
+				// The token was spent on this attempt; saving again would send MSG91 a dead one.
+				otp.reset();
 				return;
 			}
 

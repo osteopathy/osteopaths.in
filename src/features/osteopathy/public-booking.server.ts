@@ -27,6 +27,7 @@ import { withBusyElsewhere } from "./person-busy.server";
 import { recordAppointmentEvent } from "#/features/provider-app/appointments/events.server";
 import { isPaymentCollectionAvailable, resolvePaymentTiming } from "./payment-domain";
 import { verifyMsg91AccessToken } from "#/lib/server/msg91";
+import { PHONE_VERIFICATION_EXPIRED_MESSAGE } from "#/features/otp/verification-messages";
 import { sendAppointmentWhatsappNotification, WhatsappSendError, type AppointmentWhatsappDetails } from "#/lib/server/msg91-whatsapp";
 import { createPublicPaymentCapability } from "../payments/razorpay-route.server";
 import {
@@ -399,7 +400,15 @@ export async function createPublicBooking(_headers: Headers, input: PublicBookin
 	if (verificationCheck?.bookingVerificationMode === "otp_required") {
 		const token = input.phoneVerificationToken?.trim();
 		if (!token) throw new BookingError("validation", "Please verify your phone number with the OTP sent to it before booking.");
-		const verified = await verifyMsg91AccessToken(token);
+		let verified: Awaited<ReturnType<typeof verifyMsg91AccessToken>>;
+		try {
+			verified = await verifyMsg91AccessToken(token);
+		} catch (error) {
+			// A misconfigured key is ours to fix; anything else is MSG91 refusing a token that expired or was already used.
+			if (error instanceof Error && /not configured/i.test(error.message)) throw error;
+			console.error("[booking] MSG91 would not verify the phone access-token:", error instanceof Error ? error.message : error);
+			throw new BookingError("validation", PHONE_VERIFICATION_EXPIRED_MESSAGE);
+		}
 		if (normalizeBookingPhone(verified.phone) !== normalized.normalizedPhone) {
 			throw new BookingError("validation", "The verified phone number does not match the phone number on this booking.");
 		}

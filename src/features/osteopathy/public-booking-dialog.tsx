@@ -1,3 +1,4 @@
+import { PHONE_VERIFICATION_EXPIRED_MESSAGE } from "#/features/otp/verification-messages";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -70,6 +71,15 @@ export function PublicBookingDialog({
 	const [otpVerifiedPhone, setOtpVerifiedPhone] = useState<string | null>(null);
 	const otpRequired = verificationMode === "otp_required";
 	const isPhoneVerified = otp.status === "verified" && otpVerifiedPhone === phoneValue;
+	// If MSG91 refused the token (expired or already used), drop it so the person verifies again
+	// instead of submitting the same dead token each time.
+	useEffect(() => {
+		if (error !== PHONE_VERIFICATION_EXPIRED_MESSAGE) return;
+		setOtpCode("");
+		setOtpVerifiedPhone(null);
+		otp.reset();
+	// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [error]);
 	const getAvailability = useServerFn(getPublicBookingAvailabilityFn);
 	const createPaymentOrder = useServerFn(createRazorpayRouteOrderFn);
 	const verifyPayment = useServerFn(verifyRazorpayCheckoutFn);

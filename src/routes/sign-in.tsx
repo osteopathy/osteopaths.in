@@ -107,12 +107,15 @@ function SignInPage() {
 						? NO_ACCOUNT_FOR_PHONE_MESSAGE
 						: result.error.message || "Unable to sign in.",
 				);
+				// The token was spent on this attempt; clicking again would send MSG91 a dead one.
+				otp.reset();
 				return;
 			}
 
 			await navigate({ to: "/$service/dashboard", params: { service: "osteopathy" } });
 		} catch (error) {
 			setPhoneErrorMessage(error instanceof Error ? error.message : "Unable to sign in.");
+			otp.reset();
 		} finally {
 			setPhoneSubmitting(false);
 		}

@@ -1,5 +1,6 @@
 import { PHONE_VERIFICATION_EXPIRED_MESSAGE } from "#/features/otp/verification-messages";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { addDefaultValues } from "#/components/form/helpers";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import Form from "#/components/form";
@@ -160,6 +161,15 @@ export function PublicBookingDialog({
 		),
 		[activeServices, availability, availabilityLoading, fieldsAvailability, availableDate?.value, bookableLocations, selectedLocationId],
 	);
+	// The form is rebuilt when the location, Offering or date changes, so what the person has already
+	// typed is kept here and put back as the new form's starting values.
+	const typedDetails = useRef<{ name?: string; phone?: string; email?: string; notes?: string }>({});
+	const formKey = `${selectedLocationId ?? ""}:${selectedService?.id ?? ""}:${availableDate?.value ?? ""}:${availability ? "ready" : "loading"}`;
+	const keptFields = useMemo(
+		() => addDefaultValues(fields.fields, { ...typedDetails.current } as never),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[fields.fields, formKey],
+	);
 	const handleOpenChange = (nextOpen: boolean) => {
 		if (!nextOpen) {
 			submissionKey.current = null;
@@ -175,6 +185,7 @@ export function PublicBookingDialog({
 			setSelectedDate(undefined);
 			setAvailabilityStartDate(undefined);
 			setPhoneValue("");
+			typedDetails.current = {};
 			setOtpCode("");
 			setOtpVerifiedPhone(null);
 			otp.reset();
@@ -333,7 +344,7 @@ export function PublicBookingDialog({
 					<button type="button" onClick={() => void pay()} disabled={paymentState.kind !== "enabled" || isPaymentPending} className="mt-3 min-h-11 rounded-full border border-border px-5 py-2 text-sm font-semibold text-muted-foreground disabled:cursor-not-allowed disabled:opacity-60" aria-disabled={paymentState.kind !== "enabled" || isPaymentPending}>{isPaymentPending ? "Opening checkout..." : "Pay now"}</button>
 				</section>
 				<button type="button" onClick={() => handleOpenChange(false)} className="min-h-11 w-full rounded-full border border-border px-6 py-3 text-sm font-semibold transition hover:bg-muted">Close</button>
-			</div> : <Form key={`${selectedLocationId ?? ""}:${selectedService?.id ?? ""}:${availableDate?.value ?? ""}:${availability ? "ready" : "loading"}`} fields={fields.fields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
+			</div> : <Form key={formKey} fields={keptFields} errors={formErrors ?? undefined} onSubmit={submit} onValuesChange={(values) => {
 				if (values.locationId && values.locationId !== selectedLocationId) {
 					setSelectedLocationId(String(values.locationId));
 					setSelectedServiceId("");
@@ -346,6 +357,9 @@ export function PublicBookingDialog({
 					setAvailabilityStartDate(undefined);
 				}
 				if (values.appointmentDate) setSelectedDate(String(values.appointmentDate));
+				for (const name of ["name", "phone", "email", "notes"] as const) {
+					if (typeof values[name] === "string") typedDetails.current[name] = values[name];
+				}
 				if (typeof values.phone === "string" && values.phone !== phoneValue) setPhoneValue(values.phone);
 			}} className="space-y-7 [&_input]:h-12 [&_input]:bg-muted/30 [&_textarea]:min-h-24 [&_textarea]:bg-muted/30 **:data-[slot=select-trigger]:h-12 **:data-[slot=select-trigger]:bg-muted/30">
 				{(Render) => (

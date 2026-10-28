@@ -22,6 +22,7 @@ export default function BetterAuthHeader() {
   if (session?.user) {
     return (
       <div className="flex items-center gap-2">
+		<Link to="/$service/dashboard" params={{ service: 'osteopathy' }} aria-label="Open your dashboard" className="shrink-0">
         {session.user.image ? (
           <img src={session.user.image} alt="" className="h-8 w-8" />
         ) : (
@@ -31,6 +32,10 @@ export default function BetterAuthHeader() {
             </span>
           </div>
         )}
+		</Link>
+		<Link to="/$service/dashboard" params={{ service: 'osteopathy' }} className="inline-flex h-9 items-center border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800">
+			Dashboard
+		</Link>
 			{isAdmin === true ? (
 				<Link to="/admin/users" className="inline-flex h-9 items-center border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-900 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:hover:bg-neutral-800">
 					Admin

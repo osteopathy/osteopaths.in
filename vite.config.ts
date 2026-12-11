@@ -12,6 +12,9 @@ const config = defineConfig({
 	resolve: {
 		tsconfigPaths: true,
 	},
+	server: {
+		allowedHosts: ['preview.q1b.dev'],
+	},
   plugins: [
     devtools(),
     cloudflare({ viteEnvironment: { name: 'ssr' } }),

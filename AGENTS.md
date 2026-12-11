@@ -4,7 +4,7 @@
 
 ### Issue tracker
 
-Issues and specs live as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+Issues and specs live as local markdown files under `.plan/maps/<map>/`, driven by chartr (`CHARTR.md`). See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 

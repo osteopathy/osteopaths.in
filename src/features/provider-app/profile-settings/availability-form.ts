@@ -19,6 +19,19 @@ function localDateString(value: unknown) {
 	return String(value ?? "");
 }
 
+/**
+ * The form's `gp` key only groups a start and end field on screen. Depending on the
+ * field, the submitted value nests the times under `gp` or carries them directly, so
+ * read either and prefer whichever actually holds a value.
+ */
+function timesFrom(container: Record<string, unknown>, startKey: string, endKey: string) {
+	const grouped = record(container.gp);
+	return {
+		start: String(grouped[startKey] || container[startKey] || ""),
+		end: String(grouped[endKey] || container[endKey] || ""),
+	};
+}
+
 function normalizeDateOverrides(value: unknown, fallbackLocationId?: string): ScheduleWindow[] {
 	return (Array.isArray(value) ? value : []).map((item) => {
 		const override = record(item);
@@ -38,7 +51,7 @@ export function normalizeAvailabilityFormValues(
 	fallbackLocationId?: string,
 ) {
 	const simpleAvailability = record(values.simpleAvailability);
-	const simpleTimes = record(simpleAvailability.gp);
+	const simpleTimes = timesFrom(simpleAvailability, "opensAt", "closesAt");
 	const weeklyByDay = record(values.weekly);
 	const weekdayLocations = record(simpleAvailability.weekdayLocations);
 	const workingDays = Array.isArray(simpleAvailability.workingDays)
@@ -48,19 +61,19 @@ export function normalizeAvailabilityFormValues(
 		? workingDays.map((weekday) => ({
 			weekday: weekday as ScheduleWindow["weekday"],
 			locationId: String(weekdayLocations[weekday.toLowerCase()] || fallbackLocationId || ""),
-			startTime: String(simpleTimes.opensAt ?? ""),
-			endTime: String(simpleTimes.closesAt ?? ""),
+			startTime: simpleTimes.start,
+			endTime: simpleTimes.end,
 		}))
 		: weekdays.flatMap((weekday) => {
 			const slots = weeklyByDay[weekday.toLowerCase()];
 			return (Array.isArray(slots) ? slots : []).map((item) => {
 				const slot = record(item);
-				const timing = record(slot.gp);
+				const timing = timesFrom(slot, "startTime", "endTime");
 				return {
 					weekday,
 					locationId: String(slot.locationId || fallbackLocationId || ""),
-					startTime: String(timing.startTime ?? ""),
-					endTime: String(timing.endTime ?? ""),
+					startTime: timing.start,
+					endTime: timing.end,
 				};
 			});
 		});

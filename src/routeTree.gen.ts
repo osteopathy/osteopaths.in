@@ -67,6 +67,8 @@ import { Route as ApiInboxHistoryRouteImport } from './routes/api/inbox/history'
 import { Route as ApiInboxMessagesRouteImport } from './routes/api/inbox/messages'
 import { Route as ApiOgUsernameRouteImport } from './routes/api/og/$username'
 import { Route as ApiOgHomeRouteImport } from './routes/api/og/home'
+import { Route as ApiPublicBookingAvailabilityRouteImport } from './routes/api/public-booking/availability'
+import { Route as ApiPublicBookingBookRouteImport } from './routes/api/public-booking/book'
 import { Route as ApiServiceCommunityAuthorizeRouteImport } from './routes/api/service-community/authorize'
 import { Route as ApiServiceCommunityHistoryRouteImport } from './routes/api/service-community/history'
 import { Route as ApiServiceCommunityMessagesRouteImport } from './routes/api/service-community/messages'
@@ -367,6 +369,17 @@ const ApiOgHomeRoute = ApiOgHomeRouteImport.update({
   path: '/api/og/home',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBookingAvailabilityRoute =
+  ApiPublicBookingAvailabilityRouteImport.update({
+    id: '/api/public-booking/availability',
+    path: '/api/public-booking/availability',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiPublicBookingBookRoute = ApiPublicBookingBookRouteImport.update({
+  id: '/api/public-booking/book',
+  path: '/api/public-booking/book',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiServiceCommunityAuthorizeRoute =
   ApiServiceCommunityAuthorizeRouteImport.update({
     id: '/api/service-community/authorize',
@@ -458,6 +471,8 @@ export interface FileRoutesByFullPath {
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
   '/api/og/home': typeof ApiOgHomeRoute
+  '/api/public-booking/availability': typeof ApiPublicBookingAvailabilityRoute
+  '/api/public-booking/book': typeof ApiPublicBookingBookRoute
   '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
   '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
   '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
@@ -521,6 +536,8 @@ export interface FileRoutesByTo {
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
   '/api/og/home': typeof ApiOgHomeRoute
+  '/api/public-booking/availability': typeof ApiPublicBookingAvailabilityRoute
+  '/api/public-booking/book': typeof ApiPublicBookingBookRoute
   '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
   '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
   '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
@@ -588,6 +605,8 @@ export interface FileRoutesById {
   '/api/inbox/messages': typeof ApiInboxMessagesRoute
   '/api/og/$username': typeof ApiOgUsernameRoute
   '/api/og/home': typeof ApiOgHomeRoute
+  '/api/public-booking/availability': typeof ApiPublicBookingAvailabilityRoute
+  '/api/public-booking/book': typeof ApiPublicBookingBookRoute
   '/api/service-community/authorize': typeof ApiServiceCommunityAuthorizeRoute
   '/api/service-community/history': typeof ApiServiceCommunityHistoryRoute
   '/api/service-community/messages': typeof ApiServiceCommunityMessagesRoute
@@ -656,6 +675,8 @@ export interface FileRouteTypes {
     | '/api/inbox/messages'
     | '/api/og/$username'
     | '/api/og/home'
+    | '/api/public-booking/availability'
+    | '/api/public-booking/book'
     | '/api/service-community/authorize'
     | '/api/service-community/history'
     | '/api/service-community/messages'
@@ -719,6 +740,8 @@ export interface FileRouteTypes {
     | '/api/inbox/messages'
     | '/api/og/$username'
     | '/api/og/home'
+    | '/api/public-booking/availability'
+    | '/api/public-booking/book'
     | '/api/service-community/authorize'
     | '/api/service-community/history'
     | '/api/service-community/messages'
@@ -785,6 +808,8 @@ export interface FileRouteTypes {
     | '/api/inbox/messages'
     | '/api/og/$username'
     | '/api/og/home'
+    | '/api/public-booking/availability'
+    | '/api/public-booking/book'
     | '/api/service-community/authorize'
     | '/api/service-community/history'
     | '/api/service-community/messages'
@@ -821,6 +846,8 @@ export interface RootRouteChildren {
   ApiInboxMessagesRoute: typeof ApiInboxMessagesRoute
   ApiOgUsernameRoute: typeof ApiOgUsernameRoute
   ApiOgHomeRoute: typeof ApiOgHomeRoute
+  ApiPublicBookingAvailabilityRoute: typeof ApiPublicBookingAvailabilityRoute
+  ApiPublicBookingBookRoute: typeof ApiPublicBookingBookRoute
   ApiServiceCommunityAuthorizeRoute: typeof ApiServiceCommunityAuthorizeRoute
   ApiServiceCommunityHistoryRoute: typeof ApiServiceCommunityHistoryRoute
   ApiServiceCommunityMessagesRoute: typeof ApiServiceCommunityMessagesRoute
@@ -1237,6 +1264,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiOgHomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public-booking/availability': {
+      id: '/api/public-booking/availability'
+      path: '/api/public-booking/availability'
+      fullPath: '/api/public-booking/availability'
+      preLoaderRoute: typeof ApiPublicBookingAvailabilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public-booking/book': {
+      id: '/api/public-booking/book'
+      path: '/api/public-booking/book'
+      fullPath: '/api/public-booking/book'
+      preLoaderRoute: typeof ApiPublicBookingBookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/service-community/authorize': {
       id: '/api/service-community/authorize'
       path: '/api/service-community/authorize'
@@ -1422,6 +1463,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiInboxMessagesRoute: ApiInboxMessagesRoute,
   ApiOgUsernameRoute: ApiOgUsernameRoute,
   ApiOgHomeRoute: ApiOgHomeRoute,
+  ApiPublicBookingAvailabilityRoute: ApiPublicBookingAvailabilityRoute,
+  ApiPublicBookingBookRoute: ApiPublicBookingBookRoute,
   ApiServiceCommunityAuthorizeRoute: ApiServiceCommunityAuthorizeRoute,
   ApiServiceCommunityHistoryRoute: ApiServiceCommunityHistoryRoute,
   ApiServiceCommunityMessagesRoute: ApiServiceCommunityMessagesRoute,
